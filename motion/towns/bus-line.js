@@ -138,25 +138,33 @@ export function createBusLine({
   }
   const marks = stops.map(marked);
 
-  function lay(bus) {
-    along(way, round(bus.s - front), here);
-    along(way, round(bus.s - back), there);
+  // On a sharp turn the nose and tail both swing beyond the line the axles follow.
+  function bodyAt(s, out) {
+    along(way, round(s - front), here);
+    along(way, round(s - back), there);
     const [dx, dz] = [here.x - there.x, here.z - there.z],
       long = Math.hypot(dx, dz) || 1,
       [ax, az] = [dx / long, dz / long],
-      ahead = back - body.length / 2,
-      turned = Math.hypot(here.dx, here.dz) || 1,
-      [y0, y1] = [heightAt(there.x, there.z), heightAt(here.x, here.z)];
-    bus.x = there.x + ax * ahead;
-    bus.z = there.z + az * ahead;
-    bus.y = y0 + ((y1 - y0) * ahead) / long;
-    bus.yaw = Math.atan2(ax, az);
+      ahead = back - body.length / 2;
+    out.x = there.x + ax * ahead;
+    out.z = there.z + az * ahead;
+    out.yaw = Math.atan2(ax, az);
+  }
+  function lay(bus) {
+    bodyAt(bus.s, bus);
+    const turned = Math.hypot(here.dx, here.dz) || 1,
+      [y0, y1] = [heightAt(there.x, there.z), heightAt(here.x, here.z)],
+      long = Math.hypot(here.x - there.x, here.z - there.z) || 1,
+      ax = Math.sin(bus.yaw),
+      az = Math.cos(bus.yaw);
+    bus.y = y0 + ((y1 - y0) * (back - body.length / 2)) / long;
     bus.pitch = Math.asin(clamp((y1 - y0) / long, -0.3, 0.3));
     bus.steer = Math.asin(clamp((ax * here.dz - az * here.dx) / -turned, -0.6, 0.6));
   }
 
   const buses = Array.from({ length: count }, (_, i) => {
     const bus = { ...{ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, steer: 0, length: body.length, width: body.width }, ...{ s: round((way.length * i) / count + 20), v: manners.pace * 0.6, gone: 0 }, ...{ brakes: false, open: 0, stop: -1, until: 0, left: -1, stood: 0 } };
+    bus.ahead = (metres, out) => bodyAt(bus.s + metres, out);
     lay(bus);
     return bus;
   }); // prettier-ignore
@@ -200,6 +208,7 @@ export function createBusLine({
   function roomBefore(bus) {
     driven = bus;
     looks.y = bus.y;
+    looks.rise = (Math.abs(Math.sin(bus.pitch)) * bus.length) / 2;
     looks.isSqueezed = bus.stood < 0;
     let room = watch.room(wayAhead, looks) - manners.keeps;
     for (const other of buses) if (other !== bus) room = Math.min(room, round(other.s - bus.s) - body.length - (other.stop < 0 ? 6 : 3));

@@ -170,6 +170,30 @@ test('among books: a hand goes to the backs on a shelf, and whoever bends over a
     }
 });
 
+test('a listener can raise one hand above the head at a desk or in a chair', () => {
+  for (const table of [0, 0.745]) {
+    const at = { focus: 'sit', table, ph: 0.02, t: 3 },
+      still = middleOf(person.pose({ ...at, at: 'listen' }), HAND_R),
+      raised = person.pose({ ...at, at: 'ask' }),
+      hand = middleOf(raised, HAND_R),
+      other = middleOf(raised, HAND_L);
+    assert.ok(hand[1] > 1.35 && hand[1] > still[1] + 0.5 && other[1] < 1, JSON.stringify({ still, hand, other }));
+    assert.equal(person.held(), null);
+  }
+});
+
+test('a standing customer holds the bread in both hands while taking a bite', () => {
+  for (const t of [0, 1, 3, 5, 7]) {
+    const pose = person.pose({ focus: 'wait', at: 'eat', ph: 0.4, t }),
+      held = person.held();
+    assert.equal(held?.kind, 'bread');
+    for (const hand of [HAND_L, HAND_R]) {
+      const [x, y, z] = middleOf(pose, hand);
+      assert.ok(Math.hypot(x - held.m[9], y - held.m[10], z - held.m[11]) < 0.12);
+    }
+  }
+});
+
 test('a seated player reaches the keys of a turned grand, upright or band keyboard with both hands', () => {
   const { aWeight, aJoints } = person.near,
     hands = [HAND_L, HAND_R].map(bone => [...aWeight.keys()].filter(i => aJoints[2 * i] === bone && aWeight[i] > 200).map(i => 3 * i));

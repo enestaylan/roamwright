@@ -37,6 +37,7 @@ const WARMED = 300, // steps they have gone before anyone sees them, of
  * @param {import('./cars-home.js').HomeCar[]} [o.homes=[]] Cars that belong to somebody who lives there: they come home, park, and drive off again (`createCarsHome`).
  * @param {(x: number, z: number) => number} o.heightAt The road's height, metres.
  * @param {() => Iterable<{ ax: number, az: number, ground: number, out: number }>} [o.onFoot] Whoever is about.
+ * @param {object[]} [o.walkers] The shared grids of people going by on foot, as for `createFootSteps`.
  * @param {'right' | 'left'} [o.drive='right'] The side of the road they keep to.
  * @param {number} [o.seed=0] The same seed gives the same traffic.
  * @returns {{ traffic: ReturnType<typeof createStreetTraffic>, isDriven: (x: number, z: number) => boolean, update: (dt: number, seconds?: number) => void, readonly seconds: number }} With `line` also all that
@@ -51,6 +52,7 @@ export function createRoadLife({
   kinds,
   line = null,
   homes = [],
+  walkers,
   heightAt,
   onFoot = () => [],
   drive = 'right',
@@ -73,6 +75,7 @@ export function createRoadLife({
     const { vehicles, bodies, behind } = traffic;
     cars = createCarsHome({
       cars: homes,
+      traffic: walkers,
       heightAt,
       seed,
       first: vehicles.length,
