@@ -46,7 +46,8 @@ export const PLACE_TREE_REACH = {
 const SINK = 0.15, // metres a tree's foot stands in the ground
   SQUARE = 20, // metres of the squares the thickness of a wood is told by
   SHADE_ROOM = 20, // past the sun's shadows, whose box follows the viewer by steps: a crown's own breadth and what one goes meanwhile
-  LEAST = 0.35; // the share of its distance a tree is whole within in the thickest
+  LEAST = 0.35, // the share of its distance a tree is whole within in the thickest
+  ASKING = 8; // milliseconds for which kinds are asked for one after the other before the page has a frame back
 
 const trianglesOf = ({ index, attributes: { position } }) => (index ?? position).count / 3;
 
@@ -191,9 +192,14 @@ export function standPlaceTrees(
     growers = null;
     return grown;
   }
-  // The kinds and their pictures: the only long steps there are, each in a frame of its own.
+  // The kinds and their pictures: the only long steps there are, each in a frame of its own. Kinds that workers grow are only asked for: all of them at once, for they come last
+  // of all that a world waits for.
   async function grownKinds() {
-    const forms = await Promise.all(await overFrames(grow()));
+    const work = grow(),
+      began = performance.now();
+    let step = work.next();
+    while (!step.done && performance.now() - began < ASKING) step = work.next();
+    const forms = await Promise.all(step.done ? step.value : await overFrames(work));
     // seen from so far off that the lighter form is as good a sitter
     return { forms, rows: await Promise.all(forms.map(({ far, row }) => row ?? bakeRow(far))) };
   }

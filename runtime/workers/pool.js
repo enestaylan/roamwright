@@ -241,7 +241,7 @@ export function createPool({
   }
   function hear(slot, worker) {
     slot.worker = worker;
-    worker.onmessage = ({ data }) => finish(slot, data);
+    worker.onmessage = ({ data }) => (data?.isUp ? slot.comesUp() : finish(slot, data));
     worker.onerror = event => (!event.message && startAgain(slot)) || giveUp(event.message || 'a worker could not start');
     worker.onmessageerror = () => giveUp('an answer could not be read');
   }
@@ -260,6 +260,7 @@ export function createPool({
       worn: false,
       ahead: false,
     };
+    slot.up = new Promise(resolve => (slot.comesUp = resolve));
     hear(slot, worker);
     slots.push(slot);
   }
@@ -313,6 +314,7 @@ export function createPool({
       [task] = slot.tasks.splice(Math.max(0, at), 1), // (a worker that tells no number answers in order)
       now = performance.now();
     slot.answered = true;
+    slot.comesUp(); // (one that was started before this pool may have said so to nobody)
     learn(task, now - slot.since, answer.yields);
     slot.worked += now - slot.since;
     slot.since = now;
@@ -327,8 +329,8 @@ export function createPool({
     if (replyObservers) for (const observe of replyObservers) observe(answer);
   }
   function send(slot, job, input, transfer, cost = 1, needs = null, prepares = null) {
-    // (what it needs must have come first)
-    const isUrgent = isHurrying && !prepares && !slot.tasks.some(task => needs && task.prepares === needs),
+    // (what it needs must have come first: that is asked for in the same hurry, unless it waits there already)
+    const isUrgent = isHurrying && !slot.tasks.some(task => needs && task.prepares === needs && !task.isUrgent),
       number = ++asked;
     return new Promise((keep, refuse) => {
       try {
@@ -492,6 +494,18 @@ export function createPool({
       send(slot, preparation.job, preparation.input, [], preparation.cost, null, name).catch(unheard);
     }
   }
+  /**
+   * To be waited for before the page goes at long work: a browser hands a worker its first jobs only once that worker is up and the page has a moment, so a page that is busy
+   * just then holds up all of them.
+   *
+   * @param {number} [most=600] Milliseconds after which nobody waits any more, for a script that is long in coming.
+   * @returns {Promise<void>} Kept when all workers there are have their jobs.
+   */
+  async function handedOver(most = 600) {
+    let timer = 0;
+    await Promise.race([Promise.all(slots.map(({ up }) => up)), new Promise(resolve => (timer = setTimeout(resolve, most)))]);
+    clearTimeout(timer);
+  }
   // The worker protocol reserves the load job for fetching a named job's implementation.
   function fetchFor(slot, job) {
     if (slot.holds.has(job)) return;
@@ -528,6 +542,7 @@ export function createPool({
     doOnPage,
     hurry,
     keepAwake,
+    handedOver,
     keepFewer,
     keepWarm,
     mostWorkers,

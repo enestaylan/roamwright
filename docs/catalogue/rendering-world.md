@@ -367,7 +367,7 @@ const world = await createWorld({
 world.sky.setHour(21);
 ```
 
-**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `comeTo(at)`, the same with a bar over the page if it takes longer than a moment, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `farLand`, for a `build` that adds a `createFarCountry` to set: until it stands no `sight` in it is named, `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `comeTo(at)`, the same with a bar over the page if it takes longer than a moment, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `farLand`, for a `build` that adds a `createFarCountry` to set: until it stands no `sight` in it is named, `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `breathe()`, to be awaited between the steps of long work (`createBreather`), `opensWith(promise)`, for a `build` that has something made meanwhile which the first picture shall wait for, `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 **Made of:**
 
@@ -455,7 +455,7 @@ import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 attachWorker({ port: self, jobs: { ...worldJobs(), 'my town': ({ seed }) => ({ seed }) } });
 ```
 
-**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Buildings of a world that one walks into
 

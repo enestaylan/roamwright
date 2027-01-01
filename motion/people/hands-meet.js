@@ -28,9 +28,12 @@ const WRIST = -(UPPER_ARM + FOREARM),
   TOUCH = 0.0005, // metres they may be off touching,
   TURNS = 60, // which they come to in as many small moves at the most,
   EASED = 0.7, // each of so much of what is still missing;
+  RUN = 6, // numbers told of a run of balls (`boundsOf`)
+  HAIR = 1e-9, // metres that no reckoning is off by
   NEARER = 0.03; // metres two hands are brought together at most: any farther apart are not meant to meet
 
 let balls = null;
+const handRuns = []; // where in them each half of the palm along a finger and each bone of one begins
 // The balls of a slack right hand, in the frame of its bone: [x, y, z, how thick] one after the other.
 function handBalls() {
   if (balls) return balls;
@@ -42,13 +45,16 @@ function handBalls() {
     const { first, bones } = chainOf(hand, chain),
       at = [...hand.root[chain]];
     if (chain < THUMB_CHAIN)
-      for (const share of PALM.shares)
+      for (const [n, share] of PALM.shares.entries()) {
+        if (n % 4 === 0) handRuns.push(out.length);
         ball(
           [lerp(at[0], PALM.foot[0], share), lerp(at[1], PALM.foot[1], share), at[2] * lerp(1, PALM.narrows, share)],
           lerp(...PALM.thick, share),
         );
+      }
     for (let i = first; i < first + bones; i++) {
       const way = pose.way.subarray(i * 3, i * 3 + 3);
+      handRuns.push(out.length);
       for (const share of HALVES)
         ball(
           at.map((v, k) => v + way[k] * hand.length[i] * share),
@@ -70,22 +76,56 @@ function placed({ side, elbow, wrist, hand, large }, forearm = []) {
     out[i + 3] = own[i + 3] * large;
   }
   forearm.forEach(([share, thick], n) => out.set([...elbow.map((v, k) => lerp(v, wrist[k], share)), thick], own.length + n * 4));
+  return { balls: out, runs: boundsOf(out, forearm.length ? [...handRuns, own.length] : handRuns) };
+}
+
+// The runs of balls that lie together, each in a ball of its own: [x, y, z, how far its own reach, the first of them, the one after the last].
+function boundsOf(list, starts) {
+  const out = new Float64Array(starts.length * RUN);
+  starts.forEach((from, n) => {
+    const to = starts[n + 1] ?? list.length,
+      at = n * RUN;
+    for (let i = from; i < to; i += 4) for (let k = 0; k < 3; k++) out[at + k] += (list[i + k] * 4) / (to - from);
+    for (let i = from; i < to; i += 4)
+      out[at + 3] = Math.max(
+        out[at + 3],
+        Math.hypot(list[i] - out[at], list[i + 1] - out[at + 1], list[i + 2] - out[at + 2]) + list[i + 3],
+      );
+    [out[at + 4], out[at + 5]] = [from, to];
+  });
   return out;
 }
 
-// Where the one is deepest in the other, moved by `by`: `deep` metres (less than 0: how far apart they are), and the way out of it.
-function deepest(one, other, by, out) {
-  out.deep = -Infinity;
-  for (let i = 0; i < one.length; i += 4)
-    for (let k = 0; k < other.length; k += 4) {
-      const x = other[k] + by[0] - one[i],
-        y = other[k + 1] + by[1] - one[i + 1],
-        z = other[k + 2] + by[2] - one[i + 2],
-        far = Math.sqrt(x * x + y * y + z * z),
-        deep = one[i + 3] + other[k + 3] + BROAD - far;
-      if (deep > out.deep) [out.deep, out.x, out.y, out.z, out.far] = [deep, x, y, z, far];
+// Where the one is deepest in the other, moved by `by`: `deep` metres (less than 0: how far apart they are), and the way out of it. As a hand moves
+// little from one time to the next, the two that were deepest are asked first (`out.one`, `out.two`): whatever lies farther apart is passed over,
+// whole runs of balls at once.
+function deepest({ balls: one, runs: ones }, { balls: other, runs: others }, [bx, by, bz], out) {
+  const { one: i0 = 0, two: k0 = 0 } = out,
+    apart = Math.hypot(other[k0] + bx - one[i0], other[k0 + 1] + by - one[i0 + 1], other[k0 + 2] + bz - one[i0 + 2]);
+  let deep = one[i0 + 3] + other[k0 + 3] + BROAD - apart - HAIR, // a hair less than those two: they are asked again in their turn
+    [atOne, atOther] = [i0, k0];
+  for (let r = 0; r < ones.length; r += RUN)
+    for (let q = 0; q < others.length; q += RUN) {
+      const near = ones[r + 3] + others[q + 3] + BROAD + HAIR - deep, // any farther apart than this are less deep
+        dx = others[q] + bx - ones[r],
+        dy = others[q + 1] + by - ones[r + 1],
+        dz = others[q + 2] + bz - ones[r + 2];
+      if (near < 0 || dx * dx + dy * dy + dz * dz > near * near) continue;
+      for (let i = ones[r + 4]; i < ones[r + 5]; i += 4)
+        for (let k = others[q + 4]; k < others[q + 5]; k += 4) {
+          const x = other[k] + bx - one[i],
+            y = other[k + 1] + by - one[i + 1],
+            z = other[k + 2] + bz - one[i + 2],
+            its = one[i + 3] + other[k + 3] + BROAD - Math.sqrt(x * x + y * y + z * z);
+          // (of two as deep the first counts, in whichever order they are asked)
+          if (its < deep || (its === deep && (i > atOne || (i === atOne && k > atOther)))) continue;
+          deep = its;
+          atOne = i;
+          atOther = k;
+        }
     }
-  return out;
+  const [x, y, z] = [other[atOther] + bx - one[atOne], other[atOther + 1] + by - one[atOne + 1], other[atOther + 2] + bz - one[atOne + 2]];
+  return Object.assign(out, { deep, x, y, z, far: Math.sqrt(x * x + y * y + z * z), one: atOne, two: atOther });
 }
 
 /**

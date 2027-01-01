@@ -167,6 +167,35 @@ test('a world that goes on raising houses by its frames keeps its title until th
   world.dispose();
 });
 
+test('a page that opens within a house keeps its title until the rooms stand that are seen from there', async () => {
+  let come;
+  const made = new Promise(resolve => (come = resolve)),
+    world = await createWorld({
+      ...{ ...street, title: {}, houses: 0, people: false },
+      build({ comers, camera }) {
+        const { x, y, z } = camera.position;
+        comers.add([
+          {
+            ...{ x, y, z, radius: 9, reach: () => 60, isWithin: true, contains: () => true, make: () => made },
+            stand: () => ({ show() {}, letGo() {} }),
+          },
+        ]);
+      },
+    });
+  async function draw(times) {
+    for (let i = 0; i < times; i++) {
+      run(3); // (each at a time of its own)
+      await settled();
+    }
+  }
+  await draw(8);
+  assert.equal(world.title.isOpen(), true);
+  come(1);
+  await draw(8);
+  assert.equal(world.title.isOpen(), false);
+  world.dispose();
+});
+
 test('a title that the page opened on is taken as it stands', async () => {
   const opened = openTitle({ name: 'Haven', opening: 'One moment' }, globalThis);
   assert.equal(opened.querySelector('.ld-bar span').textContent, 'One moment');

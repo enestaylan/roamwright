@@ -151,7 +151,7 @@ dressed({ colour: 0x35506e, hem: 0.99, wide: 0.98, open: false }); // tucked in 
 dressed({ colour: 0xb4502c, sleeve: 0.24, arms: 1.4, open: [[1.47, 0.05], [1.3, 0.002], [1.29, -0.01]] }); // of short wide sleeves, open far down
 ```
 
-**Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [bilkent/statue.js](../../examples/bilkent/statue.js).
+**Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [bilkent/own-jobs.js](../../examples/bilkent/own-jobs.js).
 
 **Made of:**
 

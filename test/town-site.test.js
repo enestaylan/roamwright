@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
+import { wornParts } from '../geometry/meshes/worn-parts.js';
 import { atOnce } from '../runtime/frames/in-steps.js';
 import { domedHall } from '../geometry/towns/domed-hall.js';
 import { createSpaces } from '../motion/solids/spaces.js';
@@ -77,4 +78,50 @@ test('what is great stops who flies as it is drawn: one lands on its dome, and i
   site.done();
   assert.ok(spaces.overhead.ground(20, 30, 200) > 6 && spaces.overhead.ground(20, 30, 200) <= top[1] + 0.05);
   assert.ok(spaces.solids.distance(from[0], 1.5, from[2] - 1.5, 5) > 0.6, 'one may fly under its arches');
+});
+
+test('where there are workers they wear what is built, all squares at the same time, and the opening is told to wait', async () => {
+  const materials = new Proxy(
+      {},
+      { get: (all, name) => (all[name] ??= new THREE.MeshBasicMaterial({ userData: { wornMarks: 'normal' } })) },
+    ),
+    raise = async workers => {
+      const waits = [],
+        world = {
+          ...{
+            worldGroup: new THREE.Group(),
+            stuffs: { materials },
+            ground: () => 0,
+            workers,
+            breathe: async () => {},
+            opensWith: made => waits.push(made),
+          },
+          spaces: { worldSpace: {}, addOverhead() {}, addSolids() {}, solids: { add() {} } },
+        },
+        site = createTownSite(world, { cell: 50, seed: 3 });
+      for (const x of [0, 60, 120]) site.stand(oldTownHouse(site.siteAt(x, 0), { at: placed(x, 0, 0), wide: 6, deep: 7 }));
+      site.done();
+      const atOnceDrawn = world.worldGroup.children.length;
+      await Promise.all(waits);
+      const corners = world.worldGroup.children.map(({ geometry }) => geometry.attributes.position.count);
+      return { atOnceDrawn, waits: waits.length, corners: corners.sort((a, b) => a - b) };
+    };
+  let busy = 0,
+    most = 0;
+  const workers = {
+    pooled: () => true,
+    async run(job, parts) {
+      assert.equal(job, 'worn parts');
+      most = Math.max(most, ++busy);
+      await new Promise(resolve => setImmediate(resolve));
+      busy--;
+      if (most === 1) throw new Error('worker gone');
+      return wornParts(structuredClone(parts));
+    },
+  };
+  const [own, shared] = [await raise(null), await raise(workers)];
+  assert.ok(own.atOnceDrawn > 0 && own.waits === 0);
+  assert.deepEqual([shared.atOnceDrawn, shared.waits], [0, 1]);
+  assert.deepEqual(shared.corners, own.corners);
+  assert.ok(most >= 3, `${most} at a time`);
 });

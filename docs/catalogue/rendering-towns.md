@@ -891,7 +891,7 @@ genHouse(kit, { x: 0, y: 0, z: 0, w: 8, d: 7, h: 6, rot: 0, form: 'gable', rise:
 createHouseKitMeshes().kitStatic(kit, scene);
 ```
 
-**Gives back:** `materials` (the resolved material map), `kitStatic(kit, parent, materialOf, pad)`, `kitMeshes(parts, parent, materialOf, pad)`, `kitMeshesPaced(parts, parent, breathe, materialOf, pad)`, `instancedOf(meshes, n, group)`, `kitInstanced(kit, n, group)`, `cellPieces(cellsOfKinds, parent, far, detail, materialOf)`, `pieceSwitch(batch, id)`, and `toCard(steps, signal)`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** `materials` (the resolved material map), `kitStatic(kit, parent, materialOf, pad)`, `kitStaticWork`, the same as work for `overFrames`, `kitMeshes(parts, parent, materialOf, pad)`, `kitMeshesPaced(parts, parent, breathe, materialOf, pad)`, `instancedOf(meshes, n, group)`, `kitInstanced(kit, n, group)`, `cellPieces(cellsOfKinds, parent, far, detail, materialOf)`, `pieceSwitch(batch, id)`, and `toCard(steps, signal)`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## Traffic on roads far off
 

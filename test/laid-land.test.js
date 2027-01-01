@@ -8,7 +8,7 @@ import { beginLandTiles, landJobs, layCountry, takeLandTiles } from '../geometry
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { createNaturalCover } from '../geometry/land/natural-cover.js';
 import { createEdgesAhead } from '../rendering/world/edges-ahead.js';
-import { createLaidLand } from '../rendering/world/laid-land.js';
+import { beginLand, createLaidLand } from '../rendering/world/laid-land.js';
 
 test('a laid land gives a world its ground, its water and what bars the way', async () => {
   const parent = new THREE.Group(),
@@ -276,7 +276,7 @@ test('the page and workers claim each share once, including a failed order and t
       },
     };
   for (const isPlain of [false, true]) {
-    await takeLandTiles(beginLandTiles(pool, 2, isPlain), tile => taken.push(tile.i), country);
+    await takeLandTiles(beginLandTiles(pool, 2, isPlain), tile => taken.push(tile.i), country).done;
     const end = isPlain ? country.tiles.length : country.first;
     assert.deepEqual(
       taken.sort((a, b) => a - b),
@@ -295,7 +295,7 @@ test('an exception taking a worker tile reaches the loading page', async () => {
         throw new Error('bad tile');
       },
       { tiles: [], first: 0 },
-    ),
+    ).done,
     /bad tile/,
   );
 });
@@ -570,4 +570,97 @@ test('shared ground corners keep every drawn triangle and its paint, on the page
     }
   }
   land.dispose();
+});
+
+test('a land lies only once the page has built the share it took itself, though the one worker was ready with its own long before', async () => {
+  const country = layCountry({ size: 96, tile: 16, heightAt: () => 0, base: { surface: 'flags', colour: 0x888888 } }),
+    work = beginLandTiles(
+      {
+        mostWorkers: () => 1,
+        async run(_, { share, of }) {
+          await null;
+          return country.tiles.flatMap((_, tile) => (tile % of === share ? [{ tile }] : []));
+        },
+      },
+      1,
+    ),
+    taken = [];
+  let isIdle = false;
+  const turns = () => new Promise(resolve => setTimeout(resolve, 2)),
+    { done, help } = takeLandTiles(
+      work,
+      (_, tile) => taken.push(tile),
+      country,
+      turns,
+      () => isIdle,
+    );
+  isIdle = true;
+  void help(); // whoever is to draw it asks for it
+  await done;
+  assert.deepEqual(
+    taken.sort((a, b) => a - b),
+    country.tiles.map((_, tile) => tile),
+  );
+});
+
+test('a land is handed over with its heights while its tiles are still built, and whoever draws it waits for them', async () => {
+  let isIdle = false,
+    begin = null;
+  const options = { size: 128, tile: 32, heightAt: x => x * 0.01, base: { surface: 'flags', colour: 0x888888 } },
+    country = layCountry(options),
+    begun = new Promise(resolve => (begin = resolve)),
+    pool = {
+      pooled: () => true,
+      mostWorkers: () => 2,
+      async run(_, { share, of }) {
+        await begun;
+        return country.tiles
+          .map((_, tile) => tile)
+          .filter(tile => tile % of === share)
+          .map(tile => ({ ...sharedCorners(country.buildTile(tile).parts(), { isOwn: true }), tile }));
+      },
+    },
+    land = await createLaidLand({ parent: new THREE.Group(), ...options, builders: pool, breathe: async () => {}, isIdle: () => isIdle }),
+    tended = [];
+  assert.equal(land.mesh.children.length, 0);
+  assert.ok(Math.abs(land.groundAt(20, 0) - 0.2) < 1e-6);
+  land.eachTile(tile => tended.push(tile));
+  isIdle = true;
+  const stands = land.stands();
+  begin();
+  await stands;
+  assert.equal(tended.length, country.tiles.length);
+  assert.deepEqual(new Set(tended), new Set(land.mesh.children));
+  land.dispose();
+});
+
+test('workers begin with a land the page does not know yet, and only those who have laid it cut the plain tiles far off', async () => {
+  const road = z => ({ line: [[-300, z], [300, z]], width: 6, surface: 'asphalt', colour: 0x555555, edge: { width: 0.2 } }), // prettier-ignore
+    options = { size: 64, heightAt: () => 0, round: { size: 768, cell: 16, fine: 2, ways: [road(0), road(300)], later: 100 } },
+    country = layCountry(options),
+    asked = [];
+  let begin = null;
+  const waits = new Promise(resolve => (begin = resolve)),
+    pool = {
+      pooled: () => true,
+      mostWorkers: () => 3,
+      async run(_, order) {
+        asked.push(order.isPlain);
+        await waits;
+        const { share, of, isPlain } = order,
+          built = [];
+        for (let i = (isPlain ? country.first : 0) + share; i < (isPlain ? country.tiles.length : country.first); i += of)
+          built.push({ ...sharedCorners((isPlain ? country.buildPlain(i) : country.buildTile(i)).parts(), { isOwn: true }), tile: i });
+        return built.filter(({ index }) => index.length);
+      },
+    };
+  const begun = await beginLand(pool, { hasLater: true });
+  assert.deepEqual(asked, [false, false]);
+  const laying = createLaidLand({ parent: new THREE.Group(), breathe: async () => {}, ...options, builders: pool, begun });
+  begin();
+  const land = await laying;
+  assert.ok(asked.includes(true));
+  const alone = await createLaidLand({ parent: new THREE.Group(), breathe: async () => {}, ...options });
+  assert.equal(land.mesh.children.length, alone.mesh.children.length);
+  for (const each of [land, alone]) each.dispose();
 });

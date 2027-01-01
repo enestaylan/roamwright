@@ -49,7 +49,7 @@ import { putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
-import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+import { beginLand, createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { readyForLand } from 'roamwright/geometry/ground/laid-country.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
@@ -64,11 +64,11 @@ import { CREDITS, WATERS } from './data/map.js';
 import { clubBays } from './estates/club.js';
 import { standEstates } from './estates/stand.js';
 import { estateBays } from './estates/streets.js';
-import { orderTrees } from './estates/work.js';
+import { estateJobs, orderTrees } from './estates/work.js';
 import { graduateStands } from './graduate-stands.js';
 import { GREEN_BIRDS } from './green/life.js';
 import { greenStrewn } from './green/things.js';
-import { campusGround, isSoil, isSwept } from './ground.js';
+import { FANS, campusGround, isSoil, isSwept } from './ground.js';
 import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { gateFlags } from './gates.js';
 import { GATE_WIRE } from './data/gates.js';
@@ -87,17 +87,19 @@ import { HABITS, lights } from './life/roads.js';
 import { schoolSounds } from './lojmans/school.js';
 import { BY_ROADS, FREE_BAYS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
 import { buildYards } from './staff-quarter.js';
-import { SEED, clearOfTrees, isGrown, standingOn } from './standing.js';
+import { SEED, clearOfTrees, isGrown, standingHeights, standingPlaces } from './standing.js';
 import { founder } from './statue.js';
 import { standGateCircle } from './gate-circle.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 defineCityVehicles(CABS);
 
-const ground = campusGround(laidPlans),
-  light = cityUniforms({ ...OPEN_PLACE, fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
-  life = campusLife(views[0].hour, ground.flights, () => standing, light);
-let standing = null, // what stands on that ground and what it is of, once it is laid
+const flights = [], // the steps of the ground, once it is known
+  light = cityUniforms({ ...OPEN_PLACE, fans: FANS }), // of the ground, the houses, and whoever and whatever stands under the lamps
+  life = campusLife(views[0].hour, flights, () => standing, light);
+let ground = null, // what the land is made of
+  standing = null, // what stands on that ground and what it is of, once it is laid
+  raised = null, // and how high, a little later
   isClear = null; // where no tree of it stands, once somebody is led to a place
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
@@ -136,11 +138,16 @@ const NIGHT = {
   day: { lighting: { moonStrength: 0.26, twilightFill: 2.1 } },
 };
 
-function build(world) {
-  const { worldGroup: group, spaces, land } = world,
+async function build(world) {
+  Object.assign(standing, await raised);
+  const { worldGroup: group, spaces, land, breathe } = world, // the workers are heard between two parts of it
     premises = standWorldPremises(world, { plans, awake, kit: { stock: createGoodsStock({ labels: { ...LABELS, ...CENTER_LABELS } }) } }),
     { kit } = premises,
-    faces = new CityFaces(),
+    shape = world.workers.run('statue shape', { name: 'founder' }),
+    graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
+    trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
+  await breathe();
+  const faces = new CityFaces(),
     { lamps, junctions, solids } = buildThings(faces, land.groundAt, land.bareAt),
     lampsOfLights = createSignalLamps({ items: junctions, signals: lights }),
     yards = new CityFaces(),
@@ -151,22 +158,25 @@ function build(world) {
     fences = [PARK_WIRE, WORKS_WIRE, GATE_WIRE, DRIVE_WIRE, gardenWire, FORECOURT_WIRE, ...RAIL_WIRES].map(form =>
       buildMeshFence(yards, { heightAt: land.groundAt, ...form }),
     ),
-    quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
-    trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
+    quarter = showQuarter(world, { faces, uniforms: kit.uniforms });
+  await breathe();
   // hedges and low shrubs
   const garden = createWorldGarden({ parent: group, frame: new Matrix4(), wind: world.sky?.wind, seed: world.seed });
   addHouses(spaces, plantOut(garden.plant, coffeeGrounds.greens, { ground: land.groundAt }), { room: 0.2 });
   garden.stand();
   const closed = closedPlans(Object.keys(BUILDINGS)),
     shut = standClosedHouses({ plans: closed, begun, kit, parent: group, spaces, reach: 100 });
+  await breathe();
   const flying = createFrontFlags(gateFlags(land.groundAt), { uniforms: kit.uniforms, wind: [4.4, 2] }); // the wind of the Odeon's
   group.add(flying.mesh);
   lampsOfLights.update(0);
   group.add(lampsOfLights.mesh, createWireMesh([...quarter.panels, ...fences.flatMap(fence => fence.panels)], { uniforms: kit.uniforms }));
   // Each ground has its own bounds so the distant courts can be culled independently.
   for (const batch of [faces, yards, sports]) group.add(cityMesh(batch, kit.outside));
+  await breathe();
   for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt }))
     group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));
+  await breathe();
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   const byLamps = material => putUnderLamps(material, kit.uniforms);
   for (const strewn of [strewnThere(), greenStrewn()])
@@ -186,6 +196,7 @@ function build(world) {
       isOpen: (x, z) => !isSwept(land.surfaceAt(x, z)), // before the doors feet and brooms leave none
     }).group,
   );
+  await breathe();
   // the pool's leaves lie on its water
   const pool = ground.basins[0],
     inPool = readMapLine(WATERS.square);
@@ -200,7 +211,7 @@ function build(world) {
     ...founder,
     floods: [...FLOODS, ...FILLING],
     night: kit.uniforms.uNight,
-    shape: world.workers.run('statue shape', { name: 'founder' }),
+    shape,
   });
   group.add(statue.group);
   const gateCircle = standGateCircle(world, group);
@@ -231,6 +242,7 @@ function build(world) {
       strength: 2.6,
     });
   });
+  await breathe();
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
@@ -257,8 +269,7 @@ function build(world) {
     });
   addHouses(spaces, solidsOfCars(parked), { room: 0.2 });
   const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
-  const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
-    ball = createGameBall(group, kit.inside.cloth),
+  const ball = createGameBall(group, kit.inside.cloth),
     birds = createStandingFlocks([...FLOCKS, ...GREEN_BIRDS], { heightAt: land.groundAt, lens: camera, random: mulberry32(SEED) });
   group.add(birds.group);
   shut.update(world.camera, world.quality?.getLevel().reach);
@@ -303,23 +314,49 @@ function build(world) {
 
 let laid = null;
 
+// What stands there whoever builds it: where no worker can, the page does, later and a while at a time.
+const OWN = ['statue shape', 'person bodies', 'odeon body', 'odeon roof', 'odeon chair', 'far country'],
+  ESTATES = ['estate houses', 'estate trees', 'estate hedges', 'estate walls'],
+  doneHere = {
+    ...Object.fromEntries(OWN.map(job => [job, async () => ({ jobs: (await import('./own-jobs.js')).ownJobs() })])),
+    'grown tree': async () => ({ jobs: (await import('roamwright/rendering/world/world-jobs.js')).worldJobs() }),
+    ...Object.fromEntries(ESTATES.map(job => [job, async () => ({ jobs: estateJobs(() => ({ ...laid, heightAt: laid.groundAt })) })])),
+  };
+
 window.world = await createWorld({
   ...{ name: 'Bilkent University', seed: SEED, places, views, build },
   onFrame: (seconds, { people }) => frame(seconds, people),
   people: life.people,
   async land(given) {
+    given.workers.doOnPage(doneHere);
     begun = beginClosedHouses(given.workers);
-    let laying = null;
+    let isLaidBy = null;
+    const laying = new Promise(resolve => (isLaidBy = resolve)); // (without workers the page is asked for what stands on it before it knows the ground)
     // before the ground's own tiles, for all that comes next waits for it: a worker does it while the others and the page lay the ground
-    const told = given.workers.runOrHere(
-      'campus standing',
-      () => null,
-      async () => standingOn(await laying, ground.roads),
+    const told = given.workers.hurry(() =>
+      given.workers.runOrHere(
+        'campus standing',
+        () => null,
+        async () => standingPlaces(await laying, ground.roads),
+        1,
+        readyForLand(given.workers),
+      ),
+    );
+    // the page works the ground out itself while the workers do, for it takes them all more than a second
+    const tiles = await beginLand(given.workers, { hasLater: true });
+    ground = campusGround(laidPlans);
+    flights.push(...ground.flights);
+    isLaidBy(createLaidLand({ ...given, begun: tiles, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers }));
+    [laid] = await Promise.all([laying, told.then(all => (standing = { ...all, surfaceAt: (x, z) => laid.surfaceAt(x, z) }))]);
+    // how high it all stands is known by the time it is built, while the page sets out the people
+    const { furnished, pits, low } = standing;
+    raised = given.workers.runOrHere(
+      'campus heights',
+      () => ({ furnished, pits, low }),
+      () => standingHeights(laid, standing),
       1,
       readyForLand(given.workers),
     );
-    laying = createLaidLand({ ...given, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers });
-    [laid] = await Promise.all([laying, told.then(all => (standing = { ...all, surfaceAt: (x, z) => laid.surfaceAt(x, z) }))]);
     return laid;
   },
   sound(given) {
