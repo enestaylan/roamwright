@@ -58,6 +58,35 @@ test('Marmara’s west flight turns onto the plaza and the north flight reaches 
   }
 });
 
-test('AB’s west flight turns beside the red screen', () => {
-  for (const x of [-19.27, -18.62, -17.97]) bothWays([at(-27, 14.65), at(x, 14.65), [...at(x, 21.8), 11.15]]);
+test('AB’s west flight returns around the planted bed to the flags beside NANOTAM', () => {
+  for (const x of [-19.27, -18.62, -17.97])
+    bothWays([
+      at(-27, 14.65),
+      at(x, 14.65),
+      [...at(x, 21.8), 11.15],
+      [...at(-21.45, 21.8), 11.15],
+      at(-21.74, 28),
+      at(-22.08, 34),
+      at(-22.06, 37.1),
+      at(-21.45, 39),
+    ]);
+  for (let z = 23; z < 38; z += 0.25) {
+    const x = z < 34 ? -21.45 - (z - 23) * 0.057 : -22.06,
+      point = at(x, z);
+    assert.equal(land.areaAt(...point)?.surface, 'flags', String(point));
+    assert.ok(Math.abs(land.heightAt(...point) - land.heightAt(...at(x, z + 0.25))) < 0.08, String(point));
+  }
+});
+
+test('rails close the exposed edges around the AB landing', () => {
+  for (const [x, z, u, v] of [
+    [-18.6, 14, -18.6, 11],
+    [-18.6, 21, -18.6, 24],
+    [-21.4, 21.8, -23, 21.8],
+  ]) {
+    const actor = createPlayer(spaces, { eye: EYE, radius: 0.3, fly: 6 });
+    actor.place(...at(x, z), 0);
+    assert.ok(!goTo(actor, at(u, v)));
+    assert.ok(Math.abs(actor.player.y - EYE - 11.15) < 0.1);
+  }
 });
