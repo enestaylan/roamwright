@@ -60,7 +60,7 @@ There is no camera in it: the engine finds one (part 4).
 | `walks`, `lame` | Their gait, and the leg it spares                                                                                                                                                                                                                                                                                                            |
 | `hide`          | `true` for somebody who comes later: a `show` brings them in                                                                                                                                                                                                                                                                                 |
 | `afoot`         | `true` for a rider who stands beside the horse                                                                                                                                                                                                                                                                                               |
-| `couple`        | `['whom', how]`: carried, led or held from the start (see `couple` below)                                                                                                                                                                                                                                                                    |
+| `couple`        | `['whom', how, seconds]`: carried, led or held from the start (see `couple` below)                                                                                                                                                                                                                                                           |
 
 Somebody told once is the same person in every film of the world: another film gives them a `p` and no `look`.
 
@@ -181,7 +181,21 @@ const steps = [
 ];
 ```
 
-How one goes with another: `carry`, `shoulderCarry`, `cradle`, `acrossBack`, `rideBack`, `pillion` (behind a rider), `drag`, `ankleDrag`, `armDrag`, `wristsDrag`, `travois`, `holdBack`, `holdWrists`, `hoist`, `climbArm`.
+How one goes with another: `carry`, `jaw`, `shoulderCarry`, `cradle`, `acrossBack`, `rideBack`, `pillion` (behind a rider), `drag`, `ankleDrag`, `armDrag`, `wristsDrag`, `travois`, `holdBack`, `holdWrists`, `hoist`, `climbArm`.
+
+#### Jaw holds and release
+
+Give the carrier’s built figure a `carrySocket` on its jaw and the subject a `carryPoint` where it is held. The `jaw` coupling keeps those points together after both figures pose. The subject stays awake and keeps its initial heading relative to the carrier. A limbed subject uses its hanging pose.
+
+```js
+const steps = [
+  [12, 'couple', 'prey', 'carrier', 'jaw', 0.2],
+  [16, 'uncouple', 'prey'],
+  [16, 'move', 'prey', 5, 3, 0.6, ['ground', 0.02], 'ride'],
+];
+```
+
+The last `couple` parameter is the time to close the hold in seconds. On release the subject keeps its last body transform. An immediate `ride` continues from the hold’s velocity and eases to the landing mark.
 
 ### They ride
 
