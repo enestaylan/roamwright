@@ -3,34 +3,31 @@
  *
  * @module
  */
-import { PREMISES_USES } from 'roamwright/geometry/rooms/premises-uses.js';
+import { ROOM_USES } from 'roamwright/geometry/rooms/room-uses.js';
 
 const EAST = Math.PI / 2,
   WEST = -EAST,
   CHAIRS = { grip: true, shell: [0xe8e7df, 0x19191b, 0xdcdedb, 0x92542e], tall: 0.4, corners: 0.13 };
 
 // Inside/30 and inside-north/55, 56. Keep the standard table settings and aisles but reserve the tray return by the south glazing.
-const rows = PREMISES_USES.refectory
-  .filter(row => row.thing !== 'trayTrolley')
-  .map(row =>
-    row.thing === 'table'
-      ? {
-          ...row,
-          thing: 'tubeTable',
-          seats: ['shellChair', CHAIRS],
-          rows: [16, 4],
-          beside: 1.3,
-          aisle: 1.65,
-          many: 3,
-          along: [0.49, 0.53],
-          askew: 0.35,
-        }
-      : row,
-  );
+const [table, , , ...wallFittings] = ROOM_USES.refectory;
 
 /** The lower tables, end wall and strip lights visible from the south stair. */
 export const dining = {
-  use: rows,
+  use: [
+    {
+      ...table,
+      thing: 'tubeTable',
+      seats: ['shellChair', CHAIRS],
+      rows: [16, 4],
+      beside: 1.3,
+      aisle: 1.65,
+      many: 3,
+      along: [0.49, 0.53],
+      askew: 0.35,
+    },
+    ...wallFittings,
+  ],
   style: { tubeTable: { wide: 2.6, deep: 0.9, top: { color: 0x744938, of: 'wood' } } },
   wall: { surface: 'travertinePanels', colour: 0x9f9487, wear: 0.2, dado: null },
   ceiling: { surface: 'paint', colour: 0x323134 },

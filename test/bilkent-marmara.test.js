@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import plan, { around, TERRACE_TABLES } from '../examples/bilkent/buildings/marmara.js';
+import { dining, diningFittings } from '../examples/bilkent/marmara-dining.js';
+import { ROOM_USES } from '../geometry/rooms/room-uses.js';
 import { terracePeople } from '../examples/bilkent/green/life.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { stepPrisms } from '../geometry/premises/entrance-steps.js';
@@ -37,6 +39,18 @@ test('two people can eat across each Marmara table without either tray crossing 
           }
     }
   }
+});
+
+test('Marmara keeps the refectory settings and moves only the tray returns to the glazing', () => {
+  const [table, ...others] = ROOM_USES.refectory,
+    [steel, ...fittings] = dining.use;
+  assert.equal(steel.thing, 'tubeTable');
+  assert.deepEqual(steel.bears, table.bears);
+  assert.deepEqual(
+    fittings,
+    others.filter(row => row.thing !== 'trayTrolley'),
+  );
+  assert.equal(diningFittings.filter(row => row.thing === 'trayTrolley').flatMap(row => row.places).length, 4);
 });
 
 test('Marmara south entrance reaches both furnished dining rooms on foot and leads back outside', () => {
