@@ -37,7 +37,7 @@ const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1
 const strip = parkingStrip([0,0],[40,0]); // bays to the left, looking down the aisle
 ```
 
-**Gives back:** `bays`: the middle of each, `way` how one drives into it and `yaw` the turn of a car that did, its nose along +z at 0; `deep` how long it is, metres, as the car stands; a directed bay fixes which end is the front; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: which way of laying it out was kept, and whether there is room for each bay that was tried, a 0 or a 1. **Shown by:** [bilkent/ankuva/park.js](../../examples/bilkent/ankuva/park.js), [bilkent/center/service.js](../../examples/bilkent/center/service.js).
+**Gives back:** `bays`: the middle of each, `way` how one drives into it and `yaw` the turn of a car that did, its nose along +z at 0; `deep` how long it is, metres, as the car stands; a directed bay fixes which end is the front; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: which way of laying it out was kept, and whether there is room for each bay that was tried, a 0 or a 1. **Shown by:** [bilkent/ankuva/park.js](../../examples/bilkent/ankuva/park.js), [bilkent/center/grounds.js](../../examples/bilkent/center/grounds.js).
 
 ## A drain across a square, a gully by a kerb, a gully's cover or a manhole in paving or a road
 
@@ -171,7 +171,7 @@ const court = bandedPaving({ at: [2, -10], bays: [4, 2], bay: [6, 5], band: 0.5,
 export const around = { aprons: court.aprons, things: [{ thing: 'column', y: -0.5, places: court.middles }] };
 ```
 
-**Gives back:** `middles` of the squares and `crossings` of the bands as `[x, z, 0]`, row by row; `size` is the whole's. **Shown by:** [bilkent/buildings/fa.js](../../examples/bilkent/buildings/fa.js), [bilkent/buildings/fc.js](../../examples/bilkent/buildings/fc.js).
+**Gives back:** `middles` of the squares and `crossings` of the bands as `[x, z, 0]`, row by row; `size` is the whole's. **Shown by:** [bilkent/ankuva/park.js](../../examples/bilkent/ankuva/park.js), [bilkent/buildings/fa.js](../../examples/bilkent/buildings/fa.js).
 
 ## A square with rings or arcs in its paving, an oval place, bands that run round a middle
 
@@ -522,11 +522,14 @@ const marks = roadMarks([
   { line: [[7, 4], [7, 90]], at: [-3.3, 0, 3.3], width: 0.12, dash: [3, 9] }, // four lanes
   { line: [[7, 4], [9, 50], [7, 90]], at: [6.2], width: 1.8, colour: 0x3f7f58 }, // a green strip for bicycles
 ]);
+// Follow a finished island kerb round its tips. The road lies to the left, so its edge line takes a negative offset.
+const island = [[8, 21], [18, 21], [18, 25], [8, 25]];
+marks.push(...roadMarks([{ line: [...island, island[0]], at: [-0.25] }]));
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 const ramp = crossingApron({ from: [13.5, 0], to: [15.7, 0], run: 1.5 }); // before a road ending at x = 14
 ```
 
-**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/junctions.js](../../examples/bilkent/center/junctions.js).
+**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/grounds.js](../../examples/bilkent/center/grounds.js).
 
 ## On which of a campus's kerbstones one stands
 
@@ -638,7 +641,7 @@ layGround({
 });
 ```
 
-**Gives back:** `areas`: `{ points, lot }` of a yard and `{ line, width, road }` of a road, the number of its row; they reach out under the kerb, to be held within `kerbs` (`layGround` does so), which are closed lines with what is covered to their left, and give what fills the corners. **Shown by:** [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+**Gives back:** `areas`: `{ points, lot }` of a yard and `{ line, width, road }` of a road, the number of its row; they reach out under the kerb, to be held within `kerbs` (`layGround` does so), which are closed lines with what is covered to their left, and give what fills the corners. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
 
 ## Side roads and drives that come out on a road with kerbs, by round corners or over a lowered kerb
 
