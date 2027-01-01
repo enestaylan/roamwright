@@ -5,6 +5,8 @@
  * const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
  *   near = new PointBuckets(trees, 4, tree => tree.r); // cells of four metres
  * near.some(2, 1, 1, () => true); // whether one stands within a metre
+ * const packed = PointBuckets.fromPositions([1, 0, 3, 8, 0, 9], 4);
+ * packed.find(1, 3, 1, offset => offset === 0); // first triple, offset 0
  * const built = insideFootprints([[[0, 0], [3, 0], [1, 3]]]);
  * built(1, 1); // inside a house
  * const driven = onWays([{ line: [[0, 9], [80, 9]], width: 6 }], 2);
@@ -35,16 +37,33 @@ export class PointBuckets {
     this.filed = 0; // how many of the list are filed
     this.cells = new Map();
   }
+  /**
+   * Index an immutable flat list of positions without copying each point into an object. Tests receive the offset of x.
+   * @param {ArrayLike<number>} positions Rows beginning with x, y, z.
+   * @param {number} cell Cell width in metres.
+   * @param {number} [stride=3] Numbers per row.
+   * @param {(offset:number) => number} [radius] Radius in metres at this offset for widened searches.
+   * @returns {PointBuckets} The index, with offsets as its items.
+   */
+  static fromPositions(positions, cell, stride = 3, radius = () => 0) {
+    if (!Number.isInteger(stride) || stride < 3 || positions.length % stride) throw new RangeError('Expected complete rows of positions');
+    const index = new PointBuckets([], cell);
+    for (let i = 0; i < positions.length; i += stride) index.#file(i, positions[i], positions[i + 2], radius(i));
+    return index;
+  }
+  #file(item, x, z, radius) {
+    const key = cellKey(Math.floor(x / this.cell), Math.floor(z / this.cell)),
+      held = this.cells.get(key);
+    this.widest = Math.max(this.widest, radius);
+    if (held) held.push(item);
+    else this.cells.set(key, [item]);
+  }
   // Files what has been pushed onto the list since the last test.
   catchUp() {
-    const { list, cell, cells } = this;
+    const { list } = this;
     for (; this.filed < list.length; this.filed++) {
-      const item = list[this.filed],
-        key = cellKey(Math.floor(item.x / cell), Math.floor(item.z / cell));
-      this.widest = Math.max(this.widest, this.radius(item));
-      const held = cells.get(key);
-      if (held) held.push(item);
-      else cells.set(key, [item]);
+      const item = list[this.filed];
+      this.#file(item, item.x, item.z, this.radius(item));
     }
   }
   /**
@@ -53,7 +72,7 @@ export class PointBuckets {
    *
    * @param {number} x Metres.
    * @param {number} z Metres.
-   * @returns {object | undefined} The first thing that passes the test.
+   * @returns {object | number | undefined} The first thing that passes the test.
    */
   find(x, z, reach, test, widen = false) {
     this.catchUp();
@@ -78,7 +97,7 @@ export class PointBuckets {
    * @param {number} x Metres.
    * @param {number} z Metres.
    * @param {number} reach How far to look, metres.
-   * @param {(item: object) => boolean} test The exact test.
+   * @param {(item: object | number) => boolean} test The exact test.
    * @param {boolean} [widen=false] Look farther by the largest thing's own size.
    * @returns {boolean} Whether there is one.
    */
