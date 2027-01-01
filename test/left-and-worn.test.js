@@ -184,3 +184,27 @@ test('every thing people leave can be built at every distance, and a sheet can s
     }
   assert.ok(SHEET_SHOWS.includes('timetable'));
 });
+test('a carrying grip goes through the chair back at every distance with a solid rim above it', () => {
+  const colours = new Set();
+  for (let seed = 1; seed <= 8; seed++) {
+    const hues = new Set();
+    for (const detail of [0, 1, 2]) {
+      const { B } = bare();
+      shellSeat(B, { seed, detail, grip: true, shell: [0x292933, 0xe6e7db] });
+      const { positions, colours: paint, indexed } = B.polished,
+        back = [];
+      hues.add(paint[0]);
+      for (const { corners } of indexed)
+        for (let i = 0; i < corners.length; i += 3) {
+          const points = [0, 1, 2].map(k => corners[i + k] * 3);
+          if (!points.some(k => positions[k] < 0) || !points.some(k => positions[k] >= 0)) continue;
+          back.push(points.map(k => positions[k + 1]));
+        }
+      const across = y => back.some(row => Math.min(...row) < y && y < Math.max(...row));
+      assert.ok(!across(0.28) && across(0.2) && across(0.35));
+    }
+    assert.equal(hues.size, 1);
+    colours.add(...hues);
+  }
+  assert.equal(colours.size, 2);
+});
