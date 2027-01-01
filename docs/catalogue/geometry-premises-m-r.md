@@ -44,7 +44,7 @@ const ground = {
 export const hostel = residenceHouse(shell, { floors: [ground] }); // rooms 101 to 104
 ```
 
-**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/dorms/inside/singles.js](../../examples/bilkent/dorms/inside/singles.js), [bilkent/dorms/inside/yurt-77.js](../../examples/bilkent/dorms/inside/yurt-77.js).
+**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/dorms/inside/singles.js](../../examples/bilkent/dorms/inside/singles.js), [bilkent/dorms/inside/sofa.js](../../examples/bilkent/dorms/inside/sofa.js).
 
 ## A floor a few steps up within a room, with a low wall along its edge
 

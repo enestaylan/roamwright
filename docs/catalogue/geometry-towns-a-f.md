@@ -745,10 +745,11 @@ const burnt = houses.filter(house => house.burnt),
 
 ```js
 import { farCountryJobs } from 'roamwright/geometry/towns/far-country.js';
+import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 
 const jobs = farCountryJobs(() => ({
   hole: { x0: -600, z0: -600, x1: 600, z1: 600 },
-  reach: 12000,
+  reach: 12000, colour: 0x988962, edgeCover: () => createNaturalCover({ country: 'steppe' }),
   horizon: { colour: 0x897660, clear: 0.44, scatter: [0.9, 0.85, 0.8] },
   heightAt: (x, z) => Math.sin(x / 900) * 40,
   covers: { wood: [[[900, 0], [2500, 200], [900, 2400]]] },
@@ -1825,9 +1826,9 @@ strewBeside(kerb, { kind: 'bags', every: 14, back: [0.4, 0.6], turns: 0.2, taken
 
 **Gives back:** `[x, z, yaw]` of each: it looks over the line. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js), [istanbul-today/birds.js](../../examples/istanbul-today/birds.js).
 
-## To know whether a place is clear of streets and houses
+## To know whether a place is clear of streets, houses and isolated objects
 
-`clearGround` of `geometry/towns/clear-ground.js` ([Parts](part.md)). Where there is still room between a town's streets and houses, for whatever is planned round them: a skyline, trees, stalls. Worker-safe.
+`clearGround` of `geometry/towns/clear-ground.js` ([Parts](part.md)). Where there is still room between a town's streets, houses and individual trees or posts. Worker-safe.
 
 ```js
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
@@ -1835,8 +1836,10 @@ import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 const isFree = clearGround({
   roads: [{ width: 20, line: [[-50, 0], [50, 0]] }],
   houses: [{ footprint: [[0, 40], [20, 40], [20, 20], [0, 20]] }],
+  points: [{ x: -20, z: 30 }], pointRoom: 2,
 });
 isFree(0, 8); // false: on the road
+isFree(-19, 30); // false: within two metres of the tree
 isFree(-2, 30, 1); // a narrow object needs only a metre beside the house
 isFree(-40, 60); // true
 ```

@@ -29,7 +29,7 @@ import { columnsOf, floorOf, railsOf } from './building-solids.js';
 import { sheenOf, thrownBack } from './floor-gleams.js';
 import { laidFloor } from './floor-stripes.js';
 import { trimFascia } from './gallery-trim.js';
-import { innerWalls, stepBetween } from './inner-walls.js';
+import { innerWalls, stepBetween, pastGlass } from './inner-walls.js';
 import { buildHallLanternInside } from './hall-lantern.js';
 import { buildBlock, buildRail, joinRails, lay } from './level-faces.js';
 import { BOARDS, layBeams, layBoards } from './hung-ceiling.js';
@@ -51,7 +51,6 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   REACH = 5, // metres over its floor up to which a wall says how high it is: `INDOOR_REACH` of the material
   CORNER = { wide: 0.05, light: 0.62, top: 0.8 }, // the light that comes to where two walls meet, and to where a wall meets its ceiling, as a share
   ROUND_SIDES = 32, // of a round column: one stands beside it
-  PANES_IN = 0.0405, // metres from the face of a glass wall's bars to its panes, and a hair: more, and the walls of the two rooms would lie over each other behind them
   BEHIND = 0.06, // metres behind the pane of a window that goes up past the ceiling the board stands that closes it
   LAMP_LOW = 0.3, // metres under the ceiling at which its light is reckoned
   LAMP_REACH = 9,
@@ -274,7 +273,7 @@ export function* cellInSteps(building, cell, { bars = 0x33363a } = {}) {
       const edges = line.map((piece, i) => edgeBetween(piece, line[(i + 1) % line.length]));
       for (const [i, piece] of line.entries()) {
         const next = line[(i + 1) % line.length],
-          beside = [line.at(i - 1), next].map(each => ['wall', 'outer'].includes(piece.wall.kind) && each.wall.kind === 'glass');
+          beside = [line.at(i - 1), next].map((each, side) => pastGlass(building, piece, each, side ? piece.b : piece.a));
         buildInnerWall(piece, { room, foot, top, beside, soft: [edges[i], edges.at(i - 1)] });
         if (edges[i]) softenEdge(room, edges[i], [next, piece], [foot, top]);
         const turns = stepBetween(building, piece, next);
@@ -332,7 +331,7 @@ export function* cellInSteps(building, cell, { bars = 0x33363a } = {}) {
       uOf = ([x, z]) => (x - line.to[0]) * frame.ax + (z - line.to[1]) * frame.az,
       // up to the very panes of a wall of glass beside it, for one sees past its bars
       ends = [uOf(inner[1]) + (soft[0] ? BEAD : 0), uOf(inner[0]) - (soft[1] ? BEAD : 0)],
-      across = [ends[0] - (beside[1] && !soft[0] ? PANES_IN : 0), ends[1] + (beside[0] && !soft[1] ? PANES_IN : 0)];
+      across = [ends[0] - (soft[0] ? 0 : beside[1]), ends[1] + (soft[1] ? 0 : beside[0])];
     if (across[1] - across[0] < 0.005) return;
     faces.place(frame, OPEN_SKY);
     if (wall.kind === 'open' || wall.kind === 'arches') {

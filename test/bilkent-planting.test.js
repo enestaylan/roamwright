@@ -9,6 +9,7 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { lowDecks } from '../geometry/premises/around-house.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
 import { nearestOnLine, placesAlong } from '../math/plane/along-line.js';
+import { aroundCampus } from '../examples/bilkent/around/country.js';
 import { PARK_WIRE } from '../examples/bilkent/around/boulevard.js';
 import { MEDIAN_TREES } from '../examples/bilkent/center/median.js';
 import { avenueLamps } from '../examples/bilkent/center/roadside.js';
@@ -367,24 +368,57 @@ test('the eastern hill has pines in the north and singly in the open, bare earth
   }
 });
 
-test('the market bank, wood and dry shoulder continue across the eastern edge of the fine ground', () => {
-  const edge = ground.rect.x1;
-  for (const z of [-704, -640, -416, -384, -256, -192, -128, 80, 144, 256, 352, 416]) {
-    const colours = [ground, ground.round].map(({ cover }, i) => {
-      const area = land.laidAt(edge + (i ? 0.01 : -0.01), z);
-      assert.equal(area.surface, 'grass');
-      if (area.covered) return cover.colorAt(edge, z, []);
+test('grass crosses every side of the fine ground without a step in colour or wear', () => {
+  const market = new Set([-704, -640, -416, -384, -256, -192, -128, 80, 144, 256, 352, 416]),
+    { x0, z0, x1, z1 } = ground.rect;
+  function crossing(x, z, dx, dz) {
+    const areas = [-0.01, 0.01].map(d => land.laidAt(x + dx * d, z + dz * d));
+    if (dx === 1 && market.has(z)) assert.ok(areas.every(area => area.surface === 'grass'));
+    if (areas.some(area => area?.surface !== 'grass')) return;
+    const [inside, outside] = [ground, ground.round].map(({ cover }, i) => {
+      const area = areas[i];
+      if (area.covered) return cover.colorAt(x, z, []);
       return [area.colour >> 16, (area.colour >> 8) & 255, area.colour & 255];
     });
-    const [inside, outside] = colours;
     assert.ok(
       inside.every((channel, i) => Math.abs(channel - outside[i]) <= 4),
-      `at ${z} m: ${inside} to ${outside}`,
+      `at ${x},${z}: ${inside} to ${outside}`,
     );
-    assert.ok(Math.abs(ground.cover.at(edge, z, [])[3] - ground.round.cover.at(edge, z, [])[3]) < 0.04);
+    assert.ok(Math.abs(ground.cover.at(x, z, [])[3] - ground.round.cover.at(x, z, [])[3]) < 0.04, `wear at ${x},${z}`);
+  }
+  for (let z = z0 + 4; z < z1; z += 4) {
+    crossing(x0, z, -1, 0);
+    crossing(x1, z, 1, 0);
+  }
+  for (let x = x0 + 4; x < x1; x += 4) {
+    crossing(x, z0, 0, -1);
+    crossing(x, z1, 0, 1);
   }
   // Three metres from the middle of the path the grass is holding, even where the ground changes slope.
   for (const x of [327, 333]) assert.ok(ground.cover.at(x, 197, [])[3] < 0.45);
+});
+
+test('the outer fields and the site south of the dormitories continue into the distant picture', () => {
+  const { hole, edgeCover } = aroundCampus(),
+    far = edgeCover(),
+    near = ground.round.cover;
+  function crossing(x, z) {
+    const before = near.colorAt(x, z, []),
+      after = far.colorAt(x, z, []);
+    assert.ok(
+      before.every((value, i) => Math.abs(value - after[i]) <= 4),
+      `at ${x},${z}: ${before} to ${after}`,
+    );
+  }
+  for (let z = hole.z0; z <= hole.z1; z += 4) {
+    crossing(hole.x0, z);
+    crossing(hole.x1, z);
+  }
+  for (let x = hole.x0; x <= hole.x1; x += 4) {
+    crossing(x, hole.z0);
+    crossing(x, hole.z1);
+  }
+  assert.ok(far.at(-130, 935, [])[3] > 0.8, 'the cut continues beyond the last tile');
 });
 
 test('the gate woods screen both sides of the boulevard and the wire follows the hedge clear of both entrances', () => {

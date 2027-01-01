@@ -855,7 +855,8 @@ const { vnoise } = createNoise(7),
 ```js
 import { planFarWoods } from 'roamwright/geometry/plants/far-woods.js';
 
-const [trees] = planFarWoods({ kindAt: x => (x > 900 ? 'wood' : null), heightAt: () => 0, from: 400, to: 6000 });
+const planted = { ages: [1.6, 6.5], broken: 0.3 };
+const [trees] = planFarWoods({ kindAt: x => (x > 900 ? 'wood' : null), heightAt: x => 0.12 * x, from: 400, to: 6000, planted });
 trees.places; // x, y, z and the breadth of each crown
 ```
 
