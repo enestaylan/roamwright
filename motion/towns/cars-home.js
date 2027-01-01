@@ -24,6 +24,7 @@ import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { along, nearestAlong, wayThrough } from '../../math/plane/ways.js';
 import { createRoadWatch } from './road-watch.js';
+import { createFootSteps } from './foot-steps.js';
 import { createGaze } from './street-gaze.js';
 
 /** How they are driven, metres and seconds. */
@@ -126,6 +127,7 @@ function pacesOf({ pts }, { pace, bend }) {
  * @param {object} o
  * @param {HomeCar[]} o.cars
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {object[]} [o.traffic] The shared grids of people going by on foot, as for `createFootSteps`.
  * @param {ReturnType<typeof import('./road-watch.js').createRoadWatch>} [o.watch] Who else is on the road: it stops before them.
  * @param {number} [o.first=0] The number of the first among the vehicles it is drawn with.
  * @param {number} [o.seed=0] The same seed gives the same comings and goings.
@@ -133,7 +135,7 @@ function pacesOf({ pts }, { pace, bend }) {
  * @returns {{ vehicles: object[], bodies: object[], behind: (vehicle: object, back: number, out: object) => object, drivers: object, update: (dt: number) => void }} `vehicles`, `bodies` and `behind` as those
  *   of `createStreetTraffic`; `drivers` one of the `movers` of `standWorldPeople`. A vehicle is `isLeft` while nobody is in it.
  */
-export function createCarsHome({ cars, heightAt, watch = createRoadWatch(), first = 0, seed = 0, manners: told }) {
+export function createCarsHome({ cars, heightAt, traffic, watch = createRoadWatch(), first = 0, seed = 0, manners: told }) {
   const manners = { ...HOME_DRIVING, ...told },
     random = mulberry32(seed + 47017),
     looks = { y: 0, half: 0, sight: manners.sight, isSqueezed: false };
@@ -190,6 +192,7 @@ export function createCarsHome({ cars, heightAt, watch = createRoadWatch(), firs
     ...{ ...(look && { look }), ax: 0, az: 0, ground: 0, onGround: false, yaw: 0, speed: 0, travel: 0, gaze: createGaze() },
     ...{ role: 'walk', ph: random() * 40, s: 0.97 + random() * 0.06, home: -1, out: 0, steady: false, bag: false },
   }));
+  const walkers = createFootSteps({ heightAt, figures, traffic });
   const steps = cars.map(() => ({ line: [], next: 0 }));
   // From the driver's door round the tail of the car to the house, or back.
   function pathOf(i) {
@@ -227,8 +230,14 @@ export function createCarsHome({ cars, heightAt, watch = createRoadWatch(), firs
     else if (off < 0.05) steps[i].next++;
     if (off > 1e-3) {
       figure.yaw += wrapRadians(Math.atan2(dx, dz) - figure.yaw) * Math.min(1, dt * 7);
-      figure.ax += (dx / off) * moved;
-      figure.az += (dz / off) * moved;
+      const x = figure.ax + (dx / off) * moved,
+        z = figure.az + (dz / off) * moved;
+      if (!walkers.canPass(figure, x, z)) {
+        figure.speed = 0;
+        return false;
+      }
+      figure.ax = x;
+      figure.az = z;
     }
     figure.dir = figure.yaw;
     figure.ground = heightAt(figure.ax, figure.az);
@@ -352,6 +361,7 @@ export function createCarsHome({ cars, heightAt, watch = createRoadWatch(), firs
       update() {}, // they walk as their cars are driven
     },
     update(dt) {
+      walkers.begin();
       watch.look();
       for (let left = dt; left > 1e-6; left -= LONGEST)
         vehicles.forEach((vehicle, i) => {

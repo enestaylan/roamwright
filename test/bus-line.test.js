@@ -70,3 +70,37 @@ test('who waits at a stop gets on, and others get off', () => {
   assert.ok(on > 3 && off > 3, `${on} on, ${off} off`);
   assert.ok(most > 0.4); // they step up into it
 });
+
+test('the projected centre of a bus follows its axles round a corner without moving the bus', () => {
+  const line = createBusLine({ line: LINE, stops: [], count: 1, heightAt: () => 0 }),
+    [bus] = line.buses,
+    before = { x: bus.x, z: bus.z, s: bus.s, yaw: bus.yaw },
+    out = {};
+  bus.ahead(93, out);
+  assert.ok(out.z > 12 && Math.abs(out.x - 90) < 1 && Math.abs(out.yaw) < 0.15);
+  assert.deepEqual({ x: bus.x, z: bus.z, s: bus.s, yaw: bus.yaw }, before);
+});
+
+test('drivers allow for the swing of a long vehicle across a lane and its rise on a slope', () => {
+  const bus = {
+      x: 0,
+      y: 2,
+      z: 8,
+      yaw: Math.PI / 2,
+      length: 12,
+      width: 2.55,
+      pitch: 0.18,
+      v: 4,
+      ahead(metres, out) {
+        out.x = metres * 0.5;
+        out.z = 8 - metres * 0.5;
+        out.yaw = Math.PI;
+      },
+    },
+    watch = createRoadWatch({ vehicles: () => [bus], foresees: 1.5 }),
+    road = (metres, out) => Object.assign(out, { x: metres - 8, z: 0 }),
+    looks = { y: 0, half: 0.9, sight: 18 };
+  assert.ok(watch.room(road, looks) < 18);
+  bus.y = 6;
+  assert.equal(watch.room(road, looks), Infinity);
+});

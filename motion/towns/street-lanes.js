@@ -28,7 +28,7 @@ const STRAIGHT_ON = 0.6, // radians within which one goes straight on
   ROUND = 4, // metres a second round an island
   WIDER = [1.2, 1.4, 1.7, 0.8, 0.6], // times as far as usual that a bend is drawn out, tried in turn, to keep
   OFF_KERB = 0.5, // metres of road on either side of its middle line
-  APART = 2.5, // metres: two links nearer each other than that cannot be driven at once
+  APART = 2.9, // metres: two links nearer each other than that cannot be driven at once
   AWAY = 1, // metres of a link that leads out of the map
   BEFORE_LINE = 0.35, // metres a vehicle stops before a line
   PACES = { avenue: 12, quay: 11, street: 8.5, lane: 4.5 }, // metres a second, by the kind of street
@@ -292,10 +292,10 @@ export function streetLanes(plan, { drive = 'right', through = false, isRoad = (
         here.push(link);
       }
     }
+    // Links leaving a single lane also conflict until the tail of the first turn is clear.
     for (const one of here)
       for (const other of here)
-        if (one !== other && one.from !== other.from && (one.to === other.to || near(one.way, other.way) || near(other.way, one.way)))
-          one.crosses.push(other.id);
+        if (one !== other && (one.to === other.to || near(one.way, other.way) || near(other.way, one.way))) one.crosses.push(other.id);
   });
   // two that come in from outside by one lane come one after the other
   const incoming = links.filter(({ isAway }) => isAway);

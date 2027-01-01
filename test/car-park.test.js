@@ -264,3 +264,16 @@ test('a driver can wait in a designated car without changing the next bay', () =
   assert.equal(next.look.crew, 0);
   assert.deepEqual(next, neighbour);
 });
+
+test('a quieter lot leaves the same cars, colours and bays in every other lot', () => {
+  const bays = ['first', 'middle', 'last'].flatMap((lot, row) =>
+      Array.from({ length: 20 }, (_, i) => ({ x: i * 3, z: row * 10, yaw: 0, lot })),
+    ),
+    settings = { heightAt: () => 0, seed: 5, taken: [0.4, 0.6] },
+    usual = carsInBays(bays, settings),
+    quiet = carsInBays(bays, { ...settings, byLot: new Map([['middle', [0.25, 0.25]]]) }),
+    other = car => Math.abs(car.z - 10) > 2;
+  assert.equal(quiet.filter(car => !other(car)).length, 5);
+  assert.deepEqual(quiet.filter(other), usual.filter(other));
+  assert.throws(() => carsInBays(bays, { ...settings, byLot: new Map([['last', [0.7, 0.1]]]) }), RangeError);
+});
