@@ -140,3 +140,58 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
   }
   return { figures: made, parties };
 }
+
+/**
+ * Set down parties in short batches, completing a route before counting its party.
+ * Start again when the visitor changes the hour.
+ *
+ * @param {object} o Parties, seats, queues and the callbacks for one place.
+ * @param {object[]} o.parties Groups to place in order.
+ * @param {object[]} o.stayPlaces Seats and other destinations whose reservations reset on a new hour.
+ * @param {object[]} o.queuePlaces Lines to empty when replacing the crowd.
+ * @param {object} o.about Shared state for rain, attendance and whether placement is under way.
+ * @param {() => number} o.allowed Number of parties expected out at the current hour.
+ * @param {() => boolean} o.isRaining Whether it rains at the start of each batch.
+ * @param {(party: object, index: number, wanted: number) => Generator} o.puttingDown Walk one party to its starting position.
+ * @param {(() => void) | null} [o.onPlaced] Refresh shared traffic when the last route finishes.
+ * @returns {{reset: () => void, putSome: (ms?: number) => boolean, readonly count: number}} Reset, advance by a budget in milliseconds and read the completed count.
+ */
+export function createPartyPlacement({ parties, stayPlaces, queuePlaces, about, allowed, isRaining, puttingDown, onPlaced }) {
+  let put = 0, // how many of the parties are set down
+    wanted = 0;
+  function reset() {
+    put = 0;
+    putting = null;
+    for (const place of [...stayPlaces, ...queuePlaces]) {
+      place.taken = 0;
+      if (place.waits) place.waits.length = 0;
+    }
+    wanted = allowed();
+    about.out = 0; // (whoever was out at the hour before does not count)
+  }
+  let putting = null;
+  // Party after party for so many milliseconds; true while some are left.
+  function putSome(ms = Infinity) {
+    about.isWet = !!isRaining();
+    const until = performance.now() + ms;
+    about.isPlacing = true;
+    while (put < parties.length) {
+      putting ??= puttingDown(parties[put], put, wanted);
+      if (putting.next().done) {
+        putting = null;
+        put++;
+      }
+      if (performance.now() >= until) break;
+    }
+    about.isPlacing = false;
+    if (put === parties.length) onPlaced?.();
+    return put < parties.length;
+  }
+  return {
+    reset,
+    putSome,
+    get count() {
+      return put;
+    },
+  };
+}
