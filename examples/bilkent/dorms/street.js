@@ -9,7 +9,7 @@ export const RAIL = 0x757e72;
 const WHITE = 0xd0cec7;
 
 const [DOOR_X] = STREET_DOOR.at,
-  MARBLE = { surface: 'granite', colour: 0xb4aaa2, wear: 0.38 },
+  MARBLE = { surface: 'granite', colour: 0xa29890, wear: 0.38 },
   PAVING = { surface: 'flags', colour: 0xb4afa7 },
   BED = { surface: 'soil', colour: 0x82755e, wear: 0.55, blend: 5 },
   HAND = { colour: RAIL, thick: 0.05, bars: 1 },

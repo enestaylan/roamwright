@@ -12,7 +12,7 @@ const SIDE = [6.65, 16.1],
   STUDY = { name: 'study', use: 'studyHall', doors: [DOOR] },
   TELEVISION = { name: 'tv', use: 'televisionRoom', doors: [DOOR] },
   EATING = { name: 'cafeteria', use: 'eatingRoom', doors: [DOOR] },
-  GLASS = { color: 0xae8362, panes: [1, 2], handle: 'pull' };
+  GLASS = { color: 0xa57b5c, panes: [1, 2], handle: 'pull' };
 
 /** Four equal lights below the hanging number panel, the central pair opening into the hall. */
 export const STREET_DOOR = {

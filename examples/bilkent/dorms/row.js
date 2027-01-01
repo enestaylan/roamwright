@@ -7,8 +7,8 @@ import { steppedHouses } from 'roamwright/geometry/premises/stepped-houses.js';
 import { STREET } from './street.js';
 import { STREET_DOOR } from '../data/stepped-rooms.js';
 
-const YELLOW = 0xd8b880,
-  CREAM = 0xe7d1ab,
+const YELLOW = 0xd4b37b,
+  CREAM = 0xdac094,
   TEAK = 0x7c6b55,
   LEVELS = [3.3, 2.65, 2.75, 2.75, 2.75, 2.75, 2.75, 2.75],
   OUTLINE = [[0, -13.7], [0, 0], [6.65, 0], [6.65, 3.8], [16.1, 3.8], [16.1, 0], [22.8, 0], [22.8, -13.7], [19.3, -13.7], [19.3, -15], [15.2, -15], [15.2, -13.7], [7.6, -13.7], [7.6, -15], [3.5, -15], [3.5, -13.7]], // prettier-ignore
