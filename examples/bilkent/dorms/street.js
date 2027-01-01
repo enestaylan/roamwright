@@ -6,7 +6,7 @@
 import { STREET_DOOR } from '../data/stepped-rooms.js';
 import { GREEN, WHITE } from './finishes.js';
 
-const [X] = STREET_DOOR.at,
+const [DOOR_X] = STREET_DOOR.at,
   MARBLE = { surface: 'granite', colour: 0xd3cec9, wear: 0.38 },
   PAVING = { surface: 'flags', colour: 0xb4afa7 },
   BED = { surface: 'soil', colour: 0x82755e, wear: 0.55, blend: 5 },
@@ -34,7 +34,7 @@ const NORTH = [[-11.51,-19.44],[-8.15,-19.44],[-8.15,-16.75],[11.4,-16.75]],
 export const PARK_WALKS = [NORTH, SOUTH].map(line => ({ ...PAVING, line, width: 1.36 }));
 
 /** The footpath follows the bend of the kerb from the ramp at 73 to the upper landing walk at 74. */
-export const KERB_WALK = { ...PAVING, width: 2.2, line: [[X,-25.3],[18,-26.7],[23,-28.4],[30,-31],[34.22,-31.2]] }; // prettier-ignore
+export const KERB_WALK = { ...PAVING, width: 2.2, line: [[DOOR_X,-25.3],[18,-26.7],[23,-28.4],[30,-31],[34.22,-31.2]] }; // prettier-ignore
 
 // The hillside behind the projecting bays rises above the sills of the last two houses.
 // Set the planting beds back into it, stepping up at the party wall.
@@ -46,8 +46,8 @@ const WEST = [
 // The ground kit lays the level stone between the inner end of each flight and the door.
 const FIRST = {
   ...MARBLE,
-  from: [X, -18.67],
-  to: [X, -15.7],
+  from: [DOOR_X, -18.67],
+  to: [DOOR_X, -15.7],
   width: 5.4,
   steps: 9,
   y0: -1.35,
@@ -58,8 +58,8 @@ const FIRST = {
 };
 const SECOND = {
   ...MARBLE,
-  from: [X, -16.07],
-  to: [X, -15.14],
+  from: [DOOR_X, -16.07],
+  to: [DOOR_X, -15.14],
   width: 4.7,
   steps: 3,
   y0: -0.42,
@@ -69,8 +69,8 @@ const SECOND = {
 };
 const SLOPE = {
   ...MARBLE,
-  from: [X, -24.45],
-  to: [X, -16.6],
+  from: [DOOR_X, -24.45],
+  to: [DOOR_X, -16.6],
   width: 4.8,
   y0: 0.62,
   y1: 0,
@@ -79,8 +79,8 @@ const SLOPE = {
 };
 const LAST = {
   ...MARBLE,
-  from: [X, -20.15],
-  to: [X, -17.7],
+  from: [DOOR_X, -20.15],
+  to: [DOOR_X, -17.7],
   width: 5,
   steps: 7,
   y0: 1.12,
@@ -157,7 +157,7 @@ export const STREET = [
         { ...BED, y: LAST.y0, outline: [[14.08,-17.7],[14.08,-20.15],[16.2,-20.15],[16.2,-17.7]] },
         { ...MARBLE, outline: [[6.6,-15],[6.6,-17.7],[16.2,-17.7],[16.2,-15]] },
         { ...MARBLE, y: LAST.y0, outline: [[7,-20.15],[7,-22.6],[15.8,-22.6],[15.8,-20.15]] },
-        { ...PAVING, y: LAST.y0, meet: [X,-22.6,X,-30.9], outline: [[9.3,-22.6],[9.3,-31],[13.5,-31],[13.5,-22.6]] },
+        { ...PAVING, y: LAST.y0, meet: [DOOR_X,-22.6,DOOR_X,-30.9], outline: [[9.3,-22.6],[9.3,-31],[13.5,-31],[13.5,-22.6]] },
       ],
       things: [{
         thing: 'plantBowl', wide: 0.84, deep: 0.84, high: 0.68, y: LAST.y0,
