@@ -34,7 +34,8 @@ const SIDEWAYS = Math.PI / 2,
   WALNUT = 0x6d4a30;
 
 const TILES = { surface: 'flags', seed: 60, colour: 0x8f8e8c, wear: 0.3 }, // grey stoneware, 60 cm (inside/117)
-  STRIPED = { surface: 'granite', colour: 0xd9cfbd, wear: 0.2, stripes: { surface: 'granite', colour: 0x43332b, wide: [1.5, 1.5], along: 'x' } }, // prettier-ignore
+  // Inside/118: eleven bands across the nine-metre walk.
+  STRIPED = { surface: 'granite', colour: 0xd9cfbd, wear: 0.2, stripes: { surface: 'granite', colour: 0x55423b, wide: (NEW[1] - NEW[0]) / 11, along: 'x' } }, // prettier-ignore
   paint = (colour, more) => ({ surface: 'paint', colour, ...more }),
   // the glazed street: white steel under the roof, boards over the shops
   STREET_ROOM = {
