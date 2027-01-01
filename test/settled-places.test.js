@@ -41,7 +41,8 @@ test('everything stands where three.js would put it', () => {
         object.traverse(each => (isUnderItself ||= each === objects[j]));
         if (!isUnderItself) objects[j].add(object);
       }
-      if (!object.matrixAutoUpdate) object.updateMatrix();
+      // (one written by hand is told to nobody)
+      if (!object.matrixAutoUpdate) object.matrix.compose(object.position, object.quaternion, object.scale);
     }
     for (const scene of pair) scene.updateMatrixWorld();
     all[0].forEach((object, k) =>
