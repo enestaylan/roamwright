@@ -26,6 +26,7 @@ import { COUNTRY } from './around/hold.js';
 import { TERRACE, west } from './mosque/site.js';
 import { forecourtMouths, gardenCover, lotGrade, overWays, underWays } from './mosque/way.js';
 import { sideDriveAreas, stripMouths } from './around/side-drives.js';
+import { DRIVE_STUFF, GATE_PARK } from './data/side-drives.js';
 import { portalWalk, railFlights, yardGround } from './way-rails.js';
 import { avenueAreas } from './center/avenue.js';
 import { BARS_DOWNHILL, BARS_UPHILL } from './data/avenue.js';
@@ -399,6 +400,7 @@ export function campusGround(plans) {
       ...coffeeGrounds.grades,
       ...centerGrounds.grades,
       lotGrade,
+      GATE_PARK,
       // Hold the planted bank beside the road until the walk reaches the verge.
       ...west.grades,
     ],
@@ -420,6 +422,7 @@ export function campusGround(plans) {
       [SPORTS_HALL_PARK, PALE_ASPHALT],
       [WORKS_PARK, 0xaaa398],
       [LOWER_PARK, 0xd0cbc1],
+      [GATE_PARK.points, DRIVE_STUFF.gate.colour],
       ...Array.from(RIDGE_ROWS.keys(), line => [line, PALE_ASPHALT]),
     ]),
     avenue = ROUND_ROADS.filter(road => road.isAvenue),
@@ -429,7 +432,7 @@ export function campusGround(plans) {
     asphalt = sheet.flatMap(({ lot, points }) =>
       lot === undefined || lot >= PAVED_LOTS.length
         ? []
-        : [{ ...ASPHALT, colour: worn.get(PARKING[lot]) ?? 0xb7b5ab, seed: 0, points, edge: false }],
+        : [{ ...ASPHALT, colour: worn.get(PARKING[lot] ?? PAVED_LOTS[lot]) ?? 0xb7b5ab, seed: 0, points, edge: false }],
     ),
     ways = paths
       .filter(path => !path.gradeOnly)
