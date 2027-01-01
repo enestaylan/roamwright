@@ -17,28 +17,46 @@ const atDesks = (storey, rooms) =>
 
 /** By the names of the files in `../buildings/`; a storey's number counts from the footing. */
 export const DORMS_INDOORS = {
+  'yurt-75': [
+    { storey: 1, room: 'study', does: AT_BOOKS, many: 2, hours: STUDY },
+    { storey: 1, room: 'common', does: AT_TABLE, many: 3, hours: COOKS },
+    ...[2, 3, 4].flatMap(storey => [{ storey, room: 'eating', does: AT_TABLE, many: 1, hours: COOKS }, ...atDesks(storey, [storey * 100 + (storey === 3 ? 12 : 33)])]),
+  ],
   'yurt-76': [
-    { storey: 1, room: 'study', does: AT_BOOKS, many: 4, hours: STUDY },
-    { storey: 1, room: 'canteen', does: AT_TABLE, many: 6, hours: MEALS },
+    { storey: 1, room: 'study', does: AT_BOOKS, many: 1, hours: STUDY },
+    { storey: 1, room: 'canteen', does: AT_TABLE, many: 3, hours: MEALS },
     { storey: 1, room: 'games', does: { chat: 3, phone: 2 }, many: 1, hours: COOKS },
-    ...[2, 3, 4].flatMap(storey => [{ storey, room: 'eating', does: AT_TABLE, many: 2, hours: COOKS }, ...atDesks(storey, [storey * 100 + 2, storey * 100 + 13])]),
+    ...[2, 3, 4].flatMap(storey => [{ storey, room: 'eating', does: AT_TABLE, many: 1, hours: COOKS }, ...atDesks(storey, [storey * 100 + (storey === 3 ? 13 : 2)])]),
+  ],
+  'yurt-77': [
+    { storey: 2, room: 'study', does: AT_BOOKS, many: 2, hours: STUDY },
+    { storey: 2, room: 'lounge', does: { phone: 3, chat: 3, read: 1 }, many: 1, seats: ['sofa'], hours: COOKS },
+    { storey: 3, room: 'kitchen', does: AT_TABLE, many: 2, hours: COOKS },
+    { storey: 4, room: 'kitchen', does: AT_BOOKS, many: 1, hours: STUDY },
+    ...atDesks(2, [113, 154]),
+    ...atDesks(3, [214, 233]),
+    ...atDesks(4, [337]),
   ],
   'yurt-78': [
-    { storey: 2, room: 'study', does: AT_BOOKS, many: 5, hours: STUDY },
-    { storey: 2, room: 'hall', does: { phone: 3, chat: 3, read: 1 }, many: 2, seats: ['sofa'], hours: COOKS },
-    { storey: 3, room: 'kitchen', does: AT_TABLE, many: 4, hours: COOKS },
-    { storey: 4, room: 'kitchen', does: AT_BOOKS, many: 3, hours: STUDY },
-    ...atDesks(2, [131, 134, 146]),
-    ...atDesks(3, [212, 233, 247, 262]),
-    ...atDesks(4, [315, 332, 374]),
+    { storey: 2, room: 'study', does: AT_BOOKS, many: 2, hours: STUDY },
+    { storey: 2, room: 'hall', does: { phone: 3, chat: 3, read: 1 }, many: 1, seats: ['sofa'], hours: COOKS },
+    { storey: 3, room: 'kitchen', does: AT_TABLE, many: 2, hours: COOKS },
+    { storey: 4, room: 'kitchen', does: AT_BOOKS, many: 1, hours: STUDY },
+    ...atDesks(2, [131, 146]),
+    ...atDesks(3, [233, 247]),
+    ...atDesks(4, [315, 374]),
   ],
 }; // prettier-ignore
 
 /** Whoever looks after the door sits behind the desk of the hall. */
 export const DORMS_STAFF = {
+  'yurt-75': [{ look: 'guard', at: { '': 4, phone: 1 }, storey: 1, spots: [[18.72, -20.7]], yaw: Math.PI / 2, hours: DOOR }],
   'yurt-76': [{ look: 'guard', at: { '': 4, phone: 1 }, storey: 1, spots: [[18.72, -20.7]], yaw: Math.PI / 2, hours: DOOR }],
+  'yurt-77': [{ look: 'guard', at: { '': 4, phone: 1 }, storey: 2, spots: [[51.2, -4.45]], yaw: Math.PI, hours: DOOR }],
   'yurt-78': [{ look: 'guard', at: { '': 4, phone: 1 }, storey: 2, spots: [[-7.8, 13.75]], yaw: Math.PI, hours: DOOR }],
 }; // prettier-ignore
 
 /** How many of them there are at most, for the lists of the campus. */
-export const DORMS_MOST = { 'yurt-76': 24, 'yurt-78': 25 };
+export const DORMS_MOST = Object.fromEntries(
+  Object.entries(DORMS_INDOORS).map(([file, groups]) => [file, groups.reduce((sum, group) => sum + group.many, DORMS_STAFF[file].length)]),
+);

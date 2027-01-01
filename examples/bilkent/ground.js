@@ -60,6 +60,7 @@ import { coffeeGrounds } from './coffee-house/grounds.js';
 import { RESEARCH } from './data/research.js';
 import { VERGES } from './data/planting.js';
 import { aboveCrossing, slopeAprons } from './dorms/crossings.js';
+import { WALKED_INTO } from './dorms/index.js';
 import { CAFE_CORNER, SOUTH_CORNER } from './dorms/new.js';
 import { LEVEL_HERE, groundsHere } from './dorms/sports-ground.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
@@ -267,8 +268,6 @@ let beside = [];
 /** @returns {{ x: number, z: number, r: number }[]} What stands on the ground outside the houses one walks into (a bench, a cage for bags), once the ground was laid: nothing is planted within `r`. */
 export const thingsByHouses = () => beside;
 
-const LED_TO = new Set(['76. Yurt', '78. Yurt']); // whose doors a walk comes to already
-
 const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
 
 const OVERHEAD = 1.5, // metres over the ground floor from which on a thing hangs on a wall, and what grows may stand under it
@@ -305,9 +304,9 @@ export function askedOfWays(plans) {
     asked: {
       own: rounds.flatMap(round => round.flights),
       level: rounds.flatMap(({ grades }) => grades),
-      // The theatre and mosque have their own paved approaches to the doors, and 76 and 78 have a walk before their steps already.
+      // The theatre and mosque have their own paved approaches to the doors, and the dormitories have a walk before their steps already.
       feet: doors.flatMap((each, i) =>
-        (LED_TO.has(plans[i].name) ? [] : each)
+        (WALKED_INTO.has(plans[i].name) ? [] : each)
           .filter(({ x, z }) => !insidePolygon(FOOTPRINT, x, z) && !insidePolygon(TERRACE.points, x, z))
           .map(door => pastSteps(footOfDoor(door, laidBefore(rounds[i], door)), rounds[i].flights)),
       ),
