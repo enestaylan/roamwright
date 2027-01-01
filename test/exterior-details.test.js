@@ -6,6 +6,7 @@ import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { tileSeed } from '../geometry/builder/stuff-seeds.js';
 import { groundAround } from '../geometry/premises/around-house.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
+import { offsetWindows } from '../geometry/premises/slab-house.js';
 import { standing } from '../geometry/props/craft.js';
 import { roomOf } from '../geometry/props/spread.js';
 import { buildThing, THINGS } from '../geometry/props/thing-kinds.js';
@@ -96,6 +97,18 @@ test('a metal shade starts at its recessed pane and spans only its own opening',
       extents.map(values => [Math.min(...values), Math.max(...values)]),
       [upright ? [257, 263] : [200, 400], upright ? [50, 250] : [107, 113], [-42, 17]],
     );
+  }
+});
+
+test('staggered windows keep a given pane pattern and leave space between adjacent openings', () => {
+  const window = { width: 1.8, panes: [1, 3], head: 2.6, blade: { at: 0.3, upright: true } },
+    [{ windows }] = offsetWindows({ near: [0, 0], long: 6.6 }, 1, i => i % 2, 0, { window, spacing: 2.2 });
+  assert.equal(windows.at.length, 3);
+  assert.deepEqual(windows.blade, window.blade);
+  for (const [i, opening] of windows.at.entries()) {
+    assert.deepEqual(opening.panes, window.panes);
+    assert.equal(opening.width, window.width);
+    assert.ok(Math.abs(opening.at - (i + 0.5) * 2.2) < 0.051);
   }
 });
 

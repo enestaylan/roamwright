@@ -6,13 +6,14 @@
 import { gabledWing, entranceWing } from 'roamwright/geometry/premises/gabled-wings.js';
 import { terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { TRAVERTINE } from './finishes.js';
+import { FRAME_75, FRAME_76 } from '../data/single-rooms.js';
 import { TABLES } from './tables.js';
 
 const FIRST = 3.4, // metres
   EACH = 2.88,
   RUST = 0x6d2c22,
   RED = 0xa8302a,
-  VIOLET = 0x8f2a7c,
+  VIOLET = 0xa07689,
   GREY = { surface: 'slabPanels', slab: [3, 2.7], colour: 0xd9d6cb, wear: 0.25 },
   PANE = { every: 2.95, width: 1.12, sill: 0.95, head: 2.1, panes: [2, 1], bar: 0.1, frame: RUST, room: 'home', sunk: 0.12 },
   BARRED = { every: 4.4, width: 2.9, sill: 0.45, head: 2.95, panes: [5, 3], bar: 0.055, frame: 0x1b1c1d, room: 'school', sunk: 0.2 },
@@ -92,7 +93,7 @@ const ANNEX = [[30.6, -31.02], [30.6, -33.1], [33.8, -33.1], [33.8, -31.02]]; //
 export const yurt75 = entranceWing({
   ...MIDDLE,
   name: '75. Yurt',
-  ...{ ...AT_75, deep: 8.8, porch: 11.4, endX: 52.3, wing: CREAMY, ink: 0x6e2320, frame: 0x33211b },
+  ...{ ...AT_75, deep: 8.8, porch: 11.4, endX: 52.3, wing: CREAMY, ink: 0x6e2320, frame: FRAME_75 },
   nose: [[28.8, -8.8], [28.8, -14.8], [40, -14.8], [40, -28.6], [34.4, -28.6], [34.4, -31], [18.1, -31]], // prettier-ignore
   more: door => ({
     aprons: [{ outline: [[18.4, -31], [38.6, -31], [38.6, -34.6], [18.4, -34.6]], y: 0, surface: 'flags', colour: 0xb1aba0 }], // prettier-ignore
@@ -144,7 +145,7 @@ const tables = terrace(TABLES['76. Yurt'], { color: 0x8b2a24, cloth: [0xb8261f, 
 export const yurt76 = entranceWing({
   ...MIDDLE,
   name: '76. Yurt',
-  ...{ ...AT_76, deep: 10.2, porch: 3.6, wing: STONED, ink: VIOLET, frame: 0x44291f },
+  ...{ ...AT_76, deep: 10.2, porch: 3.6, wing: STONED, ink: VIOLET, frame: FRAME_76 },
   nose: [[28.8, -10.2], [28.8, -15.2], [40.7, -15.2], [40.7, -29.2], [35.8, -29.2], [35.8, -36.8], [27.2, -36.8], [27.2, -31.3], [18.1, -31.3]], // prettier-ignore
   more: door => ({
     aprons: [{ outline: [[18.4, -31.4], [27.1, -31.4], [27.1, -36.9], [35.9, -36.9], [35.9, -30], [43.4, -30], [43.4, -44.4], [18.4, -44.4]], y: 0, surface: 'flags', colour: 0x8f9296 }], // prettier-ignore

@@ -7,9 +7,9 @@ import { steppedHouses } from 'roamwright/geometry/premises/stepped-houses.js';
 import { STREET } from './street.js';
 import { STREET_DOOR } from '../data/stepped-rooms.js';
 
-const YELLOW = 0xd4b37b,
-  CREAM = 0xdac094,
-  TEAK = 0x7c6b55,
+const YELLOW = 0xe3c384,
+  CREAM = 0xecdaa9,
+  TEAK = 0x745434,
   LEVELS = [3.3, 2.65, 2.75, 2.75, 2.75, 2.75, 2.75, 2.75],
   OUTLINE = [[0, -13.7], [0, 0], [6.65, 0], [6.65, 3.8], [16.1, 3.8], [16.1, 0], [22.8, 0], [22.8, -13.7], [19.3, -13.7], [19.3, -15], [15.2, -15], [15.2, -13.7], [7.6, -13.7], [7.6, -15], [3.5, -15], [3.5, -13.7]], // prettier-ignore
   DOOR = STREET_DOOR.at;
@@ -31,7 +31,7 @@ export const rowHouses = steppedHouses(
     front: {
       wall: { surface: 'render', colour: CREAM, wear: 0.22 },
       windows: null,
-      base: { high: 0.45, out: 0.15, surface: 'render', colour: YELLOW },
+      base: { high: 0.45, out: 0.15, surface: 'render', colour: 0xd4b37b },
       crown: { kind: 'parapet', high: 0.7, out: 0.17, surface: 'render', colour: YELLOW },
     },
 

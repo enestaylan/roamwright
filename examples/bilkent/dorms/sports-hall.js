@@ -60,6 +60,11 @@ export const sportsHall = shellPlan({
   // two small square panes to either side of the door, one over another
   fronts: [
     ...[-7, 7].map(x => ({ near: [x, 0], windows: { ...PANE, at: [1.9, 4.5] } })),
+    // Three rows of four in the east return and two tall lights over the arcade (dorms/157).
+    { near: [24.4, -9.9], storeys: [0], windows: { ...PANE, width: 0.88, at: [6.1, 8.15, 10.2, 12.25], sill: 1.3, head: 2.35, rows: [{ sill: 3.6, head: 4.65 }] } },
+    { near: [24.4, -9.9], storeys: [1], windows: { ...PANE, width: 0.88, at: [6.1, 8.15, 10.2, 12.25], sill: 1.2, head: 2.25 } },
+    { near: [28.7, -38.5], storeys: [1], windows: { ...PANE, width: 1.35, sill: 0.45, head: 2.95, at: [2, 5.3] } },
+    { near: [28.7, -38.5], storeys: [0], windows: { ...LOGGIA, head: 3.1, at: [1.8, 4.8, 7.8] } },
     // to the west small ones by the corner, and to the north along the upper floor; below, where the hill falls away, a row of piers with shade behind them
     { near: [-28.6, -38.5], storeys: [0, 1], windows: { ...PANE, width: 0.9, at: [30.6, 32.8, 35, 37.2] } },
     { near: [-28.6, -38.5], storeys: [-1], windows: { ...LOGGIA, at: [2.6, 5.8, 9, 12.2, 15.4, 18.6, 21.8] } },
@@ -81,7 +86,8 @@ export const sportsHall = shellPlan({
       leavesAt([0, -NICHE.deep - 0.1, 0], { wide: 4.6, high: 2.9, color: DARK, side: 1 }),
       // the wall over the door, with its arch
       { thing: 'piercedWall', wide: NICHE.wide - 0.02, high: 5.2, thick: 0.4, across: 1, tiers: [{ foot: 0.05, high: 3.9, wide: 5.4 }], color: 0xe6dcc6, y: EACH + 0.2, places: [[0, -0.2, 0]] },
-      letters('ÖĞRENCİ YURTLARI SPOR SALONU', [-7, 0.02, 0], 1.55, { high: 0.17, color: 0x6e4f1e }),
+      // Brass plaque on the stone pier between the window and the recess (dorms/158).
+      { thing: 'wayBoard', rows: ['BEDEN EĞİTİMİ', 'VE SPOR MERKEZİ'], wide: 1.2, each: 0.26, gap: 0.005, posts: 0, high: 2.76, color: 0xb49859, ink: 0x493317, places: [[-4.54, 0.004, 0]] },
       { thing: 'wallGlobe', y: 2.6, places: [[-3.95, 0.02, 0], [3.95, 0.02, 0]] },
       { thing: 'planter', wide: 0.9, high: 0.5, places: [[-5.2, 1.2], [5.2, 1.2]] }, // prettier-ignore
     ],

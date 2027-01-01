@@ -325,6 +325,10 @@ Between the two lies a house of which only the entrance hall is walked into: `ha
 
 **A closed house is opened** by `openShell(plan, floors, { style, lifts })` (`geometry/premises/residence-floor.js`): `floors` has the `rooms` and `stairs` of each floor by its number, 0 the ground floor, -1 the cellar. Its fronts stay as they were; painted leaves go where a door of its own stands now. A floor that is not told keeps its one empty room.
 
+For a tower with staggered windows, `slabHouse` in `geometry/premises/slab-house.js` varies their widths and panes with the seed. Give it
+`window: { width: 1.75, panes: [1, 3], head: 2.6, blade: { upright: true, at: 0.36 } }` for one size and pattern with a vertical shade.
+The centres still vary and leave at least 15 cm of stone to either side in each bay.
+
 ### Stepped houses
 
 At the place level, `steppedHouses` repeats a shell with staggered windows and a number over each door. Give each house the local `out` coordinate of its street edge. The path runs from `way.from` to that z on either side of the house. A house can change individual fields of `sign`, `way` and `around`. Each list in `around` replaces the shared list, so `flights: []` leaves a level approach. Heights in `around` are relative to the house floor. Use `ramps` for a continuous slope.

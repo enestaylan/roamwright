@@ -18,7 +18,7 @@ const SLIT = 0x5d6061;
  * @param {object} face Wall with near and long. @param {number} storeys Floor count.
  * @param {Function} hash Stable sampler. @param {number} wall Wall index.
  * @param {object} o Window, spacing, firstHead and slit colour.
- * @param {object} o.window Pane pattern. @param {number} [o.spacing=3.95] Mean pitch in metres.
+ * @param {object} o.window Optional fixed width and pane pattern. Otherwise wider windows have two lights, narrower ones a single pane. @param {number} [o.spacing=3.95] Mean pitch in metres.
  * @param {number} [o.firstHead=3.4] Ground floor window head in metres. @param {number} [o.slit] Slit colour.
  * @returns {object[]} Front rows.
  */
@@ -29,10 +29,10 @@ export function offsetWindows({ near, long }, storeys, hash, wall, { window, spa
   return Array.from({ length: storeys }, (_, k) => {
     const at = Array.from({ length: many }, (_, i) => {
       const [a, b, c] = [1, 2, 3].map(n => hash(wall * 97 + i, k * 7 + n)),
-        width = a < 0.42 ? 1.75 : 1.2,
-        off = (b - 0.5) * 0.9,
+        width = Math.min(window.width ?? (a < 0.42 ? 1.75 : 1.2), bay - 0.3),
+        off = (b - 0.5) * Math.min(0.9, bay - width - 0.3),
         side = off > 0 ? -1 : 1;
-      return { at: (i + 0.5) * bay + off, width, panes: [width > 1.5 ? 2 : 1, 1], slits: { at: [side * (width / 2 + 0.5), ...(c < 0.45 ? [side * (width / 2 + 1.02)] : [])], width: 0.2, colour: slit } }; // prettier-ignore
+      return { at: (i + 0.5) * bay + off, width, panes: window.panes ?? [width > 1.5 ? 2 : 1, 1], slits: { at: [side * (width / 2 + 0.5), ...(c < 0.45 ? [side * (width / 2 + 1.02)] : [])], width: 0.2, colour: slit } }; // prettier-ignore
     });
     return { near, storeys: [k], windows: { ...window, head: k ? window.head : firstHead, at } };
   });

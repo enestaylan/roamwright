@@ -16,7 +16,17 @@ const FIRST = 4.2, // metres
   STONE = { surface: 'slabPanels', slab: [0.45, 1.5], colour: 0xcac7bd, wear: 0.18 },
   DARK = { surface: 'slabPanels', slab: [0.9, 1.8], colour: 0x4a4d4e, wear: 0.15 },
   ROOF = { kind: 'flat', surface: 'metal', colour: 0xa9adae, wear: 0.3 },
-  WINDOW = { sill: 0.12, head: 2.6, panes: [2, 1], bar: 0.07, frame: ANTHRACITE, room: 'home', sunk: 0.42 },
+  // Metal boxes in the stone, with a fin at 81 and a horizontal shade at 82 (dorms/153 and 97).
+  WINDOW = {
+    width: 1.76,
+    sill: 0.12,
+    head: 2.6,
+    bar: 0.06,
+    frame: ANTHRACITE,
+    room: 'home',
+    sunk: 0.42,
+    lining: { surface: 'metal', colour: 0x343639 },
+  },
   GLASS = { band: true, every: 1.35, sill: 0.06, head: EACH - 0.12, panes: [1, 1], bar: 0.07, frame: ANTHRACITE, sunk: 0.12, room: 'hall' };
 
 const SLAB = {
@@ -24,7 +34,7 @@ const SLAB = {
   each: EACH,
   cellar: CELLAR,
   wall: STONE,
-  window: WINDOW,
+  spacing: 3.45,
   roof: ROOF,
   stair: {
     wall: DARK,
@@ -54,6 +64,7 @@ const sails = [2.4, 7.3, 12.2, 17.1],
 /** 81. Yurt, the high one, its glass front to the south. */
 export const yurt81 = slabHouse({
   ...SLAB,
+  window: { ...WINDOW, panes: [1, 3], blade: { upright: true, at: 0.35, out: 0.09 } },
   ...{ name: '81. Yurt', at: [-202, 607.5], turn: -0.1225, y: LEVEL, seed: 81, storeys: 11 },
   // from the north end's head round by the west: the stair's glass in the west wall, then the frame open to the south
   outline: [[7.8, -55.4], [7.8, -51.7], [0, -51.7], [0, -48.6], [SHAFT, -48.6], [SHAFT, -45], [0, -45], [0, 0], [0.75, 0], [0.75, -DEEP], [18.85, -DEEP], [18.85, 0], [19.6, 0], [19.6, -51.7], [17.5, -51.7], [17.5, -55.4]], // prettier-ignore
@@ -61,7 +72,7 @@ export const yurt81 = slabHouse({
   cellarOpen: ([, z]) => z < -20,
   own: [
     // all glass, parted by the floors, black blades before it
-    { near: [9.8, -DEEP], wall: DARK, margin: 0.05, base: null, windows: { ...GLASS, every: 1.5, panes: [1, 2] }, louvres: { every: 0.62, low: FIRST, high: HIGH - 0.4, deep: 0.34, thick: 0.05, out: 0.75, surface: 'metal', colour: ANTHRACITE }, bands: { low: -0.24, high: 0.02, out: 0.3, surface: 'metal', colour: ANTHRACITE }, crown: { kind: 'none' } }, // prettier-ignore
+    { near: [9.8, -DEEP], wall: DARK, margin: 0.05, base: null, windows: { ...GLASS, blade: null, lining: null, every: 1.5, panes: [1, 2] }, fins: { every: 3, width: 0.055, out: 0.72, from: 1, surface: 'metal', colour: ANTHRACITE }, louvres: { every: EACH / 3, low: FIRST + 0.32, high: HIGH - 0.4, deep: 0.56, thick: 0.078, out: 0.7, surface: 'metal', colour: ANTHRACITE }, bands: { low: -0.24, high: 0.02, out: 0.3, surface: 'metal', colour: ANTHRACITE }, crown: { kind: 'none' } }, // prettier-ignore
     ...[[0.75, -DEEP / 2], [18.85, -DEEP / 2]].map(near => ({ near, wall: DARK, base: null, crown: { kind: 'none' } })), // prettier-ignore
   ],
   doors: [{ at: [6, -DEEP], wide: 2.4, high: 2.5 }],
@@ -91,7 +102,7 @@ export const yurt81 = slabHouse({
       ),
       ...sails.map((x, i) => ({ thing: 'shadeSail', wide: 4.6, deep: 4.4, high: 4.9, low: 3.3, girders: true, metal: 0x4b5355, places: [[x, 2.3, i % 2 ? Math.PI / 2 : 0]] })), // prettier-ignore
       ...seats.things,
-      { thing: 'plantTub', box: { wide: 1.46, deep: 0.8, high: 0.72, round: false, foot: 1, of: 'iron', color: 0x7f898a }, plant: { shape: 'ball', high: 0.66, wide: 0.78, stem: 0.02 }, places: tubs.map(x => [x, 5.05]) }, // prettier-ignore
+      { thing: 'plantTub', box: { wide: 1.46, deep: 0.8, high: 0.72, round: false, foot: 1, of: 'iron', color: 0x7f898a }, plant: { shape: 'ball', high: 0.62, wide: 1.1, stem: 0.02, leaf: 0xb4a54a }, places: tubs.map(x => [x, 5.05]) }, // prettier-ignore
     ],
   },
 });
@@ -100,6 +111,7 @@ const WEST = [[-3.3, -17.9], [-3.3, -8.1], [0, -8.1], [0, 0], [54.3, 0], [54.3, 
 /** The long one of seven storeys, along the lawn behind 77, its stairs behind two strips of glass and a door to the garden in the cellar. */
 export const yurt82 = slabHouse({
   ...SLAB,
+  window: { ...WINDOW, panes: [2, 1], blade: { at: 0.72, out: 0.3 } },
   ...{ name: '82. Yurt', at: [-261.9, 608], turn: 0.0885, y: LEVEL, seed: 82, storeys: 7, outline: WEST },
   strips: [[4.2, -19.3], [-3.3, -13]], // prettier-ignore
   cellarOpen: ([, z]) => z < -10,
