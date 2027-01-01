@@ -9,7 +9,7 @@
 import { YARD } from './way-rails.js';
 
 /** Main wall colours shared by the map and the room plans. G has a paler face on the avenue. */
-export const FACULTY_WALL = { A: 0xb9b5b8, G: 0x706c5d, L: 0x928577, SA: 0xc7c9c7, SB: 0xbfc2bf, T: 0xe0dddf, B: 0xbeb4aa };
+export const FACULTY_WALL = { A: 0xb9b5b8, G: 0x706c5d, L: 0xb3a690, SA: 0xc7c9c7, SB: 0xbfc2bf, T: 0xe0dddf, B: 0xbeb4aa };
 
 /** `y` is the height of the ground floor, on the land where it is not given; `storeys` from the lowest up, the first `cellars` of them under `y`. */
 export const HOUSES = [
