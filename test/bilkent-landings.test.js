@@ -4,17 +4,22 @@ import { test } from 'node:test';
 import { laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { RESEARCH } from '../examples/bilkent/data/research.js';
 import { campusGround } from '../examples/bilkent/ground.js';
+import { bareLand } from '../examples/bilkent/levels.js';
+import { plainPlans } from '../examples/bilkent/outskirts.js';
+import { FREE_BAYS } from '../examples/bilkent/roads.js';
 import { buildWayRails } from '../examples/bilkent/way-rails.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { layAround } from '../geometry/premises/around-house.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids, placePrism } from '../geometry/premises/building-solids.js';
+import { closedSquares } from '../geometry/premises/closed-squares.js';
 import { turnedAbout } from '../math/plane/turned.js';
 import { addHouses } from '../motion/solids/house-solids.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createPlayer } from '../motion/visitor/player.js';
+import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 import { EYE, goTo } from './visit-building.js';
 
 const land = layCountry(campusGround(laidPlans)),
@@ -24,7 +29,17 @@ const land = layCountry(campusGround(laidPlans)),
 
 spaces.addSolids(spaces.worldSpace, land.solids);
 addHouses(spaces, buildWayRails(new CityFaces(), land.heightAt), { room: 0.2 });
-for (const plan of [plans.find(row => row.name === 'Marmara Yemekhanesi'), ab, RESEARCH.nanotam]) {
+const [block] = closedSquares(plainPlans(bareLand).filter(plan => plan.name === '36. Lojman')),
+  bays = FREE_BAYS.filter(({ x, z }) => Math.hypot(x - 82, z - 12) < 12 || Math.hypot(x - 34, z + 671) < 16),
+  cars = carsInBays(bays, { heightAt: land.heightAt, taken: 1 });
+addHouses(spaces, [...block.houses, ...solidsOfCars(cars)], { room: 0.2 });
+spaces.solids.add(createPrismField(block.steps));
+for (const plan of [
+  plans.find(row => row.name === 'Marmara Yemekhanesi'),
+  ab,
+  RESEARCH.nanotam,
+  plans.find(row => row.name === 'L Binası'),
+]) {
   const building = readBuilding(plan),
     outside = layAround(building, plan.around),
     field = createPrismField([...buildingSolids(building), ...outside.solids.map(placePrism(building))]);
@@ -91,5 +106,57 @@ test('rails close the exposed edges around the AB landing', () => {
     actor.place(...at(x, z), 0);
     assert.ok(!goTo(actor, at(u, v)));
     assert.ok(Math.abs(actor.player.y - EYE - 11.15) < 0.1);
+  }
+});
+
+test('the east court of L opens out between the wings and leads back to the aisle', () => {
+  for (const side of [-0.6, 0, 0.6]) {
+    bothWays([
+      [82.3 + side, 16.7],
+      [82.5 + side, 7],
+      [82.6 + side, 0],
+      [82.75 + side, -6],
+      [82.85 + side * 2, -11],
+      [83 + side, -17],
+    ]);
+    for (let z = -17; z <= 16.7; z += 0.25) {
+      const x = 82.3 + (16.7 - z) * 0.02 + side;
+      const surface = land.surfaceAt(x, z);
+      if (z < 8) assert.equal(surface, 'flags', String([x, z]));
+      else assert.ok(['flags', 'asphalt', 'marking', 'granite'].includes(surface), String([x, z, surface]));
+    }
+  }
+  for (const x of [81, 84.6]) assert.equal(land.surfaceAt(x, -11), 'flags');
+});
+
+test('the woodland walk passes 36. Lojman and climbs the bank to the pavement on 2. Sokak', () => {
+  for (const side of [-0.55, 0, 0.55]) {
+    bothWays([
+      [17.1 + side, -701.5],
+      [25.3 + side, -693.4],
+      [27.6 + side, -695.7],
+      [36.3 + side, -687.5],
+      [37.3 + side, -685.9],
+      [40.1 + side, -680.5],
+      [40.66 + side, -679.42],
+      [41 + side, -675.8],
+      [37.3, -673.7],
+    ]);
+    // The last steps take the rise of the bank. A player can also scale a steep slope, so test the grade beyond them.
+    const heights = [];
+    for (let i = 0; i <= 16; i++) {
+      const x = 40.66 + side + 0.34 * (i / 16),
+        z = -679.42 + 3.62 * (i / 16);
+      assert.equal(land.surfaceAt(x, z), 'flags', String([x, z]));
+      heights.push(land.heightAt(x, z));
+    }
+    assert.ok(Math.abs(heights[0] - land.heightAt(37.3, -686.4)) > 2.3, String(heights));
+    assert.ok(Math.max(...heights) - Math.min(...heights) < 0.3, String(heights));
+    for (let i = 0; i <= 40; i++) {
+      const x = 37.3 + side + 2.8 * (i / 40),
+        z = -685.9 + 5.4 * (i / 40);
+      const surface = land.surfaceAt(x, z);
+      assert.ok(['flags', 'granite', 'stone'].includes(surface), String([x, z, surface]));
+    }
   }
 });
