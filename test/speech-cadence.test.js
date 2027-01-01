@@ -64,6 +64,8 @@ test('solveListenerPosture turns torso 0.28..0.42 of gaze yaw, and recoils on th
 
   const threatened = solveListenerPosture({ headYaw: 0.2, seed: 0.4 }, 'standing', { threatAge: 0.1, threatYaw: 0.35, threat: 1 }, {});
   assert.ok(threatened.shoulderShrug > 0.25);
+  const justNoticed = solveListenerPosture({ headYaw: 0.2, seed: 0.4 }, 'guard', { threatAge: 1 / 30, threatYaw: 0.35, threat: 1 }, {});
+  assert.ok(justNoticed.shoulderShrug < 0.08, 'a nearby blow starts to lift the shoulders over several frames');
   assert.ok(threatened.trunkLean < -0.05);
   assert.ok(threatened.browRaise > 0.2);
 });
