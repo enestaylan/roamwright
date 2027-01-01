@@ -108,6 +108,7 @@ test('staggered windows keep a given pane pattern and leave space between adjace
   for (const [i, opening] of windows.at.entries()) {
     assert.deepEqual(opening.panes, window.panes);
     assert.equal(opening.width, window.width);
+    assert.deepEqual(opening.slits.at, []);
     assert.ok(Math.abs(opening.at - (i + 0.5) * 2.2) < 0.051);
   }
 });

@@ -24,15 +24,22 @@ const SLIT = 0x5d6061;
  */
 export function offsetWindows({ near, long }, storeys, hash, wall, { window, spacing = 3.95, firstHead = 3.4, slit = SLIT }) {
   if (long < 3) return [];
-  const many = Math.max(1, Math.round(long / spacing)),
+  const many = Math.min(Math.floor(long / 0.6), Math.max(1, Math.round(long / spacing))),
     bay = long / many;
   return Array.from({ length: storeys }, (_, k) => {
     const at = Array.from({ length: many }, (_, i) => {
       const [a, b, c] = [1, 2, 3].map(n => hash(wall * 97 + i, k * 7 + n)),
         width = Math.min(window.width ?? (a < 0.42 ? 1.75 : 1.2), bay - 0.3),
         off = (b - 0.5) * Math.min(0.9, bay - width - 0.3),
-        side = off > 0 ? -1 : 1;
-      return { at: (i + 0.5) * bay + off, width, panes: window.panes ?? [width > 1.5 ? 2 : 1, 1], slits: { at: [side * (width / 2 + 0.5), ...(c < 0.45 ? [side * (width / 2 + 1.02)] : [])], width: 0.2, colour: slit } }; // prettier-ignore
+        side = off > 0 ? -1 : 1,
+        // The neighbouring bay can face its own slits this way. End each strip inside its bay.
+        strips = (c < 0.45 ? [0.5, 1.02] : [0.5]).map(gap => side * (width / 2 + gap)).filter(x => Math.abs(x + off) + 0.1 <= bay / 2);
+      return {
+        at: (i + 0.5) * bay + off,
+        width,
+        panes: window.panes ?? [width > 1.5 ? 2 : 1, 1],
+        slits: { at: strips, width: 0.2, colour: slit },
+      };
     });
     return { near, storeys: [k], windows: { ...window, head: k ? window.head : firstHead, at } };
   });
