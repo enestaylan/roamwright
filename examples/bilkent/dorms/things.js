@@ -2,27 +2,34 @@
  * What stands along the ways of the dormitories: benches, bins, stands with bicycles, boards, low walls and rails, and the lamps at the doors; those along the ways stand by the rule of all the campus's (`furnished.js`).
  * @module
  */
-import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
+import { buildIronFence, IRON_FENCES } from 'roamwright/geometry/towns/iron-fence.js';
+import { OCHRE } from './street.js';
 import { worldOf } from './clear.js';
 import { DORMITORIES } from './index.js';
 
 const BLACK = 0x26292b,
   GREEN = 0x1f5f4c;
 
-const by = name => DORMITORIES.find(plan => plan.name === name),
-  row = [71, 72, 73, 74].map(number => `${number}. Yurt`);
+const by = name => DORMITORIES.find(plan => plan.name === name);
 
 /** Rows told in the frame of a house: what stands there, `[x, z, turn]`, its turn the way it faces. */
 const AT_HOUSES = [
-  ...row.flatMap(house => [
-    { house, kind: 'bench', at: [[8.9, 6.6, Math.PI / 2], [13.9, 6.6, -Math.PI / 2], [4.4, 8.6, 0]] }, // on the landing, across from one another
-    { house, kind: 'postBin', at: [[7.4, 8.4, 0]] },
-  ]),
+  // Four slatted benches face the parked cars. The back edge of the parking strip is the through walk.
+  { house: '71. Yurt', kind: 'bench', at: [[17.9,-15.55,Math.PI],[20.4,-14.48,Math.PI]] },
+  { house: '72. Yurt', kind: 'bench', at: [[1.42,-14.5,Math.PI],[5.55,-15.53,Math.PI]] },
+  { house: '73. Yurt', kind: 'bench', at: [[15.15,-15.82,Math.PI],[16.4,-23.9,Math.PI],[5.45,-15.81,Math.PI]] },
+  { house: '74. Yurt', kind: 'bench', at: [[15.28,-16.3,-Math.PI/2],[7.5,-16.25,Math.PI/2]] },
+  { house: '71. Yurt', kind: 'postBin', at: [[14.84,-15.56,0]] },
+  { house: '72. Yurt', kind: 'postBin', at: [[2.98,-14.48,0]] },
+  { house: '73. Yurt', kind: 'postBin', at: [[14.68,-23.7,0]] },
+  { house: '74. Yurt', kind: 'postBin', at: [[14.05,-14.32,0]] },
+  { house: '71. Yurt', kind: 'bollard', form: 'capped', colour: GREEN, cap: 0xeeeae0, at: [[17.8,-17.28,0],[19.4,-17.28,0],[21,-17.28,0]] },
+  { house: '72. Yurt', kind: 'bollard', form: 'capped', colour: GREEN, cap: 0xeeeae0, at: [[0.1,-17.28,0],[1.7,-17.28,0],[3.3,-17.28,0]] },
   { house: '61. Yurt', kind: 'bench', at: [[26.8, 1.6, Math.PI / 2], [26.6, -3.4, Math.PI / 2]] }, // by the gable, to the small square
   { house: '61. Yurt', kind: 'bicycles', at: [[24.4, 5.2, 0]] },
-  { house: '72. Yurt', kind: 'bicycles', at: [[17.6, 9.4, 0], [19.2, 9.4, 0]] },
-  { house: '74. Yurt', kind: 'bicycles', at: [[17.6, 9.2, 0]] },
-  { house: '73. Yurt', kind: 'noticeBoard', papers: 9, wide: 1.2, at: [[16.4, 8.2, 0]] },
+  { house: '73. Yurt', kind: 'bicycles', parked: 0.7, at: [[15.65,-19,Math.PI/2],[17.4,-19,Math.PI/2]] },
+  { house: '74. Yurt', kind: 'bicycles', at: [[17.65,-22.45,Math.PI]] },
+  { house: '73. Yurt', kind: 'noticeBoard', papers: 9, wide: 1.2, at: [[2.9,-15.6,Math.PI]] },
   { house: 'Yurt Kantini', kind: 'postBin', at: [[2.6, 8.4, 0], [15.2, 9.6, 0]] },
   { house: 'Yurt Kantini', kind: 'bicycles', at: [[24.6, 7.4, 0], [26.2, 7.2, 0], [27.8, 7, 0]] },
   { house: 'Yurt Kantini', kind: 'noticeBoard', papers: 12, at: [[29.6, 6.6, 0.2]] },
@@ -74,13 +81,16 @@ const LOOSE = [
   { kind: 'postBin', at: [[-84.6, 494.6, 0], [-78.2, 510.4, 0.3], [-128, 545.4, 3], [-203.2, 505, 1.5], [-245, 489.8, 0], [-146, 631.6, 0]] },
   { kind: 'noticeBoard', papers: 10, wide: 1.4, at: [[-79.6, 509.6, 1.2]] },
   { kind: 'hydrant', at: [[-72, 622.6, 0], [-178.9, 551.6, 0]] },
-  { kind: 'cabinet', at: [[-205.6, 474, 1.5], [-28.6, 536, 1.4]] },
+  { kind: 'cabinet', at: [[-205.6, 474, 1.5], [-27.9, 532.4, 1.4]] },
 ]; // prettier-ignore
 
 /** Low walls with a rail on them, and rails alone, along the terraces and the edges of the slope, `[x, z]` in the frame of a house. */
 const WALLED = { high: 1.35, post: 1.6, bar: 0.5, colour: GREEN, wall: { high: 0.55, thick: 0.3, stuff: ['stone', 0xb7a98c, 0.5] } },
   RAILED = { high: 0.95, post: 1.7, bar: 0.6, colour: GREEN };
 const FENCES = [
+  ...[8.76,14.04].map(x => ({ house: '71. Yurt', ...IRON_FENCES.tube, colour: OCHRE, line: [[x,-13.97],[x,-15.68]] })),
+  { house: '73. Yurt', ...IRON_FENCES.tube, colour: GREEN, line: [[14,-18.1],[18.95,-18.1]] },
+  ...[[6.68,8.64],[16.12,14.16]].map(([end,x]) => ({ house: '74. Yurt', ...IRON_FENCES.tube, colour: GREEN, line: [[end,-17.78],[x,-17.78],[x,-20.15]] })),
   { house: '76. Yurt', ...WALLED, line: [[20.6, -44.7], [43.6, -44.7], [43.6, -30.4]] }, // the canteen's terrace over the lawn
   { house: '75. Yurt', ...RAILED, line: [[18.2, -31.4], [18.2, -34.7], [21.4, -34.7]] },
   { house: '77. Yurt', ...RAILED, line: [[2.7, -21.4], [2.7, -17.8]] },
