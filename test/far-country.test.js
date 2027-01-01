@@ -140,7 +140,7 @@ test('the air of a basin reaches every part together without moving any ridge', 
     parent: new Group(),
     workers: {
       run: async (name, input) => {
-        if (input.part === 'crests') await new Promise(resolve => setTimeout(resolve, 20));
+        if (input.part === 'lamps') await new Promise(resolve => setTimeout(resolve, 20));
         return jobs[name](input);
       },
     },

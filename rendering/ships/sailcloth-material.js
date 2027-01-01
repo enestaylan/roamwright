@@ -47,6 +47,10 @@ export const createSailclothMaterial = options => atOnce(sailclothWork(options))
  * The same as work in steps (runtime/frames/in-steps.js), for a cloth that is hung while the world is being walked: its weave and its creases take a good ten milliseconds each.
  *
  * @param {object} [options] As `createSailclothMaterial`.
+ * @param {number} [options.seed=42] Seeds the weave and the creases.
+ * @param {object | null} [options.wind=null] The uniforms of the wind it works in.
+ * @param {{ value: number }} [options.time] The uniform that holds the world's seconds.
+ * @param {readonly number[] | null} [options.cloth=null] How much of the light in the open a cloth stretched over it lets through, linear.
  * @returns {Generator<unknown, THREE.MeshStandardMaterial>} For `overFrames` or `inBreaths`.
  */
 export function* sailclothWork({ seed = 42, wind = null, time = { value: 0 }, cloth = null } = {}) {
