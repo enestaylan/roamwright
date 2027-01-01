@@ -119,3 +119,25 @@ test('the yellow dormitories have a basement, a mezzanine and six floors of four
     }
   }
 });
+
+test('the cafe serves meals from its own kitchen and the cleaner takes clothes at a counter', () => {
+  for (const [file, uses] of Object.entries({
+    'yurt-69': { cleaner: ['plainCounter', 'laundryTower', 'clothesRail'] },
+    'yurt-kantini': {
+      dining: ['footTable', 'shellChair'],
+      counter: ['warmCounter', 'cakeCounter', 'drinksCabinet', 'till', 'shadeLamp'],
+      kitchen: ['busyStove', 'extractHood', 'steelTable', 'steelSink', 'refrigerator'],
+      scullery: ['hoodWasher', 'trayTrolley'],
+    },
+  })) {
+    const { building } = HOUSES.find(house => house.file === file);
+    for (const [name, things] of Object.entries(uses)) {
+      const room = building.rooms.find(part => part.name === name),
+        cell = building.cells.find(part => part.rooms.includes(room)),
+        { floors } = buildCell(building, cell),
+        { fits } = fitRoom(building, room, floors.get(room.id), { detail: 2, isMarked: true }),
+        names = new Set(fits.flatMap(({ marks }) => marks.map(mark => mark.name)));
+      for (const thing of things) assert.ok(names.has(thing), `${file} ${name} needs ${thing}`);
+    }
+  }
+});
