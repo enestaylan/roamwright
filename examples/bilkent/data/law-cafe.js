@@ -18,20 +18,24 @@ const CREAM = { surface: 'granite', colour: 0xeee7a0, wear: 0.16 },
   ];
 
 // By the windows the two chairs face one another along the curve, leaving the stair rail free.
-const WINDOWS = placesOnArc({ at: [-9.7, -13.3], radius: 17.87, from: -0.389, to: -0.248, many: 2 }, Math.PI / 2),
-  PLACES = [[-0.05, -23.54, Math.PI - 0.06], [2.35, -23.48, 0.12], ...WINDOWS, [0.02, -18.28, Math.PI + 0.05], [3.15, -18.72, -0.04]],
-  TABLES = PLACES.flatMap(([x, z, turn], i) =>
-    tableWithChairs([x, z], {
-      turn,
-      wide: 0.8,
-      deep: 0.8,
-      apart: 0.32,
-      table: { thing: 'footTable', of: 'stone', round: false, top: 0x584831, metal: 0x4e4a44 },
-      chair: { thing: 'shellChair', shell: 0x8a100b, color: BLACK },
-      chairs: i === 0 || i === 4 ? 3 : 2,
-      bears: i % 3 === 0 ? [] : [{ thing: 'cup', y: 0.74 }],
-    }),
-  );
+const [NEAR, FAR] = placesOnArc({ at: [-9.7, -13.3], radius: 17.87, from: -0.389, to: -0.248, many: 2 }, Math.PI / 2),
+  PAIR = {
+    wide: 0.8,
+    deep: 0.8,
+    apart: 0.32,
+    table: { thing: 'footTable', of: 'stone', round: false, top: 0x584831, metal: 0x4e4a44 },
+    chair: { thing: 'shellChair', shell: 0x8a100b, color: BLACK },
+    chairs: 2,
+  },
+  CUP = [{ thing: 'cup', y: 0.74 }],
+  TABLES = [
+    ...tableWithChairs([-0.05, -23.54], { ...PAIR, turn: Math.PI - 0.06, chairs: 3 }),
+    ...tableWithChairs([2.35, -23.48], { ...PAIR, turn: 0.12, bears: CUP }),
+    ...tableWithChairs(NEAR, { ...PAIR, turn: NEAR[2], bears: CUP }),
+    ...tableWithChairs(FAR, { ...PAIR, turn: FAR[2] }),
+    ...tableWithChairs([0.02, -18.28], { ...PAIR, turn: Math.PI + 0.05, chairs: 3, bears: CUP }),
+    ...tableWithChairs([3.15, -18.72], { ...PAIR, turn: -0.04, bears: CUP }),
+  ];
 
 /** Seating beside the gallery and the curved windows of Mozart Cafe. */
 export const CAFE = {
