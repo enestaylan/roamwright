@@ -33,7 +33,11 @@ const WINDOWS = placesOnArc({ at: [-9.7, -13.3], radius: 17.87, from: -0.389, to
     }),
   );
 
-/** The arch runs from the gallery wall to the corner between two window bays, just beyond the stair landing. */
+/**
+ * The arch runs from the gallery wall to the corner between two window bays, just beyond the stair landing.
+ * @param {number[][]} outline The end bay in plan metres, starting at the north end of the gallery wall.
+ * @returns {object[]} The seating room and the counter bay sharing the arch.
+ */
 export function mozartCafe([north, south, east, first, corner, ...curve]) {
   const spring = [south[0], corner[1]];
   return [
