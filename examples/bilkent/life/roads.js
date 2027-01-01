@@ -15,41 +15,52 @@ import { ROUND_ROADS, roadSheet } from '../outskirts.js';
 import { CIRCUIT, ringStops } from '../stops.js';
 
 const SEEN = [-560, -1990, 1412, 730], // to the far ends of the avenue and its arms
-  WEST = /^1606/, // whose cars turn off behind the trees at its end, before the small ring there
   DORMITORIES = /^160[78]/, // between which there is always something under way
   AVENUE = /Cadde/, // two lanes each way with a median between them
   PACE = { boulevard: 13.5, avenue: 10.5, street: 7.5, crossing: 4.2 }, // metres a second: forty an hour, as the signs say, fifty past the gate, and slower between the houses
   // how often each is met: small cars and saloons most, a yellow taxi, the minibus of a department, now and then a delivery or a bus of the city
   MET = { hatch: 9, saloon: 8, estate: 1.5, tall: 5, taxi: 2, van: 1.6, lorry: 0.25, bus: 0.6 };
 
+// The two carriageways touch at each tip of Şehit Mustafa Tayyarcan Caddesi.
+// Keep the surveyed stretch between these northings and begin each single-lane turn on the asphalt.
+const WEST_BENDS = {
+  975620598: { southOf: -512, end: '-460.3,-516 -460.4,-518 -461.6,-519.7 -463.6,-520.3' },
+  975620599: {
+    start: '-463.6,-520.3 -465.7,-519.8 -467.1,-518.3',
+    southOf: -516,
+    northOf: -388,
+    end: '-505.4,-384.2 -505.1,-382.1 -503.7,-380.6 -501.9,-380.2',
+  },
+  1181199101: { start: '-501.9,-380.2 -500,-380.8 -498.5,-382.5', northOf: -384 },
+};
+
 /** The roads as they are driven: the campus's own, and the avenue past its two gates to the lights. */
 export const driven = planRoads({
-  roads: ROUND_ROADS.filter(({ isLane, isDrive, isOneWay, name }) => !isLane && !isDrive && !(isOneWay && WEST.test(name))).map(
-    ({
-      name = '',
+  roads: ROUND_ROADS.filter(({ isLane, isDrive }) => !isLane && !isDrive).flatMap(road => {
+    const { way, line, dorms, name = '', width, isOneWay, isAvenue: isPast, arm, aside, lanes } = road,
+      isAvenue = isPast || AVENUE.test(name),
+      bend = WEST_BENDS[way],
+      single = bend || (isOneWay && width <= (isPast ? 6 : 6.9)),
+      { start, southOf = -Infinity, northOf = Infinity, end } = bend ?? {},
+      path = bend
+        ? [...(start ? readMapLine(start) : []), ...line.filter(([, z]) => z > southOf && z < northOf), ...(end ? readMapLine(end) : [])]
+        : line,
+      // The southbound way of 1607 crosses its other half at this junction. Both must yield.
+      across = dorms === 2 ? path.findIndex(([, z]) => z > 392) : -1,
+      routes = across < 0 ? [path] : [path.slice(0, across + 1), path.slice(across)];
+    return routes.map(line => ({
       line,
       width,
       isOneWay,
-      isAvenue: isPast,
-      arm,
-      aside,
-      lanes = isOneWay && width <= (isPast ? 6 : 6.9) ? 1 : undefined,
-    }) => {
-      const isAvenue = isPast || AVENUE.test(name);
-      // a way round of one lane is no wider than its bends ask for
-      return {
-        line,
-        width,
-        isOneWay,
-        lanes,
-        aside,
-        pace: PACE[isPast ? 'boulevard' : isAvenue ? 'avenue' : 'street'],
-        rank: isAvenue ? 3 : 2,
-        ...(DORMITORIES.test(name) && width < 7 && { drawn: 3 }),
-        ...(arm && { joins: 3.2 }),
-      };
-    },
-  ),
+      lanes: single ? 1 : lanes,
+      // Along the narrow approach to the lights the two directions share the inner strip.
+      aside: arm === 'lights in' || arm === 'lights out' ? 1.1 : aside,
+      pace: PACE[isPast ? 'boulevard' : isAvenue ? 'avenue' : 'street'],
+      rank: isAvenue ? 3 : 2,
+      ...(DORMITORIES.test(name) && width < 7 && { drawn: 3 }),
+      ...(arm && { joins: 3.2 }),
+    }));
+  }),
   within: SEEN,
   near: 4, // the roads between the dormitories end a step short of those they come from
   leadsOn: ([x, z]) => (x < -390 && z < -410) || (x > 480 && z < -1250), // and every arm past the gate goes on into the town
@@ -88,9 +99,10 @@ export const HABITS = {
  *
  * @param {(x: number, z: number) => number} heightAt The ground's height, metres.
  * @param {() => Iterable<object>} [onFoot] Whoever is about.
+ * @param {object[]} [traffic] The shared grids of the people on foot.
  * @returns {ReturnType<typeof createRoadLife>}
  */
-export const startRoads = (heightAt, onFoot) =>
+export const startRoads = (heightAt, onFoot, traffic) =>
   createRoadLife({
     roads: driven,
     signals: lights,
@@ -101,5 +113,6 @@ export const startRoads = (heightAt, onFoot) =>
     line: { line: CIRCUIT, stops: ringStops, count: 4, right: 1.85 },
     heightAt,
     onFoot,
+    walkers: traffic,
     seed: 1,
   });

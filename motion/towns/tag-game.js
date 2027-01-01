@@ -15,6 +15,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
+import { createFootSteps } from './foot-steps.js';
 import { shareAt } from './place-hours.js';
 import { createGaze } from './street-gaze.js';
 
@@ -33,6 +34,7 @@ const APART = 0.6; // metres between two
  * @param {object} o
  * @param {number[][]} o.area The outline of the ground they keep to, `[x, z]` metres.
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {object[]} [o.traffic] Shared outdoor walkers, as for `createFootSteps`.
  * @param {number} [o.count=4] How many they are, two or more.
  * @param {string[]} [o.looks] The names of the looks they have by turns; any of the crowd's unless given.
  * @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Round things they run round: trees, benches, a frame to climb on.
@@ -43,7 +45,18 @@ const APART = 0.6; // metres between two
  * @returns {{ figures: object[], bodies: object[], middle: { x: number, z: number }, reach: number, after: () => number, update: (dt: number, hour?: number) => void }} One of the `movers` of
  *   `standWorldPeople`; `after` says which of them is after the others.
  */
-export function createTagGame({ area, heightAt, count = 4, looks, blocks = [], hours = 1, hour: begins = 12, seed = 0, rules = TAG_GAME }) {
+export function createTagGame({
+  area,
+  heightAt,
+  count = 4,
+  looks,
+  traffic,
+  blocks = [],
+  hours = 1,
+  hour: begins = 12,
+  seed = 0,
+  rules = TAG_GAME,
+}) {
   if (count < 2) throw new RangeError('createTagGame: it takes two or more to play');
   const random = mulberry32(seed + 3571),
     [xs, zs] = [0, 1].map(axis => area.map(point => point[axis])),
@@ -64,6 +77,7 @@ export function createTagGame({ area, heightAt, count = 4, looks, blocks = [], h
       ...{ role: 'talk', ph: random() * 40, s: 0.97 + random() * 0.06, home: 1, out: 1, steady: false, bag: false },
       ...(looks && { look: looks[n % looks.length] }),
     })); // prettier-ignore
+  const steps = createFootSteps({ heightAt, figures, traffic });
   let now = 0,
     after = 0,
     prey = 1,
@@ -121,7 +135,9 @@ export function createTagGame({ area, heightAt, count = 4, looks, blocks = [], h
       dx += (player.at[0] - other.at[0] || 0.01) * away;
       dz += (player.at[1] - other.at[1] || 0.01) * away;
     }
-    if (isFree(player.at[0] + dx, player.at[1] + dz) || !isFree(...player.at)) player.at = [player.at[0] + dx, player.at[1] + dz];
+    const x = player.at[0] + dx,
+      z = player.at[1] + dz;
+    if ((isFree(x, z) || !isFree(...player.at)) && steps.canPass(figures[n], x, z)) player.at = [x, z];
     else [dx, dz, player.speed] = [0, 0, player.speed * 0.5];
     const moved = Math.hypot(dx, dz),
       figure = figures[n];
@@ -139,6 +155,7 @@ export function createTagGame({ area, heightAt, count = 4, looks, blocks = [], h
     isOn = plays;
     if (!plays || !(dt > 0)) return;
     now += dt;
+    steps.begin();
     players.forEach((player, n) => run(player, n, dt));
     if (off(players[after], players[prey]) < rules.caught && now >= players[after].until) {
       after = prey;

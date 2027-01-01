@@ -283,7 +283,8 @@ export function* createPlacePeopleInSteps({
       member.short = isDoor(place) && place.told.yaw === undefined ? Math.min(party.own * SPREAD, way.at.at(-1) / 2) : 0;
       Object.assign(figure, {
         ...{ sheltered: !!figure.inRoom, role: member.habit, at: member.carries, doing: 1, bag: false, rite: '', talk: null },
-        ...{ settled: 1, perch: 0, table: 0, footAhead: 0, tilt: null },
+        // The corners of an unfinished detour belong to the old destination.
+        ...{ settled: 1, perch: 0, table: 0, footAhead: 0, tilt: null, goesRound: null, looksIn: 0 },
       });
       yield;
     }
