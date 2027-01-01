@@ -88,7 +88,7 @@ const courtOf = ({ rooms }) => ({
  * @param {((meshes: THREE.Mesh[]) => Promise<void> | undefined) | null} [o.toCard] Sends furniture to the card, which stays hidden until it is there: that of a hall is a hundred megabytes, too much for the frame that shows it.
  * @param {(id: number, within: number[][][], own: { isStocked: boolean }) => Promise<object>} [o.furnisher] Furnishes a room off the page (`furnishedRoom`); without one, or where it fails, the page does it, a thing at a time. Not asked where a world
  *   has its own kinds of things.
- * @param {() => boolean} [o.isAwaited] Whether somebody waits for it who sees none of it yet: its furniture need not come little by little.
+ * @param {() => boolean} [o.isAwaited] Whether somebody waits for it who sees none of it yet: its furniture need not come little by little. Workers can light the walls during the final upload once every lamp and occluder is known.
  * @returns {{ group: THREE.Group, light: { context: object, bounds: object }, ready: Promise<void>, follow: (to: THREE.Vector3) => void, dispose: () => void }} `light` is what its baked light is worked out from; `follow` is told
  *   where the sun or the moon stands, a unit in the building's frame: only what that reaches throws a shadow.
  */
@@ -161,8 +161,8 @@ export function drawCell({
   }
 
   async function goOn() {
-    for (const room of cell.rooms) {
-      if (!isFitted(building, room)) continue;
+    const furnishedRooms = cell.rooms.filter(room => isFitted(building, room));
+    for (const room of furnishedRooms) {
       if (!isAwaited()) await yieldFrame();
       if (isGone) return;
       const fitted = await furnished(room);
@@ -213,19 +213,31 @@ export function drawCell({
         if (isGone) return;
         began = performance.now();
       }
-      await comeIn(brought, {
+      const standing = comeIn(brought, {
         ...{ toCard, places, isAwaited: isAwaited(), isGone: () => isGone },
         add: mesh => add(mesh, mesh.castShadow),
         come: share => onFurnished(room.id, share),
       });
+      // Only the walls can be lit while the last load of furniture goes to the card.
+      // Earlier rooms may still lack the lamps or shadows of a later one.
+      if (room === furnishedRooms.at(-1) && !cell.isSky && bakeWorker && isAwaited()) {
+        await Promise.all([standing, lightRoom(standing)]);
+        return;
+      }
+      await standing;
       if (isGone) return;
     }
+    await lightRoom();
+  }
+
+  async function lightRoom(standing) {
     await yieldFrame();
     if (isGone || (cell.isSky && !light.lamps.length)) return;
     const context = prepareInteriorBake(light);
     light.context = context;
-    for (const { geometry, position, normal, isOwn } of lit) {
+    async function lightMesh({ geometry, position, normal, isOwn }) {
       await yieldFrame(); // the small ones are done here at once, and there are many
+      if (isGone) return;
       const { sky, lamp } = await bakeInteriorLightAsync(
         { position, normal },
         { ...light, context, yieldFrame, budgetMs: SLICE, bakeWorker },
@@ -242,6 +254,13 @@ export function drawCell({
       }
       if (isOwn && !geometry.attributes.position.array) letGo(position, normal);
     }
+    async function lightRest(from) {
+      for (let i = from; i < lit.length && !isGone; i++) await lightMesh(lit[i]);
+    }
+    // Each large mesh already occupies several workers. Keep only one such furnishing in flight.
+    if (standing) await Promise.all([lightMesh(lit[0]), standing.then(() => lightRest(1))]);
+    else await lightRest(0);
+    if (isGone) return;
     lit.length = 0; // whose corners were held for this alone
     for (const set of goods) {
       const { sky, lamp } = await bakeInteriorLightAsync(set.corners, { ...light, context, yieldFrame });

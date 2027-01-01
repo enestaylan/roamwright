@@ -171,7 +171,16 @@ test('the first view waits for its own light, even without seats, and never for 
       ],
     },
     building = readBuilding(plan),
-    kit = createWalkInKit({ workers, mirrored: null }),
+    upload = Promise.withResolvers(),
+    sent = Promise.withResolvers(),
+    kit = createWalkInKit({
+      workers,
+      mirrored: null,
+      toCard() {
+        sent.resolve();
+        return upload.promise;
+      },
+    }),
     stands = new THREE.Group(),
     seated = Promise.withResolvers(),
     shown = new Set(),
@@ -199,6 +208,7 @@ test('the first view waits for its own light, even without seats, and never for 
     rooms.dispose();
     kit.dispose();
   });
+  t.after(upload.resolve);
   function holdLight() {
     const started = Promise.withResolvers(),
       release = Promise.withResolvers();
@@ -244,9 +254,43 @@ test('the first view waits for its own light, even without seats, and never for 
   assert.equal(ready(empty), false, 'the former room cannot open its replacement');
   next.finish();
   await rooms.settle();
-  const adjacent = holdLight();
+  const adjacent = holdLight(),
+    hurry = workers.hurry,
+    run = workers.run;
+  let urgent = false,
+    priority = false,
+    uploaded = false,
+    refused = false;
+  workers.hurry = ask =>
+    hurry(() => {
+      urgent = true;
+      try {
+        return ask();
+      } finally {
+        urgent = false;
+      }
+    });
+  workers.run = (job, ...args) => {
+    if (job === 'room light') {
+      priority ||= urgent;
+      if (uploaded && !refused) {
+        refused = true;
+        return Promise.reject(new Error('work declined'));
+      }
+    }
+    return run(job, ...args);
+  };
   ready(office);
-  await Promise.all([adjacent.started, seated.promise]);
+  await sent.promise;
+  await new Promise(setImmediate);
+  assert.ok(priority, 'the walls go first on the workers while the chairs are sent to the card');
+  assert.equal(ready(office), false);
+  await adjacent.started;
+  uploaded = true;
+  upload.resolve();
+  await seated.promise;
+  await new Promise(setImmediate);
+  assert.ok(refused, 'the fittings start before the walls finish, with the page taking a refused job');
   assert.equal(ready(office), false, 'the chairs alone are not enough');
   assert.ok(ready(empty), 'the hidden neighbour does not hold the visitor');
   adjacent.finish();

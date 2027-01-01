@@ -65,7 +65,8 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     if (own === begun) begun = null;
     const drawn = drawCell({
       ...{ building, cell, shell, materials: kit.inside, whole: kit.whole, stock: kit.stock, frame: stands.matrix, list },
-      ...{ yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker, toCard: kit.toCard },
+      ...{ yieldFrame: yieldFrame ?? kit.turns.join(), toCard: kit.toCard },
+      bakeWorker: kit.bakeWorker && ((input, transfer) => kit.bakeWorker(input, transfer, kit.awaited.has(told))),
       furnisher: kit.furnisher && ((room, within, own) => kit.furnisher({ ...own, plan, id: room, within })),
       onSolids(solids) {
         if (solids.length) hold(prismsOf(solids), removals);
