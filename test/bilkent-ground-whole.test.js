@@ -17,7 +17,7 @@ import { insidePolygon, stretchCrossing } from '../math/plane/polygon.js';
 import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
-import { DEAN_PARK, PARKING, PATHS, STEPS } from '../examples/bilkent/data/map.js';
+import { DEAN_PARK, PARKING, PATHS, STEPS, WOODS } from '../examples/bilkent/data/map.js';
 import { UPPER_COURT } from '../examples/bilkent/data/food-terrace.js';
 import { BENCHES } from '../examples/bilkent/things.js';
 import { WALK_POSTS } from '../examples/bilkent/data/promenade.js';
@@ -910,4 +910,12 @@ test('northern verges change from cut grass to straw and bare needles at the act
   assert.ok(!lawn.covered && ground.cover.unmownAt(93.85, -345.69) === 0);
   assert.equal(land.surfaceAt(99.03, -358.91), 'asphalt');
   assert.equal(land.surfaceAt(105.04, -536.74), 'unpaved');
+});
+
+test('the litter under every wood takes the colour of its soft margin', () => {
+  for (const line of WOODS) {
+    const [[x, z]] = readMapLine(line),
+      bed = ground.areas.find(area => area.surface === 'grass' && area.points?.[0][0] === x && area.points[0][1] === z);
+    assert.ok(bed?.covered, told([x, z]));
+  }
 });
