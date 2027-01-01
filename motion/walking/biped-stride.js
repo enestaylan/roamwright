@@ -346,10 +346,13 @@ export function createBipedStride({ rig, foot, pace, ground }) {
       actor.y = (feet[11] + feet[12]) / 2;
       groundL = clamp((feet[11] - actor.y) / size, -0.3, 0.3);
       groundR = -groundL;
-      const activeLift = Math.max(lift * SWING_HIGH + over, pivotLift);
+      const activeLift = Math.max(lift * SWING_HIGH + over, pivotLift),
+        stair = feet[13] + (feet[15] > 0 ? 1 : 0),
+        descends = stair > 0.01 && (underL - underR) * (alongL - alongR) * onward < 0;
       // a slope walked without stairs has one foot higher than the other anyway, and its foot has nothing to clear
-      const edge = Math.abs((underL - underR) / size - slopeVal * (alongL - alongR) * (1 - Math.min(1, feet[13] + (feet[15] > 0 ? 1 : 0))));
-      higher = activeLift > 0.01 ? Math.min(foot.stepClearance[1], edge * foot.stepClearance[0]) / activeLift : 0;
+      const edge = Math.abs((underL - underR) / size - slopeVal * (alongL - alongR) * (1 - Math.min(1, stair)));
+      // The swing already clears a tread below the one it left; boosting the lift would drop the ankle when it crosses the lip.
+      higher = activeLift > 0.01 && !descends ? Math.min(foot.stepClearance[1], edge * foot.stepClearance[0]) / activeLift : 0;
       // a planted sole lies along the ground under it: the slope from the ankle's line to the toes, unless that is a step's
       // edge; a foot in the air keeps the slope it left
       slopeL = feet[8];
