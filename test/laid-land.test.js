@@ -572,6 +572,37 @@ test('shared ground corners keep every drawn triangle and its paint, on the page
   land.dispose();
 });
 
+test('a land lies only once the page has built the share it took itself, though the one worker was ready with its own long before', async () => {
+  const country = layCountry({ size: 96, tile: 16, heightAt: () => 0, base: { surface: 'flags', colour: 0x888888 } }),
+    work = beginLandTiles(
+      {
+        mostWorkers: () => 1,
+        async run(_, { share, of }) {
+          await null;
+          return country.tiles.flatMap((_, tile) => (tile % of === share ? [{ tile }] : []));
+        },
+      },
+      1,
+    ),
+    taken = [];
+  let isIdle = false;
+  const turns = () => new Promise(resolve => setTimeout(resolve, 2)),
+    { done, help } = takeLandTiles(
+      work,
+      (_, tile) => taken.push(tile),
+      country,
+      turns,
+      () => isIdle,
+    );
+  isIdle = true;
+  void help(); // whoever is to draw it asks for it
+  await done;
+  assert.deepEqual(
+    taken.sort((a, b) => a - b),
+    country.tiles.map((_, tile) => tile),
+  );
+});
+
 test('a land is handed over with its heights while its tiles are still built, and whoever draws it waits for them', async () => {
   let isIdle = false,
     begin = null;

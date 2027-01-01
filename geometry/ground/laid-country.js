@@ -394,12 +394,23 @@ export function takeLandTiles(work, take, country, breathe = async () => {}, isI
       else await buildHere(share);
     }
   }
-  async function help() {
+  const helping = []; // each time the page went at it
+  async function helpOn() {
     if (isPlain) return; // the page would have to lay that ground as well
     for (let share; isIdle() && (share = work.takeLast()) !== null; ) await buildHere(share);
   }
-  const helped = help();
-  return { done: Promise.all([...work.first.map(accept), helped]).then(() => {}), help };
+  function help() {
+    const shares = helpOn();
+    helping.push(shares);
+    return shares;
+  }
+  // The workers may have built the last of theirs while the page is still at a share it took since: all have come only with that one.
+  async function takeAll() {
+    void help();
+    await Promise.all(work.first.map(accept));
+    for (const shares of helping) await shares;
+  }
+  return { done: takeAll(), help };
 }
 
 /**

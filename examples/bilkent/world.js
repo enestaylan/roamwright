@@ -64,7 +64,7 @@ import { CREDITS, WATERS } from './data/map.js';
 import { clubBays } from './estates/club.js';
 import { standEstates } from './estates/stand.js';
 import { estateBays } from './estates/streets.js';
-import { orderTrees } from './estates/work.js';
+import { estateJobs, orderTrees } from './estates/work.js';
 import { graduateStands } from './graduate-stands.js';
 import { GREEN_BIRDS } from './green/life.js';
 import { greenStrewn } from './green/things.js';
@@ -314,13 +314,24 @@ async function build(world) {
 
 let laid = null;
 
+// What stands there whoever builds it: where no worker can, the page does, later and a while at a time.
+const OWN = ['statue shape', 'person bodies', 'odeon body', 'odeon roof', 'odeon chair', 'far country'],
+  ESTATES = ['estate houses', 'estate trees', 'estate hedges', 'estate walls'],
+  doneHere = {
+    ...Object.fromEntries(OWN.map(job => [job, async () => ({ jobs: (await import('./own-jobs.js')).ownJobs() })])),
+    'grown tree': async () => ({ jobs: (await import('roamwright/rendering/world/world-jobs.js')).worldJobs() }),
+    ...Object.fromEntries(ESTATES.map(job => [job, async () => ({ jobs: estateJobs(() => ({ ...laid, heightAt: laid.groundAt })) })])),
+  };
+
 window.world = await createWorld({
   ...{ name: 'Bilkent University', seed: SEED, places, views, build },
   onFrame: (seconds, { people }) => frame(seconds, people),
   people: life.people,
   async land(given) {
+    given.workers.doOnPage(doneHere);
     begun = beginClosedHouses(given.workers);
-    let laying = null;
+    let isLaidBy = null;
+    const laying = new Promise(resolve => (isLaidBy = resolve)); // (without workers the page is asked for what stands on it before it knows the ground)
     // before the ground's own tiles, for all that comes next waits for it: a worker does it while the others and the page lay the ground
     const told = given.workers.hurry(() =>
       given.workers.runOrHere(
@@ -335,7 +346,7 @@ window.world = await createWorld({
     const tiles = await beginLand(given.workers, { hasLater: true });
     ground = campusGround(laidPlans);
     flights.push(...ground.flights);
-    laying = createLaidLand({ ...given, begun: tiles, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers });
+    isLaidBy(createLaidLand({ ...given, begun: tiles, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers }));
     [laid] = await Promise.all([laying, told.then(all => (standing = { ...all, surfaceAt: (x, z) => laid.surfaceAt(x, z) }))]);
     // how high it all stands is known by the time it is built, while the page sets out the people
     const { furnished, pits, low } = standing;
