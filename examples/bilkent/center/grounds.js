@@ -25,7 +25,7 @@ const LINE = { surface: 'paint', colour: 0xd9d8d2, wear: 0.55, edge: false, rise
   // the two ways into it, from the road in the west and by the mast in the south
   LANES = [
     { line: [[692, -1548], [668.4, -1548.4]], width: 7 }, // prettier-ignore
-    { line: [[766, -1472], [758.6, -1458], [748, -1448.6]], width: 7 }, // prettier-ignore
+    { line: [[766, -1472], [758.6, -1458], [753.6, -1452.6]], width: 7 }, // prettier-ignore
   ];
 
 // Rows of bays: from which x to which, the z of their heads, and which way (1 south) a car's nose points in.

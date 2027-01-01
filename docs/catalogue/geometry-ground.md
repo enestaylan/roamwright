@@ -521,6 +521,9 @@ const marks = roadMarks([
   { line: [[7, 4], [7, 90]], at: [-3.3, 0, 3.3], width: 0.12, dash: [3, 9] }, // four lanes
   { line: [[7, 4], [9, 50], [7, 90]], at: [6.2], width: 1.8, colour: 0x3f7f58 }, // a green strip for bicycles
 ]);
+// Follow a finished island kerb round its tips. The road lies to the left, so its edge line takes a negative offset.
+const island = [[8, 21], [18, 21], [18, 25], [8, 25]];
+marks.push(...roadMarks([{ line: [...island, island[0]], at: [-0.25] }]));
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 const ramp = crossingApron({ from: [13.5, 0], to: [15.7, 0], run: 1.5 }); // before a road ending at x = 14
 ```
@@ -637,7 +640,7 @@ layGround({
 });
 ```
 
-**Gives back:** `areas`: `{ points, lot }` of a yard and `{ line, width, road }` of a road, the number of its row; they reach out under the kerb, to be held within `kerbs` (`layGround` does so), which are closed lines with what is covered to their left, and give what fills the corners. **Shown by:** [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+**Gives back:** `areas`: `{ points, lot }` of a yard and `{ line, width, road }` of a road, the number of its row; they reach out under the kerb, to be held within `kerbs` (`layGround` does so), which are closed lines with what is covered to their left, and give what fills the corners. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
 
 ## Side roads and drives that come out on a road with kerbs, by round corners or over a lowered kerb
 
