@@ -215,6 +215,8 @@ export const SOUTH_INDOORS = {
     { storey: 2, room: 'east3', does: 'draw', seats: ['highStool'], many: 1, hours: JURY },
     { storey: 2, does: 'pass', many: 5, hours: WAITING },
     { storey: 3, room: 'theatre', ...taughtBy(2), share: 0.7, hours: open(13.5, 17.5) },
+    // Bilkent Cinematics holds evening screenings in FB-309 after the last class.
+    { storey: 3, room: 'theatre', does: { listen: 1 }, share: 0.48, minutes: [100, 140], hours: open(18.6, 21.5) },
     { storey: 3, room: 'north1', ...taughtBy(3), share: 0.6, hours: CLASS },
     { storey: 3, room: 'north2', does: 'work', share: 0.7, hours: CLASS },
     studio(3, 'east1', 0.65),
