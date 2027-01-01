@@ -17,6 +17,7 @@
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { doorsOut } from '../../geometry/premises/doors-out.js';
 import { readBuilding } from '../../geometry/premises/building-plan.js';
+import { createLiftPassenger } from './lift-passengers.js';
 import { createLatePeople } from './late-people.js';
 import { placesOf } from './chair-parties.js';
 import { indoorsOf, readIndoors, readIndoorsInSteps } from './people-indoors.js';
@@ -83,7 +84,7 @@ function floorPeople(floors, storey) {
  * @property {Record<string, number>} [teachers] How many before its classes at most, by the names of their looks: whom the `teacher` of a row asks for.
  * @property {Object<string, object | (object | null)[]>} [usual] Who is in the rooms no row tells of, by their use (`restOfHouse`).
  * @property {[number, number]} middle The middle of the rooms they are in, `[x, z]` of the plan. @property {number} reach How far those go from there, metres.
- * @property {object[]} rows Who is in it (`peopleIndoors`).
+ * @property {object[]} rows Who is in it (`peopleIndoors`), plus a `ride` row for each `createLiftPassenger`.
  * @property {string[]} [looks] What all of them wear, by the names of the crowd's looks. A house whose people are dressed in more ways than one is told once for each, by another `name`.
  * @property {object[]} [games] What is played in its halls (`houseGames`, house-movers.js).
  * @property {object[]} [staff] Who works behind its counters: posts of `createPosts` whose `spots` are `[x, z]` of the plan, with one `yaw` for all of them, in the plan too, or `[x, z, yaw, what their hands are at there]`, and the `storey` they are on (0).
@@ -116,15 +117,28 @@ export const houseJobs = (houses, { seed = 7 } = {}) => ({
 export function createHousePeople(houses, { workers = null, hour = 12, seed = 7, seen = HOUSE_SEEN } = {}) {
   const here = houseJobs(houses, { seed }),
     traffic = new Map();
-  return houses.map(({ name, plan, most, dressed, looks, teachers, middle: [x, z], reach }) => {
+  return houses.map(({ name, plan, rows, most, dressed, looks, teachers, middle: [x, z], reach }) => {
     if (!traffic.has(plan)) traffic.set(plan, new Map());
     const floors = traffic.get(plan);
     const [mx, mz] = placesOf(plan)(x, z),
       read = () => Promise.resolve(workers).then(pool => (pool?.pooled() ? pool.run(JOB, name) : here[JOB](name)));
+    // Register one list. The renderer replaces each entry, so the walkers and riders must share that list.
+    const figures = [],
+      passengers = rows.filter(row => row.ride).map(row => createLiftPassenger(plan, row.ride, figures));
     const people = createLatePeople({
-      ...{ most, dressed, looks, keepers: teachers, reach, hour, seen, middle: { x: mx, z: mz } },
+      ...{ figures, most: most - passengers.length, dressed, looks, keepers: teachers, reach, hour, seen, middle: { x: mx, z: mz } },
       told: () => read().then(storeys => storeys.map(storey => floorPeople(floors, storey))),
     });
+    if (passengers.length) {
+      const { update } = people;
+      people.update = (dt, hour, eye) => {
+        update(dt, hour, eye);
+        for (const rider of passengers) {
+          rider.update(dt, hour);
+          people.bodies.push(...rider.bodies);
+        }
+      };
+    }
     return Object.assign(people, { inRooms: true }, houseVisibility(plan)); // the rooms' lamps light them
   });
 }
