@@ -1556,6 +1556,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [people at prayer, a congregation, a class that bows together](motion-people.md#people-at-prayer-a-congregation-a-class-that-bows-together): `restsInRite`
 - [people at work with their hands: hammering at a boat, mending a net, stirring a pot](motion-people.md#people-at-work-with-their-hands-hammering-at-a-boat-mending-a-net-stirring-a-pot): `tellTrades`
 - [people in the same clothes who are not each other's doubles](geometry-people-m-r.md#people-in-the-same-clothes-who-are-not-each-others-doubles): `personsOf`
+- [people indoors who come through no wall, over no rail and into no stair well](motion-towns.md#people-indoors-who-come-through-no-wall-over-no-rail-and-into-no-stair-well): `createStoreySolids`
 - [people near a fight who flinch, and one who is hit and goes to his knees](motion-fights.md#people-near-a-fight-who-flinch-and-one-who-is-hit-and-goes-to-his-knees): `createMeleeReactions`
 - [people of a crowd who blink and look at who talks to them](motion-crowds.md#people-of-a-crowd-who-blink-and-look-at-who-talks-to-them): `blinkOf`
 - [people of a crowd who shift their weight, fold their arms and laugh](motion-people.md#people-of-a-crowd-who-shift-their-weight-fold-their-arms-and-laugh): `habitAt`
@@ -2440,6 +2441,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [horses at a picket line that are detailed only near the visitor](rendering-animals.md#horses-at-a-picket-line-that-are-detailed-only-near-the-visitor): `createStaticBeastLod`
 - [horses under a troop of riders, and the ox carts behind them](rendering-people.md#horses-under-a-troop-of-riders-and-the-ox-carts-behind-them): `createTroopMounts`
 - [houses along my roads without saying where each stands](geometry-towns-g-l.md#houses-along-my-roads-without-saying-where-each-stands): `planHomes`
+- [houses in two halves half a storey apart, as a slope takes them](geometry-premises-s-z.md#houses-in-two-halves-half-a-storey-apart-as-a-slope-takes-them): `splitHouses`
 - [houses one can walk into that cost a page nothing until somebody comes near](geometry-premises-g-l.md#houses-one-can-walk-into-that-cost-a-page-nothing-until-somebody-comes-near): `houseShell`
 - [houses with gabled roofs that keep their look far away](geometry-towns-s-z.md#houses-with-gabled-roofs-that-keep-their-look-far-away): `PITCHED_DEFAULTS`
 - [how a crowd's looks, paces and colours are laid out for the card](rendering-people.md#how-a-crowds-looks-paces-and-colours-are-laid-out-for-the-card): `poseRowFor`
@@ -2999,7 +3001,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/premises, a-f](geometry-premises-a-f.md): 36 components, 3 other modules
 - [geometry/premises, g-l](geometry-premises-g-l.md): 23 components, 2 other modules
 - [geometry/premises, m-r](geometry-premises-m-r.md): 27 components, 5 other modules
-- [geometry/premises, s-z](geometry-premises-s-z.md): 18 components, 3 other modules
+- [geometry/premises, s-z](geometry-premises-s-z.md): 19 components, 3 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 99 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 99 components, 57 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 49 components, 1 other module
@@ -3032,7 +3034,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 53 components, 7 other modules
+- [motion/towns](motion-towns.md): 54 components, 7 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 13 components, 1 other module

@@ -25,7 +25,7 @@ import {
 } from '../data/ff-teaching.js';
 
 const RED = 0xd4512a,
-  BEIGE = 0xdcd4c8,
+  BEIGE = 0xbeb6a7,
   GREEN = 0x2f6b4a;
 
 const BARE = { surface: 'concrete', colour: 0x9a978f };

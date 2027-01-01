@@ -443,6 +443,21 @@ test('who meets before a door stands on the paving, and not in the green along t
   assert.ok(!onGreen.some(({ doors: [{ x, z }] }) => Math.hypot(x + 162.4, z - 112.7) < 1), 'AB has paving by its steps');
 });
 
+test('those who stand about are spread over the campus: nowhere is there a knot of them', () => {
+  const upright = outside()
+      .parts.flatMap(({ stays = [] }) => stays)
+      .filter(({ rest, roofed }) => ['talk', 'wait', 'phone'].includes(rest) && !roofed) // (at a bus stop one waits together)
+      .flatMap(({ spots }) => spots),
+    knots = upright
+      .map(({ x, z }) => ({ x, z, near: upright.filter(other => Math.hypot(other.x - x, other.z - z) < 6).length }))
+      .filter(({ near }) => near > 8); // three parties; the terrace had seventeen in one place
+  assert.ok(upright.length > 400, `${upright.length} stand about`);
+  assert.deepEqual(
+    knots.map(({ x, z, near }) => `${near} at ${x.toFixed(1)}, ${z.toFixed(1)}`),
+    [],
+  );
+});
+
 test('nobody walks through one of them on the way to a seat, a door or a cart', () => {
   const { heightAt } = campus,
     // (a bound first: a thousand people are asked at each step)
