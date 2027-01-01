@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { evenedLand, levelLots, lotHeights } from '../geometry/ground/level-lots.js';
+import { createNotedAnswers } from '../math/numbers/noted-answers.js';
 import { heldHeights, workedHeights } from '../geometry/ground/ground-heights.js';
 
 const LOT = [[0, 0], [60, 0], [60, 30], [0, 30]], // prettier-ignore
@@ -60,6 +61,26 @@ test('of two lots that touch, the smaller meets the larger', () => {
   const small = [[60, 5], [70, 5], [70, 20], [60, 20]], // prettier-ignore
     [a, b] = levelLots({ lots: [small, LOT], heightAt: (x, z) => hill(x, z) + (x > 60 ? 1 : 0) });
   for (const z of [6, 12, 18]) assert.ok(Math.abs(a.y(60.1, z) - b.y(59.9, z)) < 0.12, `${z}: ${a.y(60.1, z)} ${b.y(59.9, z)}`);
+});
+
+test('lots levelled before are as they were, with nothing worked out again', () => {
+  const lots = [LOT, [[60, 0], [80, 0], [80, 20], [60, 20]]], // prettier-ignore
+    first = levelLots({ lots, heightAt: hill }),
+    asked = [],
+    again = levelLots({ lots, heightAt: (x, z) => (asked.push([x, z]), hill(x, z)), known: first.map(({ heldAt }) => heldAt()) });
+  for (const [x, z] of [[4, 4], [30, 15], [70, 11], [-3, 9]]) assert.deepEqual(again.map(({ y }) => y(x, z)), first.map(({ y }) => y(x, z))); // prettier-ignore
+  assert.equal(asked.length, 0);
+});
+
+test('answers noted once are given again without a question asked', () => {
+  const places = Array.from({ length: 200 }, (_, x) => x),
+    isOpen = x => x > 0 && (x < 40 || x > 43),
+    first = createNotedAnswers(),
+    told = places.map(x => first.ask(() => isOpen(x))),
+    later = createNotedAnswers(first.text());
+  assert.deepEqual(told, places.map(isOpen));
+  assert.deepEqual(places.map(() => later.ask(() => assert.fail('asked again'))), told); // prettier-ignore
+  assert.equal(later.ask(() => true), true, 'past its end it is worked out'); // prettier-ignore
 });
 
 test('the land evened under a lot comes back beside it', () => {

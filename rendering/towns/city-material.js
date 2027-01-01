@@ -17,6 +17,7 @@
  */
 
 import * as THREE from 'three';
+import { throughCloth } from '../materials/light-through-cloth.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { SURFACE, SURFACES } from '../../geometry/builder/city-surface.js';
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -289,19 +290,20 @@ const glslOf = number => number.toFixed(4);
  * What the sky does not give a wall the houses opposite throw back, warmer and dimmer: the statement that says so to a shader after its lights, which knows `uSkylight`, `uCovered`, `uUnglow`, `uShadeSun` and `uNight`.
  *
  * @param {string} sky The share of the sky the point sees, as the shader knows it.
+ * @param {number[] | null} [cloth=null] What a stretched cloth overhead makes of the light, where it is that which hides the sky (`createCityMaterial`).
  * @returns {string} Shader text.
  */
-export const backLight = sky => /* glsl */ `{
+export const backLight = (sky, cloth = null) => /* glsl */ `{
     float open = ${sky} * (0.55 + 0.45 * ${sky});
-    reflectedLight.indirectDiffuse *= mix(mix(uCovered, vec3(${STREET.map(glslOf)}), uNight), vec3(1.0), open) * mix(uSkylight, vec3(1.1, 1.0, 0.88), uNight) * unglow(normalize(vLN));
+    reflectedLight.indirectDiffuse *= mix(mix(${cloth ? throughCloth(cloth) : 'uCovered'}, vec3(${STREET.map(glslOf)}), uNight), vec3(1.0), open) * mix(uSkylight, vec3(1.1, 1.0, 0.88), uNight) * unglow(normalize(vLN));
   }`;
 
 // The light: less of the sky where houses hide it, what they throw back instead, and the lamps' by night; `floods`: the floodlights' besides.
-const lightOf = floods => /* glsl */ `
+const lightOf = (floods, cloth) => /* glsl */ `
 #include <lights_fragment_end>
   {
     ${layTownShade('vL', 'normalize(vLN)')}
-    ${backLight('citySky')}
+    ${backLight('citySky', cloth)}
     // by night a roof lies over the lamps, and under a dark sky
     reflectedLight.indirectDiffuse *= 1.0 - 0.62 * uNight * step(0.7, vLN.y) * smoothstep(6.0, 14.0, vL.y - vStreet);
     // low over a wet street the houses are mirrored, not the sky
@@ -351,15 +353,17 @@ const lightOf = floods => /* glsl */ `
  * @param {object} [options]
  * @param {boolean} [options.over=false] For faces that lie on others, as paint on a road: drawn a hair nearer to the eye.
  * @param {readonly import('../light/flood-light.js').Flood[]} [options.floods] The floodlights that wash what is made of it by night, as a tower's.
+ * @param {readonly number[] | null} [options.cloth=null] For what stands under a stretched, light cloth: red, green and blue, linear, that the cloth lets through or throws back of the
+ *   light that falls on it. What is laid with `roofed` (geometry/builder/roofed-faces.js) then has the cloth's own even light in place of the sky it cannot see, whatever the sky's colour is.
  * @returns {THREE.MeshStandardMaterial} The material, for geometry with `aPaint`, `aAlong` and `aKind`.
  */
-export function createCityMaterial(uniforms, { over = false, floods } = {}) {
+export function createCityMaterial(uniforms, { over = false, floods, cloth = null } = {}) {
   const flooded = floods && floodShader(floods);
   // both sides throw a shadow: the sunny side of a roof keeps the light from the foot of the wall behind it
   const parameters = { roughness: 1, metalness: 1, color: 0xffffff, shadowSide: THREE.DoubleSide };
   if (over) Object.assign(parameters, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   const material = createProjectedMaterial(parameters, {
-    cacheKey: flooded ? `city-surface-flooded-${floods.length}` : 'city-surface',
+    cacheKey: `city-surface${flooded ? `-flooded-${floods.length}` : ''}${cloth ? `-cloth-${cloth}` : ''}`,
     uniforms: flooded ? { ...uniforms, ...flooded.uniforms } : uniforms,
     vertex: cityVertex,
     declarations: projectedVaryings + cityDeclarations + screenLightRead + sunShadeRead + (flooded ? flooded.declarations : ''),
@@ -370,7 +374,7 @@ export function createCityMaterial(uniforms, { over = false, floods } = {}) {
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(cityRough, 0.045, 1.0);')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = cityMetal;')
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vPaint.rgb * cityGlow * 3.4;')
-        .replace('#include <lights_fragment_end>', lightOf(flooded));
+        .replace('#include <lights_fragment_end>', lightOf(flooded, cloth));
     },
   });
   // where its corners say which edges are worn, and what their other numbers mean: read by tools/natural-forms.cjs

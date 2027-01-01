@@ -17,6 +17,8 @@ const OF_ROADS = new Set(['roadSign', 'streetPlate']),
   RED = 0xb23232,
   EMERGENCY = ['ACİL BİR DURUMDA', 'IN CASE OF AN', 'EMERGENCY', '0 312 290 6666'];
 
+const NAMELESS = { inBed: true, kind: 'nameBoard', wide: 2, up: 0.95, post: 0.04, thick: 0.03, size: 0.14, colour: 0x3a5cb4, lines: [] };
+
 /** Each stands `at` a place, metres, or as near by as there is room, and looks to where it was photographed from. */
 const KNOWN = [
   { at: [-192.5,149.4], from: [-198,138], kind: 'roadSign', face: 'children', up: 2.1 },
@@ -51,14 +53,18 @@ const KNOWN = [
   { at: [93.4, -368.6], from: [85, -372], kind: 'streetPlate', text: '1609. SOKAK', under: 'ÜNİVERSİTELER MAH.' },
   { at: [92, -366.4], from: [85, -372], kind: 'roadSign', face: 'stop', text: 'DUR', up: 2.1 },
   { at: [105, 326], from: [118, 317], kind: 'roadSign', face: ['parking', 'noParking'], plate: ['PARK', 'YAPILMAZ', 'NO PARKING'], plateArrow: 'left', plateColour: 0xe9e8e2, plateInk: RED, up: 2.5 },
-  { at: [198, -350], from: [204, -338], kind: 'roadSign', face: ['hump', 'right'], up: 2.1 },
-  { at: [196, -353], from: [204, -338], kind: 'roadSign', face: 'assembly', up: 2.3 },
+  { at: [200.6, -342.3], from: [203.4, -334], kind: 'roadSign', face: ['hump', 'right'], up: 2.1, inBed: true },
+  { at: [198.5, -342.1], from: [203.4, -334], kind: 'roadSign', face: 'assembly', up: 2.3, inBed: true },
   { at: [-163, 207], from: [-187, 208], kind: 'roadSign', face: 'assembly', up: 2.3 },
   // on the right of who comes down to the market (north/83)
   { at: [157.5, -419.5], from: [141, -436], kind: 'roadSign', face: 'noParking', up: 1.7, colour: 0x2b3036 },
   { at: [139, 158], from: [150, 158], kind: 'roadSign', face: 'giveWay', isPaved: true },
   { at: [108, -128], from: [103, -132], kind: 'roadSign', face: 'noEntry' },
   { at: [112.4, -331], from: [116, -323], kind: 'roadSign', face: 'noParking', up: 2.1, inBed: true }, // at the nose of the bed before EE (north/25)
+  // on the islands by the circle inside the eastern gate; what the blue boards say no picture lets one read (road/28, 30)
+  { at: [1345.2, -23.2], from: [1338, -21], ...NAMELESS },
+  { at: [1346.1, -20.6], from: [1336, -21], kind: 'roadSign', face: 'giveWay', up: 2.2 },
+  { at: [1332.5, -33.5], from: [1364, -22], ...NAMELESS },
   ...QUARTER_SIGNS,
 ]; // prettier-ignore
 

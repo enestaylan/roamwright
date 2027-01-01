@@ -60,10 +60,31 @@ export const DRIVE_STUFF = {
   pavers: { surface: 'setts', seed: 6, colour: 0xc7b8ac, wear: 0.62 },
   worn: { colour: 0x8a867f, wear: 0.66 }, // older than the boulevard's and patched, of the same grey (road/21, 35)
   bleached: { colour: 0xc3bbae, wear: 0.7 }, // the forecourt by the cabin, far paler than the carriageway beside it (road/35)
+  gate: { colour: 0xb5ada2, wear: 0.66 }, // the roads inside the eastern gate and the boulevard before it: 0.57 of the white of its crossings (road/64)
+  towardsGate: { colour: 0xa09b92, wear: 0.58 },
   fresh: { colour: 0x6d6c6b, wear: 0.4 }, // 1600. Cadde was laid anew
 };
-/** Which of them is not `worn`, by its way; those with a name of their own are `fresh`. */
-export const LAID_WITH = new Map([...[227268457, 227268495, 227268534, 'hotel'].map(way => [way, 'pavers']), ['cabin', 'bleached']]);
+/** @param {number} z Metres on the map. @returns {{ colour: number, wear: number } | null} What the boulevard is laid with there by the eastern gate; null where it has its own asphalt. */
+export const stuffByGate = z => (z > -31 ? DRIVE_STUFF.gate : z > -150 ? DRIVE_STUFF.towardsGate : null);
+/** Where the boulevard and the gate's two mouths cross, between the stop lines: what of it no road covers is of their asphalt too. Corners `[x, z]`. */
+export const GATE_CROSSING = [[1390, -31], [1416, -31], [1416, 34], [1390, 34]]; // prettier-ignore
+/** The open floor in the middle of that crossing: no island stands there, and the boulevard's narrow one begins at the zebra (road/97). Corners `[x, z]`. */
+export const GATE_MIDDLE = [[1400, -16.9], [1410.5, -16.9], [1410.5, -1.2], [1400, -1.2]]; // prettier-ignore
+/**
+ * The car park between the boulevard and the lane to the houses south of the eastern gate, with its one mouth on that lane (road/97, which the map lacks): two rows and the way between them, and
+ * lawn in the corner by the mouth. It lies evenly between the two roads, which climb to the south side by side and two metres apart in height; no picture tells it nearer.
+ */
+export const GATE_PARK = {
+  points: [[1368, 15.5], [1384.8, 15.5], [1384.8, 61], [1379.5, 61], [1379.5, 65.2], [1368, 65.2], [1368, 57], [1373.3, 57], [1373.3, 51.2], [1356.6, 51.2], [1356.6, 45.7], [1368, 45.7]],
+  y: (x, z) => 3.1 + 0.05 * (x - 1368) + 0.072 * (z - 48),
+  ...{ first: true, flat: 1.5, blend: 9, bank: 2 },
+}; // prettier-ignore
+/** Which of them is not `worn`, by its way; those with a name of their own are `fresh`. The way in from the eastern gate and its lanes are as pale as its circle (road/28 to 30, 64). */
+export const LAID_WITH = new Map([
+  ...[227268457, 227268495, 227268534, 'hotel'].map(way => [way, 'pavers']),
+  ['cabin', 'bleached'],
+  ...[204495322, 848617139, 848617141, 848617142, 848617143, 1537464252].map(way => [way, 'gate']),
+]);
 /** The asphalt of the strips that stay on the land, bleached by the sun. */
 export const STRIP_STUFF = { surface: 'asphalt', colour: 0xc2bfb7, wear: 0.85, group: 'paving' };
 /** The trodden asphalt by the garden's wall, `width` metres from the wall to the kerb. */

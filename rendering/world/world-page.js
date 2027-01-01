@@ -230,7 +230,7 @@ export function createWorldPage({
       createWorldMap,
     )?.({
       ...onPage,
-      ...{ mayOpen, foresee },
+      ...{ mayOpen, foresee, paintsLater: true },
       ...(parts.map?.mini === undefined && { mini: at('minimap') }),
       ...(stage && { stage: stage.view }),
       land: {

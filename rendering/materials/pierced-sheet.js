@@ -19,6 +19,7 @@
  */
 import * as THREE from 'three';
 import { glslFloat, glslVec3 } from '../gpu/glsl-literal.js';
+import { throughCloth } from './light-through-cloth.js';
 
 /**
  * @param {object} [o]
@@ -27,6 +28,7 @@ import { glslFloat, glslVec3 } from '../gpu/glsl-literal.js';
  * @param {number} [o.roughness=0.55]
  * @param {number} [o.dusty=0.35] How uneven dust and rain have left it, 0 to 1.
  * @param {number[]} [o.sky=[1, 1, 1]] Red, green and blue multipliers for indirect diffuse light and reflections. Direct sunlight keeps its colour and strength.
+ * @param {readonly number[] | null} [o.cloth=null] For a sheet under a stretched cloth, in place of `sky`: red, green and blue, linear, of the light in the open that reaches it (`throughCloth`, light-through-cloth.js).
  * @returns {THREE.MeshStandardMaterial} Seen from both sides.
  */
 export function createPiercedSheet({
@@ -36,6 +38,7 @@ export function createPiercedSheet({
   roughness = 0.55,
   dusty = 0.35,
   sky = [1, 1, 1],
+  cloth = null,
 } = {}) {
   const material = new THREE.MeshStandardMaterial({ color, roughness, side: THREE.DoubleSide }),
     open = (Math.PI * hole * hole) / 4 / (pitch * pitch * 0.866); // the share of it that is hole
@@ -73,9 +76,9 @@ export function createPiercedSheet({
       )
       .replace(
         '#include <lights_fragment_end>',
-        `#include <lights_fragment_end>\n        reflectedLight.indirectDiffuse *= ${glslVec3(sky)}; reflectedLight.indirectSpecular *= ${glslVec3(sky)};`,
+        `#include <lights_fragment_end>\n        reflectedLight.indirectDiffuse *= ${cloth ? throughCloth(cloth) : glslVec3(sky)}; reflectedLight.indirectSpecular *= ${glslVec3(cloth ?? sky)};`,
       );
   };
-  material.customProgramCacheKey = () => `pierced ${hole} ${pitch} ${dusty} ${sky}`;
+  material.customProgramCacheKey = () => `pierced ${hole} ${pitch} ${dusty} ${sky} ${cloth}`;
   return material;
 }

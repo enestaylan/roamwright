@@ -668,3 +668,33 @@ test('whoever is set down in pieces of their way is seen only once they are wher
   }
   assert.ok(seen.size > 3 && pieces > seen.size, `${seen.size} in ${pieces} pieces`);
 });
+
+test('who is far from the eye goes as fast as who is near it, in every other frame', () => {
+  const walked = eye => {
+    const people = createPlacePeople({
+        ways: [{ line: [[0, 0], [60, 0]], width: 3 }], // prettier-ignore
+        doors: [{ x: 0, z: 0, yaw: Math.PI / 2 }, { x: 60, z: 0, yaw: -Math.PI / 2 }], // prettier-ignore
+        ...{ heightAt: () => 0, count: 12, hour: 12, seed: 5 },
+      }),
+      inTheOpen = ({ out, ax }) => out === 1 && ax > 8 && ax < 52;
+    let metres = 0,
+      steps = 0,
+      frames = 0;
+    for (let i = 0; i < 1200; i++) {
+      const was = people.figures.map(({ ax, az, out }) => ({ ax, az, out }));
+      people.update(1 / 60, 12, eye);
+      for (const [n, figure] of people.figures.entries()) {
+        if (!inTheOpen(figure) || !inTheOpen(was[n])) continue;
+        const gone = Math.hypot(figure.ax - was[n].ax, figure.az - was[n].az);
+        frames++;
+        metres += gone;
+        if (gone > 0) steps++;
+      }
+    }
+    return { pace: (metres / frames) * 60, moves: steps / frames };
+  };
+  const near = walked({ x: 30, z: 0 }),
+    far = walked({ x: 30, z: 500 });
+  assert.ok(Math.abs(far.pace / near.pace - 1) < 0.06, `${near.pace.toFixed(2)} and ${far.pace.toFixed(2)} m/s`);
+  assert.ok(near.moves > 0.9 && far.moves < 0.55, `${near.moves.toFixed(2)} and ${far.moves.toFixed(2)} of the frames`);
+});

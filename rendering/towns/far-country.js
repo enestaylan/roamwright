@@ -20,10 +20,11 @@
  */
 import * as THREE from 'three';
 import { letGo } from '../../math/numbers/array-room.js';
+import { overFrames } from '../../runtime/frames/in-steps.js';
 import { perspectivePointScale } from '../gpu/viewport.js';
 import { createLightPoints } from '../light/light-points.js';
 import { createFarCrowns } from '../plants/far-crowns.js';
-import { createFarTrees } from '../plants/far-trees.js';
+import { farTreesWork } from '../plants/far-trees.js';
 import { createFarHouses } from './far-houses.js';
 import { createFarTraffic } from './far-traffic.js';
 import { horizonHills, paintedLand } from '../land/painted-land.js';
@@ -65,11 +66,11 @@ export function createFarCountry({
     ask = (part, more) => Promise.resolve(after).then(() => workers.run('far country', { part, ...more })),
     houses = createFarHouses({ parent: group, uniforms: { uNight, uAwake, uShown } }),
     crowns = createFarCrowns({ parent: group, uniforms: { uShown } }),
-    parts = [houses, crowns];
+    parts = [houses, crowns],
+    crests = ask('crests');
   let reach = 1,
     lamps = null,
     traffic = null,
-    scatter,
     stands = false,
     gone = false;
   group.name = 'far country';
@@ -88,11 +89,33 @@ export function createFarCountry({
     if (traffic) traffic.group.visible = reach >= 0.6;
   }
 
+  // Gives what hangs there the air of the country. What comes late is linked before it is shown, so each part gets it in the turn in which it is hung: later, all would be linked
+  // once more, in the draw that first shows them.
+  async function giveAir() {
+    const { scatter } = (await crests).horizon;
+    if (!scatter || gone) return;
+    const gain = `vec3(${scatter.map(channel => channel.toFixed(4)).join(',')})`;
+    group.traverse(({ material }) => {
+      if (material?.fog && !material.defines?.HAZE_SCATTER) material.defines = { ...material.defines, HAZE_SCATTER: gain };
+    });
+  }
+
+  async function withAir(part, hang) {
+    const [built] = await Promise.all([ask(part), crests]);
+    await overFrames(
+      (function* () {
+        if (gone) return;
+        hang(built);
+        giveAir();
+      })(),
+    );
+  }
+
   async function land() {
     const rows = Array.from({ length: shares + 1 }, (_, i) => Math.round((i / shares) * size)),
       [net, hills, ...strips] = await Promise.all([
         ask('land'),
-        ask('crests'),
+        crests,
         ...rows.slice(1).map((to, i) => ask('picture', { size, from: rows[i], to })),
       ]);
     if (gone) return;
@@ -104,11 +127,13 @@ export function createFarCountry({
     const painted = paintedLand({ ...net, dots, size, uniforms: { uNight, uShown } });
     group.add(painted.mesh);
     parts.push(painted);
-    scatter = hills.horizon.scatter;
-    if (!hills.index.length) return;
-    const horizon = horizonHills({ ...hills, ...hills.horizon, uniforms: { uShown } });
-    group.add(horizon.mesh);
-    parts.push(horizon);
+    if (hills.index.length) {
+      const horizon = horizonHills({ ...hills, ...hills.horizon, uniforms: { uShown } });
+      group.add(horizon.mesh);
+      parts.push(horizon);
+    }
+    giveAir();
+    await overFrames(painted.sending(renderer));
   }
 
   async function woods() {
@@ -119,34 +144,37 @@ export function createFarCountry({
       ]);
     for (const { near, far } of grown) letGo(...Object.values(near), ...Object.values(far)); // only their pictures are drawn
     if (gone) return;
+    await crests;
+    await overFrames(planting(files, grown, names));
+  }
+  function* planting(files, grown, names) {
     const rowsOf = kinds => kinds.map(name => grown[names.indexOf(name)].row),
-      pictured = trees && createFarTrees({ parent: group, conifers: rowsOf(trees.conifers), leafy: rowsOf(trees.leafy), tint: trees.tint, uniforms: { uShown } }); // prettier-ignore
+      pictured = trees && (yield* farTreesWork({ workers, parent: group, conifers: rowsOf(trees.conifers), leafy: rowsOf(trees.leafy), tint: trees.tint, uniforms: { uShown } })); // prettier-ignore
+    if (gone) return pictured?.dispose();
     if (pictured) parts.push(pictured);
-    for (const file of files) (pictured && file.file.startsWith('0/') ? pictured : crowns).add(file);
+    for (const file of files) {
+      yield;
+      if (gone) return;
+      (pictured && file.file.startsWith('0/') ? pictured : crowns).add(file);
+      giveAir();
+    }
   }
 
   const ready = Promise.all([
     land(),
     woods(),
-    ask('houses').then(built => gone || houses.add(built)),
-    ask('lamps').then(({ positions }) => {
-      if (gone || !positions.length) return;
+    withAir('houses', built => houses.add(built)),
+    withAir('lamps', ({ positions }) => {
+      if (!positions.length) return;
       lamps = createLightPoints({ positions, color: new THREE.Color(LAMP), intensity: uGlow, pointScale, emitterDiameter: 0.5, haloDiameter: 7, minPixels: 1.6, fadeOut: [5000, 10000] }); // prettier-ignore
       group.add(lamps);
     }),
-    ask('traffic').then(plan => {
-      if (gone || !plan.count) return;
+    withAir('traffic', plan => {
+      if (!plan.count) return;
       traffic = createFarTraffic({ parent: group, ...plan, uniforms: { uNight, uShown }, pointScale });
       parts.push(traffic);
     }),
   ]).then(() => {
-    // All parts first appear together. Set the air on their shared materials before the first compile.
-    if (scatter && !gone) {
-      const gain = `vec3(${scatter.map(channel => channel.toFixed(4)).join(',')})`;
-      group.traverse(({ material }) => {
-        if (material?.fog && !material.defines?.HAZE_SCATTER) material.defines = { ...material.defines, HAZE_SCATTER: gain };
-      });
-    }
     drop();
     stands = true;
   });

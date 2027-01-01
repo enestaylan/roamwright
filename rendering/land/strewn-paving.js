@@ -34,6 +34,30 @@ const padded = color => {
   return bytes;
 };
 
+const _eye = new THREE.Vector3();
+// Hundreds of squares of which a dozen are near enough to be seen: each picture chooses them, as it does the levels of a `THREE.LOD`.
+class SquaresInReach extends THREE.Object3D {
+  isLOD = true;
+  autoUpdate = true;
+  middles = [];
+  constructor(reach) {
+    super();
+    this.reach = reach;
+  }
+  hold(mesh, ...middle) {
+    this.middles.push(...middle);
+    this.add(mesh);
+  }
+  update(camera) {
+    const { middles, children, reach } = this,
+      { x, y, z } = this.worldToLocal(_eye.setFromMatrixPosition(camera.matrixWorld));
+    for (let i = 0; i < children.length; i++) {
+      const off = Math.hypot(middles[i * 3] - x, middles[i * 3 + 1] - y, middles[i * 3 + 2] - z);
+      children[i].visible = off < (children[i].visible ? reach : reach * (1 - KEPT_BEYOND));
+    }
+  }
+}
+
 /**
  * @param {object} o As `strewPaving` takes it, or `strewn`, what it gave back (a worker may have made it).
  * @param {number} [o.square=0] Metres of the squares it is drawn in, for what lies over a wide place; 0 draws it as one.
@@ -46,6 +70,7 @@ export function createStrewnPaving({ strewn, square = 0, seenTo = Infinity, lit 
   const { things, films, count } = strewn ?? strewPaving(o),
     group = new THREE.Group(),
     held = [];
+  let near = null;
   if (films.index.length) {
     const material = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), // prettier-ignore
       mesh = new THREE.Mesh(shapeOf(films, 4), material);
@@ -62,10 +87,10 @@ export function createStrewnPaving({ strewn, square = 0, seenTo = Infinity, lit 
       held.push(mesh);
       if (seenTo === Infinity) mesh.position.set(x, 0, z);
       else {
-        const near = new THREE.LOD().addLevel(mesh).addLevel(new THREE.Object3D(), seenTo, KEPT_BEYOND);
-        near.position.set(x, part.position[1], z);
-        mesh.position.y = -part.position[1];
-        group.add(near);
+        mesh.position.set(x, 0, z);
+        mesh.visible = false;
+        near ??= group.add(new SquaresInReach(seenTo)).children.at(-1);
+        near.hold(mesh, x, part.position[1], z);
       }
     }
   }

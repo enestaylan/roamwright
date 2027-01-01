@@ -52,7 +52,7 @@ const road = { line: [[-24, -2], [24, -2]], width: 6, surface: 'asphalt', colour
 layGround({ areas: [paving, road, ...kerbIron(road), ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -8, x1: 24, z1: 16 } });
 ```
 
-**Gives back:** Areas, the slot after its slabs or one strip of slotted covers. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/odeon/forecourt.js](../../examples/bilkent/odeon/forecourt.js).
+**Gives back:** Areas, the slot after its slabs or one strip of slotted covers. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/ee-forecourt.js](../../examples/bilkent/ee-forecourt.js).
 
 ## A kerb, a bed's edge or a path's border that runs round its corners as stones are laid
 
@@ -265,12 +265,12 @@ const wall = shoreLine({ shoreAt, span: [-300, 300], away: 20, out: () => -200 }
 
 **Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
-## An arrow on a road, a speed hump's paint, a disabled parking bay, yellow hatching
+## An arrow on a road, a speed hump's paint, a disabled parking bay, bays for charging electric cars, yellow hatching
 
-`roadArrow` of `geometry/ground/road-symbols.js` ([Parts](part.md)). What is painted on a road besides lines: arrows, humps in two colours, a bay for the disabled with its wheelchair, a hatched corner where nobody may stop. Each is told where it lies and which way it is read, and is given as areas for a laid ground. Worker-safe.
+`roadArrow` of `geometry/ground/road-symbols.js` ([Parts](part.md)). What is painted on a road besides lines: arrows, humps in two colours, a bay for the disabled with its wheelchair, green bays for electric cars, a hatched corner where nobody may stop. Each is told where it lies and which way it is read, and is given as areas for a laid ground. Worker-safe.
 
 ```js
-import { roadArrow, roadHump, disabledBay, hatchedCorner } from 'roamwright/geometry/ground/road-symbols.js';
+import { roadArrow, roadHump, disabledBay, chargingBays, hatchedCorner } from 'roamwright/geometry/ground/road-symbols.js';
 
 const areas = [
   ...roadArrow({ at: [0, 20], way: [0, -1] }), // straight on
@@ -278,11 +278,12 @@ const areas = [
   ...roadHump({ from: [-3.5, 0], to: [3.5, 0] }), // rows of dashes from kerb to kerb
   ...roadHump({ from: [-3.5, -30], to: [3.5, -30], form: 'stripes', deep: 4 }), // a table with stripes along the way one drives
   ...disabledBay({ x: 10, z: 0, way: [0, 1] }),
+  ...chargingBays({ from: [20, 0], to: [20, 10], count: 4 }), // side by side, each with a plug
   ...hatchedCorner({ points: [[12.5, -2.5], [12.5, 2.5], [14, 2.5], [14, -2.5]] }),
 ];
 ```
 
-**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/ee-forecourt.js](../../examples/bilkent/ee-forecourt.js), [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js).
 
 ## An old street whose asphalt was dug up and patched
 
@@ -360,7 +361,7 @@ const { things, films } = strewPaving({
 });
 ```
 
-**Gives back:** `things` lie on the paving, their colours linear; `films` are in it, their colours with a fourth number, how much they cover.
+**Gives back:** `things` lie on the paving, their colours linear; `films` are in it, their colours with a fourth number, how much they cover. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Grass on the lawns and in the woods of a square, a campus, a park or streets
 
@@ -847,13 +848,15 @@ console.log(plots.areas.length, plots.rows.length); // for createLaidLand and pl
 `PointBuckets` of `geometry/ground/point-buckets.js` ([Matter and motion](matter.md)). Finds what stands near a place among thousands of things, without looking at them all.
 
 ```js
-import { PointBuckets, insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
+import { PointBuckets, insideFootprints, onWays } from 'roamwright/geometry/ground/point-buckets.js';
 
 const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
   near = new PointBuckets(trees, 4, tree => tree.r); // cells of four metres
 near.some(2, 1, 1, () => true); // whether one stands within a metre
 const built = insideFootprints([[[0, 0], [3, 0], [1, 3]]]);
 built(1, 1); // inside a house
+const driven = onWays([{ line: [[0, 9], [80, 9]], width: 6 }], 2);
+driven(40, 13.5); // on the road or less than two metres past its edge
 ```
 
 **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/country.js](../../examples/bilkent/country.js).

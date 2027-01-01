@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { CLOTH_BAND, CLOTH_HOLD } from '../../geometry/cloth/cloth-tags.js';
 import { CLOTH_WIND_GLSL } from '../../motion/weather/cloth-wind.js';
 import { addShadowCut } from './shadow-depth.js';
+import { throughCloth } from './light-through-cloth.js';
 import { LOW_LIGHT_REFLECTANCE } from './low-light.js';
 import { patchMatteSurfaceLight, thinSurfaceLight } from './surface-light.js';
 
@@ -71,6 +72,8 @@ function castInWind(blowing) {
  * @param {boolean} [options.lampWash=false] Include night street-lamp and window bounce reflected off paving below canopies.
  * @param {{ sky?: number, sun?: number }} [options.backlight] Backlit sky and sunlight transmission weights.
  * @param {boolean} [options.shadowedTranslucency=true] Gate backlit sunlight by `sunShadow()` (`installFarShadowShader`).
+ * @param {readonly number[] | null} [options.cloth=null] For what hangs under a stretched cloth: how much of the light in the open that cloth lets
+ *   through, linear (`light-through-cloth.js`), so that its shade is not the blue of the sky. Not together with `matteLight`.
  * @param {number} [options.roughness=0.88] Base fabric roughness.
  * @param {string} [options.cacheKey] Explicit program cache key.
  * @param {object | null} [options.matteLight=null] For a phone's preset: a cheaper light for cloth without shine, as `{ enabled,
@@ -85,6 +88,7 @@ export function createClothMaterial({
   lampWash = false,
   backlight = {},
   shadowedTranslucency = true,
+  cloth = null,
   roughness = 0.88,
   cacheKey = lampWash ? 'kitcloth-weave-gas-bounce' : 'kitcloth-weave',
   matteLight = null,
@@ -231,8 +235,11 @@ export function createClothMaterial({
       });
     } else {
       shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', nightBounce + through);
+      if (cloth)
+        shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= ${throughCloth(cloth)};`); // prettier-ignore
     }
   };
-  material.customProgramCacheKey = () => cacheKey + (wind ? ':wind' : '') + (useMatte ? (useOneTap ? ':matte:one-tap' : ':matte') : '');
+  material.customProgramCacheKey = () =>
+    cacheKey + (cloth ? `:under ${cloth}` : '') + (wind ? ':wind' : '') + (useMatte ? (useOneTap ? ':matte:one-tap' : ':matte') : '');
   return material;
 }

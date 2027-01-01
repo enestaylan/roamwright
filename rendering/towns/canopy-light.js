@@ -166,7 +166,7 @@ function shadeByGround({ edge, near }, opacity) {
  * Takes from the faces of a town the sky that crowns hide from them. Call it once on whatever lies or stands among the trees, before it is first drawn; the
  * trees and the faces share one frame.
  *
- * @param {Iterable<import('three').Object3D>} meshes The tiles of a laid land, or any `cityMesh`: others are left as they are.
+ * @param {Iterable<import('three').Object3D> | { eachTile: Function }} meshes A world's `land` (`createLaidLand`), whose tiles may still be coming, or any `cityMesh`: others are left as they are.
  * @param {object} options
  * @param {ArrayLike<number>} options.trees Rows as for `standPlaceTrees`, five numbers a tree.
  * @param {Array<{foot: number, top: number, reach: number, size?: number[]} | undefined>} options.crowns The crowns by the fifth number, as a tree's species tells them, metres at the size 1; none for a form without one.
@@ -177,9 +177,9 @@ export function shadeUnderTrees(meshes, { trees, crowns, heightAt, opacity = 0.8
   if (!trees.length || !opacity) return;
   const filed = fileTrees(trees, crowns, heightAt),
     byGround = shadeByGround(filed, opacity);
-  for (const { geometry } of meshes) {
+  function shade({ geometry }) {
     const { aKind: kind, position, normal } = geometry?.attributes ?? {};
-    if (!kind) continue;
+    if (!kind) return;
     // the arrays themselves: asked corner by corner through their attributes, a whole country's ground takes far longer
     const [seen, places, ways] = [kind.array, position.array, normal.array],
       [ofKind, ofPlace, ofWay] = [kind.itemSize, position.itemSize, normal.itemSize];
@@ -199,4 +199,6 @@ export function shadeUnderTrees(meshes, { trees, crowns, heightAt, opacity = 0.8
       seen[i * ofKind + SKY] = Math.round(seen[i * ofKind + SKY] * open);
     }
   }
+  if (meshes.eachTile) meshes.eachTile(shade);
+  else for (const mesh of meshes) shade(mesh);
 }

@@ -76,7 +76,9 @@ function leftCar(parked, { which, shade, own, turned, vehicle, crew = 0 }, list)
 }
 
 const ASIDE = 0.78, // metres from the middle of a car on its way to its wheels on either side
-  STEEPEST = 0.3; // radians
+  STEEPEST = 0.3, // radians
+  FAR_OFF = 80, // metres from the eye from which on a vehicle's lean is as good as it was some frames ago
+  LEANS = 6; // frames from one look at it there to the next
 const slopeOf = rise => Math.asin(Math.max(-STEEPEST, Math.min(STEEPEST, rise)));
 // How far a car on its way whose nose goes along `ax, az` lies over on its side.
 const bankAt = (x, z, ax, az, heightAt, out = ASIDE) =>
@@ -287,7 +289,9 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
     poses = traffic.vehicles.map(() => ({ x: 0, y: 0, z: 0, yaw: 0, steer: 0, bank: 0 })),
     front = {},
     rear = {};
-  let clock = 0;
+  let clock = 0,
+    frames = 0,
+    eye = null;
 
   // Sets a body of a vehicle on its way by two places on it, metres behind the vehicle's front, and `middle`, where its own middle is.
   function lay(vehicle, first, last, middle, pose) {
@@ -304,8 +308,11 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
     pose.z = rear.z + az * ahead + ax * out;
     pose.y = heightAt(pose.x, pose.z);
     pose.yaw = Math.atan2(ax, az);
-    pose.bank = bankAt(pose.x, pose.z, ax, az, heightAt);
-    pose.pitch = Math.asin(Math.max(-0.3, Math.min(0.3, (heightAt(front.x, front.z) - heightAt(rear.x, rear.z)) / long)));
+    const isFar = eye && vehicle.kind.name !== 'tram' && Math.hypot(pose.x - eye.x, pose.z - eye.z) > FAR_OFF; // (the cars of a tram share a pose)
+    if (!isFar || pose.pitch === undefined || (frames + vehicle.id) % LEANS === 0) {
+      pose.bank = bankAt(pose.x, pose.z, ax, az, heightAt);
+      pose.pitch = Math.asin(Math.max(-0.3, Math.min(0.3, (heightAt(front.x, front.z) - heightAt(rear.x, rear.z)) / long)));
+    }
     const turned = Math.hypot(front.dx, front.dz) || 1;
     pose.steer = Math.asin(Math.max(-0.6, Math.min(0.6, (ax * front.dz - az * front.dx) / -turned)));
   }
@@ -324,6 +331,8 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
   return {
     update(camera, seconds, night) {
       const throws = night && beams;
+      frames++;
+      eye = camera?.position ?? null;
       if (throws) {
         beams.begin(camera);
         for (const { name, x, z, yaw } of standing) if (!fleet.kinds[name].street?.slender) beams.put(x, z, yaw, 1.8, 4.3);

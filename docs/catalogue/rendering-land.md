@@ -126,7 +126,7 @@ const land = ringLand({ hole: { x0: -600, z0: -600, x1: 600, z1: 600 }, reach: 9
 worldGroup.add(paintedLand({ ...land, dots, size: 64, sheet: [900, Math.log(11), 0, 0], uniforms }).mesh);
 ```
 
-**Gives back:** `mesh`, `dispose`. **Ends:** `dispose()`.
+**Gives back:** `sending` is the work of bringing the picture to the card band by band, for `overFrames`: 2048 dots a side hold a frame for 30 ms where the draw that first shows them has to send them. **Ends:** `dispose()`.
 
 ## A land seen from above without the pattern of a repeated tile
 

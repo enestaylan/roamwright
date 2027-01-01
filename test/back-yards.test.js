@@ -152,5 +152,11 @@ test('a registered tree and its distant picture grow in one worker job for the w
       workers,
     });
   assert.equal(await trees.ready, 2);
-  assert.deepEqual(asked, [['grown tree', { name: 'ash', seed: 12 }]]);
+  const [grown, ...others] = asked;
+  assert.deepEqual(grown, ['grown tree', { name: 'ash', seed: 12 }]);
+  // (its picture is put into the sheet by a worker too, once)
+  assert.deepEqual(
+    others.map(([job, { rows }]) => [job, rows.length]),
+    [['tree sheet', 1]],
+  );
 });

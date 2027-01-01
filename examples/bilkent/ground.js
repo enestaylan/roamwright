@@ -15,9 +15,11 @@ import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
 import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
+import { createNotedAnswers } from 'roamwright/math/numbers/noted-answers.js';
 import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { playYardLand } from 'roamwright/geometry/towns/play-yard.js';
 import { turnedAbout } from 'roamwright/math/plane/turned.js';
+import { ROADS_ALONE, WALKS_OPEN } from './data/worked.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GREEN_UNMOWN, GREEN_WAYS, greenAreas, greenLevels, greenTable, tableSlopes } from './green/ground.js';
 import { GREEN } from './green/layout.js';
@@ -26,6 +28,7 @@ import { COUNTRY } from './around/hold.js';
 import { TERRACE, west } from './mosque/site.js';
 import { forecourtMouths, gardenCover, lotGrade, overWays, underWays } from './mosque/way.js';
 import { sideDriveAreas, stripMouths } from './around/side-drives.js';
+import { DRIVE_STUFF, GATE_PARK } from './data/side-drives.js';
 import { portalWalk, railFlights, yardGround } from './way-rails.js';
 import { avenueAreas } from './center/avenue.js';
 import { BARS_DOWNHILL, BARS_UPHILL } from './data/avenue.js';
@@ -312,13 +315,25 @@ export function askedOfWays(plans) {
   };
 }
 
+/** How the setts of the campus are laid, as `cityUniforms` takes it. */
+export const FANS = [
+  { ...BASALT, wide: 1.75, low: 0.3 },
+  { ...BASALT, pattern: 'quarters', panel: 2, band: 0.35, trim: 0.24, pale: 1.09, rosy: 0.46 },
+  { ...BASALT, pattern: 'rows' },
+  { ...BASALT, pattern: 'hexagons', sett: 0.14, joint: 0.009, dark: 0.75, spread: 0.39, relief: 0.007 },
+  HEXAGONS,
+  INTERLOCKED,
+];
+
 /**
  * @param {object[]} plans The buildings that are walked into, each with what stands round it as `around`.
- * @returns {object} The options of `createLaidLand`.
+ * @param {boolean} [isAnew=false] Whether what is written down of it (`worked.js`) is worked out again.
+ * @returns {object} The options of `createLaidLand`, and `noted`, the answers to what was asked of the roads.
  */
-export function campusGround(plans) {
-  const { rounds, doors, asked } = askedOfWays(plans),
-    { roads, lots, paths, flights: drawn } = gradeCampus(asked),
+export function campusGround(plans, isAnew = false) {
+  const noted = { alone: createNotedAnswers(isAnew ? '' : ROADS_ALONE), walks: createNotedAnswers(isAnew ? '' : WALKS_OPEN) },
+    { rounds, doors, asked } = askedOfWays(plans),
+    { roads, lots, paths, flights: drawn } = gradeCampus({ ...asked, isAnew }),
     // roads and car parks are one sheet of asphalt with one kerb round it, and steps end beside it
     { areas: sheet, kerbs, isOnRoad } = roadSheet(),
     flights = flightsBeside(drawn, isOnRoad, { most: 2, trim: true }).map(aboveCrossing),
@@ -399,6 +414,7 @@ export function campusGround(plans) {
       ...coffeeGrounds.grades,
       ...centerGrounds.grades,
       lotGrade,
+      GATE_PARK,
       // Hold the planted bank beside the road until the walk reaches the verge.
       ...west.grades,
     ],
@@ -420,6 +436,7 @@ export function campusGround(plans) {
       [SPORTS_HALL_PARK, PALE_ASPHALT],
       [WORKS_PARK, 0xaaa398],
       [LOWER_PARK, 0xd0cbc1],
+      [GATE_PARK.points, DRIVE_STUFF.gate.colour],
       ...Array.from(RIDGE_ROWS.keys(), line => [line, PALE_ASPHALT]),
     ]),
     avenue = ROUND_ROADS.filter(road => road.isAvenue),
@@ -429,7 +446,7 @@ export function campusGround(plans) {
     asphalt = sheet.flatMap(({ lot, points }) =>
       lot === undefined || lot >= PAVED_LOTS.length
         ? []
-        : [{ ...ASPHALT, colour: worn.get(PARKING[lot]) ?? 0xb7b5ab, seed: 0, points, edge: false }],
+        : [{ ...ASPHALT, colour: worn.get(PARKING[lot] ?? PAVED_LOTS[lot]) ?? 0xb7b5ab, seed: 0, points, edge: false }],
     ),
     ways = paths
       .filter(path => !path.gradeOnly)
@@ -440,9 +457,9 @@ export function campusGround(plans) {
         width,
         edge: { width: 0.1, colour: 0x8d8981 },
       })),
-    beside = kerbSides(laid),
+    beside = kerbSides(laid, noted.walks, isAnew),
     marked = [
-      ...onRoads(crossings()),
+      ...onRoads(crossings(), noted.alone),
       ...roadMarks(zebras()),
       ...roundaboutRing({ ...PAINT, colour: YELLOW, wear: 0.2 }),
       ...ROUNDABOUT_BED,
@@ -456,7 +473,7 @@ export function campusGround(plans) {
     // Where a landing straddles the edge of the square, lay it over the paving on both sides.
     isInSquare = ({ points }) => points.some(point => insidePolygon(PRECINCT, ...point));
   return {
-    ...{ rect: LAND, cell: CELL, tile: TILE, heightAt: bareLand },
+    ...{ rect: LAND, cell: CELL, tile: TILE, heightAt: bareLand, noted },
     base: { surface: 'grass', colour: 0x666a4b, wear: 0.5, seed: 4, covered: true },
     grades,
     areas: [
@@ -521,14 +538,7 @@ export function campusGround(plans) {
     flights: [...flights, HOUSE_STEPS, ...railFlights(), ...tableSlopes(laid, KERB), ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: [...squareBasins(), ...open.basins],
-    fans: [
-      { ...BASALT, wide: 1.75, low: 0.3 },
-      { ...BASALT, pattern: 'quarters', panel: 2, band: 0.35, trim: 0.24, pale: 1.09, rosy: 0.46 },
-      { ...BASALT, pattern: 'rows' },
-      { ...BASALT, pattern: 'hexagons', sett: 0.14, joint: 0.009, dark: 0.75, spread: 0.39, relief: 0.007 },
-      HEXAGONS,
-      INTERLOCKED,
-    ],
+    fans: FANS,
     water: { color: 0x777043, clear: 0.18, skyShare: 0.16, around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
     cover: grassOfCampus(),
     round: {
