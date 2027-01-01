@@ -132,6 +132,11 @@ for (const rate of [30, 60])
     assert.equal(subject.jawRelease, null);
     for (let i = 1; i <= rate; i++) travel(subject, dt);
     assert.ok(Math.abs(subject.x - (last.x + 1)) < 1e-9 && Math.abs(subject.y - (last.y - 0.2)) < 1e-9);
+    links.linkActors(subject, host, 'jaw', 0);
+    links.applyActorLinks(dt);
+    links.clearActorLinks();
+    assert.equal(subject.link, null);
+    assert.equal(host.hosting, null);
   });
 
 test('a great flier stands on the ground, takes to its wings over it, and wears its lightest skin from afar', async () => {
