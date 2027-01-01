@@ -5,6 +5,7 @@
  * (-21.47, 36.77), with room for the walk between the service wall and the first parking bay.
  * @module
  */
+import { turnedAbout } from 'roamwright/math/plane/turned.js';
 import ab from '../buildings/ab.js';
 import { RESEARCH } from './research.js';
 import { approach } from '../approach.js';
@@ -18,6 +19,22 @@ const WALL = {
   },
   STONE = { surface: 'granite', colour: 0x979699 },
   PAVING = { surface: 'flags', colour: 0xd9d3c6 };
+
+// Bring the verge up with the flags. Grading only the paving leaves a trench beside the landing.
+const at = turnedAbout(...ab.at, ab.turn);
+export const AB_RETURN = {
+  line: [
+    [-21.53, 23.45, 4.35],
+    [-21.88, 30, 5.02],
+  ].map(([u, v, rise]) => {
+    const [x, z] = at(u, v);
+    return [x, ab.y + rise, z];
+  }),
+  width: 1.65,
+  flat: 0.85,
+  blend: 1,
+  firm: true,
+};
 
 /** The raised walk turns south beside the red screen. The forecourt meets the slope to the west. */
 const RED_CORNER = approach({
@@ -69,8 +86,7 @@ const RED_CORNER = approach({
     {
       // Leave the far end on the same grade as the flags running south past the plant yard.
       ...PAVING,
-      y: 4.35,
-      meet: [-21.4, 22.95, -21.4, 28],
+      follows: true,
       outline: [
         [-22.32, 22.95],
         // The concrete flue base projects into the verge. Pass west of it, clear of the bays.

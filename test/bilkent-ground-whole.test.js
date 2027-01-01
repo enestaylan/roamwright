@@ -14,6 +14,7 @@ import { closedSquares } from '../geometry/premises/closed-squares.js';
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, stretchCrossing } from '../math/plane/polygon.js';
+import { turnedAbout } from '../math/plane/turned.js';
 import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
@@ -576,6 +577,23 @@ test('Marmara’s two flights keep every tread and both cheeks clear of the pavi
       }
     }
   }
+});
+
+test('both edges of the flags at AB meet the bank all the way from the granite to the flue', () => {
+  const ab = plans.find(plan => plan.name === 'AB'),
+    at = turnedAbout(...ab.at, ab.turn),
+    y = (x, z) => land.heightAt(...at(x, z));
+  for (const [start, end] of [
+    [-22.32, -22.58],
+    [-20.69, -21.58],
+  ]) {
+    for (let z = 23; z < 34.3; z += 0.25) {
+      const x = start + ((end - start) * (z - 22.95)) / (34.3 - 22.95),
+        drop = Math.abs(y(x - 0.01, z) - y(x + 0.01, z));
+      assert.ok(drop < 0.01, `${drop} m across the edge at ${told(at(x, z))}`);
+    }
+  }
+  for (const x of [-22.25, -21.5, -20.75]) assert.ok(Math.abs(y(x, 22.94) - y(x, 22.96)) < 0.005, told(at(x, 22.95)));
 });
 
 test('a stone bed flanks each end of the seven grey steps at the red corner of AB', () => {

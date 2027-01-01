@@ -58,7 +58,7 @@ import {
   PATHS,
 } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
-import { RESEARCH_COURTS } from './data/research-courts.js';
+import { AB_RETURN, RESEARCH_COURTS } from './data/research-courts.js';
 import { VERGES } from './data/planting.js';
 import { aboveCrossing, slopeAprons } from './dorms/crossings.js';
 import { WALKED_INTO } from './dorms/index.js';
@@ -402,6 +402,7 @@ export function campusGround(plans, isAnew = false) {
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
       ...school.grades,
       ...fixed,
+      AB_RETURN,
       ...open.grades,
       { points: SHELF, y: shelfAt, blend: 26 },
       { points: FOOTPRINT, y: (x, z) => Math.min(landUnder(x, z), x < OUTSIDE ? bareLand(x, z) : Infinity), blend: 1.5, firm: true },
