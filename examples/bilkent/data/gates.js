@@ -10,9 +10,11 @@ const onIsland = turnedAbout(482, -1303, 0.4257),
   outline = places => places.map(place => onIsland(...place)),
   OUTWARD = { pick: 0.5, ax: -0.413, az: -0.911 }, // looks out of the campus
   INWARD = { pick: 0.5, ax: 0.413, az: 0.911 },
+  TO_NORTH = { pick: 0.5, ax: -0.911, az: 0.413 },
+  TO_SOUTH = { pick: 0.5, ax: 0.911, az: -0.413 },
   at = (place, way = OUTWARD) => ({ ...way, x: onIsland(...place)[0], z: onIsland(...place)[1] });
 
-const RED = 0xa53a32, // the cabinets (road/45, in the sun)
+const RED = 0xe17260, // the cabinets (road/45, in the sun)
   ORANGE = 0xdc8748,
   WHITE = 0xe9e8e4,
   BEACON = 0xd8301f,
@@ -30,36 +32,38 @@ export const GATE_THINGS = [
   {
     ...at([-1.3, -0.1]),
     kind: 'guardHouse',
-    ...{ wide: 4.8, deep: 4.1, high: 3.35, fall: 0.5, eave: 0.1, colour: 0xf4f2ec, wear: 0.05, roof: 0x5f3f38, frame: 0x1f2022, glass: 0x20282c },
-    ...{ sill: 1.08, head: 2.3, windows: { front: [[0.05, 0.95]], back: [[0.5, 0.82]] }, doors: { left: [[0.08, 0.3]] } },
+    ...{ wide: 4.8, deep: 4.1, high: 3.35, fall: 0.5, eave: 0.1, colour: 0xf4f2ec, wear: 0.05, roof: 0x5f3f38, frame: 0x1f2022, glass: 0x403f39 },
+    ...{ sill: 1.08, head: 2.3, windows: { front: [[0.035, 0.965]], left: [[0.79, 0.965]], right: [[0.035, 0.21]], back: [[0.08, 0.4]] }, doors: { back: [[0.74, 0.94]] } },
     board: { text: 'Bilkent Üniversitesi', high: 1.02, out: 0.3, round: 0.5, colour: 0xeeeeec, ink: 0x2d4f95, badge: 'shield', badgeColours: [0x4a62a0, 0xc4483c] },
-    solid: [2.4, 2.05, 3.3],
   },
+  // Behind the south walk under the trees (around/03, road/45). Only the cabin by the hotel bears lettering.
+  { ...TO_NORTH, x: 491, z: -1285, kind: 'guardCabin', wide: 2.7, deep: 2, glass: 0x5d5d60, solid: [1.4, 1.05, 2.54] },
   ...GATE_FLAGS.map(({ kind: _kind, up: _up, ...pole }) => ({ ...pole, ...POLE, solid: [0.12, 0.12, 3] })),
   // a cabinet at each kerb, and the broad ones before the house
-  ...[[2.9, -11], [2.9, 10.9]].map(place => ({ ...at(place), kind: 'barrierCabinet', size: [0.36, 0.8, 1.2], colour: RED, beacon: BEACON, open: true, solid: [0.18, 0.4, 1.2] })),
-  ...[[2.9, -3], [2.9, 2.6]].map(place => ({ ...at(place), kind: 'barrierCabinet', size: [0.9, 1.15, 1.2], colour: RED, beacon: BEACON, solid: [0.45, 0.58, 1.2] })),
+  ...[[2.9, -11.18], [2.9, 11.04]].map(place => ({
+    ...at(place, place[1] < 0 ? TO_SOUTH : TO_NORTH), kind: 'barrierCabinet', size: [0.36, 0.8, 1.2],
+    colour: RED, beacon: BEACON, open: true, cameras: { side: 1 }, solid: [0.21, 0.43, 1.43],
+  })),
+  ...[[2.9, -3], [2.9, 2.6]].map(place => ({ ...at(place), kind: 'barrierCabinet', size: [0.9, 1.15, 1.2], colour: RED, beacon: BEACON, solid: [0.48, 0.605, 1.43] })),
   { ...at([4.35, -1.7]), kind: 'roadSign', face: 'stop', text: 'DUR', up: 1.1, solid: [0.1, 0.1, 1.4] },
   { ...at([-8.4, 0.9], INWARD), kind: 'boxBin', solid: [0.3, 0.3, 1] },
   // the eastern gate: the house looks at the drive to the north, its windows go round to the boulevard
   {
-    ...{ x: 1385, z: -9.4, ax: -1, az: 0, pick: 0.5 },
+    ...{ x: 1385, z: -8.7, ax: -1, az: 0, pick: 0.5 },
     kind: 'guardHouse',
-    ...{ wide: 5.6, deep: 5, high: 3.35, fall: 0, eave: 0.06, stuff: 'stone', colour: 0xd0c8bc, wear: 0.25, roof: 0x5b4238, frame: 0x624b42, glass: 0x2c3437 },
+    ...{ wide: 5.6, deep: 4.6, high: 3.35, fall: 0, eave: 0.06, stuff: 'stone', colour: 0xd0c8bc, wear: 0.25, roof: 0x5b4238, frame: 0x624b42, glass: 0xadb3ac },
     ...{ sill: 0.95, head: 2.3, windows: { front: [[0.03, 0.42], [0.68, 0.9]], left: [[0.12, 0.97]] }, doors: { front: [[0.46, 0.64]] } },
     ...{ bands: [[0.72, 0.92], [2.42, 2.66]], bandColour: 0x7c6a58 },
-    platform: { high: 0.62, out: [1.3, 0, 0.2, 2.2], colour: 0xb0aaa0, steps: { side: 'front', at: 0.9, wide: 2.6 }, rail: { colour: WHITE, gap: 0.16, thick: 0.024 } },
-    solid: [2.8, 2.5, 4],
+    platform: { high: 0.64, out: [1, 0, 0.2, 2.2], colour: 0xb0aaa0, steps: { side: 'front', at: 0.4, wide: 1.6, count: 3, tread: 0.29 }, rail: { colour: WHITE, gap: 0.16, thick: 0.024 } },
   },
   {
     ...{ x: 1380.6, z: -9.1, ax: -1, az: 0, pick: 0.5 },
     kind: 'guardHouse',
     ...{ wide: 3.2, deep: 4.4, high: 3.45, eave: 0.06, stuff: 'stone', colour: 0xe2d6c2, wear: 0.25, roof: 0x5b4238 },
-    solid: [1.6, 2.2, 3.4],
   },
   // its barriers stand open for whoever comes and goes
-  ...[[1377.2, -13.4, 1], [1377.2, -22.8, -1], [1387.8, -5.9, -1], [1387.8, 3.1, 1]].map(([x, z, way]) => ({ x, z, ax: 0, az: -way, pick: 0.5, kind: 'boom', box: ORANGE, long: 3.6, open: 1.32, solid: [0.2, 0.2, 1.1] })),
-  { x: 1388.6, z: -12.9, ax: -1, az: 0, pick: 0.5, kind: 'roadSign', face: 'stop', text: 'DUR', up: 0.9, solid: [0.1, 0.1, 1.4] },
+  ...[[1377.2, -12.8, 1], [1377.2, -20.75, -1], [1387.8, -5.9, -1], [1387.8, 0.65, 1]].map(([x, z, way]) => ({ x, z, ax: 0, az: -way, pick: 0.5, kind: 'boom', box: ORANGE, long: 3.6, open: 1.32 })),
+  { x: 1385.75, z: -12.12, ax: -0.6, az: -0.8, pick: 0.5, kind: 'roadSign', face: 'stop', text: 'DUR', scale: 0.53, up: 1.7, solid: [0.04, 0.04, 1.08] },
   // the lights over the boulevard before the eastern gate (around/41): dark, for no traffic is held there
   { x: 1402.6, z: -31, ax: 0, az: 1, pick: 0.5, kind: 'signal', side: 1, end: 0, arm: 4.4, up: 5.6, coat: 0x8f9594, housing: 0x24282a, solid: [0.12, 0.12, 2.4] },
 ]; // prettier-ignore
@@ -74,9 +78,12 @@ export const GATE_WIRE = {
   ],
 }; // prettier-ignore
 
-/** The white railing before the main house. */
+/** The white railing before the main house and the short return to the wire at the east gate (around/40). */
 export const GATE_RAIL = {
-  line: outline([[1.7, 2.1], [4.2, 2.1], [4.2, -2.6], [1.7, -2.6]]),
+  runs: [
+    { line: outline([[0.78, 2.06], [4.2, 2.06], [4.2, -2.46], [0.78, -2.46]]) },
+    { line: [[1377.2, -22.42], [1377.2, -25.4], [1378, -25.4]] },
+  ],
   ...{ high: 1, post: 1.6, bar: 0.15, thick: 0.024, rail: 0.03, stuff: 'paint', colour: WHITE, wear: 0.15 },
 }; // prettier-ignore
 
