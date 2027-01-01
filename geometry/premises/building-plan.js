@@ -134,6 +134,8 @@ function* storeySteps(plan) {
     storeys.push(storey);
   }
   for (const [index, told] of plan.storeys.entries()) {
+    // Summing decimal cellar heights both ways can leave the entrance just off zero, so lifts miss their starting stop.
+    if (index === cellars) level = 0;
     readStorey(told, index);
     yield;
   }

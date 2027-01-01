@@ -424,7 +424,9 @@ export const plan = {
 
 ## A storey
 
-`{ height, rooms, outline?, stairs?, name?, front? }`: `height` from its floor to the next one's. `outline` only where it is smaller than the building's (a terrace lies on what is left free). `front` is what its windows and wall say otherwise; `front: null` has no windows.
+`{ height, rooms, outline?, stairs?, name?, roomPrefix?, front? }`: `height` from its floor to the next one's. `outline` only where it is smaller than the building's (a terrace lies on what is left free). `front` is what its windows and wall say otherwise; `front: null` has no windows.
+
+A storey's `name` appears in lifts and on the stairs. Its `roomPrefix` changes the numbers generated on room plates alone. For example, `{ height: 3.4, name: '2', roomPrefix: 'W-2', rooms: { name: 'study', use: 'office' } }` gives the first office number W-201 on floor 2.
 
 **`rooms`** is a room, or a cut into parts, each a room or cut again:
 

@@ -248,7 +248,7 @@ export function leftAtSeats(room, seats, { rules, seed = 1 }) {
 
 /**
  * What stands on the plate beside the door of each room that has a use: its `sign`; or its name, where that is a number already ('Z04', 'MA-102'); or the
- * storey's name with the first number that no room there has yet, as '107'. A room whose `sign` is null has no plate.
+ * storey's roomPrefix or its name with the first number that no room there has yet, as '107'. A room whose `sign` is null has no plate.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
  * @returns {Map<number, string>} By the room's id.
@@ -257,7 +257,8 @@ export function signsOf(building) {
   let all = signs.get(building);
   if (all) return all;
   signs.set(building, (all = new Map()));
-  for (const { rooms, name: floor } of building.storeys) {
+  for (const { rooms, name, told } of building.storeys) {
+    const floor = told.roomPrefix ?? name;
     const used = rooms.filter(room => servedBy(room) && room.told.sign !== null),
       own = ({ name, told }) => told.sign ?? (/^[^a-z]*\d[^a-z]*$/.test(name) ? name : null),
       gone = new Set(used.map(own));
