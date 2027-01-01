@@ -6,6 +6,7 @@
  * const sheet = midwardSheet({ size: 512, reach: 9000 }),
  *   picture = landCoverPicture({
  *     sheet,
+ *     meets: { hole: { x0: -100, z0: -100, x1: 100, z1: 100 }, colour: 0x988962 },
  *     heightAt: (x, z) => Math.sin(x / 700) * 50,
  *     covers: { wood: [[[500, 0], [2500, 200], [900, 2400]]], homes: [[[-2000, 0], [-900, 0], [-900, 900]]] },
  *     roads: [{ width: 11, lines: [[[-9000, 300], [9000, -200]]] }],
@@ -58,8 +59,8 @@ const ROAD = 0x77756f, // asphalt that has lain long in the sun
  * @param {typeof OPEN_LAND} [o.land=OPEN_LAND] What lies where no outline is.
  * @param {{ width: number, lines: number[][][], colour?: number, glow?: number }[]} [o.roads=[]] A track has a `colour` of its own; `glow` is how brightly lamps light it, 0.75 unless given.
  * @param {{ x: number, z: number, ax: number, az: number, wide: number }[]} [o.stands=[]] Houses: the middle, half the length as a way east and south, and the breadth. The ground close round them is trodden and shaded.
- * @param {{ colour: number, hole: { x0: number, z0: number, x1: number, z1: number }, over?: number }} [o.meets] The colour of the finer ground in the middle, which this one has at that hole's edge and leaves within `over`
- *   metres (220).
+ * @param {{ colour: number, hole: { x0: number, z0: number, x1: number, z1: number }, over?: number, edgeCover?: () => object }} [o.meets] The colour of the finer ground in the middle, which this one has at that hole's edge and leaves within `over`
+ *   metres (220). Give `edgeCover`, a function returning the adjoining `createNaturalCover` sampler, to carry individual fields through the first third of this distance.
  * @param {number} [o.seed=0]
  * @returns {{ paint: (from: number, to: number) => Uint8ClampedArray, kindAt: (x: number, z: number) => string | null }} The rows from `from` up to `to`, and what lies at a place.
  */
@@ -81,7 +82,7 @@ export function landCoverPicture({
     tone = Object.fromEntries(Object.entries(land).map(([name, hex]) => [name, rgb(hex)])),
     [laid, driven, lit, tracks, trodden] = Array.from({ length: 5 }, () => new Uint8Array(size * size)),
     water = names.indexOf('water') + 1,
-    finer = meets && { ...meets.hole, tone: rgb(meets.colour), over: meets.over ?? 220 },
+    finer = meets && { ...meets.hole, tone: rgb(meets.colour), edgeCover: meets.edgeCover, over: meets.over ?? 220 },
     road = rgb(ROAD);
   names.forEach((name, i) => covers[name]?.forEach(points => drawArea(sheet, laid, points, i + 1)));
   let track = rgb(TRACK);
@@ -131,6 +132,7 @@ export function landCoverPicture({
     for (let c = 0; c < 3; c++) out[c] = tones[i][c] + (tones[i + 1][c] - tones[i][c]) * (at - i);
   }
 
+  let edge;
   function paint(from, to) {
     const out = new Uint8ClampedArray((to - from) * size * 4),
       columns = Math.ceil(size / LIE) + 3,
@@ -141,7 +143,8 @@ export function landCoverPicture({
       first = Math.floor(from / LIE);
     let [before, here, after] = [lieOf(first - 1), lieOf(first), lieOf(first + 1)],
       row = first;
-    const colour = [0, 0, 0],
+    const field = [0, 0, 0],
+      colour = [0, 0, 0],
       open = [0, 0, 0];
     for (let v = from; v < to; v++) {
       if (Math.floor(v / LIE) !== row) [row, before, here, after] = [row + 1, here, after, lieOf(row + 2)];
@@ -178,10 +181,17 @@ export function landCoverPicture({
         }
         let glow = Math.max(look?.glow ?? 0, lit[at] / 255);
         if (finer) {
-          const off = Math.max(finer.x0 - x, x - finer.x1, finer.z0 - z, z - finer.z1, 0),
+          const distance = Math.max(finer.x0 - x, x - finer.x1, finer.z0 - z, z - finer.z1),
+            off = Math.max(0, distance),
             // wholly the finer land's at its edge, and gone in patches the more ragged the farther out
             same = 1 - sstep(0, finer.over, off * (1 + stray[0] * 0.7 + (vnoise(x / 150, z / 150, seed + 44) - 0.5) * 1.5));
-          for (let c = 0; c < 3; c++) colour[c] += (finer.tone[c] - colour[c]) * same * (1 - driven[at] / 255);
+          // Only the first texel inside the hole can contribute to the bilinear sample at the join.
+          const share = finer.edgeCover && distance >= -Math.max(wide, deep) / (2 * LIE) ? 1 - sstep(0, finer.over / 3, off) : 0;
+          if (share) (edge ??= finer.edgeCover()).colorAt(x, z, field);
+          for (let c = 0; c < 3; c++) {
+            const tint = finer.tone[c] + (field[c] - finer.tone[c]) * share;
+            colour[c] += (tint - colour[c]) * same * (1 - driven[at] / 255);
+          }
           glow *= 1 - same;
         }
         const k = ((v - from) * size + u) * 4,
