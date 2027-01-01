@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { RESEARCH } from '../examples/bilkent/data/research.js';
+import { RED_HEDGE } from '../examples/bilkent/green/layout.js';
+import { GREEN_ROUNDED } from '../examples/bilkent/green/things.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { bareLand } from '../examples/bilkent/levels.js';
 import { plainPlans } from '../examples/bilkent/outskirts.js';
@@ -10,9 +12,9 @@ import { FREE_BAYS } from '../examples/bilkent/roads.js';
 import { buildWayRails } from '../examples/bilkent/way-rails.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
-import { layAround } from '../geometry/premises/around-house.js';
+import { solidsAround } from '../geometry/premises/around-house.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { buildingSolids, placePrism } from '../geometry/premises/building-solids.js';
+import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { closedSquares } from '../geometry/premises/closed-squares.js';
 import { turnedAbout } from '../math/plane/turned.js';
 import { addHouses } from '../motion/solids/house-solids.js';
@@ -30,7 +32,9 @@ const land = layCountry(campusGround(laidPlans)),
 spaces.addSolids(spaces.worldSpace, land.solids);
 addHouses(spaces, buildWayRails(new CityFaces(), land.heightAt), { room: 0.2 });
 const [block] = closedSquares(plainPlans(bareLand).filter(plan => plan.name === '36. Lojman')),
-  bays = FREE_BAYS.filter(({ x, z }) => Math.hypot(x - 82, z - 12) < 12 || Math.hypot(x - 34, z + 671) < 16),
+  bays = FREE_BAYS.filter(
+    ({ x, z }) => Math.hypot(x + 181, z - 143) < 22 || Math.hypot(x - 82, z - 12) < 12 || Math.hypot(x - 34, z + 671) < 16,
+  ),
   cars = carsInBays(bays, { heightAt: land.heightAt, taken: 1 });
 addHouses(spaces, [...block.houses, ...solidsOfCars(cars)], { room: 0.2 });
 spaces.solids.add(createPrismField(block.steps));
@@ -41,17 +45,17 @@ for (const plan of [
   plans.find(row => row.name === 'L Binası'),
 ]) {
   const building = readBuilding(plan),
-    outside = layAround(building, plan.around),
-    field = createPrismField([...buildingSolids(building), ...outside.solids.map(placePrism(building))]);
+    outside = solidsAround(plan, plan.around ?? {}, { planter: ({ box }) => [box.wide, box.deep] }),
+    field = createPrismField([...buildingSolids(building), ...outside]);
   spaces.addOverhead(field);
   spaces.solids.add(field);
 }
 
-function bothWays(route) {
+function bothWays(route, tolerance) {
   const actor = createPlayer(spaces, { eye: EYE, radius: 0.3, fly: 6 });
   actor.place(...route[0], 0);
   for (const [x, z, level] of [...route.slice(1), ...route.slice(0, -1).reverse()]) {
-    assert.ok(goTo(actor, [x, z]), `blocked at ${actor.player.x}, ${actor.player.z} going to ${x}, ${z}`);
+    assert.ok(goTo(actor, [x, z], { tolerance }), `blocked at ${actor.player.x}, ${actor.player.z} going to ${x}, ${z}`);
     if (level !== undefined) assert.ok(Math.abs(actor.player.y - EYE - level) < 0.12, `wrong floor at ${x}, ${z}`);
   }
 }
@@ -60,34 +64,55 @@ test('Marmara’s west flight turns onto the plaza and the north flight reaches 
   // Leave the full turn clear of the hedge, even where a visitor can walk through the planting.
   for (const x of [103.45, 103.9, 104.35])
     for (let z = -140.4; z >= -144; z -= 0.2) assert.ok(['flags', 'granite'].includes(land.areaAt(x, z)?.surface), `${x}, ${z}`);
-  for (const z of [-142.1, -141.25, -140.4])
-    bothWays([
-      [110.6, z],
-      [103.9, z, -5.4],
-      [103.9, -145],
-      [100, -146],
-    ]);
+  for (const side of [-1, 0, 1]) {
+    const z = -141.25 + side * 0.85,
+      x = 103.9 - side * 0.2;
+    assert.ok(x - RED_HEDGE.line.at(-1)[0] > RED_HEDGE.width / 2 + 0.3);
+    for (const sign of GREEN_ROUNDED) assert.ok(Math.hypot(sign.x - x, sign.z - (-145 + side * 0.32)) > sign.r + 0.3);
+    bothWays(
+      [
+        [110.6, z],
+        [x, z, -5.4],
+        [x, -145 + side * 0.32],
+        [100, -146 + side * 0.32],
+      ],
+      0.08,
+    );
+  }
   for (const offset of [-1.875, -0.625, 0.625, 1.875]) {
     const z = -185.4 + offset;
-    bothWays([
-      [113, z],
-      [121, z, -7.4],
-    ]);
+    bothWays(
+      [
+        [113, z],
+        [116.5, z, -7.365],
+        [118.4, z, -7.365],
+        [121, z, -7.4],
+      ],
+      0.08,
+    );
   }
 });
 
 test('AB’s west flight returns around the planted bed to the flags beside NANOTAM', () => {
-  for (const x of [-19.27, -18.62, -17.97])
-    bothWays([
-      at(-27, 14.65),
-      at(x, 14.65),
-      [...at(x, 21.8), 11.15],
-      [...at(-21.45, 21.8), 11.15],
-      at(-21.74, 28),
-      at(-22.08, 34),
-      at(-22.06, 37.1),
-      at(-21.45, 39),
-    ]);
+  for (const side of [-1, 0, 1]) {
+    // The flags narrow to a metre at the flue. Leave room for a 30 cm radius on each track.
+    const x = -18.62 + side * 0.65,
+      z = 21.8 + side * 0.44,
+      foot = 14.65 + side * 1.2;
+    bothWays(
+      [
+        at(-27, foot),
+        at(x, foot),
+        [...at(x, z), 11.15],
+        [...at(-21.45 + side * 0.25, z), 11.15],
+        at(-21.74 + side * 0.2, 28),
+        at(-22.08 + side * 0.14, 34.3),
+        at(-22.045 + side * 0.14, 36.94),
+        at(-21.45 + side * 0.14, 39),
+      ],
+      0.08,
+    );
+  }
   for (let z = 23; z < 38; z += 0.25) {
     const x = z < 34 ? -21.45 - (z - 23) * 0.057 : -22.06,
       point = at(x, z);
@@ -99,6 +124,8 @@ test('AB’s west flight returns around the planted bed to the flags beside NANO
 test('rails close the exposed edges around the AB landing', () => {
   for (const [x, z, u, v] of [
     [-18.6, 14, -18.6, 11],
+    [-20, 21.8, -20, 24],
+    [-17.85, 21.8, -17.85, 24],
     [-18.6, 21, -18.6, 24],
     [-21.4, 21.8, -23, 21.8],
   ]) {
