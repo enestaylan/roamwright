@@ -28,6 +28,14 @@ test('the whole Center footprint, including the annex, stays clear of trees and 
   }
 });
 
+test('paint in all four car parks is cut flush with the asphalt', () => {
+  const { areas } = centerGrounds,
+    pavement = areas.find(area => area.surface === 'asphalt');
+  for (const area of areas) {
+    if (area.surface === 'marking') assert.equal(area.rise, pavement.rise);
+  }
+});
+
 test('every marked space in the Center car park is available to the cars, clear of the crossing and trolley return', () => {
   const { areas } = centerGrounds,
     bays = centerGrounds.bays.filter(bay => bay.lot === 'center'),

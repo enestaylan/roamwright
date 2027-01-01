@@ -7,18 +7,17 @@ import { carPark, parkingStrip } from 'roamwright/geometry/ground/car-park.js';
 import { crossingApron, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { softCorners } from 'roamwright/math/plane/soft-corners.js';
 import { park } from '../ankuva/park.js';
-import { ROWS, SPINES, ISLANDS, PLANTING_AND_LIGHTS } from '../data/center-parking.js';
+import { PARKING_RISE, ROWS, SPINES, ISLANDS, PLANTING_AND_LIGHTS } from '../data/center-parking.js';
 import { service } from './service.js';
 import { groundOf } from './place.js';
 
-const { FLOOR, onMap } = groundOf,
-  KERB = 0.13;
+const { FLOOR, onMap } = groundOf;
 
 /** The numbers of the map's ways that are laid here: its car park. */
 export const WAYS_HERE = [1498152780, ...park.ways, ...service.ways];
 
-const LINE = { colour: 0xd9d8d2, wear: 0.55, rise: -KERB + 0.004 },
-  ASPHALT = { surface: 'asphalt', colour: 0x8b8a86, wear: 0.5, seed: 0, rise: -KERB },
+const LINE = { colour: 0xd9d8d2, wear: 0.55, rise: PARKING_RISE },
+  ASPHALT = { surface: 'asphalt', colour: 0x8b8a86, wear: 0.5, seed: 0, rise: PARKING_RISE },
   RIM = { width: 0.16, surface: 'granite', colour: 0x9b978f, wear: 0.45 },
   SETTS = { surface: 'setts', colour: 0x9a958b, seed: 3, wear: 0.5 },
   BED = { surface: 'grass', colour: 0x66763f, wear: 0.4, seed: 4, rise: 0.02, edge: { width: 0.18, surface: 'granite', colour: 0xb3aa9a } },
@@ -81,8 +80,8 @@ export const centerGrounds = {
     ...rows.flatMap(row => row.marks),
     ...SPINES.map(args => ({ ...SETTS, points: median(...args) })),
     // Lower the court and the rounded head of the walk to the same road.
-    ...crossingApron({ from: [803, -1572.8], to: [803, -1575.5], width: 4, rise: -KERB, paving: SETTS }),
-    ...crossingApron({ from: [803, -1562], to: [803, -1557.8], run: 1.8, width: 3.2, flare: 0.7, rise: -KERB, paving: SETTS }),
+    ...crossingApron({ from: [803, -1572.8], to: [803, -1575.5], width: 4, rise: PARKING_RISE, paving: SETTS }),
+    ...crossingApron({ from: [803, -1562], to: [803, -1557.8], run: 1.8, width: 3.2, flare: 0.7, rise: PARKING_RISE, paving: SETTS }),
     ...CROSSING,
     // The other drives have no separate kerb. Leave the bare step up to the bank.
     ...[...park.asphalt, ...service.asphalt].map(row => ({ ...ASPHALT, ...row })),
