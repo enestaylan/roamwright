@@ -67,6 +67,12 @@ export const CORRIDOR = {
     recipe: { plate: { part: wallPlate, sign: 'warning', band: 0, from: 0 } },
   },
   roomSign: {
+    takesRoom: ({ wide = 0.22, high = 0.16, thick = 0.006, off = 0, plate = {} }) => ({
+      wide: plate.wide ?? wide,
+      deep: (plate.off ?? off) + (plate.thick ?? thick) + 0.001,
+      high: plate.high ?? high,
+      back: 0,
+    }),
     title: 'Room’s plate',
     bars: false,
     recipe: {

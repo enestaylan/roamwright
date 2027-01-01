@@ -398,6 +398,9 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
       { x: -105, z: 122.7, y: 5.48 },
       { x: -109.9, z: 125.5, y: 5.48 },
       { x: -105.8, z: 180, y: 8.78 },
+      // Continue the 2. Sokak verge to the head of the flight. The coarse relief spreads the bank across this landing.
+      { x: 40.1, z: -680.5, y: -39.82 },
+      { x: 40.66, z: -679.42, y: -39.8 },
       ...SLOT_PINS,
     ],
     pins = [...paving, ...ends.filter(({ x, z }) => onRoad(x, z) === null), ...kerbs, ...feet, ...pinsOf(ways, level)],

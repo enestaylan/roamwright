@@ -47,6 +47,7 @@ import {
   LOWER_PARK,
   MARKET_PARK,
   PARKING,
+  MOWN_GROVE,
   PINE_BEND,
   POINTS,
   RIDGE_ROWS,
@@ -214,7 +215,9 @@ const woodBeds = WOODS.map(line => {
     soft: 3.5,
     strays: line === PINE_BEND ? 0 : 4,
     damp: 0.05,
-    ...(line === PINE_BEND ? { dry: 0.95, worn: 0.39, tones: { straw: 0xb89f80, earth: 0x998268 } } : { dry: 0.62, worn: 0.3 }),
+    ...(line === PINE_BEND
+      ? { dry: 0.95, worn: 0.39, tones: { straw: 0xb89f80, earth: 0x998268 } }
+      : { dry: 0.62, worn: 0.3, tones: LEAF_BED }),
   };
 });
 // Inside the bend between 1609 and 1610 the pines stand over pale needles, with only a little rough grass at the verge.
@@ -479,7 +482,7 @@ export function campusGround(plans, isAnew = false) {
         colour: LEAF_BED.grass,
         wear: 0.55,
         seed: WOODS[i] === PINE_BEND ? GRASS_LITTER.needles : GRASS_LITTER.leaves,
-        covered: WOODS[i] === PINE_BEND || points.some(isBeyond),
+        covered: WOODS[i] !== MOWN_GROVE,
       })),
       ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
       ...DRY_GROUND.filter(({ turf }) => turf).map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
@@ -502,6 +505,11 @@ export function campusGround(plans, isAnew = false) {
       ...HILL_BARE,
       VALLEY_TRACK,
       ...ways,
+      // The path from the car park widens between the hedges in L’s east court.
+      {
+        ...STONES.paleFlags,
+        points: readMapLine('81.7,-18 84.2,-17.95 84.15,-15.5 85.1,-14.5 85,-7.8 83.94,-6.8 81.56,-6.85 80.6,-7.9 80.7,-14.6 81.65,-15.55'),
+      },
       ...staffAreas(),
       ...slabs.filter(slab => !isInSquare(slab)),
       { ...PANELS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },

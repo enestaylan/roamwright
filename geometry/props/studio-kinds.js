@@ -197,7 +197,14 @@ export const STUDIO = {
     },
   },
   spotRail: {
-    takesRoom: ({ wide = 3, high = 0.2 }) => ({ wide, deep: 0.26, high }),
+    takesRoom: ({ wide = 3, every = 0.75, drop = 0.05, long = 0.16, thick = 0.075, tilt = 0.7 }) => {
+      const pitch = wide / Math.max(1, Math.round(wide / every)),
+        forward = long * Math.sin(tilt),
+        radius = (thick * Math.cos(tilt)) / 2,
+        back = Math.max(0.018, 0.3 * forward + radius),
+        high = drop + 0.09 + long * Math.cos(tilt) + (thick * Math.sin(tilt)) / 2;
+      return { wide: wide + Math.max(0, thick - pitch), deep: back + Math.max(0.018, forward + radius), high, back };
+    },
     title: 'Rail of lamps',
     hangs: true,
     bars: false,
