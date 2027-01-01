@@ -94,6 +94,20 @@ tour.update(1 / 60, 11); // each frame, at eleven
 
 **Gives back:** `figures`, the guide's first; `told` the number of the stop they are at or going to. **Shown by:** [bilkent/life/tour.js](../../examples/bilkent/life/tour.js).
 
+## A passenger who walks to a lift, rides it, then steps out and continues walking
+
+`createLiftPassenger` of `motion/towns/lift-passengers.js` ([Groups and places](place.md)). One passenger walking between two places on different floors by the same lift a visitor uses.
+
+```js
+import { createLiftPassenger } from 'roamwright/motion/towns/lift-passengers.js';
+
+const plan = { name: 'Library', at: [0, 0], y: 0, storeys: [{ height: 3.6 }, { height: 3.6 }],
+  lifts: [{ area: [0, 0, 2, 2], door: '+x' }] };
+const mover = createLiftPassenger(plan, { lift: 'lift1', from: [0, 5, 1], to: [1, 5, 2] });
+```
+
+**Gives back:** A mover. Give its bodies to the house's update. Only the actual car advances the journey.
+
 ## A place that is busy at the change of a lesson, at noon and when offices close
 
 `shareAt` of `motion/towns/place-hours.js` ([Parts](part.md)). The hours a place keeps: how much of something there is by the clock, as a table of hours and shares; such a table for a place that is run by a timetable of lessons or shifts, whose ways fill when one ends and the next begins; and one for a hall where people gather at set hours, a prayer, a service or a concert, and that is quiet between.

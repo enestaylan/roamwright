@@ -2248,6 +2248,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a new part of the world that comes in without a jerk while the visitor walks](rendering-batches.md#a-new-part-of-the-world-that-comes-in-without-a-jerk-while-the-visitor-walks): `createSetRaise`
 - [a palace, a keep or a fort for whoever rules a town](geometry-towns-s-z.md#a-palace-a-keep-or-a-fort-for-whoever-rules-a-town): `createTownPalace`
 - [a park, a wood or an orchard inside an outline, or trees among a far town's houses](rendering-world.md#a-park-a-wood-or-an-orchard-inside-an-outline-or-trees-among-a-far-towns-houses): `standGroves`
+- [a passenger who walks to a lift, rides it, then steps out and continues walking](motion-towns.md#a-passenger-who-walks-to-a-lift-rides-it-then-steps-out-and-continues-walking): `createLiftPassenger`
 - [a paved highway with its milestones and an avenue of trees](rendering-towns.md#a-paved-highway-with-its-milestones-and-an-avenue-of-trees): `layPavedRoad`
 - [a petrified forest, its trees whole, broken off or lying](geometry-props-m-r.md#a-petrified-forest-its-trees-whole-broken-off-or-lying): `createStoneTreeProps`
 - [a picket line before a camp](geometry-towns-s-z.md#a-picket-line-before-a-camp): `buildPicketLine`
@@ -3039,7 +3040,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 54 components, 7 other modules
+- [motion/towns](motion-towns.md): 55 components, 7 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 13 components, 1 other module
