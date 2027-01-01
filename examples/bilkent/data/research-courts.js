@@ -20,9 +20,10 @@ const WALL = {
   STONE = { surface: 'granite', colour: 0x979699 },
   PAVING = { surface: 'flags', colour: 0xd9d3c6 };
 
-// Bring the verge up with the flags. Grading only the paving leaves a trench beside the landing.
 const at = turnedAbout(...ab.at, ab.turn);
-export const AB_RETURN = {
+
+/** Grade the verge with the flags from AB to the plant yard. Grading just the paving leaves a trench beside the landing. */
+export const CYPRESS_RETURN = {
   line: [
     [-21.53, 23.45, 4.35],
     [-21.88, 30, 5.02],
