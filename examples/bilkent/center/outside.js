@@ -115,7 +115,9 @@ const gable = [
   letters('GİRİŞ', 0.21, 0xf1f0eb, NAVE + 6.75, 2.47, 115.984, 0.00329, { fit: 1.25, out: 0.02 }),
 ];
 
-// the wall of the cafés beside it: the names that hang on its short side, timber slats and dark steel before the long one
+// the wall of the cafés beside it: the names that hang on its short side; on the long one (around/75) a band of dark windows over the
+// canopy, pale grey cladding with dark bars of staggered lengths over that, and a tall fin of pale boards at its east end
+const glassBand = (x, wide) => ({ thing: 'slatPanel', broad: 0.09, gap: 1, deep: 0.06, wide, high: 2.2, y: 4.3, metal: DARK, board: 0x43484b, places: [[x, BUMP + 0.02, 0]] }); // prettier-ignore
 const cafes = [
   plate('TepeHome', 0x1f5fa8, 0xf2f1ec, 122.42, 6.6, 119.6, SIDEWAYS, { wide: 5 }),
   plate('BILKENT CENTER', 0x3f8a42, 0xf3e9a8, 122.42, 6.6, 125, SIDEWAYS, { wide: 5 }),
@@ -123,17 +125,29 @@ const cafes = [
   plate('SIEMENS', 0x0f8a8a, 0xf2f1ec, 122.42, 5.2, 125, SIDEWAYS, { wide: 5 }),
   letters('MICKEY’S', 0.62, 0xd9d6cc, 84, 4.36, BUMP + 0.34, 0),
   letters('BIG CHEFS STUDIO', 0.5, 0xe9c890, 110.4, 4.4, BUMP + 0.34, 0),
+  ...[
+    [77.9, 11.2],
+    [90.5, 11.2],
+    [103.1, 11.2],
+    [115.4, 10.6],
+  ].map(([x, wide]) => glassBand(x, wide)),
   {
     thing: 'slatPanel',
     lying: true,
-    broad: 0.11,
-    gap: 0.12,
-    wide: 50.6,
-    high: 3.4,
-    y: 5.4,
-    wood: 0x8a6a4c,
-    places: [[96.8, BUMP + 0.02, 0]],
+    broad: 0.15,
+    gap: 0.24,
+    deep: 0.1,
+    run: 7,
+    pause: 3,
+    wide: 49.8,
+    high: 2.4,
+    y: 6.55,
+    metal: 0x585d65,
+    board: 0xbcbdc1,
+    seed: 75,
+    places: [[96.2, BUMP + 0.02, 0]],
   },
+  { thing: 'slatPanel', broad: 0.1, gap: 0.015, deep: 0.04, wide: 1.2, high: 6.2, y: 3.9, wood: 0xd1c0a9, board: 0xc2b49f, places: [[121.7, BUMP + 0.1, 0]] }, // prettier-ignore
   { thing: 'patioHeater', places: [[85.6, 131.4], [73.6, 131.8]] }, // prettier-ignore
 ];
 

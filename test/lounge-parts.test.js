@@ -51,6 +51,40 @@ for (const [part, ...forms] of FORMS)
     }
   });
 
+test('staggered bars leave gaps down each row, keep their cuts at middle distance and stay inside the board', () => {
+  for (const lying of [true, false]) {
+    const wide = lying ? 12 : 1.2,
+      high = lying ? 1.2 : 12,
+      panel = (detail, more = {}) => {
+        const into = new GB();
+        slatPanel(into, { wide, high, lying, detail, broad: 0.2, gap: 0.12, metal: 0x585d65, run: 2.5, pause: 1, ...more });
+        return into.build();
+      },
+      positions = mesh => mesh.getAttribute('position').array,
+      profile = geometry => {
+        const mesh = new Mesh(geometry);
+        return Array.from({ length: 48 }, (_, i) => {
+          const v = (i + 0.5) / 4,
+            eye = lying ? new Vector3(v - wide / 2, 0.1, 1) : new Vector3(0.1 - wide / 2, v, 1);
+          return new Raycaster(eye, new Vector3(0, 0, -1)).intersectObject(mesh)[0].point.z > 0.02;
+        });
+      },
+      first = profile(panel(0));
+    assert.ok(first.includes(true) && first.includes(false));
+    assert.deepEqual(profile(panel(1)), first);
+    assert.notDeepEqual(profile(panel(0, { seed: 2 })), first);
+    for (const detail of [0, 1, 2]) {
+      const geometry = panel(detail);
+      geometry.computeBoundingBox();
+      const { min, max } = geometry.boundingBox;
+      assert.ok(min.x >= -wide / 2 - 1e-6 && max.x <= wide / 2 + 1e-6 && min.y >= -1e-6 && max.y <= high + 1e-6);
+      assert.deepEqual(positions(geometry), positions(panel(detail)));
+      assert.deepEqual(positions(panel(detail, { run: 0 })), positions(panel(detail, { pause: 0 })));
+      assert.deepEqual(positions(panel(detail, { board: false })), positions(panel(detail, { board: false, run: 0 })));
+    }
+  }
+});
+
 test('the weave turns at each tile and the tree pit stays open, even from afar', () => {
   for (const detail of [0, 1, 2]) {
     const into = new GB(),
