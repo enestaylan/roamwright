@@ -82,24 +82,43 @@ const REAR = {
 
 // The two entrance centres and dark door frames, dorms/77 for 75 and dorms/71 for 76.
 const STUDY = { name: 'study', use: 'studyHall', doors: [{ to: 'hall', wide: 1.6, leaves: 2, look: PORCH }] };
-const ENTRANCES = [
-  { x: 23, z: -28.9, frame: 0x33211b },
-  { x: 23.6, z: -29.2, frame: 0x44291f },
-];
-const [HALL_75, HALL_76] = ENTRANCES.map(({ x, z, frame }) => ({
-  name: 'hall',
-  doors: [{ at: [x, z], wide: 1.9, high: 2.15, leaves: 2, name: 'main', glazed: { wide: 3.2, high: 2.7, across: [0.6, 2, 0.6], up: [2.2, 0.5], frame }, look: { ...PORCH, handle: 'pull', color: frame } }],
+const FRAME_75 = 0x33211b,
+  FRAME_76 = 0x44291f;
+const MAIN = { wide: 1.9, high: 2.15, leaves: 2, name: 'main' };
+const GLAZED = { wide: 3.2, high: 2.7, across: [0.6, 2, 0.6], up: [2.2, 0.5] };
+const HALL = {
   opens: ['lobby'],
   columns: { at: [[21.2, -19.6], [21.2, -24.6], [26.2, -19.6], [26.2, -24.6]], wide: 0.42, surface: 'paint', colour: 0xefede7 },
+}; // prettier-ignore
+const SEATING = [
+  { thing: 'receptionDesk', wide: 2.6, places: [[19.5, -18.8, EAST]] },
+  { thing: 'swivelChair', places: [[18.75, -18.8, EAST]] },
+  { thing: 'sofa', places: [[27.9, -17.6, -EAST], [25.4, -16.6, Math.PI]] },
+]; // prettier-ignore
+const NOTICES = { thing: 'noticeBoard', wide: 1.6, high: 1, y: 1.1, places: [[18.18, -25.8, EAST]] };
+const MAT = { thing: 'doormat', wide: 2, deep: 1.4, cloth: RED_CARPET };
+const HALL_75 = {
+  name: 'hall',
+  doors: [{ at: [23, -28.9], ...MAIN, glazed: { ...GLAZED, frame: FRAME_75 }, look: { ...PORCH, handle: 'pull', color: FRAME_75 } }],
+  ...HALL,
   things: [
-    { thing: 'receptionDesk', wide: 2.6, places: [[19.5, -18.8, EAST]] },
-    { thing: 'swivelChair', places: [[18.75, -18.8, EAST]] },
-    { thing: 'sofa', places: [[27.9, -17.6, -EAST], [25.4, -16.6, Math.PI]] },
-    { thing: 'pottedPlant', places: [[19, -28.4, 0], [28, z - 0.4, 0]] },
-    { thing: 'doormat', wide: 2, deep: 1.4, cloth: RED_CARPET, places: [[x, z + 1.4, 0]] },
-    { thing: 'noticeBoard', wide: 1.6, high: 1, y: 1.1, places: [[18.18, -25.8, EAST]] },
+    ...SEATING,
+    { thing: 'pottedPlant', places: [[19, -28.4, 0], [28, -28.9 - 0.4, 0]] },
+    { ...MAT, places: [[23, -28.9 + 1.4, 0]] },
+    NOTICES,
   ],
-})); // prettier-ignore
+}; // prettier-ignore
+const HALL_76 = {
+  name: 'hall',
+  doors: [{ at: [23.6, -29.2], ...MAIN, glazed: { ...GLAZED, frame: FRAME_76 }, look: { ...PORCH, handle: 'pull', color: FRAME_76 } }],
+  ...HALL,
+  things: [
+    ...SEATING,
+    { thing: 'pottedPlant', places: [[19, -28.4, 0], [28, -29.2 - 0.4, 0]] },
+    { ...MAT, places: [[23.6, -29.2 + 1.4, 0]] },
+    NOTICES,
+  ],
+}; // prettier-ignore
 
 /** Front hall between study and common room, with the bedrooms behind it. */
 export const GROUND_75 = {
