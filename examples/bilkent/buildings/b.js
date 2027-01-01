@@ -551,9 +551,11 @@ export default {
   },
 };
 
-// The café's tables at the foot of the half round.
-const WHITE = terrace([[5.15, -33.9], [9.32, -30.48], [7.56, -36.39]], { y: TERRACE, color: 0x906942, cloth: [0xe9e4da] }); // prettier-ignore
-const RED = terrace([[11.23, -33.49]], { y: TERRACE, color: 0x845c38, cloth: [0xa33732] });
+// Three on either side of the line from the walk to the door. The end tables stand farther out to clear the cloth on both sides.
+const WHITE = terrace([[5.59, -33.56], [8.9, -30.88], [11.94, -30.91], [8.12, -36.74], [11.52, -33.96]], {
+  y: TERRACE, reach: 1.46, color: 0x906942, cloth: [0xe4e4e2], chairs: [3, 2, 3, 2, 3],
+}); // prettier-ignore
+const RED = terrace([[5.05, -36.56]], { y: TERRACE, reach: 1.46, color: 0x845c38, cloth: [0x943e3f], chairs: [2] });
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {

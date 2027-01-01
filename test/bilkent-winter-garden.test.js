@@ -33,9 +33,28 @@ test('the terrace paving meets the lit garden doorway at the foot of the half ro
     }
   const glow = glowsOutside(plan).find(({ to }) => to);
   assert.ok(glow && glow.out[0] * nx + glow.out[1] * nz > 0.99);
-  // The glass room stands out beyond the house's old face: no lawn may rise through its floor.
+  // The walk continues between the tables to the centre of the glazed door. Check the apron in the campus terrain as well as in plan.
   const put = placesOf(plan),
-    garden = readBuilding(plan).rooms.find(room => room.name === 'winterGarden'),
+    poles = around.parasols.flatMap(({ places, reach }) => places.map(([u, v]) => ({ u, v, reach }))),
+    chairs = around.things.filter(row => row.thing === 'shellChair').flatMap(row => row.places);
+  assert.deepEqual(
+    around.parasols.map(row => row.places.length),
+    [5, 1],
+  );
+  assert.equal(chairs.length, 15);
+  for (const [i, { u, v, reach }] of poles.entries()) {
+    for (const other of poles.slice(i + 1)) assert.ok(Math.hypot(u - other.u, v - other.v) > reach + other.reach);
+    const [px, pz] = put(u, v);
+    assert.ok((px - x) * nx + (pz - z) * nz > reach + face);
+  }
+  for (const [u, v] of [...poles.map(pole => [pole.u, pole.v]), ...chairs]) {
+    const [px, pz] = put(u, v);
+    assert.ok(insidePolygon(around.aprons[0].outline, u, v));
+    assert.ok(Math.abs((px - x) * nz - (pz - z) * nx) > 1.25, `aisle at ${u}, ${v}`);
+    assert.ok(Math.abs(campus.heightAt(px, pz) - y) < 0.05, `foot at ${u}, ${v}`);
+  }
+  // The glass room stands out beyond the house's old face: no lawn may rise through its floor.
+  const garden = readBuilding(plan).rooms.find(room => room.name === 'winterGarden'),
     polygons = garden.parts.map(part => part.map(([px, pz]) => put(px, pz))),
     [xs, zs] = [0, 1].map(axis => polygons.flat().map(point => point[axis]));
   let seen = 0;
@@ -60,7 +79,16 @@ test('from between the parasols through both moving leaves, up to the café and 
   }
   land.y = terrace.y;
   const before = out => [terrace.x + terrace.nx * out, terrace.z + terrace.nz * out],
-    route = [before(6.7), before(-1), [counter.x, counter.z], [2.32, -25.95], [3, -23.98], [5, -23.9], [5, -15.68]],
+    route = [
+      around.ways[0].line[0],
+      before(1.1),
+      before(-1.1),
+      [counter.x, counter.z],
+      [2.32, -25.95],
+      [3, -23.98],
+      [5, -23.9],
+      [5, -15.68],
+    ],
     travel = points => {
       for (const next of points)
         assert.ok(goTo(actor, next), `on the way to ${next} stopped at ${player.x}, ${player.y - EYE}, ${player.z}`);
