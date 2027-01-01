@@ -7,7 +7,7 @@ import { guardFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { IRON_FENCES, buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { insetPolygon } from 'roamwright/math/plane/polygon.js';
-import { DORM_WIRE, DRIVE_WALL, LANDING_RAILS, LOT_STEPS, PORTAL_WALLS, TUBES, YARD } from './data/way-rails.js';
+import { DORM_WIRE, DRIVE_WALL, LANDING_RAILS, LOT_STEPS, PORTAL_WALLS, TUBES, WEST_WIRE, YARD } from './data/way-rails.js';
 
 const laid = row => ({ ...row, line: readMapLine(row.line) }),
   tubes = TUBES.map(laid),
@@ -45,9 +45,13 @@ export const RAIL_ROOM = [
   ),
 ];
 
-/** What the wire of the yard and of the way to the dormitories is, as `buildMeshFence` takes it; the yard's stands on its own level ground. */
+/** Country wire, outside the planted strips along the campus paths. */
+export const BOUNDARY = WEST_WIRE.map(laid);
+
+/** The wire along the road, at the yard and on the way to the dormitories, as `buildMeshFence` takes it; the yard's stands on its own level ground. */
 export const RAIL_WIRES = [
   dorms,
+  ...BOUNDARY,
   { ...YARD.wire, line: insetPolygon(YARD_OUTLINE, INSET), closed: true, gates: [YARD.gate], heightAt: () => YARD.y },
 ];
 

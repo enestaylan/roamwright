@@ -75,9 +75,15 @@ const drive = buildMeshFence(faces, {
     { line: [[54, 0], [60, 0]] },
   ],
 });
+// Bent concrete heads carry three wires above the mesh. A notice faces the same way as the bend.
+const verge = buildMeshFence(faces, {
+  line: [[61, 0], [69, 0]], high: 1.75, half: 0.065, postStuff: ['concrete', 0xaca698, 0.4],
+  strands: { rise: 0.34, reach: 0.2, count: 3 },
+  notices: [{ at: 4, foot: 1, wide: 0.45, high: 0.6, print: { words: [{ text: 'KEEP OUT', at: 0.6, high: 0.07 }] } }],
+});
 // On a low wall of stone up a slope.
 const garden = buildMeshFence(faces, { line: [[70, 0], [90, 0]], high: 1.5, wall: { high: 0.9, thick: 0.35, stuff: ['stone', 0x9a9184, 0.6] }, heightAt: x => 0.05 * (x - 70) });
-scene.add(cityMesh(faces, kit.outside), createWireMesh([...panels, ...drive.panels, ...garden.panels], { uniforms }));
+scene.add(cityMesh(faces, kit.outside), createWireMesh([...panels, ...drive.panels, ...verge.panels, ...garden.panels], { uniforms }));
 ```
 
 **Gives back:** The wire and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
@@ -585,7 +591,7 @@ const faces = new CityFaces(),
   here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out over the road
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
-buildFitting(faces, { ...here, kind: 'roadLamp', x: 14, arms: 3, bend: 'straight' }); // on a roundabout
+buildFitting(faces, { ...here, kind: 'roadLamp', x: 14, arms: 3, bend: 'straight', concrete: true }); // on a roundabout
 buildFitting(faces, { ...here, kind: 'bollardLamp', up: 0.85, colour: 0x2e3236, x: 17 });
 buildFitting(faces, { ...here, kind: 'dishLamp', x: 20, twin: true, arm: 0.65 });
 buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });

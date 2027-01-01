@@ -55,6 +55,12 @@ const ngon = (count, turn = 0) =>
     square: ngon(4, Math.PI / 4),
   };
 
+// The curved hump meets the upper edge of its narrow baseline. Their paint never overlaps.
+const HUMP = Array.from({ length: 13 }, (_, i) => {
+  const angle = (Math.PI * i) / 12;
+  return [0.31 * Math.cos(angle), -0.24 + 0.21 * Math.sin(angle)];
+});
+
 const bar = (ax, ay, bx, by, wide) => {
   const long = Math.hypot(bx - ax, by - ay),
     [u, v] = [(-(by - ay) / long) * wide, ((bx - ax) / long) * wide];
@@ -104,7 +110,7 @@ export const SIGN_FACES = Object.freeze({
   sideRoad: { shape: 'triangle', size: 0.44, ground: RED, layers: [{ colour: WHITE, share: 0.72 }, { colour: BLACK, pieces: [bar(0, -0.3, 0, 0.3, 0.06), bar(0, -0.08, -0.2, 0.08, 0.035)] }] }, // prettier-ignore
   giveWay: { shape: 'triangleDown', size: 0.44, ground: RED, layers: [{ colour: WHITE, share: 0.66 }] },
   stop: { shape: 'octagon', size: 0.36, ground: WHITE, layers: [{ colour: RED, share: 0.93 }], ink: WHITE, high: 0.42, text: 'STOP' },
-  hump: { shape: 'triangle', size: 0.44, ground: RED, layers: [{ colour: WHITE, share: 0.72 }, { colour: BLACK, pieces: [bar(-0.42, -0.26, 0.42, -0.26, 0.04), bar(-0.22, -0.2, 0.22, -0.2, 0.05), bar(-0.13, -0.12, 0.13, -0.12, 0.04)] }] }, // prettier-ignore
+  hump: { shape: 'triangle', size: 0.44, ground: RED, layers: [{ colour: WHITE, share: 0.72 }, { colour: BLACK, pieces: [bar(-0.49, -0.27, 0.49, -0.27, 0.03), HUMP] }] }, // prettier-ignore
   bend: { shape: 'triangle', size: 0.44, ground: RED, layers: [{ colour: WHITE, share: 0.72 }, { colour: BLACK, pieces: [bar(-0.12, -0.3, -0.12, 0.02, 0.05), bar(-0.12, 0.02, 0.14, 0.2, 0.05)] }] }, // prettier-ignore
   children: { shape: 'triangle', size: 0.44, ground: RED, layers: [{ colour: WHITE, share: 0.72 }, { colour: BLACK, pieces: WALKER.map(piece => piece.map(([x, y]) => [x * 0.8, y * 0.8 - 0.06])) }] }, // prettier-ignore
   crossing: { shape: 'square', size: 0.42, ground: BLUE, layers: [{ colour: WHITE, pieces: [[[0, 0.58], [-0.56, -0.42], [0.56, -0.42]]] }, { colour: BLACK, pieces: WALKER.map(piece => piece.map(([x, y]) => [x * 0.86, y * 0.86 - 0.05])) }] }, // prettier-ignore
