@@ -366,7 +366,7 @@ createPrismField(solidsOf(1)); // upstairs: the walls of the attic, the rails ro
 comesBy(building.stairs[0], 0); // the place before its lowest step
 ```
 
-**Gives back:** `solidsOf` gives the prisms of a storey in the world, for `createPrismField`; `comesBy` where one stands who comes by a stair of the building, `[x, z]` in plan metres: before its first step on the storey it begins on, past its last on the one it leads to.
+**Gives back:** `solidsOf` gives the prisms of a storey in the world, for `createPrismField`; `comesBy` where one stands who comes by a stair of the building, `[x, z]` in plan metres: before its first step on the storey it begins on, past its last on the one it leads to. `gatesTo` finds the gates that open onto the top of a stand within one step of the gallery. Give it the solids of each room and the distance in metres to probe into the aisle.
 
 ## People meeting outside the doors of a school, theatre or office
 
