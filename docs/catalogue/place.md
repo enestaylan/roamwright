@@ -18,6 +18,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `bankReeds` of `geometry/plants/shore-reeds.js`: [its smallest example](geometry-plants.md#a-bed-of-reeds-along-a-pond-a-river-or-a-quiet-shore).
 
+## A bedroom that somebody lives in, each its own: a residence, a hotel for long stays, a flat, a barracks
+
+`belongings` of `geometry/rooms/belongings.js`: [its smallest example](geometry-rooms.md#a-bedroom-that-somebody-lives-in-each-its-own-a-residence-a-hotel-for-long-stays-a-flat-a-barracks).
+
 ## A boatman who rows his boat himself
 
 `createRower` of `rendering/people/rower.js`: [its smallest example](rendering-people.md#a-boatman-who-rows-his-boat-himself).
@@ -113,6 +117,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A crowd that stands before a sight in small parties, not in rows that all face it
 
 `standingParty` of `motion/towns/standing-parties.js`: [its smallest example](motion-towns.md#a-crowd-that-stands-before-a-sight-in-small-parties-not-in-rows-that-all-face-it).
+
+## A crowd that thins out and grows simpler as the visitor chooses a lower quality
+
+`crowdQuality` of `rendering/people/crowd-quality.js`: [its smallest example](rendering-people.md#a-crowd-that-thins-out-and-grows-simpler-as-the-visitor-chooses-a-lower-quality).
 
 ## A crowd that walks about, startles and is drawn by how near it is, each frame
 
@@ -501,6 +509,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A row of houses with staggered windows and stepped approaches
 
 `steppedHouses` of `geometry/premises/stepped-houses.js`: [its smallest example](geometry-premises-s-z.md#a-row-of-houses-with-staggered-windows-and-stepped-approaches).
+
+## A row of shops of which each is itself, told by what it sells and its colours
+
+`clothesHouse` of `geometry/rooms/shop-fitouts.js`: [its smallest example](geometry-rooms.md#a-row-of-shops-of-which-each-is-itself-told-by-what-it-sells-and-its-colours).
 
 ## A running herd's look, shared by several herds
 
@@ -1122,6 +1134,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `planHomes` of `geometry/towns/home-rows.js`: [its smallest example](geometry-towns-g-l.md#houses-along-my-roads-without-saying-where-each-stands).
 
+## Houses in two halves half a storey apart, as a slope takes them
+
+`splitHouses` of `geometry/premises/split-houses.js`: [its smallest example](geometry-premises-s-z.md#houses-in-two-halves-half-a-storey-apart-as-a-slope-takes-them).
+
 ## Houses one can walk into that cost a page nothing until somebody comes near
 
 `houseShell` of `geometry/premises/house-shell.js`: [its smallest example](geometry-premises-g-l.md#houses-one-can-walk-into-that-cost-a-page-nothing-until-somebody-comes-near).
@@ -1490,6 +1506,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createCrawlerMill` of `rendering/animals/crawler-pack.js`: [its smallest example](rendering-animals.md#spiders-ants-or-beetles-that-swarm-over-the-ground-and-up-the-walls).
 
+## Spread the people of a wide place over all its paths instead of crowding one of them
+
+`placesApart` of `motion/towns/places-apart.js`: [its smallest example](motion-towns.md#spread-the-people-of-a-wide-place-over-all-its-paths-instead-of-crowding-one-of-them).
+
 ## Still pools lying about on ice, rock or mud
 
 `createOpenPools` of `rendering/water/open-pools.js`: [its smallest example](rendering-water.md#still-pools-lying-about-on-ice-rock-or-mud).
@@ -1569,10 +1589,6 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## The deep of the sea, a void or a dream with nothing in it to stand on
 
 `createEmptyDark` of `rendering/effects/empty-dark.js`: [its smallest example](rendering-effects.md#the-deep-of-the-sea-a-void-or-a-dream-with-nothing-in-it-to-stand-on).
-
-## The difference between a paved walk under avenues of trees and a square under a single tree
-
-`shadePaving` of `rendering/towns/canopy-light.js`: [its smallest example](rendering-towns.md#the-difference-between-a-paved-walk-under-avenues-of-trees-and-a-square-under-a-single-tree).
 
 ## The doors, seats and queues reachable on a network of footpaths
 
@@ -1730,6 +1746,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `giveKnownPeople` of `geometry/people/known-people.js`: [its smallest example](geometry-people-g-l.md#the-same-face-for-somebody-in-all-their-clothes-and-years-and-faces-for-everybody-else).
 
+## The shade under an avenue neutral, and under the open sky blue
+
+`shadeUnderTrees` of `rendering/towns/canopy-light.js`: [its smallest example](rendering-towns.md#the-shade-under-an-avenue-neutral-and-under-the-open-sky-blue).
+
 ## The shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles
 
 `marketAisles` of `geometry/premises/market-aisles.js`: [its smallest example](geometry-premises-m-r.md#the-shelves-and-tills-of-a-supermarket-a-hardware-store-a-librarys-stacks-with-boards-over-the-aisles).
@@ -1765,6 +1785,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## The trees of a real city, along its streets and in its parks
 
 `standPlaceTrees` of `rendering/plants/place-trees.js`: [its smallest example](rendering-plants.md#the-trees-of-a-real-city-along-its-streets-and-in-its-parks).
+
+## The walls and fences of a whole place, built at once, without drawing them where nobody looks
+
+`cityBatch` of `rendering/towns/city-batch.js`: [its smallest example](rendering-towns.md#the-walls-and-fences-of-a-whole-place-built-at-once-without-drawing-them-where-nobody-looks).
 
 ## The water and the jets of a fountain, a basin or a pool of any outline
 

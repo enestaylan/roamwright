@@ -3,6 +3,8 @@
  * stands at the walls of its houses, and the single trees. Rows as `plantWays` takes them. @module
  */
 
+import { WEDGE } from './gate-circle.js';
+
 /**
  * The kinds: `park` by the name of one of the engine's trees of a park (`PARK_TREES`), all of whose forms stand here; `tree` by the name of any other it grows, and how many of its `forms`.
  */
@@ -34,6 +36,20 @@ export const KINDS = {
   locust: { tree: 'locust', forms: 2 },
   plum: { tree: 'plum', forms: 1 },
   // broad and golden, as the two before UNICEF's house
+  // low, broad and dense: a spruce grafted to stay a mound, its needles silver blue, and a pine of the mountains (north/88)
+  blueMound: {
+    tree: 'blueSpruce',
+    forms: 1,
+    whorls: { foot: 0.25, reach: 5.6, profile: [0.92, 1, 0.97, 0.88, 0.74, 0.54, 0.28] },
+    greens: [0x8c9fa3, 0x7e9298, 0x9badb0, 0x70858c, 0x90a3a4],
+  },
+  mountainPine: {
+    tree: 'blueSpruce',
+    forms: 1,
+    whorls: { foot: 0.2, reach: 4.6, profile: [0.8, 0.96, 1, 0.94, 0.8, 0.6, 0.32] },
+    greens: [0x677c44, 0x708748, 0x576c3a, 0x799050, 0x607540],
+  },
+  darkPlum: { tree: 'plum', forms: 1, greens: [0x4a3038, 0x3f2830, 0x563840, 0x36232b, 0x4d2f33] },
   goldenCypress: {
     tree: 'cypress',
     forms: 1,
@@ -60,6 +76,8 @@ export const BOUGHS = {
   lime: 4.1,
   plane: 5,
   redPlum: 3.5,
+  blueMound: 0, // lower than any sign, as the pine is
+  mountainPine: 0,
 };
 
 /** What is no tree, by a name of its own: the engine's plant, how large, and its colours, linear, one of which each takes. */
@@ -68,16 +86,22 @@ export const LOW = {
   underwood: { plant: 'bush', size: 1, tones: [[0.075, 0.115, 0.04], [0.1, 0.13, 0.05], [0.065, 0.095, 0.055], [0.13, 0.13, 0.06]] }, // prettier-ignore
   privet: { plant: 'clipped', size: 0.95, tones: [[0.075, 0.13, 0.04], [0.085, 0.14, 0.045], [0.07, 0.12, 0.042]] }, // prettier-ignore
   tallHedge: { plant: 'clipped', size: 1.35, tones: [[0.1, 0.155, 0.045], [0.115, 0.17, 0.05], [0.09, 0.14, 0.045]] }, // prettier-ignore
-  barberry: { plant: 'bush', size: 1.15, tones: [[0.19, 0.045, 0.05], [0.16, 0.05, 0.045]] }, // prettier-ignore
+  barberry: { plant: 'bush', size: 1.15, tones: [[0.075, 0.027, 0.028], [0.06, 0.029, 0.025]] }, // prettier-ignore
   lowJuniper: { plant: 'bush', size: 1.35, tones: [[0.07, 0.115, 0.07], [0.08, 0.125, 0.085], [0.06, 0.1, 0.058]] }, // prettier-ignore
   // the one that lies over the rim of its bed, wide and in tiers
   spreadingJuniper: { plant: 'spreadingJuniper', size: 1, room: 0.3 },
+  blueJuniper: { plant: 'bush', size: 0.9, tones: [[0.13, 0.19, 0.18], [0.15, 0.21, 0.2]] }, // prettier-ignore
+  goldShrub: { plant: 'bush', size: 1.1, tones: [[0.25, 0.305, 0.105], [0.22, 0.28, 0.095]] }, // prettier-ignore
+  paleShrub: { plant: 'thicket', size: 1.2, tones: [[1.5, 1.6, 1.3], [1.35, 1.5, 1.15]] }, // prettier-ignore
+  goldThuja: { plant: 'thuja', size: 1, tones: [[0.17, 0.21, 0.05], [0.2, 0.22, 0.06]] }, // prettier-ignore
+  yucca: { plant: 'yucca', size: 1, room: 0.4 },
   rose: { plant: 'rose', size: 1, room: 0.3 },
   ball: { plant: 'bush', size: 1.2, tones: [[0.09, 0.15, 0.045], [0.11, 0.17, 0.055], [0.08, 0.125, 0.05]] }, // prettier-ignore
   // The yellow-green leaf at the back of the bays on 1598 (around/96).
   dryBrush: { plant: 'thicket', size: 1.32, tones: [[3.34, 2.8, 1.4], [3.28, 2.71, 1.43], [3.52, 2.88, 1.21]] }, // prettier-ignore
   dryBramble: { plant: 'bramble', size: 0.9, tones: [[2.79, 2.51, 1.3], [2.67, 2.42, 1.25]] }, // prettier-ignore
   lilac: { plant: 'thicket', size: 1.45 },
+  laneLilac: { plant: 'thicket', size: 1.45, room: 0.3 }, // in a bed so narrow that it leans on the wall behind
   thicket: { plant: 'thicket', size: 1.2 },
   wildHedge: { plant: 'hedge', size: 1.05 },
   // Broad ivy in the shade of the boulevard trees.
@@ -112,6 +136,16 @@ export const LOW = {
   broom: { plant: 'broom', size: 1.05 },
   ailanthus: { plant: 'ailanthusShoot', size: 0.94 },
   bunchGrass: { plant: 'bunchGrass', size: 0.62 },
+  // the same on the open slopes in July: bleached, but as dull as the earth it stands in (around/42, 96)
+  dryGrass: {
+    plant: 'bunchGrass',
+    size: 0.5,
+    tones: [
+      [0.62, 0.56, 0.46],
+      [0.72, 0.64, 0.5],
+      [0.54, 0.5, 0.4],
+    ],
+  },
   thistle: { plant: 'thistle', size: 0.6 },
   yarrow: { plant: 'yarrow', size: 0.8 },
 };
@@ -363,9 +397,17 @@ export const GROUPS = [
   { at: '99.5,146.5 104,152.5 91,148 86,144 96,168 104.5,166', kind: 'spreadingJuniper', reach: 1.6, count: 6, size: [0.95, 1.4] },
   { at: '64,150.5 55.5,170.5 70,169 60,178', kind: 'spreadingJuniper', reach: 1.2, count: 4, size: [0.85, 1.2] },
   { at: '127.6,147.2', kind: 'spreadingJuniper', reach: 3.2, count: 13, size: [0.9, 1.3] },
-  { at: '36.5,63 39.5,67.5 60,88.5 47,86.5 70,93', kind: 'silverBrush', reach: 1.4, count: 4, size: [0.8, 1.15] },
+  // the bank north of the road between H and G, grown over up to the bays: tall brush before the walls, junipers over the slope, blossom beside the stair (south-middle/61)
+  { at: '24.4,67 30.6,65.4 34.2,66.2 38.6,66 42.6,65.6 57,66.6', kind: 'lilac', reach: 1.3, count: 3, size: [1.15, 1.6] },
+  { at: '36.6,69.4 40.4,69.6 43.6,71.6 47,72.4 53.4,72 57.4,74.4', kind: 'spreadingJuniper', reach: 1.5, count: 4, size: [1.1, 1.5] },
+  { at: '35,71.6 38.4,73.4 41.6,75.2 45,75.8', kind: 'thicket', reach: 1.1, count: 4, size: [1.05, 1.45] },
+  { at: '42,77.4 45,77.2 48,77 51,76.8', kind: 'rose', reach: 0.7, count: 4, size: [0.8, 1.1] },
+  { at: '39.5,67.5 60,88.5 47,86.5 70,93', kind: 'silverBrush', reach: 1.4, count: 4, size: [0.8, 1.15] },
   // low before the spruces of the Faculty of Law
   { at: '-91.1,9.9 -96.6,10.2 -102,9.3 -107.5,9.6 -113,8.7 -118.5,9', kind: 'spreadingJuniper', reach: 1.5, count: 5, size: [1, 1.45] },
+  // clipped to one broad mound at the point of the wedge of lawn across from the monument in the gate circle, 6 m long and as high as a child (road/44)
+  { at: '416.9,-1272.2 417.6,-1272.0 418.3,-1271.9 418.9,-1271.7 419.6,-1271.6 420.3,-1271.5 420.9,-1271.3 421.6,-1271.2 422.3,-1271.0', kind: 'tallHedge', reach: 0.05, count: 1, size: [1.02, 1.08] },
+  { at: '418.0,-1272.7 417.7,-1271.3 418.7,-1272.5 418.4,-1271.1 419.4,-1272.4 419.1,-1271.0 420.0,-1272.2 419.7,-1270.8 420.7,-1272.1 420.4,-1270.7 421.4,-1272.0 421.1,-1270.6', kind: 'tallHedge', reach: 0.05, count: 1, size: [0.8, 0.9] },
   // one by one along the drive west of NANOTAM, on its verge south of the crossing and north of its bed: none within the 7 m a crossing keeps
   { at: '-180.5,175 -178.9,175.6 -182.2,192.8 -180.35,192.3 -179.7,194.2', kind: 'ball', reach: 0.15, count: 1, size: [1.1, 1.3] },
 ]; // prettier-ignore
@@ -389,6 +431,8 @@ export const SINGLES = {
   crimson: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8', 0.95],
   redPlum: ['-39.8,72 -41,88 -24,71 -23.6,89', 0.95],
   plane: ['-10.6,79 -12.4,89 -11,93 -12.4,104 -12.6,109 64.3,-671.2', 0.8], // the last on the island before the long house of the staff
+  // young ones between the walk of 8. Cadde and the long shed (south-middle/105)
+  maple: ['131.8,186.6 129.9,195 129.6,198.4', 0.56],
   blueSpruce: ['-61,20 -60,29', 0.95],
   cypress: ['563.6,-1339.4 641.5,-1377.6 684.3,-1398.1', 0.55],
 };
@@ -433,6 +477,10 @@ export const BY_ODEON = {
   cedar: ['336.5,-738 337,-727 336.8,-705 337.4,-691 336.2,-679.5', 1.05],
   birch: ['331,-764.5 332.6,-768.5 330.4,-772 334,-761', 1],
   redPlum: ['281.4,-762.4 282.1,-665.6', 1.05],
+  // over the wall of its northern bank (16), whose earth lies up to three metres over the ground they stand on
+  spruce: ['269.7,-762.6 276.6,-766.6 266.4,-766.4', 0.62],
+  maple: ['272.4,-765.2', 0.9],
+  cypress: ['275,-764.6 278,-767.4', 0.85],
 };
 
 /** Before the pierced piers of the Faculty of Law: dark spruces as tall as its first floor, one at each bay and pier. */
@@ -445,6 +493,11 @@ export const BY_LAW = {
  * the brush along 8. Cadde, higher than a man, with plums and young locusts in it, and the barberry by the kerb of their car park; then the courts and the lane of A, H and T.
  */
 export const STRIPS = [
+  // behind the low wall on the lane, higher than a man (south-middle/60)
+  {
+    line: '79,105.2 90.5,105.6',
+    low: [{ kinds: ['laneLilac'], every: 1.35, back: 0.3, deep: 0.45, apart: 0.45, loose: 0.2, needs: 0.9, size: [0.95, 1.35] }],
+  },
   {
     line: '-22.5,243 -21.5,214',
     low: [{ kinds: ['spreadingJuniper'], every: 1.35, back: 0.2, deep: 1.7, apart: 1.6, loose: 0.3, needs: 0.9, size: [1.05, 1.5] }],
@@ -508,12 +561,14 @@ export const STRIPS = [
 
 const MARIGOLDS = [0xf0bd17, 0xf4cc2c, 0xeeb410, 0xd9701a],
   BEDDING = [0xb3202a, 0xe8e4dc, 0x7a3f96, 0xc2303a];
+/** Dark red leaves clipped low, before the travertine screen of the science faculty and north of the way into the bowl. */
+export const RED_LEAVES = [0x7a2436, 0x8c2f42, 0x6a1f30];
 /** The flowers in the wall round the bowl of the science fountain, the same every summer, by the `ends` of each bed as `BOWL` tells its own: marigolds, red, white and violet ones between, and dark red leaves north of the way in. */
 export const BOWL_FLOWERS = [
   { ends: [0.15, 0.46], blossoms: MARIGOLDS },
   { ends: [0.465, 0.84], blossoms: BEDDING },
   { ends: [0.845, 1.01], blossoms: MARIGOLDS },
-  { ends: [1.09, 1.165], blossoms: [0x7a2436, 0x8c2f42, 0x6a1f30] },
+  { ends: [1.09, 1.165], blossoms: RED_LEAVES },
 ];
 
 /** Along the walks: a tree on one side or the other, and now and then a shrub. */
@@ -608,7 +663,7 @@ export const MEDIAN_LOW = [
 /** Bushes among the park trees, and how far in metres to keep other plants from them. */
 export const BUSHES = { juniper: 1.6, privet: 0.9 };
 /** Verges kept mown, a line round each, on which nothing grows but what is named for them (`RESEARCH_TREES`, `GROUPS`): the lawn between the road and NANOTAM, and before SU (south-middle/107). */
-export const MOWN = ['-200,128 -178.5,128 -176,215 -172,240 -186.5,240', '-201,112 -179,112 -178.5,128 -200,128'];
+export const MOWN = [WEDGE.line, '-200,128 -178.5,128 -176,215 -172,240 -186.5,240', '-201,112 -179,112 -178.5,128 -200,128'];
 
 /** At the head of the long bed on the promenade (south-middle/10). The three stems share a single patch of soil. */
 export const DRUM = {
@@ -649,5 +704,5 @@ export const TREELESS = [
   '98,203 108.5,203 107.5,229 101,229',
 ];
 
-/** Only the surveyed trees of BY_EE stand between the east front and the car park. */
-export const EAST_BANK = '174,-352 206,-352 206,-312 174,-312';
+/** Only the surveyed trees of BY_EE and those of the forecourt's island (`data/ee-forecourt.js`) stand between the east front and the car park. */
+export const EAST_BANK = '174,-352 206,-352 206,-320 196,-320 196,-312 174,-312';

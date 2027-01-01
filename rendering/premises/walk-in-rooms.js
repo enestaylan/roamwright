@@ -9,12 +9,15 @@ import * as THREE from 'three';
 import { isFitted } from '../../geometry/premises/room-fittings.js';
 import { createRoomSight } from '../../geometry/premises/room-sight.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
-import { drawCell } from './drawn-cell.js';
+import { pageShare } from '../../runtime/frames/frame-share.js';
+import { atOnce } from '../../runtime/frames/in-steps.js';
+import { drawCell, shellInSteps } from './drawn-cell.js';
 import { drawDoor } from './drawn-door.js';
 import { drawLift } from './drawn-lift.js';
 
 const AWAITED = 6, // rooms in the making at once for whoever is about to be set down before them
   SHELLS = 2, //   so many begun in one frame
+  SLICE = 3, // milliseconds of a frame that the walls of one take which nobody waits for
   EXPECTED = 3, // seconds they are kept for them, while the eye is still elsewhere
   NONE = new Set(),
   THERE = Object.freeze({ value: 1 });
@@ -42,7 +45,8 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     works = new Set(), // the rooms being furnished and lit
     takeAway = [],
     laid = new Map(); // the rooms whose furniture stands or comes: how much of it is seen
-  let isGone = false;
+  let isGone = false,
+    begun = null; // the room whose walls are being made: `{ id, steps }`, and its `shell` once they are
   const cellOf = id => cells.find(each => each.id === id),
     fitted = new Set(building.rooms.filter(room => isFitted(building, room)).map(({ id }) => id)),
     isLaid = id => cellOf(id).rooms.every(room => !fitted.has(room.id) || laid.has(room.id));
@@ -56,28 +60,31 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
   function buildRoom(id) {
     const removals = [],
       cell = cellOf(id),
-      drawn = drawCell({
-        ...{ building, cell, materials: kit.inside, whole: kit.whole, stock: kit.stock, frame: stands.matrix, list },
-        ...{ yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker, toCard: kit.toCard },
-        furnisher: kit.furnisher && ((room, within, own) => kit.furnisher({ ...own, plan, id: room, within })),
-        onSolids(solids) {
-          if (solids.length) hold(prismsOf(solids), removals);
-        },
-        places,
-        isAwaited: () => kit.awaited.has(told),
-        async onFurnished(room, share) {
-          laid.set(room, share ?? THERE);
-          await onSeats.come(share);
-          if (laid.get(room) === share) laid.set(room, THERE); // (the share is somebody else's next)
-        },
-      });
+      own = begun?.id === id ? begun : { steps: shellInSteps(building, cell) },
+      shell = own.shell ?? atOnce(own.steps);
+    if (own === begun) begun = null;
+    const drawn = drawCell({
+      ...{ building, cell, shell, materials: kit.inside, whole: kit.whole, stock: kit.stock, frame: stands.matrix, list },
+      ...{ yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker, toCard: kit.toCard },
+      furnisher: kit.furnisher && ((room, within, own) => kit.furnisher({ ...own, plan, id: room, within })),
+      onSolids(solids) {
+        if (solids.length) hold(prismsOf(solids), removals);
+      },
+      places,
+      isAwaited: () => kit.awaited.has(told),
+      async onFurnished(room, share) {
+        laid.set(room, share ?? THERE);
+        await onSeats.come(share);
+        if (laid.get(room) === share) laid.set(room, THERE); // (the share is somebody else's next)
+      },
+    });
     if (kit.stock && !kit.stock.near.parent) parent.add(kit.stock.near);
     drawn.group.visible = false;
     stands.add(drawn.group);
     built.set(id, { ...drawn, removals });
     const work = drawn.ready
       .then(() => {
-        for (const each of hung.values()) if (sidesOf(each.door).includes(id)) lightDoor(each);
+        for (const each of hung.values()) if (sidesOf(each.door).includes(id)) lightSoon(each);
       })
       .finally(() => works.delete(work));
     works.add(work);
@@ -91,11 +98,13 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     onSeats.changed();
   }
   const sidesOf = door => [door.a, door.b].map(room => (room === null || building.rooms[room].isSky ? null : building.rooms[room].cell)),
-    lightDoor = each =>
-      each.lightBy(sidesOf(each.door).map(id => (id === null ? null : built.get(id)?.light.context ? built.get(id).light : null)));
-  function hang(door) {
+    lightsOf = ({ door }) => sidesOf(door).map(id => (id === null ? null : built.get(id)?.light.context ? built.get(id).light : null)),
+    lightSoon = each => void each.lightSoon(lightsOf(each), { yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker });
+  // `isFar`: it is seen from out of doors, and may be lit over the next frames.
+  function hang(door, isFar) {
     const each = drawDoor({ door, building, materials: kit.inside });
-    lightDoor(each);
+    if (isFar) lightSoon(each);
+    else each.lightBy(lightsOf(each));
     stands.add(each.group);
     hung.set(door.id, each);
     if (door.lift) liftOf(door.lift).dress(each);
@@ -135,8 +144,22 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     ask = { eye: [0, 0, 0], matrix: matrix.elements, reach: far.seesIn, isShut, isClosed };
   function buildNext(seen, home, from, coming, most = 1) {
     if (works.size >= most || isGone) return;
-    const missing = nextToBuild(seen, home, from, coming);
-    if (missing !== null) buildRoom(missing);
+    const missing = (most === 1 ? begun?.id : null) ?? nextToBuild(seen, home, from, coming);
+    if (missing === null) return;
+    if (most === 1 && !hasWalls(missing)) return;
+    buildRoom(missing);
+  }
+  // Goes on with the walls of a room, a few milliseconds of this frame; whether they are done. Whoever sees it from out of doors sees its painted panes until its furniture stands too.
+  function hasWalls(id) {
+    begun ??= { id, steps: shellInSteps(building, cellOf(id)), shell: null };
+    const began = performance.now(),
+      until = began + SLICE;
+    let step;
+    do step = begun.steps.next();
+    while (!step.done && performance.now() < until);
+    pageShare.took(performance.now() - began); // work that can wait then leaves this frame alone
+    if (step.done) begun.shell = step.value;
+    return step.done;
   }
   const beforehand = new THREE.Matrix4();
   let expected = 0; // seconds for which somebody is about to be here
@@ -165,7 +188,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
   function update(dt, { camera, bodies, visitor, lightDir }, { eye: [ex, ey, ez], away, isNear, coming, hasLeapt }) {
     if (expected > 0) expect(isNear && hasLeapt ? 0 : expected - dt);
     if (away > far.forgets && !coming && expected <= 0) for (const id of [...built.keys()]) letGo(id);
-    for (const door of doors) if (door.isOuter && (isNear || coming) && !hung.has(door.id)) hang(door);
+    for (const door of doors) if (door.isOuter && (isNear || coming) && !hung.has(door.id)) hang(door, true);
     if (!isNear) {
       for (const each of hung.values()) each.group.visible = false;
       glaze(() => false);
@@ -221,7 +244,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     );
     for (const door of doors) {
       const isSeen = sidesOf(door).some(id => id !== null && seen.has(id) && built.has(id));
-      if (isSeen && !hung.has(door.id)) hang(door);
+      if (isSeen && !hung.has(door.id)) hang(door, home === null);
       const each = hung.get(door.id);
       if (each) each.group.visible = isSeen || (door.isOuter && home === null);
     }

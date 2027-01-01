@@ -8,6 +8,37 @@ title: geometry/towns, g-l
 
 Every module of `geometry/towns/` whose name begins with g to l, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A bare pergola or a slatted roof over a walk that bends or climbs, from a car park to a door
+
+`buildLathWalk` of `geometry/towns/lath-walk.js` ([Parts](part.md)). A walk under laths: two rows of slender posts along any line, a beam over each row and thin laths across, bare or for a climber to come. It follows the ground, up a slope or beside steps, and turns with its line. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildLathWalk } from 'roamwright/geometry/towns/lath-walk.js';
+
+const faces = new CityFaces();
+const { solids } = buildLathWalk(faces, { line: [[0, 0], [12, 0], [12, 9]], heightAt: (x, z) => z * 0.1 });
+```
+
+**Gives back:** Its posts, for whoever walks there. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+
+## A bicycle rack of loops on one rail
+
+`LOOP_RACKS` of `geometry/towns/loop-rack.js` ([Parts](part.md)). A stand for bicycles of one low rail with narrow loops bent up over it, a wheel to each, as they stand beside schools and offices. A kind of `buildFitting`; the row of single hoops is `bicycles` (parked-cycles.js). Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { LOOP_RACKS } from 'roamwright/geometry/towns/loop-rack.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces();
+buildFitting(faces, { kind: 'loopRack', x: 0, y: 0, z: 0, ax: 1, az: 0 });
+buildFitting(faces, { kind: 'loopRack', x: 4, y: 0, z: 0, ax: 1, az: 0, loops: 5, apart: 0.5, colour: 0x3b5f8a, painted: true });
+LOOP_RACKS.loopRack(faces, { loops: 4 }); // the same in the frame the faces stand in
+```
+
+**In `LOOP_RACKS`:** `loopRack`.
+
 ## A cabin, a store or a shrine of logs or driftwood, and a walk of branches laid over mud
 
 `logWalls` of `geometry/towns/log-parts.js` ([Parts](part.md)). What is laid up of round logs and branches: the walls of a cabin, crossed at their corners, with an opening cut through them, and the beams over it; and a walk of branches side by side over mud. Both are parts of a recipe. Worker-safe.
@@ -593,7 +624,7 @@ houseYard(into, { aside: 30, wide: 7, deep: 7, bound: 'none', holds: ['well', 'w
 
 ## An iron fence round a garden, a park or a monument in a town of today
 
-`buildIronFence` of `geometry/towns/iron-fence.js` ([Parts](part.md)). A fence of iron bars round a garden, a yard or a monument in a town of today, as the town's own faces: posts with their knobs, two rails, upright bars between them with points, rings, both or nothing on their heads, on a low wall or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to. Worker-safe.
+`buildIronFence` of `geometry/towns/iron-fence.js` ([Parts](part.md)). A fence of iron bars round a garden, a yard or a monument in a town of today, as the town's own faces: posts with their knobs, two rails, upright bars between them with points, rings, both or nothing on their heads, on a low wall, closed at its bends, or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';

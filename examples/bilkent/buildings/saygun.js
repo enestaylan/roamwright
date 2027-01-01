@@ -140,7 +140,7 @@ export default {
               {
                 name: 'dressing',
                 use: [
-                  { thing: 'wallMirror', against: 'left', along: 0.45, up: 0.85, wide: 2, high: 1.1 },
+                  { thing: 'wallMirror', against: 'left', along: 0.45, up: 0.85, needed: true, told: { wide: 2, high: 1.1 } },
                   { thing: 'clothesRail', against: 'back', along: 0.2 },
                   { thing: 'lockers', against: 'back', along: 0.6 },
                   { thing: 'sofa', against: 'right', along: 0.5, told: { cloth: 0x4b5a52 } },
@@ -226,8 +226,8 @@ export default {
                     thing: 'steelTable',
                     wide: 2.2,
                     places: [
-                      [12.2, 18.35, NORTH],
-                      [14.6, 18.35, NORTH],
+                      [11.7, 18.35, NORTH],
+                      [13.9, 18.35, NORTH],
                     ],
                   },
                   { thing: 'teaUrn', y: 0.9, places: [[14.2, 18.4, NORTH]] },
@@ -243,7 +243,7 @@ export default {
                   { thing: 'glassRefrigerator', places: [[9.6, 18.35, NORTH]] },
                   { thing: 'menuBoard', y: 1.95, places: [[12.6, 18.77, NORTH]] },
                   { thing: 'wallClock', y: 2.3, places: [[15.6, 18.77, NORTH]] },
-                  { thing: 'wheeledBin', places: [[17.2, 18.3, NORTH]] },
+                  { thing: 'wheeledBin', places: [[8.4, 18.3, NORTH]] },
                   { thing: 'sortingBins', places: [[7.4, 14.4, NORTH]] },
                   { thing: 'pottedPlant', places: [[20.6, 14.6, 0]] },
                 ],

@@ -140,7 +140,7 @@ export default {
               {
                 ...{ name: 'store', floor: { surface: 'concrete', colour: 0x9c9a94 }, things: STORE },
                 doors: [
-                  { to: 'hall', at: [-13.4, -9.4], wide: 1.3, leaves: 2, swings: 'both', look: { peep: [0.3, 1.1, 1.6], kick: 0.5 } },
+                  { to: 'hall', at: [-13.4, -9.4], wide: 1.3, leaves: 2, swings: 'both', look: { peep: [0.3, 1.1, 1.4], kick: 0.5 } },
                   yardDoor,
                 ],
               },

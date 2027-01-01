@@ -30,6 +30,7 @@ import { createHouseKit } from '../../geometry/towns/house-kit.js';
 import { blockField } from '../../motion/solids/block-field.js';
 import { addDrawn } from '../../motion/solids/drawn-solids.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
+import { atOnce, inBreaths } from '../../runtime/frames/in-steps.js';
 import { createHouseKitMeshes } from '../towns/house-kit-meshes.js';
 
 const CELL = 70; // metres
@@ -52,7 +53,7 @@ export function createTownSite(world, { cell = CELL, seed = 1, houses = createHo
   const kits = new Map(),
     solids = [],
     roofed = [],
-    drawn = createHouseKitMeshes({ materials: world.stuffs.materials }),
+    drawn = createHouseKitMeshes({ materials: world.stuffs.materials, workers: world.workers }),
     ground = (x, z) => world.ground(x, z) ?? 0,
     stop = rows => void solids.push(...rows),
     stand = made => {
@@ -82,7 +83,8 @@ export function createTownSite(world, { cell = CELL, seed = 1, houses = createHo
     return houses.site({ ...kits.get(square), groundAt: ground, plant }, { seed });
   }
 
-  function* handOver() {
+  // What stops a walker stands at once; each square's meshes are work of its own.
+  function handOver() {
     const [filled, stood] = [[...kits.values()], solids.splice(0)];
     kits.clear();
     if (roofed.length) addHouses(world.spaces, roofed.splice(0));
@@ -95,10 +97,14 @@ export function createTownSite(world, { cell = CELL, seed = 1, houses = createHo
       );
       if (stood.some(({ high }) => high > 0)) world.spaces.solids.add(blockField(stood));
     }
-    for (const kit of filled) {
-      drawn.kitStatic(kit, world.worldGroup);
-      yield;
-    }
+    return filled.map(kit => drawn.kitStaticWork(kit, world.worldGroup));
+  }
+
+  // All squares at the same time where workers help; the first picture waits for them.
+  function done() {
+    const squares = handOver();
+    if (world.workers?.pooled()) world.opensWith(Promise.all(squares.map(work => inBreaths(work, world.breathe))));
+    else squares.forEach(atOnce);
   }
 
   function* later(rows, build) {
@@ -106,8 +112,8 @@ export function createTownSite(world, { cell = CELL, seed = 1, houses = createHo
       stand(build(row));
       yield;
     }
-    yield* handOver();
+    for (const square of handOver()) yield* square;
   }
 
-  return { siteAt, ground, stand, standDrawn, stop, done: () => void [...handOver()], later };
+  return { siteAt, ground, stand, standDrawn, stop, done, later };
 }

@@ -23,9 +23,10 @@ import { CAMPUS, COUNTRY, SURROUNDS } from './data/heights.js';
 import { UPPER_COURT } from './data/food-terrace.js';
 import { HOUSES } from './data/houses.js';
 import { SLOT_PINS } from './around/slot-path.js';
+import { cutRelief } from './around/west-bank.js';
 import { BEDS, DEAN_PARK, LAWNS, PARKING, STEPS, WATERS } from './data/map.js';
 import { WALK_STEPS } from './data/promenade.js';
-import { STREETS } from './data/worked.js';
+import { LOT_HEIGHTS, STREETS } from './data/worked.js';
 import { SLOPE_LEVELS } from './lojmans/slope-levels.js';
 import { STREET_LEVELS } from './lojmans/street-levels.js';
 import { NEAR_ROADS, roadSheet } from './outskirts.js';
@@ -59,6 +60,8 @@ export const LEVELS = [
       straight: 9.5,
     }),
   },
+  // The lawn before B lies almost as high as the wall that holds it along the square (south-middle/23 and 66): it falls to the paving's own height behind the wall.
+  { name: 'lawn before B', y: 0.55, points: readMapLine('-60,20 -56,20 -56,51 -60,51'), blend: 2 },
   // Keep the four recesses for benches at the level of the water walk, out to the scalloped kerb.
   { name: 'walk', y: 2.36, points: readMapLine('-38.9,67.8 -40.2,95 -27,95 -26.3,67.8') },
   // Carry the upper landing under the tables to the next ground points. A separate slab leaves a lip across the square.
@@ -66,8 +69,14 @@ export const LEVELS = [
   { name: 'science', y: 3.5, firm: true, points: readMapLine('-46.5,121 -20,121 -18.4,135 -20,150 -28,150 -46,143') },
   // Dug as deep as the foot of the walls about it: its driveway comes down to it, and the sills of the ground floor stay clear.
   { name: 'dean', y: -22.5, points: readMapLine(DEAN_PARK), first: true, flat: 2.4, blend: 5, bank: 1.6 },
+  // The bottom tread shares its grade with both parking aisles. Hold the grid points on either side of its toe.
+  { name: 'stairFoot', y: -29.72, points: readMapLine('189.9,-334.1 192.1,-334.1 192.1,-319.9 189.9,-319.9'), first: true, blend: 2 },
+  { name: 'stairApron', y: -29.83, points: readMapLine('193,-334.1 195,-334.1 195,-319.9 193,-319.9'), first: true, blend: 2 },
+  { name: 'stairApproach', y: -29.94, points: readMapLine('195,-334.1 197,-334.1 197,-319.9 195,-319.9'), first: true, blend: 2 },
   // The few bays by the foot of EE's east stair lie as low as the road, under the planted bank (north/89).
   { name: 'stairPark', y: -29.95, points: readMapLine('186.2,-341.6 192,-341.8 192,-333.6 186.2,-333.6'), blend: 1.6 },
+  // The bank behind the ivied fence rises at once, so that its shrubs are seen over it (north/89).
+  { name: 'stairBank', y: -28.75, points: readMapLine('181.4,-335.6 183.7,-335.6 183.7,-344.8 181.4,-344.8'), blend: 1.3 },
   // The wall of the raised lawn ends at the same setts as the lowest curved tread (south-middle 01, 58 and 137).
   // Carry that level to the grid points under the stair. Otherwise all three rings pull the open paving uphill.
   {
@@ -114,15 +123,28 @@ const terracedLand = holdHeights(
 
 // The raster spans the whole bank in one cell. The garden lies two storeys below the street,
 // almost level at the glass wall, rising gently towards the far crossing.
-/**
- * The campus grids with the terraces of the staff quarter and the garden below the research buildings.
- * @param {number} x Metres east. @param {number} z Metres south.
- * @returns {number} Metres over the square.
- */
-export const bareLand = workedHeights({
+const levelledLand = workedHeights({
   heightAt: terracedLand,
   grades: [
     TERRACE,
+    // the lawn before its west wall, south of the portal, as high as the bay (north/36, 93)
+    {
+      line: [
+        [122.6, -15.12, -324.6],
+        [122.6, -14.95, -311],
+      ],
+      width: 7,
+      blend: 4,
+    },
+    // the bed before EE's east wall, as high as its door: the file has the bank there that the house stands in
+    {
+      line: [
+        [178.6, -27.75, -353],
+        [178.6, -27.75, -309],
+      ],
+      width: 6.4,
+      blend: 3,
+    },
     {
       line: [
         [-180, 13.06, 150],
@@ -169,6 +191,12 @@ export const bareLand = workedHeights({
     },
   ],
 });
+/**
+ * The campus grids with the terraces of the staff quarter and the garden below the research buildings.
+ * @param {number} x Metres east. @param {number} z Metres south.
+ * @returns {number} Metres over the square.
+ */
+export const bareLand = (x, z) => levelledLand(x, z) + cutRelief(x, z);
 
 // Where roads meet at a height the land about them does not tell. A road falls evenly from bend to bend: this one brings the drive up to AB's steps, north of it.
 const JUNCTIONS = [
@@ -193,8 +221,39 @@ const nearestTo = (points, x, z) =>
 const ROAD_HEIGHTS = [
   { x: 126.9, z: 63.4, y: 1.38 },
   { x: 127.7, z: 74.6, y: 1.62 },
-  // Start down just beyond the junction on 1609, so the drive has room to ease into the bays of U.
-  { x: 104, z: -360.1, y: -21.05 },
+  // 1609 lies almost level before EE and falls from there at a tenth and more, easing at the junction (north/24, 53, 61); the bay before the portal is as high as the floor behind it.
+  // The height file has smoothed the bank under the house into the road.
+  ...[
+    [118, -286.3, -13.6],
+    [117.4, -291.9, -13.85],
+    [115.8, -305.7, -14.4],
+    [113.1, -314.2, -14.7],
+    [110.2, -323.6, -15.15],
+    [107.8, -330.25, -15.75],
+    [105.4, -336.9, -16.5],
+    [102.45, -342.55, -17.35],
+    [99.5, -348.2, -18.12],
+    [96.63, -352.07, -18.8],
+    [93.77, -355.93, -19.29],
+    [90.9, -359.8, -19.55],
+    [86.7, -365.6, -19.65],
+    [114.4, -321.5, -14.95],
+    [114.7, -329.5, -15.1],
+    [114.5, -334, -15.35],
+    [111.4, -340.4, -16.25],
+    [107.43, -343, -16.85],
+    [103.47, -345.6, -17.55],
+    // the drive to the bays of U, evenly down from the junction
+    [95.27, -360.1, -19.56],
+    [99.63, -360.1, -19.7],
+    [104, -360.1, -20.3],
+    [109.6, -360.1, -21.08],
+    [115.3, -360, -21.86],
+    // the ways round the car park of EB, whose floor is two metres lower
+    [100.7, -308.5, -15.6],
+    [86, -316.3, -15.95],
+    [91, -325.5, -16.1],
+  ].map(([x, z, y]) => ({ x, z, y })),
   ...MOSQUE_HEIGHTS.map(([x, z, y]) => ({ x, z, y })),
 ];
 
@@ -266,7 +325,7 @@ function broadSteps(stairs) {
  * @param {{ from: number[], to: number[], y0: number, y1: number }[]} [o.own=[]] The steps the houses bring with them.
  * @param {object[]} [o.feet=[]] Where one stands who has come out of each door that is open (`footOfDoor`): a path leads on from there, if none does.
  * @param {{points:number[][], y:number}[]} [o.level=[]] Heights and outlines of what the houses have level before them: steps that would lie wholly on one lead nowhere, and are left out.
- * @param {boolean} [o.isAnew=false] Whether the roads' heights are worked out, and not read as they are written down (`worked.js`).
+ * @param {boolean} [o.isAnew=false] Whether the heights of the roads and the car parks are worked out, and not read as they are written down (`worked.js`).
  * @returns {{ roads: object[], levelled: number[][][], lots: object[], paths: object[], flights: object[], steps: object[] }} `levelled` the roads before they are bent, `lots` the car parks as grades, `flights` for `layGround`, `steps` their lines.
  */
 export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } = {}) {
@@ -296,7 +355,12 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
       : readPackedLines(STREETS, 3),
     roads = smoothRoads(levelled.map((line, i) => ({ ...streets[i], line }))),
     onRoad = roadHeights(roads),
-    lots = levelLots({ lots: LOTS, heightAt: bareLand, roads }),
+    lots = levelLots({
+      lots: LOTS,
+      heightAt: bareLand,
+      roads,
+      known: isAnew ? null : readPackedLines(LOT_HEIGHTS, 1).map(row => row.flat()),
+    }),
     inLot = lotHeights(lots, 1),
     { isOnRoad } = roadSheet(),
     ways = [

@@ -1,5 +1,5 @@
 /** 76. Yurt, rooms for one over the canteen. Its plan is in `../dorms/inside/`, beside those of the other dormitories. @module */
-export { yurt76 as default } from '../dorms/inside/yurt-76.js';
+export { yurt76 as default } from '../dorms/inside/singles.js';
 
 /** Where `building.html` stands for a picture, in the plan's own metres. */
 export const views = [

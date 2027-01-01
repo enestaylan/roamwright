@@ -627,25 +627,6 @@ scene.add(lamps.posts, lamps.mantles, lamps.panes, lamps.points);
 
 **Gives back:** The lamps' meshes, to be added to the scene. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-town.js](../../examples/small-world-town.js).
 
-## The difference between a paved walk under avenues of trees and a square under a single tree
-
-`shadePaving` of `rendering/towns/canopy-light.js` ([Groups and places](place.md)). The daylight reaching paving through the gaps between crowns. The sun casts its own moving shadows. The smaller share of sky overhead goes into the ground's existing sky channel once, while the land tiles are still on the CPU.
-
-```js
-import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
-import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
-import { shadePaving } from 'roamwright/rendering/towns/canopy-light.js';
-
-const faces = new CityFaces();
-faces.use(SURFACE.setts, [0.32, 0.33, 0.34]);
-faces.ground([[2,0,8], [4,0,8], [2,0,6], [4,0,6]], [[0,0], [2,0], [0,2], [2,2]]);
-const tile = cityMesh(faces);
-const trees = new Float32Array([3, 0, 7, 1, 0.5]); // one tree at 3,7
-shadePaving([tile], { trees, crowns: [{ foot: 3, top: 10, reach: 4 }] });
-```
-
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
-
 ## The faces of a town of today as a mesh of their own
 
 `cityMesh` of `rendering/towns/city-mesh.js` ([Matter and motion](matter.md)). The faces of a town of today (`CityFaces`, geometry/builder/city-surface.js) as three.js takes them: a geometry for a batch, or a mesh.
@@ -825,6 +806,25 @@ river.draw(seconds); // each frame
 
 **Gives back:** `wakes`: what follows a hull's wake (`createCityFerry` takes the whole river); `light` gives the water the hour's sky, `draw` its mirror, each frame. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
+## The shade under an avenue neutral, and under the open sky blue
+
+`shadeUnderTrees` of `rendering/towns/canopy-light.js` ([Groups and places](place.md)). The shade under trees: how much of the sky their crowns hide from the ground and from what stands on it. The sun casts its own moving shadows; the sky's light needs this besides, or a paving, a stair or a wall under a closed avenue is as blue as one in the open. The share goes once into the channel in which a town's faces keep how much sky they see, while they are still on the page: their material then lays the light of what hides the sky in its place (`covered` of `cityUniforms`), at no cost to a frame.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { shadeUnderTrees } from 'roamwright/rendering/towns/canopy-light.js';
+
+const faces = new CityFaces();
+faces.use(SURFACE.setts, [0.32, 0.33, 0.34]);
+faces.ground([[2,0,8], [4,0,8], [2,0,6], [4,0,6]], [[0,0], [2,0], [0,2], [2,2]]);
+const tile = cityMesh(faces);
+const trees = new Float32Array([3, 0, 7, 1, 0.5]); // one tree at 3,7
+shadeUnderTrees([tile], { trees, crowns: [{ foot: 3, top: 10, reach: 4 }] });
+```
+
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+
 ## The trees along the pavements of a town of today, or a few unlike trees in its gardens
 
 `createStreetTrees` of `rendering/towns/street-trees.js` ([Groups and places](place.md)). The trees in the pavements and gardens of a town of today, of the kinds of `geometry/plants/street-tree-kinds.js`: planes pruned high over the walk with mottled bark, tall weedy ones with long feathered leaves, light locusts, small round ones, cypresses. No two are of one green, and the sun comes through their leaves.
@@ -840,6 +840,22 @@ trees.update(camera.position); // each frame
 ```
 
 **Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. `setReach`: they pass so many times as far off, never nearer, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`). **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+
+## The walls and fences of a whole place, built at once, without drawing them where nobody looks
+
+`cityBatch` of `rendering/towns/city-batch.js` ([Groups and places](place.md)). Draws wide things of one stuff, all the walls, kerbs and fences of a campus, as one: in one draw, and of them only the squares that are in view. As a mesh they would be drawn whole for every picture, for the shadows and for a pool.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { cityBatch } from 'roamwright/rendering/towns/city-batch.js';
+import { createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+
+const walls = new CityFaces(),
+  fences = new CityFaces(); // … with all that the place has of them
+scene.add(cityBatch([walls, fences], createCityMaterial(uniforms), { renderer, camera }));
+```
+
+**Gives back:** It throws a shadow and takes one. Its `free()` gives the card its memory back. **Costs:** one draw, and the boxes of its squares looked through for each picture **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## The water of a fountain, still in its bowls and falling between them
 
@@ -891,7 +907,7 @@ genHouse(kit, { x: 0, y: 0, z: 0, w: 8, d: 7, h: 6, rot: 0, form: 'gable', rise:
 createHouseKitMeshes().kitStatic(kit, scene);
 ```
 
-**Gives back:** `materials` (the resolved material map), `kitStatic(kit, parent, materialOf, pad)`, `kitMeshes(parts, parent, materialOf, pad)`, `kitMeshesPaced(parts, parent, breathe, materialOf, pad)`, `instancedOf(meshes, n, group)`, `kitInstanced(kit, n, group)`, `cellPieces(cellsOfKinds, parent, far, detail, materialOf)`, `pieceSwitch(batch, id)`, and `toCard(steps, signal)`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** `materials` (the resolved material map), `kitStatic(kit, parent, materialOf, pad)`, `kitStaticWork`, the same as work for `overFrames`, `kitMeshes(parts, parent, materialOf, pad)`, `kitMeshesPaced(parts, parent, breathe, materialOf, pad)`, `instancedOf(meshes, n, group)`, `kitInstanced(kit, n, group)`, `cellPieces(cellsOfKinds, parent, far, detail, materialOf)`, `pieceSwitch(batch, id)`, and `toCard(steps, signal)`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## Traffic on roads far off
 
@@ -982,6 +998,7 @@ glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half
 
 ## Inner parts that several share
 
+- `rendering/towns/city-marble.js`: Polished stone in the surface shader of a town: marble in slabs with clouds and veins, no slab cut as the next, and travertine sawn along its beds and rubbed smooth.
 - `rendering/towns/city-soil.js`: Grass, earth and gravel in the surface shader of a town.
 - `rendering/towns/city-sun-shade-read.js`: How the materials of a town read the wide shadow of its houses (`city-sun-shade.js`): beyond the sharp shadow round the visitor a tower's shadow goes on over streets, roofs and the towers behind it.
 - `rendering/towns/city-surface-shader.js`: The shader text that tells the surfaces of a town of today apart: brick, stone, concrete, render, metal, asphalt, slabs, setts, paint and the rest, each worked out in metres from the numbers its corners carry (`geometry/builder/city-surface.js`).

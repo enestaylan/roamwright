@@ -18,6 +18,8 @@ const AT_HOUSES = [
     { house, kind: 'bench', at: [[8.9, 6.6, Math.PI / 2], [13.9, 6.6, -Math.PI / 2], [4.4, 8.6, 0]] }, // on the landing, across from one another
     { house, kind: 'postBin', at: [[7.4, 8.4, 0]] },
   ]),
+  { house: '61. Yurt', kind: 'bench', at: [[26.8, 1.6, Math.PI / 2], [26.6, -3.4, Math.PI / 2]] }, // by the gable, to the small square
+  { house: '61. Yurt', kind: 'bicycles', at: [[24.4, 5.2, 0]] },
   { house: '72. Yurt', kind: 'bicycles', at: [[17.6, 9.4, 0], [19.2, 9.4, 0]] },
   { house: '74. Yurt', kind: 'bicycles', at: [[17.6, 9.2, 0]] },
   { house: '73. Yurt', kind: 'noticeBoard', papers: 9, wide: 1.2, at: [[16.4, 8.2, 0]] },
@@ -35,7 +37,7 @@ const AT_HOUSES = [
   { house: '76. Yurt', kind: 'bicycles', at: [[31, -13.8, 0], [32.6, -13.8, 0]] },
   { house: '77. Yurt', kind: 'bicycles', at: [[58, -26, Math.PI / 2], [58, -27.6, Math.PI / 2], [58, -29.2, Math.PI / 2]] },
   { house: '77. Yurt', kind: 'bollard', form: 'capped', colour: 0xe2dfd6, cap: 0xd9a81c, at: [[61.4, -17.2, 0], [61.6, -19, 0], [61.6, -25.6, 0], [61.4, -27.4, 0], [61.2, -29.2, 0]] },
-  { house: '77. Yurt', kind: 'bench', at: [[60.4, -14.6, Math.PI / 2], [57.1, -4.85, Math.PI], [8.6, -23.4, Math.PI], [0, -23.6, Math.PI]] },
+  { house: '77. Yurt', kind: 'bench', at: [[60.6, -19.2, Math.PI / 2], [57.1, -4.85, Math.PI], [8.6, -23.4, Math.PI], [0, -23.6, Math.PI]] },
   { house: '77. Yurt', kind: 'postBin', at: [[64.6, -4.8, Math.PI / 2], [7, -23, Math.PI]] },
   { house: '78. Yurt', kind: 'globe', colour: BLACK, up: 3.1, at: [[8, 12.4, 0], [8, -1, 0], [18, -5.6, 0]] },
   { house: '78. Yurt', kind: 'bench', at: [[1.9, 13.6, Math.PI / 2], [1.9, -1, Math.PI / 2], [12.4, -6.6, 0], [17.4, -6.6, 0]] },

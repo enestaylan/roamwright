@@ -199,6 +199,22 @@ page.update(1 / 60, sky.env.day); // each frame, and how light the day is
 
 **Gives back:** `element`, hidden until `show()`; `edges`, what stands round the view (`joinWorldEdges`), with `at(id)`, which finds a part of it; `keys`, all that are told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, the column, null where there is none; `mouseFreed()` for a mouse the browser gave back, which counts as Esc; `press(event)`, which says whether a key was the page's; `readOut(reading)` for the frame loop's `onReadout`; `update(seconds)`; `dispose()`. **Ends:** `dispose()`.
 
+## A page's textures painted by its workers while it starts
+
+`createWorldTextures` of `rendering/world/world-textures.js` ([A world](world.md)). All the textures a page paints as it starts, made by its workers in one go: the world's own fills, the skins' grain and lines, and the plants' leaves and barks. Each is empty until its pixels come, and the first frame waits for those asked for by then.
+
+```js
+import { createWorldTextures } from 'roamwright/rendering/world/world-textures.js';
+
+const paints = { stone: () => new Uint8Array(256 * 256 * 4).fill(180) }, // the world's own fills by name
+  textures = createWorldTextures({ workers: pool, definitions: { stone: { size: 256 } }, fillPixels: name => paints[name]() }),
+  stone = textures.filledTexture('stone'); // as the materials are made
+textures.fillTextures(); // the workers begin
+await textures.texturesFilled(); // before the first frame
+```
+
+**Gives back:** `filledTexture(name, options)` is a texture the first frame waits for and `filledLater(name, options)` one that is only needed later; `fillTextures()` sends what was asked for so far to the workers, and all that follows at once; `texturesFilled()` is kept when everything asked for so far has its pixels.
+
 ## A park, a wood or an orchard inside an outline, or trees among a far town's houses
 
 `standGroves` of `rendering/world/world-groves.js` ([Groups and places](place.md)). Woods, parks and orchards by their outlines, each of its own kinds and as thick as asked: a palace's garden, the cypresses among a city's roofs, an orchard behind a village. Each is a stand of trees of its own (`standWorldTrees`).
@@ -218,6 +234,18 @@ groves.update(seconds); // each frame
 ```
 
 **Gives back:** `update`, once a frame; `follow`, for `world.followLevel`, takes a level of quality; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+
+## A scene of thousands of things that stand still
+
+`settlePlaces` of `rendering/world/settled-places.js` ([A world](world.md)). Brings the places of a scene up to date where something has moved, and goes past what stands still. Three.js works the place of every object out anew for every picture, and with a mirror there are two pictures a frame, while of the thousands of things in a town a few dozen move. Nothing else changes: an object is moved, turned, sized and hung under another as ever, or has its `matrix` written by hand (`matrixAutoUpdate = false`). One that has an `updateMatrixWorld` of its own is left to it, with all it holds. `createWorld` has it for its scene.
+
+```js
+import { settlePlaces } from 'roamwright/rendering/world/settled-places.js';
+
+settlePlaces(scene); // from now on, whenever it is drawn
+```
+
+**Gives back:** Gives three.js's own back. **Costs:** ten or sixteen numbers kept of each object and compared for each picture
 
 ## A sky with its day and night, clouds, haze, wind and rain in one call
 
@@ -351,7 +379,7 @@ const world = await createWorld({
 world.sky.setHour(21);
 ```
 
-**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `farLand`, for a `build` that adds a `createFarCountry` to set: until it stands no `sight` in it is named, `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `comeTo(at)`, the same with a bar over the page if it takes longer than a moment, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `farLand`, for a `build` that adds a `createFarCountry` to set: until it stands no `sight` in it is named, `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `breathe()`, to be awaited between the steps of long work (`createBreather`), `opensWith(promise)`, for a `build` that has something made meanwhile which the first picture shall wait for, `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 **Made of:**
 
@@ -439,7 +467,7 @@ import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 attachWorker({ port: self, jobs: { ...worldJobs(), 'my town': ({ seed }) => ({ seed }) } });
 ```
 
-**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Buildings of a world that one walks into
 

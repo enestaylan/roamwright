@@ -26,31 +26,33 @@ In `roads`.
 
 In `land.areas`.
 
-| Field    | Holds           | What it is                                                                                              |
-| -------- | --------------- | ------------------------------------------------------------------------------------------------------- |
-| `name`   | words           | for whoever reads the data                                                                              |
-| `points` | `[[x, z], ...]` | its outline, metres                                                                                     |
-| `x`      | number          | or its middle, to the east                                                                              |
-| `z`      | number          | and to the south                                                                                        |
-| `radius` | number          | and how far it reaches from there, metres                                                               |
-| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given                                     |
-| `dry`    | number          | 0 to 1: green, or cured to straw                                                                        |
-| `damp`   | number          | 0 to 1: rank and dark                                                                                   |
-| `stony`  | number          | 0 to 1: its soil is stones                                                                              |
-| `worn`   | number          | 0 to 1: trodden until the earth lies bare                                                               |
-| `tones`  | an object       | of its own soil, sRGB hex, over the country's: needles under pines as its `straw`, a dug plot's `earth` |
+| Field    | Holds           | What it is                                                                                                                   |
+| -------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `name`   | words           | for whoever reads the data                                                                                                   |
+| `points` | `[[x, z], ...]` | its outline, metres                                                                                                          |
+| `x`      | number          | or its middle, to the east                                                                                                   |
+| `z`      | number          | and to the south                                                                                                             |
+| `radius` | number          | and how far it reaches from there, metres                                                                                    |
+| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given                                                          |
+| `strays` | number          | metres its border wanders to either side in long bays, so that a line told by few points is no straight edge: 0 unless given |
+| `dry`    | number          | 0 to 1: green, or cured to straw                                                                                             |
+| `damp`   | number          | 0 to 1: rank and dark                                                                                                        |
+| `stony`  | number          | 0 to 1: its soil is stones                                                                                                   |
+| `worn`   | number          | 0 to 1: trodden until the earth lies bare                                                                                    |
+| `tones`  | an object       | of its own soil, sRGB hex, over the country's: needles under pines as its `straw`, a dug plot's `earth`                      |
 
 ### A trodden way
 
 In `land.ways`.
 
-| Field           | Holds                        | What it is                                                         |
-| --------------- | ---------------------------- | ------------------------------------------------------------------ |
-| `name`          | words                        | for whoever reads the data                                         |
-| `line` (needed) | `[[x, z], ...]`, two or more | its points in order, metres                                        |
-| `width`         | number                       | metres: 1.1 unless given                                           |
-| `soft`          | number                       | metres over which the grass comes back beside it: 0.9 unless given |
-| `worn`          | number                       | 0 to 1: 1 unless given                                             |
+| Field           | Holds                        | What it is                                                             |
+| --------------- | ---------------------------- | ---------------------------------------------------------------------- |
+| `name`          | words                        | for whoever reads the data                                             |
+| `line` (needed) | `[[x, z], ...]`, two or more | its points in order, metres                                            |
+| `width`         | number                       | metres: 1.1 unless given                                               |
+| `soft`          | number                       | metres over which the grass comes back beside it: 0.9 unless given     |
+| `worn`          | number                       | 0 to 1: 1 unless given                                                 |
+| `tones`         | an object                    | of what feet have laid bare on it, sRGB hex, as an area's: its `earth` |
 
 ### A house
 
@@ -337,19 +339,20 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `standWorldPeople` of `rendering/world/world-people.js`.
 
-| Option         | What it is                                                                                                                                                                                                                                                                                                                   |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.                                                                                                                                                                                                                                             |
-| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                                                                                                                                                                                                                                                             |
-| `clothes`      | Colours of their clothes.                                                                                                                                                                                                                                                                                                    |
-| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own.                                                                                                                                                                                                                                     |
-| `clearAt`      | Whether one may stand there.                                                                                                                                                                                                                                                                                                 |
-| `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                                                                                                                                                                                |
-| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                                                                                                                                                                              |
-| `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`.                                                                                                                                                           |
-| `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). The `owners` among them, by number, have each a dog on a lead, of the kind `dog` (`'dog'`). Looks named in `without` nobody among them has by chance. |
-| `beasts`       | Gives the cats and dogs of the place, each with places of its own (`restingBeast`, motion/herds/crowd-beasts.js): asleep on a lawn, on a wall, or going from one to the next. A worker of the world's own that does `'herd poses'` (`herdWork`, rendering/animals/animal-herd-cast.js) makes them; else the page does.       |
-| `bring`        | Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds are raised: who comes later is not drawn.                                                                                                                                                                                            |
+| Option          | What it is                                                                                                                                                                                                                                                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `count`         | How many more, planned along the roads: 20, or none beside a list, unless given.                                                                                                                                                                                                                                             |
+| `list`          | People told one by one: rows of `PERSON_FIELDS`.                                                                                                                                                                                                                                                                             |
+| `clothes`       | Colours of their clothes.                                                                                                                                                                                                                                                                                                    |
+| `kind`          | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own.                                                                                                                                                                                                                                     |
+| `clearAt`       | Whether one may stand there.                                                                                                                                                                                                                                                                                                 |
+| `seed`          | Decides what is left to chance; the world's own unless given.                                                                                                                                                                                                                                                                |
+| `crowds`        | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                                                                                                                                                                              |
+| `createCrowds`  | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`.                                                                                                                                                           |
+| `movers`        | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). The `owners` among them, by number, have each a dog on a lead, of the kind `dog` (`'dog'`). Looks named in `without` nobody among them has by chance. |
+| `moversInSteps` | What `movers` gives, a step at a time, for a page that is still opening (`layWorldPeople`, which `createWorld` calls); `createPlaceLife` gives both.                                                                                                                                                                         |
+| `beasts`        | Gives the cats and dogs of the place, each with places of its own (`restingBeast`, motion/herds/crowd-beasts.js): asleep on a lawn, on a wall, or going from one to the next. A worker of the world's own that does `'herd poses'` (`herdWork`, rendering/animals/animal-herd-cast.js) makes them; else the page does.       |
+| `bring`         | Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds are raised: who comes later is not drawn.                                                                                                                                                                                            |
 
 ### sky
 

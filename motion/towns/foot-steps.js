@@ -37,6 +37,7 @@ const SLOPE = 0.5, // up to which rise by the metre their own height is the grou
   CREEPS = 0.8, // metres a second, over the last steps to a place
   HELD = 0.3, // the share of their pace below which something holds them,
   PATIENCE = 0.6, //   how many seconds of it they bear,
+  LOOKS = 0.5, //   how many seconds from one look for a way round that there is not to the next: each goes over the whole ground about them,
   PAST = 1.2, //   how many metres they then go straight on past whoever it is,
   FREES = 2, //   and after how many seconds more, where it is no person, they step over it back to their line
   NEARER = 0.2, // how far ahead on their line they look meanwhile
@@ -256,12 +257,15 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   }
   function hold(figure, x, z) {
     const isHeld = !!obstacles && obstacles.push(x, z, figure.ground, HIP, hit);
+    // (between a thing and a wall one is pushed from the one into the other, and out of that on its far side)
+    if (isHeld && Math.hypot(hit.x - figure.ax, hit.z - figure.az) > HIP && !isClearTo(figure, hit)) return;
     figure.ax = isHeld ? hit.x : x;
     figure.az = isHeld ? hit.z : z;
   }
+  const isClearTo = ({ ax, az, ground }, to) => isOpenBetween({ x: ax, z: az }, to, (px, pz) => obstacles.clear(px, pz, ground, THIN));
   // Out from between a table and a chair, and over what is small; into a large thing nobody steps, and whoever stands before one has to go elsewhere.
   function passSmall(figure, x, z) {
-    if (obstacles && !isOpenBetween({ x: figure.ax, z: figure.az }, { x, z }, (px, pz) => obstacles.clear(px, pz, figure.ground, THIN))) {
+    if (obstacles && !isClearTo(figure, { x, z })) {
       figure.isBarred = true;
       return;
     }
@@ -270,9 +274,11 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   }
 
   function goRound(walker, figure) {
-    const { ax: x, az: z, ground } = figure;
-    figure.goesRound = wayRound({ way: walker.way, gone: walker.gone, x, z, isClear: (px, pz) => obstacles.clear(px, pz, ground, HIP) });
+    // (each place at its own height: up a flight of steps their line goes on over what bars whoever stands beside it)
+    const isClear = (x, z) => obstacles.clear(x, z, heightAt(x, z), HIP);
+    figure.goesRound = wayRound({ way: walker.way, gone: walker.gone, x: figure.ax, z: figure.az, heightAt, isClear });
     if (figure.goesRound) figure.stoodFor = 0;
+    figure.looksIn = figure.goesRound ? 0 : LOOKS;
   }
 
   // From corner to corner, until they are on their own line again.
@@ -294,7 +300,8 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   }
 
   function go(walker, figure, pace, dt) {
-    if (figure.stoodFor > PATIENCE && !figure.goesRound && obstacles) goRound(walker, figure);
+    if (figure.looksIn > 0) figure.looksIn -= dt;
+    else if (figure.stoodFor > PATIENCE && !figure.goesRound && obstacles) goRound(walker, figure);
     if (figure.goesRound) return followRound(walker, figure, pace, dt);
     const ahead = figure.pushesOn > 0 || figure.isFreed || walker.isNarrow ? NEARER : AHEAD;
     footPlace(walker.way, walker.gone + ahead, spot); // (round a corner by the line itself)
@@ -361,6 +368,8 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
     footPlace(walker.way, walker.gone, spot);
     // (they are set down there, and do not walk to it from where they were)
     Object.assign(figure, { ax: spot.x, az: spot.z, stoodFor: 0, pushesOn: 0, isFreed: false, isBarred: false, goesRound: null });
+    // on the floor there before anything holds them: at the height they stood at elsewhere a flight of steps is a wall, and they are pushed out at its far end
+    figure.ground = heightAt(spot.x, spot.z);
     advance(figure, spot.x, spot.z);
     figure.ground = heightAt(figure.ax, figure.az);
     footPlace(walker.way, walker.gone + 0.5, spot);

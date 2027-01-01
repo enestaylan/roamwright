@@ -110,6 +110,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createProbeFilm` of `runtime/frames/probe-world.js`: [its smallest example](runtime-frames.md#a-page-that-measures-itself-wound-on-to-a-second-of-a-film-and-held-there).
 
+## A page's textures painted by its workers while it starts
+
+`createWorldTextures` of `rendering/world/world-textures.js`: [its smallest example](rendering-world.md#a-pages-textures-painted-by-its-workers-while-it-starts).
+
 ## A pool or a basin that mirrors the trees, houses and people about it
 
 `createBasinMirror` of `rendering/water/basin-mirror.js`: [its smallest example](rendering-water.md#a-pool-or-a-basin-that-mirrors-the-trees-houses-and-people-about-it).
@@ -125,6 +129,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## A reflection on misty water that stays sharp, and does not jump between two waters in a held shot
 
 `withoutMist` of `rendering/mirrors/mirror-pass.js`: [its smallest example](rendering-mirrors.md#a-reflection-on-misty-water-that-stays-sharp-and-does-not-jump-between-two-waters-in-a-held-shot).
+
+## A scene of thousands of things that stand still
+
+`settlePlaces` of `rendering/world/settled-places.js`: [its smallest example](rendering-world.md#a-scene-of-thousands-of-things-that-stand-still).
 
 ## A script's steps carried out: walk there, take the cup, turn round, say this
 
@@ -161,6 +169,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## A town of many buildings that stops walkers, hides what is behind it and is drawn a square at a time
 
 `createTownSite` of `rendering/world/town-site.js`: [its smallest example](rendering-world.md#a-town-of-many-buildings-that-stops-walkers-hides-what-is-behind-it-and-is-drawn-a-square-at-a-time).
+
+## A town or a campus where most of what lies in the view stands behind something else
+
+`createBehindOthers` of `rendering/picture/behind-others.js`: [its smallest example](rendering-picture.md#a-town-or-a-campus-where-most-of-what-lies-in-the-view-stands-behind-something-else).
 
 ## A visitor who flies as a bird and sees a little of it
 

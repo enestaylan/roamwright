@@ -4,7 +4,7 @@
  * @module
  */
 import { OPEN_SKY, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
-import { crescentPrint, sealPrint } from 'roamwright/geometry/towns/flag-prints.js';
+import { crescentPrint, raysBadge, sealPrint } from 'roamwright/geometry/towns/flag-prints.js';
 import { layPrint } from 'roamwright/geometry/towns/printed-face.js';
 import { AT, COURT, HOUSE, LEVELS } from './figures.js';
 
@@ -28,9 +28,15 @@ export const ORCHESTRA = ARCS.flatMap(([far, count, half]) =>
 const NOTES = 0.62; // metres before a chair that its stand is
 
 const RED = 0xc8102e,
+  BLUE = 0x20408c,
   WHITE = 0xf4f2ee,
   BANNER = { wide: 5, high: 6.6, foot: 7.12, off: 0.52 }, // from the edge of the wall down over its square openings; `off` that wall's middle, clear of its cap
-  SEAL = { upper: 0xb5202e, lower: 0x20408c, seal: WHITE, slant: 0.24, word: 'BİLKENT', size: 0.56 };
+  // the seal white, its name round it in blue, and in its middle rays over a red band and waves
+  SEAL = {
+    ...{ upper: 0xb5202e, lower: BLUE, seal: WHITE, slant: 0.24, size: 0.66, at: 0.6 },
+    ...{ around: ['İHSAN DOĞRAMACI', 'BİLKENT ÜNİVERSİTESİ'], ink: 0x3a4a78 },
+    badge: raysBadge({ rays: 0x2a3550, band: RED, waves: BLUE }),
+  };
 
 // The banner of the university by the stage and that of the country beyond, on the northern wall (the southern is bare in the pictures), their lower ends a little out from the wall.
 function hangBanners({ faces }) {

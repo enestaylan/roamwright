@@ -5,6 +5,7 @@
  *
  * @module
  */
+import { porches } from '../ea-porch.js';
 import { flown, hung } from '../flags.js';
 import { lounge, porterDesk } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
@@ -12,9 +13,9 @@ import { forUse } from '../house-uses.js';
 import { COMPUTING, ENGINEERING } from '../notices.js';
 
 const CREAM = 0xe6dfcd,
-  PIER = 0xcdc3ad, // the porch, of rough beige render
   BROWN = 0x4a3a2e,
-  OAK = 0x6b4128, // of the doors, the boards under the ceilings and the strips on the columns
+  DRUM = { color: 0x56311e }, // reddish brown under the porch (north/100, 101)
+  OAK = 0x6b4128, // the boards under the ceilings and the strips on the columns
   WHITE = 0xeeeae0,
   BOARDS = { surface: 'wood', colour: 0x5a3a26 },
   TERRAZZO = { surface: 'granite', colour: 0x4a4540, wear: 0.08 },
@@ -191,7 +192,21 @@ const TERRACE = 24.5,
   },
   FELT = { surface: 'felt', colour: 0x77736a, wear: 0.4 },
   SKY = { sky: true, floor: { surface: 'flags', colour: 0x3c4146 } },
-  UNDER_TILES = { ceiling: { follows: 'roof', high: 2.6 } };
+  // what an administration puts away under its roof: old files on shelves, chairs and desks nobody needs, flags and boxes. No picture shows it.
+  UNDER_TILES = {
+    ceiling: { follows: 'roof', high: 2.6 },
+    use: [
+      { thing: 'steelShelves', along: [0.3, 0.5], rows: [3, 5], beside: 0.05, aisle: 1.5, strewn: 0.1 },
+      { thing: 'fileShelves', along: [0.75, 0.3], rows: [2, 3], beside: 0.05, aisle: 1.6 },
+      { thing: 'officeDesk', along: [0.74, 0.62], rows: [2, 2], beside: 0.3, aisle: 0.5, strewn: 0.6 },
+      { thing: 'swivelChair', along: [0.76, 0.8], rows: [4, 2], beside: 0.15, aisle: 0.3, strewn: 1 },
+      { thing: 'crate', along: [0.4, 0.88], rows: [6, 2], beside: 0.35, aisle: 0.3, strewn: 1 },
+      { thing: 'filingCabinet', along: [0.15, 0.12], rows: [4, 1], beside: 0.03 },
+      { thing: 'ladder', against: 'back', along: 0.6 },
+      { thing: 'extinguisher', against: 'front', along: 0.3, off: 0 },
+    ],
+    serves: 'store',
+  };
 const inRow = (cut, at, ...parts) => ({ cut, at, parts });
 const level = ([x0, z0, x1, z1], y) => [[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]]; // prettier-ignore
 const ON_TOP = withTowers(
@@ -394,8 +409,8 @@ export default {
                     lamps: WARM,
                     columns: { at: [[-6.2, -7.2], [-6.2, 1.2], [-6.2, 7.6]], wide: 0.6, surface: 'paint', colour: WHITE }, // prettier-ignore
                     doors: [
-                      { at: [0.1, -1.9], kind: 'revolving', radius: 1.25, look: { color: BROWN }, name: 'main' },
-                      { at: [0.1, 1.9], kind: 'revolving', radius: 1.25, look: { color: BROWN }, name: 'mainToo' },
+                      { at: [0.1, -1.9], kind: 'revolving', radius: 1.25, look: DRUM, name: 'main' },
+                      { at: [0.1, 1.9], kind: 'revolving', radius: 1.25, look: DRUM, name: 'mainToo' },
                     ],
                     things: [
                       LIFT_SIGN,
@@ -517,35 +532,8 @@ export default {
 /** What stands before its doors, in the plan's frame: the porch over the road, its steps, ramp and flags. */
 export const around = {
   services: { pipes: 0, boxes: 0, units: 0, hoods: 0, lights: 0, stairs: 0, networks: false, bare: [[-33, -20]], seed: 47 },
-  porches: [
-    {
-      outline: [
-        [0.2, -4.3],
-        [17.2, -4.3],
-        [17.2, 4.4],
-        [0.2, 4.4],
-      ],
-      y: -1.8, // the road and the lawn fall away under it
-      under: 5.4, // a metre over the doors (north/04, 115)
-      lamps: { places: [[1.7, -1.9], [1.7, 1.9], [8.6, 0]], size: 0.36, colour: 0xf4efe2, rim: { out: 0.03, deep: 0.03, colour: 0xd8d4ca } }, // prettier-ignore
-      ceiling: { surface: 'paint', colour: WHITE },
-      thick: 1.1,
-      surface: 'concrete',
-      colour: PIER,
-      piers: {
-        places: [
-          [3.4, -3.9],
-          [3.4, 3.9],
-          [15, -3.8],
-          [15, 3.9],
-        ],
-        size: [0.8, 0.8],
-        surface: 'concrete',
-        colour: PIER,
-      },
-    },
-  ],
-  flights: [{ from: [3.4, 0], to: [2.2, 0], y0: -0.6, y1: 0, width: 7, steps: 4, colour: 0x3f4043 }],
+  porches,
+  flights: [{ from: [3.4, 0], to: [2.2, 0], y0: -0.6, y1: 0, width: 7, steps: 4, colour: 0x747070, rail: { at: [0, 1] }, asBuilt: 'north/04, 101' }], // prettier-ignore
   // The dark approach fills the porch to the kerb. It follows the street's fall across the entrance (north/04).
   ways: [{ line: [[2.2, 0], [10, 0]], width: 8.6, surface: 'setts', seed: 3, follows: true, colour: 0x4d4d54, wear: 0.16 }], // prettier-ignore
   aprons: [
@@ -563,7 +551,7 @@ export const around = {
   ],
   ramps: [{ from: [1.3, -13.4], to: [1.3, -4.2], y0: -0.6, y1: 0, width: 1.6, wall: { high: 0.9, surface: 'concrete', colour: CREAM } }],
   things: [
-    { thing: 'wallName', letters: { text: 'EA', high: 0.28, out: 0.04, color: 0x262429 }, y: 1.6, places: [[3.81, 3.9, EAST]] },
+    { thing: 'wallName', text: 'EA', high: 0.28, out: 0.04, color: 0x262429, y: 1.6, places: [[3.98, 3.49, Math.PI]] },
     { thing: 'flagpole', high: 9, ...flown, places: [[19, -7, 0]] },
     { thing: 'flagpole', high: 9, cloth: 0x1f3f8f, flag: { high: 1.6, long: 2.4 }, places: [[19, -9.4, 0]] },
   ],
@@ -582,7 +570,7 @@ export const views = [
 export const known = [
   'outline (map)',
   'sixteen bays of 5.1 m between piers: large windows on the ground floor, a closed storey with two small ones to a bay, five rows of open balconies with a broad and a narrow window, a parapet, the white plant room over the four middle bays (photographs of 2014, 2019, 2022 and 2026)',
-  'two revolving doors in brown frames side by side under the deep brown porch over the road, dark steps, dark ribbed rubber, a ramp behind a wall, two flagpoles of 9 m',
+  'two revolving doors in brown frames side by side under the deep, cream-coloured porch over the road, dark steps, dark ribbed rubber, a ramp behind a wall, two flagpoles of 9 m',
   'rooms Z01, Z03, 302, 502; the radio 20 steps over the fifth floor',
   'red tiles to both sides of the plant room (pictures of 2022 and from the air, 2026)',
 ];

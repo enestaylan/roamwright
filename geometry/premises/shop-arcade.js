@@ -19,7 +19,8 @@
 
 import { mulberry32 } from '../../math/numbers/random.js';
 
-const WALL = 0.15; // metres: how thick an inner wall is
+const WALL = 0.15, // metres: how thick an inner wall is
+  BESIDE = 3; // from the middle of a bench with its two plants to that of the bins beside them
 
 /** What a walk is dressed with unless it is told, metres. */
 export const ARCADE = Object.freeze({
@@ -182,9 +183,13 @@ function dressingOf({ isX, from, to, low, high, height, own, doors = [] }) {
       dressed.push({ thing: 'paddedBench', wide: 1.6, places: [[...put(u, middle), yaws.back]] });
       dressed.push({ thing: 'pottedPlant', places: [-1, 1].map(s => put(u + s * 1.25, middle)) });
     }
-  if (own.bins)
-    for (const u of spread(own.bins))
-      dressed.push({ thing: 'sortingBins', places: [[...put(Math.min(to - 1, u + own.seats / 2 || u), middle), yaws.back]] });
+  if (own.bins) {
+    // past the end of the bench and its plant that is nearest: never in it, and where people sit anyway
+    const free = own.seats ? spread(own.seats).map(u => (u + BESIDE < to - 1 ? u + BESIDE : u - BESIDE)) : [],
+      nearest = u => free.reduce((best, at) => (Math.abs(at - u) < Math.abs(best - u) ? at : best), free[0] ?? u);
+    for (const u of new Set(spread(own.bins).map(nearest)))
+      dressed.push({ thing: 'sortingBins', places: [[...put(u, middle), yaws.back]] });
+  }
   if (own.mats)
     for (const { at, wide = 1.2, to: other } of doors) {
       if (!at || (other && other !== 'out')) continue; // (into a room)

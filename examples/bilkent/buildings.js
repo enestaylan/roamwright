@@ -29,6 +29,7 @@ import * as mescit from './buildings/mescit.js';
 import * as meteksan from './buildings/meteksan.js';
 import * as mosque from './buildings/mosque.js';
 import * as odeon from './buildings/odeon.js';
+import * as odeonBackstage from './buildings/odeon-backstage.js';
 import * as rectorate from './buildings/rectorate-ea.js';
 import * as sa from './buildings/sa.js';
 import * as saygun from './buildings/saygun.js';
@@ -37,7 +38,9 @@ import * as laboratories from './buildings/sn-sl.js';
 import * as sportsHall from './buildings/sports-hall.js';
 import * as t from './buildings/t.js';
 import * as v from './buildings/v.js';
+import * as yurt75 from './buildings/yurt-75.js';
 import * as yurt76 from './buildings/yurt-76.js';
+import * as yurt77 from './buildings/yurt-77.js';
 import * as yurt78 from './buildings/yurt-78.js';
 import { HALL_BINS } from './bins.js';
 
@@ -66,6 +69,7 @@ export const BUILDINGS = {
   meteksan,
   mosque,
   odeon,
+  'odeon-backstage': odeonBackstage,
   'rectorate-ea': rectorate,
   sa,
   saygun,
@@ -74,7 +78,9 @@ export const BUILDINGS = {
   'sports-hall': sportsHall,
   t,
   v,
+  'yurt-75': yurt75,
   'yurt-76': yurt76,
+  'yurt-77': yurt77,
   'yurt-78': yurt78,
 };
 

@@ -1,6 +1,6 @@
 /**
  * The rails of a building's stairs: in one piece up the flights, round each turn and on to the next storey, round the edge of the floor over them, and a hand along the wall where a
- * wall is beside them. On a stair with `rail: { parapet: { colour: 0xb7ac93, gap: 0.25 } }` only the floor opening gets a low wall, capped in the wood of the hand.
+ * wall is beside them. Only the hand turns round the landing. Each row of straight bars ends at its last post. On a stair with `rail: { parapet: { colour: 0xb7ac93, gap: 0.25 } }` only the floor opening gets a low wall, capped in the wood of the hand.
  * The gap in metres is measured down from the hand to the cap. No side over a drop is left without one. Worker-safe.
  *
  * ```js
@@ -40,7 +40,8 @@ const IN = 0.06, // metres from an edge to the middle of its rail
  * @property {{ colour: number, gap?: number }} [parapet] A low wall round the opening only, with short posts above. The gap defaults to 0.25 m.
  * @property {number} high Metres from what one stands on to its hand. @property {object} look Its `colour`, `hand`, `filled` and `glass`, as `style.rail` has them.
  * @property {number[][]} body `[x, y, z]`, the line of its hand over all it guards. @property {number[][]} line The same with how it ends.
- * @property {{ at: number[], foot: number, top: number }[]} posts @property {number[][][]} brackets Of a hand along a wall, `[at the wall, at the hand]`.
+ * @property {{ at: number[], foot: number, top: number, run: number }[]} posts Posts of the same straight stretch share a run.
+ * @property {number[][][]} brackets Of a hand along a wall, `[at the wall, at the hand]`.
  * @property {{ from: number[], to: number[], y0: number, y1: number }[]} guards What stops who walks into it, as upright strips.
  */
 
@@ -107,7 +108,7 @@ function railAlong(stair, cell, { points, byWall = false, floors, walls, ends = 
       spots = flight ? Array.from({ length: many + 1 }, (_, k) => (Math.round((k * (count - 1)) / many) + 0.5) / count) : long < 0.45 ? [] : Array.from({ length: many + 1 }, (_, k) => (0.14 + ((long - 0.28) * k) / many) / long); // prettier-ignore
     for (const share of spots) {
       const [x, y, z] = at(share);
-      if (!byWall) posts.push({ at: [x, z], foot: foot(share), top: y });
+      if (!byWall) posts.push({ at: [x, z], foot: foot(share), top: y, run: i });
       else {
         const out = [-(to[2] - from[2]) / long, (to[0] - from[0]) / long],
           [there, here] = [out, out.map(value => -value)].map(way => ({ way, far: wallFrom(walls, [x, z], way) })),
@@ -287,6 +288,9 @@ function edgeRails(building, stair, faces) {
   const { ring, first, last } = ringOf(stair),
     middle = [frame.along / 2, 0],
     pieces = [];
+  // a hand on the wall of that flight goes on past its edge by itself: the rail ends at it
+  const [below, long] = [faces(rooms[stair.room]), landing ? landing.at : frame.along],
+    isHandOn = v => isByWall(below, frame, [0, v], [long, v], v > 0 ? frame.left : frame.left.map(value => -value));
   // round from the hand of the flight one comes up by, where it has one
   const isLink = i => i === ring.length - 2 || (!landing && i === 0);
   const goes = next && frameOfFlight(frame, next);
@@ -329,8 +333,8 @@ function edgeRails(building, stair, faces) {
   return pieces.flatMap(piece => {
     let points = piece.map(([u, v]) => [u, v, y]);
     // on down the flight one comes up by, and on up the next one
-    if (isAt(piece[0], ring[0])) points = [[run, first, y], ...points];
-    if (isAt(piece.at(-1), ring.at(-1))) points = [...points, [run, last, y]];
+    if (isAt(piece[0], ring[0]) && !isHandOn(first)) points = [[run, first, y], ...points];
+    if (isAt(piece.at(-1), ring.at(-1))) points = isHandOn(last) ? points : [...points, [run, last, y]];
     else if (goes && Math.abs(piece.at(-1)[0] + TURN) < 0.02 && Math.abs(piece.at(-1)[1] - goes[2]) < 0.02) {
       const { y0, y1, steps } = next.flights[0];
       points = [...points.slice(0, -1), [-TURN, goes[2], y + ((y1 - y0) / steps) * 0.4], [0, goes[2], y + (y1 - y0) / steps]];

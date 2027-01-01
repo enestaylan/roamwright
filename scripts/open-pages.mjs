@@ -6,7 +6,7 @@
 // anew as one comes and goes must not need what the page let go of.
 // Ground lies wherever a visitor may be set down, from the first picture on and after they went about (`bare-ground.mjs`): it fails where the land has holes.
 // A world whose places have addresses of their own is opened at two of them as well, the one that came last and one at random: a place can be at fault
-// where its world is not.
+// where its world is not. The world whose workers do most is opened with one worker and with none besides: what comes first and what is waited for is another thing there.
 // It says what a world holds once it stands, the megabytes of its script and arrays, and fails when more workers stay than a world at rest needs.
 // `--times` opens them one after another, so many times each, and says what each world's time went to until its first picture stood: how fast a page
 // is, is asked of a Mac with nothing else to do.
@@ -31,6 +31,7 @@ const TYPES = {
   },
   ALL_CORES = 'times-square', // the one soonest there: with two workers none would be seen to stay too many
   STANDS_WITHIN = 300000, // milliseconds: a world that is at fault says so at once, a slow one only shares a busy Mac
+  MOST_WORKED = 'bilkent', // the world whose workers do most
   AT_ONCE = 2, // are raised, each with a third of the computer's cores (tools/few-cores.cjs),
   WALKED_AT_ONCE = 3, // while so many that stand are walked through, which takes its time and few cores
   AFTER = 2000, // and as long again for what a world only asks for once it stands
@@ -122,11 +123,12 @@ async function watchedPage(browser) {
   return { page, faults, stopped };
 }
 
-/** Opens a world at one of its places and says what was wrong: nothing when it stands, its title is gone and the visitor is there. */
-async function openPlace(browser, address, name) {
+/** Opens a world, at one of its places too, and says what was wrong: nothing when it stands, its title is gone and the visitor is there. `workers`: how many it has, as many as a look may unless given. */
+async function openSoon(browser, address, workers = fewCores.fewOf() - 1) {
   const { page, faults, stopped } = await watchedPage(browser);
-  await fewCores.tellCores(page, fewCores.fewOf());
-  await page.goto(`${address}?r=location/${name}`, { waitUntil: 'commit', timeout: STANDS_WITHIN });
+  await fewCores.tellCores(page, workers + 1);
+  if (!workers) await page.addInitScript(() => delete globalThis.Worker);
+  await page.goto(address, { waitUntil: 'commit', timeout: STANDS_WITHIN });
   const isThere = page
     .waitForFunction(() => window.world?.took?.settling !== undefined, null, { timeout: STANDS_WITHIN, polling: 200 })
     .catch(() => faults.add(`is not open after ${STANDS_WITHIN / 1000} s`));
@@ -212,9 +214,16 @@ try {
   };
   const openPlaces = async world => {
     for (const name of placesToOpen(root, world)) {
-      const faults = await openPlace(browser, `http://127.0.0.1:${server.address().port}/examples/${world}/`, name);
+      const faults = await openSoon(browser, `http://127.0.0.1:${server.address().port}/examples/${world}/?r=location/${name}`);
       if (faults.length) process.exitCode = 1;
       console.log(`open-pages: ${world} at ${name}: ${faults.join(' | ') || 'opens'}`);
+    }
+  };
+  const openWithFew = async world => {
+    for (const [workers, said] of ['no worker', 'one worker'].entries()) {
+      const faults = await openSoon(browser, `http://127.0.0.1:${server.address().port}/examples/${world}/`, workers);
+      if (faults.length) process.exitCode = 1;
+      console.log(`open-pages: ${world} with ${said}: ${faults.join(' | ') || 'opens'}`);
     }
   };
   if (times) for (let i = 0; i < times * worlds.length; i++) await open(worlds[i % worlds.length]);
@@ -231,7 +240,9 @@ try {
             return walk().finally(done);
           });
           const leaveAgain = await raising();
-          await openPlaces(world).finally(leaveAgain);
+          await openPlaces(world)
+            .then(() => world === MOST_WORKED && openWithFew(world))
+            .finally(leaveAgain);
         } finally {
           leave();
         }

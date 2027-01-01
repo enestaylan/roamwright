@@ -164,6 +164,20 @@ loftFaces(faces, [{ at: [-0.5, 0.6], wide: 0.02, high: 0.04 }, { at: [-0.2, 0.6]
 hoop(faces, [0.7, 0.24, 0], { radius: 0.19, thick: 0.05 }); // a small wheel's tyre
 ```
 
+## A surface wider than what one sees at once, with few triangles drawn for what lies out of sight
+
+`facesInSquares` of `geometry/builder/faces-in-squares.js` ([Matter and motion](matter.md)). The faces of something wide, a campus's walls and fences, taken apart by the squares of the ground they stand on, so that what draws them can leave out the squares nobody sees.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { facesInSquares } from 'roamwright/geometry/builder/faces-in-squares.js';
+
+const faces = new CityFaces(); // … with what is built into it
+const squares = facesInSquares(faces.parts(), 120); // each again as `cityGeometry` takes it
+```
+
+**Gives back:** The same faces, each in the one square its middle lies in, with the box and the sphere of that square's own.
+
 ## A thousand copies of one model in a single draw
 
 `placeInstances` of `geometry/builder/instances.js` ([Matter and motion](matter.md)). Copies of one model: the arrays that say where each stands and its tint, filled on a worker of the pool or on the page (instanceArrays, putInstance), and the instanced meshes the page draws from them (instancedMesh, instancedTwin).
@@ -185,10 +199,11 @@ scene.add(stones);
 
 ## A wall of brick, granite, slate, setts, pantiles or any other stuff of a town
 
-`tileSeed` of `geometry/builder/city-surface.js` ([Matter and motion](matter.md)). Builds the faces of a town of today: walls, panes, kerbs, roads. Every face has four corners and says what it is made of, how many metres along and up it each corner lies, how worn it is and how much of the sky it sees, and the materials that draw them (`rendering/towns/city-material.js`, `rendering/towns/city-glass.js`) work out bricks, joints, dirt, rooms and reflections from that. So one draw holds brick, stone, concrete, render, metal and asphalt together. Worker-safe.
+`CityFaces` of `geometry/builder/city-surface.js` ([Matter and motion](matter.md)). Builds the faces of a town of today: walls, panes, kerbs, roads. Every face has four corners and says what it is made of, how many metres along and up it each corner lies, how worn it is and how much of the sky it sees, and the materials that draw them (`rendering/towns/city-material.js`, `rendering/towns/city-glass.js`) work out bricks, joints, dirt, rooms and reflections from that. So one draw holds brick, stone, concrete, render, metal and asphalt together. Worker-safe.
 
 ```js
-import { CityFaces, GRASS_LITTER, SURFACE, tileSeed, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { CityFaces, GRASS_LITTER, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { tileSeed } from 'roamwright/geometry/builder/stuff-seeds.js';
 
 const faces = new CityFaces(),
   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
@@ -200,9 +215,9 @@ faces.use(SURFACE.terrazzo, [0.22, 0.22, 0.23], 0.12); // continuous polished st
 faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
 ```
 
-**Gives back:** Centimetres in one byte, as `faces.use(SURFACE.tile, colour, wear, tileSeed(0.15))` takes them. **Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js), [bilkent/around/masts.js](../../examples/bilkent/around/masts.js).
+**Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js), [bilkent/around/masts.js](../../examples/bilkent/around/masts.js).
 
-**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `terrazzo`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `cladding`, `parquet`, `veneer`, `travertine`, `mottledTravertine`, `tactile`, `seamed`, `gutter`, `slabPanels`.
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `terrazzo`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `cladding`, `parquet`, `veneer`, `travertine`, `mottledTravertine`, `tactile`, `seamed`, `gutter`, `slabPanels`, `marble`, `honedTravertine`.
 
 **In `GRASS_LITTER`:** `leaves`, `needles`.
 
@@ -379,6 +394,24 @@ const [still, wheels] = parts; // `wheels.places`, where each is put back
 ```
 
 **Gives back:** What stands still first, then each moving part after the one it stands on, and the ropes last.
+
+## The size of a floor's slabs, tiles or boards
+
+`slabSeed` of `geometry/builder/stuff-seeds.js` ([Matter and motion](matter.md)). How large the slabs, tiles and boards of a stuff are: told in metres, and carried by its faces as one byte, their seed. A stuff that has none of its own size refuses to be told one.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { slabSeed, stuffOver, stuffSeed, tileSeed } from 'roamwright/geometry/builder/stuff-seeds.js';
+
+const faces = new CityFaces();
+faces.use(SURFACE.marble, [0.6, 0.55, 0.46], 0.05, slabSeed([0.6, 0.3]));
+faces.use(SURFACE.tile, [0.9, 0.9, 0.9], 0.1, tileSeed(0.15));
+stuffSeed({ surface: 'parquet', tile: 0.19 }); // 19
+// stuffSeed({ surface: 'paint', slab: [1.2, 0.6] }) throws: paint has no slabs
+stuffOver({ surface: 'marble', slab: [0.6, 0.3], wear: 0.1 }, { surface: 'paint' }); // { surface: 'paint', wear: 0.1 }
+```
+
+**Gives back:** 17 to 255. **Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js).
 
 ## To hide one tree, crate or person of a thousand that are drawn together
 

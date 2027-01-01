@@ -30,8 +30,18 @@ export const FLAGS = { surface: 'flags', colour: 0xdedbd0, wear: 0.16, seed: 2 }
   TOMB = [[78.5, -50.3], [78.5, -45.7], [81.7, -42.5], [86.3, -42.5], [89.5, -45.7], [89.5, -50.3], [86.3, -53.5], [81.7, -53.5]], // prettier-ignore
   UNDER = 4.2,
   RIM = 3.34,
-  BLOOM = { thing: 'grassTufts', count: 42, wide: 0.5, deep: 0.68, high: 0.23, flowers: 0.93, flower: [0xb22d23, 0xd8392a, 0x97231e], petal: 0.058, grass: [0x607136, 0x849343] },
-  STONES = [[84, -49.05], [84, -46.95]]; // prettier-ignore
+  BLOOM = {
+    thing: 'grassTufts',
+    count: 62,
+    wide: 0.55,
+    deep: 1.05,
+    high: 0.23,
+    flowers: 0.93,
+    flower: [0xb22d23, 0xd8392a, 0x97231e],
+    petal: 0.058,
+    grass: [0x607136, 0x849343],
+  },
+  STONES = [[84, -48]];
 
 /** The northern edge of the forecourt, where a low wall stands over the bank, with the half-round bay north of the portal in it (road/90, 91). */
 export const NORTH_EDGE = [[-33.6, -73.2], [-28, -75.4], [-22.9, -76.6], [-8, -76.6], [-7.799, -77.891], [-7.208, -79.117], [-6.255, -80.216], [-4.988, -81.135], [-3.471, -81.826], [-1.78, -82.255], [0, -82.4], [1.78, -82.255], [3.471, -81.826], [4.988, -81.135], [6.255, -80.216], [7.208, -79.117], [7.799, -77.891], [8, -76.6], [22, -76.6], [37, -76.8]]; // prettier-ignore

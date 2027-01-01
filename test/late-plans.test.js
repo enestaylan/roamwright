@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 
+import { readBuilding } from '../geometry/premises/building-plan.js';
 import { setDown } from '../geometry/premises/set-down.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createWorldComers, keepWith } from '../motion/visitor/world-comers.js';
+import { drawDoor } from '../rendering/premises/drawn-door.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 import { worldJobs } from '../rendering/world/world-jobs.js';
 import { standWorldPremises } from '../rendering/world/world-premises.js';
@@ -110,6 +112,61 @@ test('who is set down before a window finds the rooms behind it, and for whoever
   }
   assert.equal(facesOf(fading), 0);
   premises.dispose();
+});
+
+test('who jumps into a house stands in a furnished room, on whatever floor and however long the workers are at other work', async t => {
+  const world = worldOf(t),
+    premises = standWorldPremises(world, { plans: [{ ...SMALL_HOUSE, name: 'House', at: [0, 0] }] }),
+    [house] = premises.buildings,
+    office = { x: 3, y: 3.4 + 1.7, z: 10 },
+    furnished = [];
+  await premises.ready;
+  world.camera.position.set(10, 1.7, 700);
+  function draw() {
+    world.camera.updateMatrixWorld();
+    premises.update(1 / 60);
+    world.comers.follow(1 / 60, world.camera.position);
+  }
+  draw();
+  const run = world.workers.run;
+  world.workers.run = async (job, input, ...how) => {
+    await new Promise(resolve => setTimeout(resolve, 900)); // longer than anybody waits before a house
+    const made = await run(job, input, ...how);
+    if (job === 'room furniture') furnished.push(input.id);
+    return made;
+  };
+  const drawing = setInterval(draw, 4);
+  assert.ok(world.comers.isWithin(office) && !world.comers.isWithin({ ...office, y: 40 }) && !world.comers.isWithin({ ...office, z: 20 }));
+  await world.comers.readyBefore({ ...office, look: { x: 3, y: office.y, z: 0 } });
+  clearInterval(drawing);
+  world.camera.position.set(office.x, office.y, office.z);
+  world.camera.lookAt(3, office.y, 0);
+  draw();
+  assert.ok(house.told.within && house.told.seen > 0);
+  const { id } = house.whole().rooms.find(({ name }) => name === 'office');
+  assert.ok(furnished.includes(id), `furnished are ${furnished}, one stands in ${id}`);
+  premises.dispose();
+});
+
+test('a door is lit over some frames as it would be at once, and what comes later than the next light is let go', async () => {
+  const building = readBuilding(SMALL_HOUSE),
+    door = building.doors.find(({ name }) => name === 'beside'),
+    materials = new Proxy({}, { get: () => new THREE.MeshBasicMaterial() }),
+    light = { bounds: { x0: 6, x1: 14, y0: 0, y1: 3.4, z0: 0, z1: 12 }, occluders: [], windows: [], lamps: [{ x: 10, y: 3, z: 8 }] },
+    [now, soon] = [0, 1].map(() => drawDoor({ door, building, materials })),
+    lampsOf = ({ group }) => {
+      const all = [];
+      group.traverse(({ geometry }) => all.push(...(geometry?.getAttribute('aInteriorLamp')?.array ?? [])));
+      return all;
+    },
+    how = { yieldFrame: frame };
+  now.lightBy([light, light]);
+  const first = soon.lightSoon([light, light], how),
+    before = lampsOf(soon);
+  assert.ok(before.length > 0 && before.every(value => value > 0), 'it is not dark meanwhile');
+  const second = soon.lightSoon([light, light], how);
+  await Promise.all([first, second]);
+  assert.deepEqual(lampsOf(soon), lampsOf(now));
 });
 
 test('a wall of a turned house faces the way it is turned, however its direction was rounded', () => {

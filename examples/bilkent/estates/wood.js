@@ -83,8 +83,11 @@ export const PARTS = [
     points: read('760,-1398 800,-1428 852,-1448 850,-1428 826,-1386 806,-1376 774,-1376'),
   },
   {
-    ...{ name: 'the strip along the boulevard', kinds: WOOD, ageSpan: 28, groups: 0.78, apart: 4.8, size: [0.55, 0.95], cover: 'litter' },
-    points: read('862,-1446 930,-1498 1056,-1604 1066,-1592 1010,-1540 926,-1466 872,-1428'),
+    // from the boulevard to the drive of the coffee house, and round the corner at the lights
+    ...{ name: 'the wood along the boulevard', kinds: WOOD, ageSpan: 28, groups: 0.78, apart: 4.5, size: [0.55, 0.95], cover: 'litter' },
+    points: read(
+      '862,-1446 855,-1468 867,-1485 890.6,-1508.6 908,-1527.3 933,-1554.7 950.4,-1574.7 967.9,-1594.6 982.8,-1613.3 994,-1624.5 1010.2,-1637.5 1025.2,-1639 1040.7,-1632.5 1050.1,-1608.3 1042.6,-1601.6 1025.2,-1595.9 1010.2,-1588.4 994,-1572.2 989,-1559.7 975.3,-1551 960.4,-1534.8 945.4,-1519.8 925.5,-1503.6 895.6,-1482.4 872,-1428',
+    ),
   },
   {
     ...{ name: 'the gardens of the villas', kinds: GARDEN, apart: 6.4, size: [0.36, 0.72], kept: 0.84, cover: 'garden' },

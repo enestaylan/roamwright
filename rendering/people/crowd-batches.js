@@ -81,10 +81,10 @@ export const walkerAsked = (looks = DEFAULT_CROWD_LOOKS, kinds) => askedOf({ i: 
 export const looksAsked = (looks = DEFAULT_CROWD_LOOKS, kinds) => looks.map(([, look], i) => askedOf({ i, look }, looks, kinds));
 
 // How those of a look hold themselves (motion/crowds/crowd-pose.js): what is on their back, how far out an arm hangs beside a bag, the habits of their hands.
-const ownWays = (look, { figures: [near], stands }, breadth) => ({
+const ownWays = (look, { figures: [near], stands, habits }, breadth) => ({
   laden: !!look.laden,
   out: look.beside ? armsOut(near, breadth) : null,
-  habits: habitsClear(HABITS, stands ?? crowdBody(near), breadth, handSizeOf(look)),
+  habits: habits ?? habitsClear(HABITS, stands ?? crowdBody(near), breadth, handSizeOf(look)),
 });
 
 /**
@@ -125,6 +125,10 @@ const ownWays = (look, { figures: [near], stands }, breadth) => ({
  * @param {{ value: THREE.Color } | null} [config.roomLight=null] The light of the rooms those `inRoom` are in (crowd-room-light.js).
  * @param {boolean} [config.nearHeads=false] Whether the nearest are given heads of their own (crowd-heads.js), under which the bodies' plain ones are
  *   drawn in.
+ * @param {{ orderFirst: () => void, standIn: () => Promise<unknown> } | null} [config.heads=null] Those heads (`crowdHeadsAtFirst`), made ready with the
+ *   crowd: `orderWalker` has the first of them made, and from `walkerOrdered` on it hangs unseen in the scene.
+ * @param {(() => Promise<unknown>) | null} [config.fetchMaker=null] Fetches what the page makes a body with itself, where that comes later than the page's
+ *   first script: `walkerOrdered` waits for it.
  * @param {number} [config.bandBytes] The most bytes of the pose texture sent to the graphics card in one step.
  */
 export function createCrowdBatches({
@@ -155,7 +159,9 @@ export function createCrowdBatches({
   bandBytes: defaultBandBytes = 4 << 20,
   warmWhile = () => false,
   clothRadius,
-  nearHeads = false,
+  heads = null,
+  nearHeads = !!heads,
+  fetchMaker = null,
   roomLight = null,
 }) {
   const pressForEveryone = () => (typeof farPress === 'function' ? farPress() : farPress);
@@ -227,8 +233,17 @@ export function createCrowdBatches({
     return materials.get(key);
   }
 
-  const orderWalker = () => wanted.send({ i: 0, look: looks[0][1] });
-  const walkerOrdered = () => wanted.orderOf(0)?.done;
+  // The body all are drawn as from afar, the first of the near heads and what the page makes a body with are made ready together.
+  function orderWalker() {
+    wanted.send({ i: 0, look: looks[0][1] });
+    heads?.orderFirst();
+    fetchMaker?.().catch(() => {}); // a failure is told to whoever waits for it
+  }
+  function walkerOrdered() {
+    const { done } = wanted.orderOf(0) ?? {};
+    heads?.standIn();
+    return fetchMaker ? Promise.all([done, fetchMaker()]) : done;
+  }
 
   function lookFigure(i, look) {
     if (figures[i]) return figures[i];
@@ -335,7 +350,7 @@ export function createCrowdBatches({
   }
 
   async function raiseWantedLooks() {
-    const due = await wanted.allMade();
+    const [due] = await Promise.all([wanted.allMade(), heads?.standIn()]);
     held = false;
     due.forEach(installLook);
   }
@@ -493,7 +508,7 @@ export function createCrowdBatches({
     get farMass() {
       return massForEveryone();
     },
-    /** Draws the near and far stand-ins for the shader compiler while `config.warmWhile()` holds, hides it otherwise: call it every frame. */
+    /** Draws the near and far stand-ins for the shader compiler while `config.warmWhile()` holds, hides it otherwise: the updater asks every frame. */
     refreshWarm: () => {
       const on = warmWhile();
       showWarm?.(on);

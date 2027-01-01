@@ -16,6 +16,7 @@ import { besideWays, counterBlocks, spaceStays } from 'roamwright/motion/towns/s
 import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
 import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
 import { joinWays, ledToStreets, waysApart } from 'roamwright/motion/towns/foot-net.js';
+import { placesApart } from 'roamwright/motion/towns/places-apart.js';
 import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
 import { atChairs, placesOf } from 'roamwright/motion/towns/chair-parties.js';
 import { roadsideWays } from 'roamwright/motion/towns/roadside-ways.js';
@@ -36,7 +37,7 @@ import { GARDEN_STAIR, RESEARCH_PATHS, ROADS, STEPS, WATERS } from '../data/map.
 import { RESEARCH } from '../data/research.js';
 import { GREEN_LAWN, GREEN_LINES, PLACE_LAWNS, greenStays, terracePeople } from '../green/life.js';
 import { EXTRA_POSTS, extraStays } from '../extras/index.js';
-import { crossings } from '../ground.js';
+import { crossings, isSoil } from '../ground.js';
 import { LEVELS } from '../levels.js';
 import { libraryPlan } from '../library.js';
 import { QUARTER, freeBenches, oldCouple, streetsOnFoot } from '../lojmans/people.js';
@@ -98,12 +99,13 @@ const OVER_PAVING = [
 /** What only a few wear on the whole campus, who are told one by one, and on its outer ways alone (`wears`): nobody has it by chance. */
 export const HEADSCARVES = ['headscarf', 'headscarf and trousers'];
 
+const LED = 20; // metres from a door to a way that leads to it, at the most
 const NORTH = QUARTER.within[3]; // z where the north of the staff's quarter begins
 /** The parts of the campus, each with people of its own: the ground they keep to, `[x0, z0, x1, z1]`, how many there are at the busiest hour, and what is theirs alone. */
 const PARTS = [
   {
     ...{ name: 'square', within: [-118, -134, 116, 200], count: 190 },
-    crowded: '-45.1,23.55 -37.2,24.2 -36.2,18.6 -30,6.4 -14.4,18.6 -11.4,16.4 -15.6,13 -33,9.4 -17.2,16.2 -12,12.6 -48.4,17.6 -20.4,10.2',
+    crowded: '-45.1,23.55 -37.2,24.2 -36.2,18.6 -30,6.4 -14.4,18.6 -49,35.2 -14.4,12.4 -35.4,11 -12.4,34 -49.6,41 -48.4,17.6 -49,47',
     lawns: [
       { count: 6, area: '-61,23 -56.5,19 -57,44 -61.5,44 -62,30' },
       { count: 10, area: '-1,29 24,29 24,34 14,38 12,62 -1,62' },
@@ -111,7 +113,7 @@ const PARTS = [
       { count: 7, area: '40,-58 97,-57 97,-46 41,-44' },
       { count: 9, area: '4,128 19,130 19,196 4,196' },
     ],
-    rings: '-12.4,23.8 -17,24 -8.4,19 -36.4,16.2 -47.6,24.2 -47,59.4 -21.6,60.4 -31,-49 2.6,-57 6.6,-64.6 -30.8,99.6 -46,104 12.6,116.4 -6.4,120 -52,28.6 -11.6,41',
+    rings: '-12.4,24.6 -12.4,47 -8.4,20.4 -36.4,16.2 -47.6,24.2 -47,59.4 -21.6,60.4 -31,-49 2.6,-57 6.6,-64.6 -30.8,99.6 -46,104 12.6,116.4 -6.4,120 -52,28.6 -11.6,41',
     wears: TEACHERS, // one of them among students, on the grass, on the steps or on the way
   },
   {
@@ -339,7 +341,8 @@ const STANDING_THINGS = {
   ...{ roundTable: [0.9, 0.9], footTable: [1.2, 0.8], slatTable: [0.9, 0.75], chair: [0.5, 0.5], shellChair: [0.5, 0.5], paddedChair: [0.55, 0.55], wovenChair: [0.56, 0.54] },
   ...{ bench: [1.8, 0.6], stoneBench: [7, 0.6], slattedBench: [1.8, 0.7], table: [1.06, 1.06], drumSeat: [0.4, 0.4] },
   // plants
-  ...{ trough: [6.8, 0.95], pottedPlant: [0.55, 0.55], planter: [1.2, 0.6], plantBowl: [0.9, 0.9], clippedBush: [0.5, 0.5], leafTree: [0.8, 0.8] },
+  ...{ trough: [6.8, 0.95], pottedPlant: [0.55, 0.55], planter: [1.2, 0.6], plantBowl: [0.9, 0.9], leafTree: [0.8, 0.8] },
+  clippedBush: ({ wide = 0.6, deep = wide }) => [wide, deep],
   plantTub: ({ box: { wide = 0.7, deep = wide } = {} }) => [wide, deep],
   // bins, boards and posts
   ...{ sortingBins: [1.6, 0.5], wheeledBin: [0.5, 0.62], roundBin: [0.55, 0.55], wasteBin: [0.3, 0.3] },
@@ -394,16 +397,34 @@ export function openGround(within, landAt, flights, standing) {
   return { ways: waysWithin(within), heightAt, blocks: blocks.filter(({ x, z }) => isIn(within, x, z)), isFree: (x, z) => !barred.some(area => isInside(area, x, z)) };
 } // prettier-ignore
 
+// The paving laid before the houses, in the world: level with the land it bars nobody, so `solidsAround` leaves it out.
+const apronsOf = ({ at: [ax, az], turn = 0, around }) => {
+  const [c, s] = [Math.cos(turn), Math.sin(turn)];
+  return (around?.aprons ?? []).map(({ outline }) => outline.map(([x, z]) => [ax + x * c + z * s, az - x * s + z * c]));
+};
+
+/**
+ * Where one stands on paving: that of the ground, or what is laid before a house.
+ *
+ * @param {(x: number, z: number) => number} landAt The ground's height, metres. @param {(x: number, z: number) => string} surfaceAt Its surface.
+ * @returns {(x: number, z: number) => boolean}
+ */
+export function pavedAt(landAt, surfaceAt) {
+  const floorAt = heightOnFloors(landAt, aroundHouses),
+    aprons = laidPlans.flatMap(apronsOf);
+  return (x, z) => !isSoil(surfaceAt(x, z)) || floorAt(x, z) > landAt(x, z) + 0.02 || aprons.some(points => insidePolygon(points, x, z));
+}
 /**
  * The people out of doors of each part of the campus.
  *
  * @param {(x: number, z: number) => number} landAt The ground's height, metres: on stairs, the step's.
  * @param {ReturnType<typeof import('./roads.js').startRoads>} shuttle The buses.
  * @param {object[]} flights The steps as they are laid in the ground (`campusGround`).
- * @param {{ x: number, z: number, r: number }[]} standing What stands on that ground: trees, hedges, lamps (`standing.js`).
+ * @param {object} ground What stands on that ground and what it is of.
+ * @param {{ x: number, z: number, r: number }[]} ground.blocks Trees, hedges, lamps (`standing.js`). @param {(x: number, z: number) => string} ground.surfaceAt The surface at a place.
  * @returns {object[]} Options of `createPlacePeople`.
  */
-export function campusOutdoors(landAt, shuttle, flights, standing) {
+export function campusOutdoors(landAt, shuttle, flights, { blocks: standing, surfaceAt }) {
   const groundAt = heightOnFloors(landAt, [...aroundHouses, ...doorSteps()]);
   const [eyeX, , eyeZ] = views[0].eye,
     [doorX, , doorZ] = views.find(view => view.name === 'library-door').eye,
@@ -425,7 +446,11 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       isSquare = name === 'square',
       doors = [
         ...ofHouses,
-        ...entrances.filter(({ x, z, area, house }) => !RESEARCH[house.file] && (area ? area === name : isIn(within, x, z))),
+        // (a door that only the pavement of a street leads to is no door of the part: one would go to it straight through the houses)
+        ...entrances.filter(
+          ({ x, z, area, house }) =>
+            !RESEARCH[house.file] && (area ? area === name : isIn(within, x, z) && own.some(({ line }) => toLine(line, x, z) < LED)),
+        ),
         ...openEnds(own, ofHouses),
       ];
     return {
@@ -503,9 +528,11 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...guests.blocks, ...shoppers.blocks, ...standing, ...stations],
       isFree: (x, z) => inside(x, z) < 0,
       canStay: (x, z) => canStay(x, z) && clear(x, z),
+      rather: pavedAt(landAt, surfaceAt), // and not in the green along the wall
     });
   const { ways, blocks, heightAt } = parts[PARTS.findIndex(({ name }) => name === QUARTER.name)];
   // Keep district order stable, including the three terraces after the doors.
   spaced.splice(parts.length + walking.length, 0, ...atDoors);
-  return [...spaced, oldCouple({ ways, blocks, heightAt })];
+  // Walls and brinks cut the ways of the wide parts: the people of each are spread over all of them.
+  return [...spaced.flatMap(part => placesApart(part)), oldCouple({ ways, blocks, heightAt })];
 }

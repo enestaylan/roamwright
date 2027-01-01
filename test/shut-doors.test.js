@@ -1,7 +1,8 @@
 // What a closed house shows at its door: a case and leaves before the glass, and over it a porch with its lettered board and lamps.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CityFaces, slabSeed, SURFACE, SURFACES, wallFrame } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES, wallFrame } from '../geometry/builder/city-surface.js';
+import { slabSeed } from '../geometry/builder/stuff-seeds.js';
 import { closedSquares } from '../geometry/premises/closed-squares.js';
 import { houseBody } from '../geometry/premises/house-body.js';
 import { layPorch } from '../geometry/premises/level-decks.js';

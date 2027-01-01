@@ -55,6 +55,20 @@ const createFarMaterial = () => createFarCrowdMaterial({ damp }); // for `create
 createFarMaterial().isMeshLambertMaterial; // true
 ```
 
+## A crowd that thins out and grows simpler as the visitor chooses a lower quality
+
+`crowdQuality` of `rendering/people/crowd-quality.js` ([Groups and places](place.md)). What a world's quality settings say of its crowds, for `createCrowdUpdater`, which asks anew in every frame.
+
+```js
+import { crowdQuality } from 'roamwright/rendering/people/crowd-quality.js';
+
+const settings = { crowd: 0.8, crowdMaxLod: 3 },
+  asks = crowdQuality(settings); // spread into the options of `createCrowdUpdater`
+settings.crowd = 0.4; // the next frame shows fewer people
+```
+
+**Gives back:** Options of `createCrowdUpdater`.
+
 ## A crowd that walks about, startles and is drawn by how near it is, each frame
 
 `createCrowdUpdater` of `rendering/people/crowd-update.js` ([Groups and places](place.md)). Schedules, moves, culls and batches crowds and herds across detail levels.
@@ -297,7 +311,7 @@ const carvedLion = new THREE.Mesh(new THREE.CapsuleGeometry(0.4, 1.2).translate(
 const lion = createStatue({ figure: carvedLion, stuff: 'marble', tall: 1.8, base: { sides: 4, slab: null }, age: 0.9 });
 ```
 
-**Gives back:** `stands` is how high its feet are over the ground, `high` the whole of it; `solids` as `addHouses` takes them; `ready`, once the figure is on its base. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `stands` is how high its feet are over the ground, `high` the whole of it; `solids` as `addHouses` takes them; `ready`, once the figure is on its base. **Ends:** `dispose()`. **Shown by:** [bilkent/gate-circle.js](../../examples/bilkent/gate-circle.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Arrows and javelins that fly between two hosts and raise dust where they land
 
@@ -609,7 +623,7 @@ const jobs = personJobs(people);
 const smith = createPerson(people.smith.person, { bodies: jobs['person bodies']({ name: 'smith' }) });
 ```
 
-**Gives back:** The jobs, for `attachWorker`. The first gives `{ near, far }`, the `bodies` `createPerson` takes. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Gives back:** The jobs, for `attachWorker`. The first gives `{ near, far }`, the `bodies` `createPerson` takes. **Shown by:** [bilkent/own-jobs.js](../../examples/bilkent/own-jobs.js).
 
 ## Somebody of my own making who stands in a place of my world and turns to whoever comes near
 
@@ -687,7 +701,7 @@ const statue = createStatue({ ...statues.sage, shape: Promise.resolve(jobs['stat
 await statue.ready;
 ```
 
-**Gives back:** The job, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Gives back:** The job, for `attachWorker`. **Shown by:** [bilkent/own-jobs.js](../../examples/bilkent/own-jobs.js).
 
 ## Thousands of people in one draw, each in a pose of its own
 

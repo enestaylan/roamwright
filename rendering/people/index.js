@@ -18,6 +18,7 @@ export { createCrowdVisibility } from './crowd-visibility.js';
 export { createCrowdBatches } from './crowd-batches.js';
 export { bakeCrowdWalks } from './crowd-walks.js';
 export { createFarCrowdMaterial } from './crowd-far-material.js';
+export { crowdQuality } from './crowd-quality.js';
 export { createCrowdUpdater } from './crowd-update.js';
 export { registerCrowd, registerCrowdPaced } from './crowd-register.js';
 export { createCrowdLifecycle } from './crowd-lifecycle.js';

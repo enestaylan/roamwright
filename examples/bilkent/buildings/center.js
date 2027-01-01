@@ -16,7 +16,8 @@ import { LABELS } from '../center/goods.js';
 import { market } from '../center/market.js';
 import { groundOf, place } from '../center/place.js';
 import { around, DEEP, GABLE, SLIDING, TINTS } from '../center/outside.js';
-import { BRANDS, FASHION_CLOTHES, FOOD, GLASS_WALK, NEW_WALK, STREET_NORTH, STREET_SOUTH } from '../center/shops.js';
+import { BRANDS, FOOD, GLASS_WALK, NEW_WALK, STREET_NORTH, STREET_SOUTH } from '../center/shops.js';
+import { FASHION_HOUSE } from '../center/fashion-house.js';
 import { stationRooms } from '../center/station.js';
 
 const SIDEWAYS = Math.PI / 2,
@@ -49,10 +50,22 @@ const TILES = { surface: 'flags', seed: 60, colour: 0x968d80, wear: 0.3 }, // gr
 
 const marketFront = (from, to, door, along) => ({
   ...{ thing: 'shopFront', wide: to - from, high: 5, brow: 1.4, door, along, places: [[(from + to) / 2, STREET[0], 0]] },
-  ...{ color: 0xe6e6e2, browColor: 0xf0efea, name: null },
+  ...{ color: 0xe6e6e2, browColor: 0x77797a, name: null },
 });
+const BOARD = (53 + MARKET_BAY) / 2; // the middle of the market's name over its way in
 const sign = (text, x, color, more) => ({
-  ...{ thing: 'wallName', text, high: 0.95, stroke: 0.24, out: 0.09, of: 'glow', color, y: 3.82, places: [[x, STREET[0] + 0.08, 0]] },
+  ...{
+    thing: 'wallName',
+    text,
+    high: 0.9,
+    stroke: 0.25,
+    gap: 0.4,
+    out: 0.09,
+    of: 'glow',
+    color,
+    y: 3.84,
+    places: [[x, STREET[0] + 0.255, 0]],
+  },
   ...more,
 });
 const board = (x, z, yaw, text, more) => ({
@@ -108,8 +121,11 @@ const STREET_CUTS = [STORES, 53, MARKET_BAY, MARKET_END, 138, STATION],
         rooflights: skylit(53, MARKET_BAY),
         things: [
           marketFront(53, MARKET_BAY, 16, 0.5),
-          sign('5M', 62.4, 0x2f9a3a),
-          sign('MİGROS', 67.6, 0xe05a24),
+          // fat letters together on a white board between two white posts
+          { thing: 'plinth', wide: 7.4, deep: 0.1, high: 1.25, foot: 0, color: 0xf2f1ec, y: 3.66, places: [[BOARD, STREET[0] + 0.2]] },
+          { thing: 'plinth', wide: 0.34, deep: 0.3, high: 3.66, foot: 0, color: 0xf2f1ec, places: [[BOARD - 3.4, STREET[0] + 0.36], [BOARD + 3.4, STREET[0] + 0.36]] }, // prettier-ignore
+          sign('5M', BOARD - 2.7, 0x2c5a24),
+          sign('MİGROS', BOARD + 0.92, 0xae260c),
           ...overStreet(53, MARKET_BAY),
           board(54.6, 79, 0, 'ÇIKIŞ', { y: HEIGHT - 0.4, drop: 4.2 }),
         ],
@@ -184,8 +200,7 @@ const foodHall = shopArcade({
     back: { deep: 6.5, shops: FOOD },
   }).rooms,
   fashionHouse = {
-    ...{ name: 'fashionHouse', use: MALL_USES.departmentStore, sides: { foodHall: 'open' }, towards: '-x', dressing: null },
-    ...{ floor: { surface: 'wood', colour: 0xb39a7c }, ceiling: paint(0xdedfdc, { high: 4.6 }), lamps: { every: 3.4, power: 1 }, style: FASHION_CLOTHES }, // prettier-ignore
+    ...{ name: 'fashionHouse', sides: { foodHall: 'open' }, dressing: null, ...FASHION_HOUSE },
   };
 
 // ── The two ways in from the south ──
@@ -308,7 +323,7 @@ const FRONT = 116.4, // its wall to the court
   spans = [100.4, 103.8, 107.2, 110.6, 114],
   hallAbove = {
     ...{ ...PLAIN, name: 'overHall', over: 'travelators', sides: { wayWest: 'open' }, wall: paint(0xa2998d, { wear: 0.25 }) },
-    lamps: { ...PLAIN.lamps, power: 0.86 }, // one hangs a hand from a girder
+    lamps: { ...PLAIN.lamps, power: 0.8 }, // one hangs a hand from a girder
     ceiling: paint(0xaaa7a0, {
       beams: [
         ...spans.map(z => ({

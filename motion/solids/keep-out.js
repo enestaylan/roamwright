@@ -24,7 +24,11 @@ const HARD = 0.35, // the share of a body's clearance that is never given up; be
   SHORT_OF = 0.9, // of the way to the nearest face: no step among such faces is longer, so none can pass through one
   LEAST_STEP = 2e-3, // metres of a step off a face a body lies on
   BETTER = 1e-3, // metres a push must gain: between two walls it would only throw a body from one to the other
-  SET_DOWN = 1; // metres from where the last sweep left it at which a body has been put somewhere else
+  SET_DOWN = 1, // metres from where the last sweep left it at which a body has been put somewhere else
+  SQUARE = 48, // metres across a square of the ground by which what stands still is looked up
+  WIDE = 16; // squares over which a solid, or a look, goes to all of them
+const byAge = (a, b) => a.age - b.age,
+  squareOf = (ix, iz) => (ix + 32768) * 65536 + iz + 32768;
 
 /**
  * Makes a registry of solids. Distances are metres.
@@ -33,6 +37,7 @@ const HARD = 0.35, // the share of a body's clearance that is never given up; be
  * `solidBox`), and may have
  * - `pose`: `{ position: { x, y, z }, quaternion: { x, y, z, w } }`, read at every sweep (a `THREE.Object3D` serves), for one
  *   that stands or moves elsewhere than where it was made;
+ *   One without stays within the ball it had when it was added;
  * - `active()`: whether it stands now;
  * - `flightOnly`: true for one that only who flies is kept out of: walls and floors keep a walker already, on stairs cut into it;
  * - `exact`: true for one whose faces are known to the centimetre (`createSolidShell`): a slow body may come as near as `close`;
@@ -45,6 +50,11 @@ export function createKeepOut() {
     local = { x: 0, y: 0, z: 0 },
     normal = { x: 0, y: 1, z: 0 },
     left = { x: NaN, y: NaN, z: NaN, solids: 0 }; // where the last sweep left the body, and how many solids had ever been added
+  const all = [], // a record of each solid
+    squares = new Map(), // of the ground: the records of what stands still over each
+    everywhere = [], // of what moves, or is too wide for them
+    found = []; // those of a look
+  let looks = 0;
   let added = 0,
     amongExact = false; // whether one of those in `near` is known exactly
 
@@ -73,19 +83,48 @@ export function createKeepOut() {
     toLocal(solid, x, y, z);
     return solid.distance(local.x, local.y, local.z);
   }
-  // The solids within reach of a ball, into `near`.
-  function gather(x, y, z, reach, onFoot = false) {
-    near.length = 0;
-    amongExact = false;
-    for (let i = 0; i < solids.length; i++) {
-      const solid = solids[i];
+  // The squares of the ground that a ball is over; null for more than are worth it.
+  function squaresUnder(x, z, r) {
+    const [x0, x1, z0, z1] = [x - r, x + r, z - r, z + r].map(at => Math.floor(at / SQUARE));
+    if (!((x1 - x0 + 1) * (z1 - z0 + 1) <= WIDE)) return null;
+    const under = [];
+    for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) under.push(squareOf(ix, iz));
+    return under;
+  }
+  function lookThrough(records, x, y, z, reach, onFoot) {
+    for (let i = 0; i < records.length; i++) {
+      const record = records[i],
+        { solid } = record;
+      if (record.seen === looks) continue;
+      record.seen = looks;
       if ((onFoot && solid.flightOnly) || (solid.active && !solid.active())) continue;
       toLocal(solid, x, y, z);
       const b = solid.bounds;
-      if (Math.hypot(local.x - b.x, local.y - b.y, local.z - b.z) <= b.r + reach) {
-        near.push(solid);
-        amongExact ||= solid.exact === true;
-      }
+      if (Math.hypot(local.x - b.x, local.y - b.y, local.z - b.z) <= b.r + reach) found.push(record);
+    }
+  }
+  // The solids within reach of a ball, into `near`, in the order they were added. A town has thousands: only those of the squares about it are asked.
+  function gather(x, y, z, reach, onFoot = false) {
+    near.length = found.length = 0;
+    amongExact = false;
+    looks++;
+    const x0 = Math.floor((x - reach) / SQUARE),
+      x1 = Math.floor((x + reach) / SQUARE),
+      z0 = Math.floor((z - reach) / SQUARE),
+      z1 = Math.floor((z + reach) / SQUARE);
+    if (!((x1 - x0 + 1) * (z1 - z0 + 1) <= WIDE)) lookThrough(all, x, y, z, reach, onFoot);
+    else {
+      lookThrough(everywhere, x, y, z, reach, onFoot);
+      for (let ix = x0; ix <= x1; ix++)
+        for (let iz = z0; iz <= z1; iz++) {
+          const here = squares.get(squareOf(ix, iz));
+          if (here) lookThrough(here, x, y, z, reach, onFoot);
+        }
+      if (found.length > 1) found.sort(byAge);
+    }
+    for (let i = 0; i < found.length; i++) {
+      near.push(found[i].solid);
+      amongExact ||= found[i].solid.exact === true;
     }
     return near.length > 0;
   }
@@ -143,11 +182,22 @@ export function createKeepOut() {
   return {
     /** Adds a solid; the function given takes it away again. */
     add(solid) {
+      const { x, z, r } = solid.bounds,
+        record = { solid, age: added++, seen: 0 },
+        under = solid.pose ? null : squaresUnder(x, z, r),
+        lists = [all];
+      if (!under) lists.push(everywhere);
+      else
+        for (const square of under) {
+          if (!squares.has(square)) squares.set(square, []);
+          lists.push(squares.get(square));
+        }
       solids.push(solid);
-      added++;
+      for (const list of lists) list.push(record);
       return () => {
-        const at = solids.indexOf(solid);
-        if (at >= 0) solids.splice(at, 1);
+        if (!all.includes(record)) return;
+        solids.splice(solids.indexOf(solid), 1);
+        for (const list of lists) list.splice(list.indexOf(record), 1);
       };
     },
     /** The solids kept, to look through. */
