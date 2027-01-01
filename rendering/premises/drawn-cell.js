@@ -11,6 +11,7 @@ import { geometryOf, holdAlone, releaseArray } from '../../geometry/meshes/geome
 import { fittingSteps, isFitted } from '../../geometry/premises/room-fittings.js';
 import { furnitureMeshes, goodsOf } from '../../geometry/premises/room-furniture.js';
 import { floorGleams } from '../../geometry/premises/floor-gleams.js';
+import { lampsOverRows } from '../../geometry/premises/room-ceiling.js';
 import { cellInSteps } from '../../geometry/premises/room-faces.js';
 import { walkedLines } from '../../geometry/premises/walked-lines.js';
 import { prepareInteriorBake } from '../../math/light/interior-bake.js';
@@ -168,6 +169,10 @@ export function drawCell({
       if (isGone || !fitted) return;
       if (furnisher) await yieldFrame(); // what a worker gives comes in the middle of a frame
       if (isGone) return;
+      if (room.told.hall && lamps.length) {
+        const grid = lampsOverRows(lamps, room.y, fitted.solids);
+        for (let i = 0; i < grid.length; i++) light.lamps[i] = grid[i];
+      }
       onSolids?.(fitted.solids);
       light.occluders.push(...fitted.occluders);
       light.lamps.push(...fitted.lamps);

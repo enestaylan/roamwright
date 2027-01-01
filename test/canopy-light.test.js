@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { BoxGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial } from 'three';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { buildNearAndFar } from '../geometry/towns/furnished-ways.js';
+import { atOnce } from '../runtime/frames/in-steps.js';
 import { cityMesh } from '../rendering/towns/city-mesh.js';
-import { shadeUnderTrees } from '../rendering/towns/canopy-light.js';
+import { shadeStandardMesh, shadeUnderTrees } from '../rendering/towns/canopy-light.js';
 
 const MUCH = (255 * 2) / 3; // what is left of a face's sky when a third or more is gone
 const crown = { foot: 3, top: 9, reach: 4 };
@@ -79,4 +82,66 @@ test('a wall and a high place lose the sky that crowns before them hide, and a t
   shadeUnderTrees([mesh], { trees, crowns: [crown], heightAt: () => 37 });
   assert.equal(skyOf(0), 255, 'the trees stand far over it, and it looks level');
   assert.ok(skyOf(2) < MUCH);
+});
+
+test('one canopy reaches unbatched faces, late ground and both forms of furniture', () => {
+  const lot = new CityFaces(),
+    trees = [-2, 0, 0, 1, 0, 2, 0, 0, 1, 0],
+    land = { eachTile: visit => (land.arrive = visit) },
+    tile = pavement('flags');
+  lot.use(SURFACE.flags, [0.4, 0.4, 0.4]);
+  lot.ground(
+    [
+      [0, 0, 0],
+      [1, 0, 0],
+      [0, 0, 1],
+      [1, 0, 1],
+    ],
+    [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ],
+    0.5,
+  );
+  const skyAt = shadeUnderTrees(land, { trees, crowns: [crown], lots: [lot] });
+  land.arrive(tile);
+  const sky = tile.geometry.attributes.aKind.getW(0);
+  assert.ok(sky < 255 && Math.abs(lot.kind[3] - sky / 2) <= 1);
+  assert.equal(skyAt(50, 0, 0), 1);
+  assert.equal(shadeUnderTrees([], { trees, crowns: [undefined] })(0, 0, 0), 1);
+  const rows = ['hydrant', 'bench', 'lamp'].map(kind => ({ kind, x: 0, z: 0, ax: 1, az: 0, pick: 0.4 })),
+    build = light => buildNearAndFar(rows, { heightAt: () => 0, skyAt: light })[0],
+    open = build(),
+    shaded = build(skyAt);
+  function compare(a, b, start = 0, end = a.faces) {
+    let less = 0;
+    for (let i = start * 16 + 3; i < end * 16; i += 4) {
+      if (a.kind[i] > b.kind[i]) less++;
+      assert.ok(a.kind[i] >= b.kind[i]);
+    }
+    assert.ok(less > 0);
+  }
+  compare(open.faces, shaded.faces, 0, open.plain);
+  compare(open.faces, shaded.faces, open.plain);
+  compare(atOnce(open.inFull()), atOnce(shaded.inFull()));
+});
+
+test('the measured and planted trees shade masonry and individual posts without changing their paint', () => {
+  const trees = [Float32Array.of(-2, 0, 0, 1, 0), Float32Array.of(2, 0, 0, 1, 0)],
+    skyAt = shadeUnderTrees([], { trees, crowns: [crown] }),
+    posts = new InstancedMesh(new BoxGeometry(), new MeshStandardMaterial(), 2),
+    wall = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+  posts.setMatrixAt(0, new Matrix4());
+  posts.setMatrixAt(1, new Matrix4().makeTranslation(60, 0, 0));
+  shadeStandardMesh(posts, skyAt);
+  shadeStandardMesh(wall, skyAt);
+  const light = posts.geometry.attributes.aSkyOpen;
+  assert.ok(light.isInstancedBufferAttribute && light.getX(0) < 1 && light.getX(1) === 1);
+  assert.ok(wall.geometry.attributes.aSkyOpen.array.some(v => v < 255));
+  assert.equal(posts.instanceColor, null);
+  const far = new Mesh(new BoxGeometry().translate(60, 0, 0), new MeshStandardMaterial());
+  shadeStandardMesh(far, skyAt);
+  assert.equal(far.geometry.attributes.aSkyOpen, undefined);
 });
