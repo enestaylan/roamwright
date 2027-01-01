@@ -16,6 +16,13 @@ import { WALK_ROOMS } from './shop-rooms-north.js';
 
 const tile = colour => ({ surface: 'tile', colour });
 
+const CASE = { of: 'wood', color: 0x9a6236, topOf: 'stone', top: 0xd8cbb4 },
+  serving = {
+    plainCounter: { case: CASE },
+    coldCounter: { case: CASE },
+    warmCounter: { case: CASE, lamps: { color: 0xa8602c, glow: 0xffb45c, dome: 0.2 } },
+  };
+
 /** South of the glazed street, from the west: before the lower way in, between the two, after the gable. */
 export const STREET_SOUTH = [
   [
@@ -23,6 +30,7 @@ export const STREET_SOUTH = [
     {
       sign: 'SİMİT CENTER',
       use: 'foodCounter',
+      style: serving,
       door: 5.2,
       browColor: 0x7a4a1c,
       floor: tile(0xd8c8a8),
@@ -86,9 +94,8 @@ export const GLASS_WALK = [SHOP_ROOMS.bind, ...['mickeys', 'bigChefs', 'arabica'
 
 // What `foodCounter` has at its front and sides: the cooks have a wall of their own behind them, before the windows.
 // Their fronts are of wood under a pale stone top, and copper lamps glow over what is kept warm.
-const CASE = { of: 'wood', color: 0x9a6236, topOf: 'stone', top: 0xd8cbb4 },
-  COUNTER = { use: MALL_USES.foodCounter.filter(({ against }) => against !== 'back'), floor: tile(0xa89a84), wall: tile(0xdccfb8), door: 4.6, brow: 0.8, lamps: inset(2.2, 1.05, 0xffe2bc),
-    style: { plainCounter: { case: CASE }, coldCounter: { case: CASE }, warmCounter: { case: CASE, lamps: { color: 0xa8602c, glow: 0xffb45c, dome: 0.2 } } } }, // prettier-ignore
+const COUNTER = { use: MALL_USES.foodCounter.filter(({ against }) => against !== 'back'), floor: tile(0xa89a84), wall: tile(0xdccfb8), door: 4.6, brow: 0.8, lamps: inset(2.2, 1.05, 0xffe2bc),
+    style: serving }, // prettier-ignore
   COOKS = cooksWall({ at: [2.5, 5.1], wide: 4.8, high: 4.18, color: 0xdccfb8 });
 
 // The food court's names and their colours, from its northern end.
