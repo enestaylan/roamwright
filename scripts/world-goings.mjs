@@ -114,3 +114,64 @@ export async function doorsFlownAt({ many, seed }) {
   }
   return shut;
 }
+
+/**
+ * Lay a sample at the world's own view or between two views, clear of buildings and water.
+ * @param {object} view The named view or an interpolated spot.
+ * @param {string} view.name Name for reporting a timeout.
+ * @param {string} [view.place] Which place to prepare, including its skyline.
+ * @param {number[]} view.eye Camera position in metres.
+ * @param {number[]} view.look Target in metres.
+ * @param {number} [view.level] Height in metres from which both elevations are measured.
+ * @param {number} [view.hour] Local hour.
+ * @param {number} [view.fov] Vertical angle in degrees.
+ * @param {number} view.usual Default vertical angle in degrees.
+ * @param {number[][]} [view.banks] Nearby dry positions in metres for an interpolated spot.
+ * @param {number} view.within Milliseconds allowed to prepare the view.
+ * @returns {Promise<void>} Resolves when the camera is in place.
+ */
+export async function standForSample(view) {
+  const { name, place, eye, look, level, hour, fov, usual, banks, within } = view,
+    { camera, ground, sky, views, spaces } = window.world,
+    stand = views.standAt({ eye, look, level }), // as the world itself lays its views, over the sea where there is one
+    overWater = ([x, y, z]) => {
+      // a flat bed well below the nearest view on dry land is a river's or a sea's: the eye stands over the water, as high as that bank
+      const bed = ground(x, z),
+        isFlat = [-6, 6].every(d => Math.abs(ground(x + d, z) - bed) < 0.01 && Math.abs(ground(x, z + d) - bed) < 0.01),
+        bank = isFlat ? banks.map(([bx, bz]) => ground(bx, bz)).find(height => height > bed + 1) : undefined;
+      return [x, bank === undefined ? y : y - bed + bank, z];
+    },
+    outOfHouses = ([x, y, z]) => {
+      // a shut house is hollow: the eye goes out of it towards the nearest view, and stands on the ground there
+      const [bx, bz] = banks[0],
+        away = Math.hypot(bx - x, bz - z),
+        over = y - ground(x, z);
+      for (let went = 0; went < away; went += 2) {
+        const [px, pz] = [x + ((bx - x) * went) / away, z + ((bz - z) * went) / away],
+          py = ground(px, pz) + over;
+        if (!(spaces?.solids?.distance(px, py, pz) < 1.5)) return [px, py, pz];
+      }
+      return [bx, ground(bx, bz) + over, bz];
+    };
+  const at = banks ? overWater(outOfHouses(stand.eye)) : stand.eye,
+    [x, y, z] = at,
+    [lx, ly, lz] = stand.look;
+  // A lookout needs its distant land and linked materials even when the ground here is ready.
+  const ready = window.world.readyBefore?.({ x, y, z, place, look: { x: lx, y: ly, z: lz } });
+  if (ready) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${name} did not stand within ${within} ms`)), within);
+    });
+    try {
+      await Promise.race([ready, timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  if (hour !== undefined) sky.setHour(hour);
+  camera.fov = fov ?? usual;
+  camera.updateProjectionMatrix();
+  camera.position.set(...at);
+  camera.lookAt(...stand.look);
+}
