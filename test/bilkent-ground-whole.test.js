@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CityFaces } from '../geometry/builder/city-surface.js';
+import { layFlight } from '../geometry/ground/outdoor-flight.js';
 import { footOfDoor } from '../geometry/ground/fitted-ways.js';
 import { heldHeights } from '../geometry/ground/ground-heights.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
@@ -532,6 +533,45 @@ test('every exposed campus stair has two cheeks and rails, with a middle rail ov
         assert.deepEqual(row.rail.at, [0, 0.5, 1]);
         assert.deepEqual(row.cheeks.sides, [-1, 1]);
       }
+});
+
+test('Marmara’s two flights keep every tread and both cheeks clear of the paving and troughs', () => {
+  const plan = plans.find(row => row.name === 'Marmara Yemekhanesi'),
+    { flights } = groundAround(plan, plan.around),
+    boxes = plan.around.things
+      .filter(row => row.thing === 'planter')
+      .flatMap(({ box, places }) =>
+        places.map(([x, z, angle]) =>
+          solidBox({ x: x + plan.at[0], z: z + plan.at[1], angle, hx: box.wide / 2, hz: box.deep / 2, y0: 0, y1: 1 }),
+        ),
+      );
+  assert.equal(flights.length, 2);
+  for (const flight of flights) {
+    const stair = layFlight(flight);
+    for (const { points, y } of stair.treads()) {
+      const [x, z] = points[0].map((v, i) => (v + points[2][i]) / 2);
+      assert.ok(Math.abs(land.heightAt(x, z) - y) < 0.005, told([x, z]));
+    }
+    for (const {
+      outline: [a, b, c, d],
+      topAt,
+    } of stair.walls) {
+      for (let i = 0; i <= flight.steps * 2; i++) {
+        const u = i / (2 * flight.steps);
+        for (const [start, end] of [
+          [a, b],
+          [d, c],
+        ]) {
+          const [x, z] = start.map((v, k) => v + (end[k] - v) * u);
+          assert.ok(land.heightAt(x, z) <= topAt(x, z) + 0.005, 'buried cheek at ' + told([x, z]));
+          assert.ok(
+            boxes.every(box => box.distance(x, 0.5, z) > 0.03),
+            'trough at ' + told([x, z]),
+          );
+        }
+      }
+    }
+  }
 });
 
 test('the west stair above the car park has level turns clear of both roads', () => {
