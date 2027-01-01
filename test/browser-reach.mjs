@@ -7,12 +7,20 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
 /** Files whose change runs every page: the harness, its server and the dependencies every page loads. */
-const RUN_ALL = new Set(['test/browser.mjs', 'test/browser-reach.mjs', 'scripts/serve.py', 'package.json', 'package-lock.json']);
+const RUN_ALL = new Set([
+  'test/browser.mjs',
+  'test/browser-reach.mjs',
+  'test/kept-quality.mjs',
+  'test/page-edges.mjs',
+  'scripts/serve.py',
+  'package.json',
+  'package-lock.json',
+]);
 /** Files a page can load at run time; a change elsewhere (unit tests, tools, docs) is no page's business. */
 const LOADED =
   /^(index\.(js|html)|docs\/[^/]+\.jpg|(geometry|rendering|runtime|math|motion|examples)\/.+|test\/(?!.*\.test\.)[^/]+\.(js|html|css))$/;
 const SPECIFIER = /\bfrom\s*['"]([^'"]+)['"]|\bimport\s*\(?\s*['"`]([^'"`]+)['"`]|new URL\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url/g;
-const MODULE_SRC = /\bsrc=["']([^"']+)["']/g; // module scripts, and the landing page's pictures
+const MODULE_SRC = /\b(?:src|data-title)=["']([^"']+)["']/g; // module scripts, and the landing page's pictures
 
 /**
  * The repository-relative files a page reaches.
@@ -24,6 +32,10 @@ const MODULE_SRC = /\bsrc=["']([^"']+)["']/g; // module scripts, and the landing
 export function pageReach(root, page) {
   const seen = new Set();
   const stack = [page];
+  // stage-pages.mjs imports place descriptions beside the world when writing its index.
+  if (page.endsWith('/index.html') && existsSync(join(root, dirname(page), 'world.js'))) {
+    stack.push(join(dirname(page), 'pages.js'));
+  }
   while (stack.length) {
     const file = stack.pop();
     if (seen.has(file) || !existsSync(join(root, file))) continue;
