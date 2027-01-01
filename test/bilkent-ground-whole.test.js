@@ -957,3 +957,41 @@ test('the litter under uncut woods takes the colour of its soft margin', () => {
     assert.ok(bed?.covered, told([x, z]));
   }
 });
+
+test('Solid terraces keep clear of grass, stair cheeks and banks across their whole footprint', () => {
+  let tested = 0;
+  for (const { points, y, open } of ground.holes) {
+    if (open) continue;
+    const xs = points.map(([x]) => x),
+      zs = points.map(([, z]) => z);
+    const right = Math.max(...xs),
+      end = Math.max(...zs);
+    for (let x = Math.min(...xs) + 0.04; x < right; x += 0.13) {
+      for (let z = Math.min(...zs) + 0.04; z < end; z += 0.13) {
+        if (!insidePolygon(points, x, z)) continue;
+        const high = land.heightAt(x, z);
+        if (high > y + 0.01 || land.growsAt(x, z))
+          assert.fail(`terrace at ${told([x, z])} has land at ${high}, expected at most ${y + 0.01}`);
+        tested++;
+      }
+    }
+  }
+  assert.ok(tested > 20000, `only ${tested} terrace samples`);
+});
+
+test('the way under the coffee house landing stays open from stair to stair', () => {
+  const ff = laidPlans.find(plan => plan.name.endsWith('(FF)')),
+    bridge = ff.around.decks.find(deck => deck.open?.some(([x, z]) => x === 18 && z === 23.6)),
+    underside = ff.y + bridge.y - bridge.thick;
+  const countAt = x => ground.flights.find(({ from }) => from[0] === x && Math.abs(from[1] - 370.7) < 0.2)?.steps;
+  assert.equal(countAt(-3.2), 4);
+  assert.equal(countAt(3.2), 12);
+  // Include the radius of a walker on the last tread before the overhang.
+  for (let x = -5.98; x <= 3.1; x += 0.05) {
+    for (const offset of [-0.8, 0, 0.8]) {
+      const z = 370.69 + x * 0.03 + offset,
+        clear = underside - land.heightAt(x, z);
+      assert.ok(clear >= 2, `only ${clear} m under the landing at ${told([x, z])}`);
+    }
+  }
+});

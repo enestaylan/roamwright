@@ -10,12 +10,13 @@ import { roundLoggia, roundPoint } from 'roamwright/geometry/premises/round-logg
 const FLOOR = 0.12, // a doorstep over the ground floor, and over the highest of the lawn
   TEAL = 0x2f7f7d,
   WHITE = { surface: 'paint', colour: 0xeae7de },
-  PAVED = { surface: 'flags', colour: 0xa39a8b },
+  FLAGS = { surface: 'flags', colour: 0xa39a8b },
+  PAVED = { foundation: true, ...FLAGS },
   RAIL = { colour: 0x2f6b4a, high: 1 },
   ROUND = { at: [11.2, 28.4], from: 0, sweep: Math.PI / 2 };
 
 const { decks, porches } = roundLoggia(ROUND, {
-  balcony: { inner: 6, outer: 17, y: FLOOR, thick: 3, ...PAVED, rail: RAIL },
+  balcony: { inner: 6, outer: 17, y: FLOOR, thick: 3.2, ...PAVED, rail: RAIL },
   roof: {
     inner: 5.6,
     outer: 17.4,
@@ -45,12 +46,12 @@ export const terrace = {
     // the landing before the coffee house's door, over the way along the house
     {
       outline: [[13.6, 23.6], [13.6, 26], [17.2, 28.4], [22, 28.4], [22, 23.6]], // prettier-ignore
-      ...{ y: FLOOR, thick: 0.3, ...PAVED, rail: RAIL },
+      ...{ y: FLOOR, thick: 0.22, ...FLAGS, rail: RAIL },
       open: [[18, 23.6], [19.6, 28.4]], // prettier-ignore
     },
     // the kerbs of its two straight ends: a rail beside the way, and open to the path at the other
-    { outline: [[22, 28], [22, 28.4], [28.2, 28.4], [28.2, 28]], y: FLOOR, thick: 3, ...PAVED, rail: RAIL, open: [[25, 28.4], [22, 28.2]] }, // prettier-ignore
-    { outline: [[10.8, 34.4], [10.8, 41.6], [11.2, 41.6], [11.2, 34.4]], y: FLOOR, thick: 3, ...PAVED, rail: RAIL, open: [[11.2, 38], [11, 41.6]] }, // prettier-ignore
+    { outline: [[22, 28], [22, 28.4], [28.2, 28.4], [28.2, 28]], y: FLOOR, thick: 3.2, ...PAVED, rail: RAIL, open: [[25, 28.4], [22, 28.2]] }, // prettier-ignore
+    { outline: [[10.8, 34.4], [10.8, 41.6], [11.2, 41.6], [11.2, 34.4]], y: FLOOR, thick: 3.2, ...PAVED, rail: RAIL, open: [[11.2, 38], [11, 41.6]] }, // prettier-ignore
   ],
   things: [
     {

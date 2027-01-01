@@ -344,7 +344,7 @@ export const around = {
   services: { pipes: 0, boxes: 0, units: 0, hoods: 0, seed: 43 },
   decks: [
     // solid down to the lower way, round the block of the stair
-    { outline: [[-1, BED.from], [-1, 0], [6.6, 0], [6.6, -2.1], [11.7, -2.1], [11.7, 0], [EAST, 0], [EAST, BED.from]], y: 0, thick: FOOT, surface: 'flags', colour: 0xa39c90, wear: 0.35 },
+    { outline: [[-1, BED.from], [-1, 0], [6.6, 0], [6.6, -2.1], [11.7, -2.1], [11.7, 0], [EAST, 0], [EAST, BED.from]], y: 0, thick: FOOT, foundation: true, surface: 'flags', colour: 0xa39c90, wear: 0.35 },
     // the earth of the bed, and the rail over the drop behind it
     { outline: across(-1, 40.27, BED.to, BED.from), y: BED.high - 0.08, thick: FOOT, surface: 'soil', colour: 0x5d4d3b, rail: { high: 0.6, colour: DARK, hand: DARK }, open: [[20, BED.from], [-1, -6], [40.3, -6]] },
     // the gallery of steel before the upper windows

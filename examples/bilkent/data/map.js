@@ -5,7 +5,8 @@
  * Map data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright, under the Open Database License (ODbL 1.0), which holds
  * for this file. Taken in December 2026. Changed: fewer points; the widths of ways and how many steps a flight has, where the map does not
  * tell them, by the gaps between the beds and by the length of the flight; the walk before SA bent by up to 2 m to go through
- * its curved screen; the roads at the plaza south of the library and before Marmara as they have run since 2022;
+ * its curved screen; the steps beside FF shifted west by up to 0.7 m and those under the bridge shortened at the east end by 2 m;
+ * a descent inferred at the west end; the roads at the plaza south of the library and before Marmara as they have run since 2022;
  * the road between 44. and 46. Lojman bent by up to 5 m and the bends by 2. and 16. Lojman eased by up to 1.4 m for the pavements.
  * @module
  */
@@ -711,7 +712,8 @@ export const PATHS = [
   { width: 2.4, line: '-96,150.5 -88.6,150.9' },
   ...RESEARCH_PATHS,
   { width: 2.4, line: '78.1,160.5 74.8,160.4 54.9,160.2 48.5,160.1 48,182.1 77.6,182.3 78.1,160.5' },
-  { width: 2.4, line: '-3.2,370.6 -9.4,370.5 -9.7,377.3' },
+  { width: 2.4, line: '-3.2,370.6 -4.7,370.6' },
+  { width: 2.4, line: '-8.6,370.5 -9.4,370.5 -10.4,377.3' },
   { width: 2.4, line: '0.1,69 16.9,56.2 28.9,56.9' },
   { width: 2.4, line: '45.1,-189.4 62,-180.3 67.1,-177.8 71.4,-175.7' },
   { width: 2.4, line: '-100.7,-14 -74.5,12 -49.3,14.4' },
@@ -903,12 +905,12 @@ export const PATHS = [
   { width: 2.4, line: '-27.1,350.7 -28.8,348.8' },
   { width: 2.4, line: '-24.1,354.3 -25.5,352.5' },
   { width: 2.4, line: '-10.2,405 -10.2,407.3' },
-  { width: 2.4, line: '-9.9,392.6 -10,396' },
-  { width: 2.4, line: '-9.9,386.9 -9.9,388.5' },
-  { width: 2.4, line: '-9.8,379.8 -9.8,382.8' },
+  { width: 2.4, line: '-10.6,392.6 -10,396' },
+  { width: 2.4, line: '-10.6,386.9 -10.6,388.5' },
+  { width: 2.4, line: '-10.5,379.8 -10.5,382.8' },
   { width: 2.4, line: '17.2,384.9 13.8,395.4' },
   { width: 2.4, line: '15.8,373 16.6,373.6' },
-  { width: 2.4, line: '-0.9,370.7 1.2,370.8' },
+  { width: 2.4, line: '-0.9,370.7 3.2,370.8' },
   { width: 2.4, line: '8.2,371 13.5,371.2' },
   { width: 2.4, line: '16.6,373.6 21.1,374.2' },
   { width: 2.4, line: '16.6,373.6 18.1,378.4' },
@@ -1005,7 +1007,7 @@ export const STEPS = [
   { width: 2.4, line: '176.2,248.1 172.3,248 156.1,240.2 149.4,239.8' },
   { width: 2.4, rail: CENTRE_RAIL, line: '120.5,210.3 128,211.1' }, // ends at the foot of the prayer house's wall, which the map lets it run into
   { width: 2.4, rail: GREEN_RAIL, line: '54.3,78.6 38.3,79.5' }, // south-middle/61
-  { width: 2.4, line: '-9.7,377.3 -9.8,379.8' },
+  { width: 2.4, line: '-10.4,377.3 -10.5,379.8' },
   { width: 2.4, line: '23.5,-201.5 45.1,-189.4' },
   // The bottom step meets the back of the pavement, clear of the parallel bays.
   { width: 2.4, line: '3.7,-181.1 22.6,-184 45.1,-189.4' },
@@ -1043,7 +1045,7 @@ export const STEPS = [
   { count: 16, width: 5, line: '-66.1,189.3 -60.4,189.5' },
   { count: 19, width: 2.4, climbs: -1, line: '27.6,409.1 21.3,400.4' },
   { count: 22, width: 2.4, climbs: -1, line: '57,373.1 52.3,354.5' },
-  { count: 12, width: 2.4, climbs: 1, line: '1.2,370.8 8.2,371' },
+  { count: 12, width: 2.4, climbs: 1, line: '3.2,370.8 8.2,371' },
   { count: 7, width: 2.4, line: '34,311 34,314' },
   { count: 3, width: 2.4, line: '50.2,307.8 52.2,307.9' },
   { count: 7, width: 2.4, climbs: 1, line: '18,277.8 21.5,277.9' },
@@ -1088,9 +1090,10 @@ export const STEPS = [
   { count: 5, width: 2.4, climbs: -1, line: '-28.8,348.8 -30.1,347.1' },
   { count: 5, width: 2.4, climbs: -1, line: '-25.5,352.5 -27.1,350.7' },
   { width: 2.4, line: '-10,396 -10.2,405' },
-  { width: 2.4, line: '-9.9,388.5 -9.9,392.6' },
-  { width: 2.4, line: '-9.8,382.8 -9.9,386.9' },
+  { width: 2.4, line: '-10.6,388.5 -10.6,392.6' },
+  { width: 2.4, line: '-10.5,382.8 -10.6,386.9' },
   { count: 7, width: 2.4, climbs: 1, line: '13.5,371.2 15.8,373' },
+  { width: 2.4, line: '-8.6,370.5 -4.7,370.6' },
   { count: 4, width: 2.4, climbs: 1, line: '-3.2,370.6 -0.9,370.7' },
   { count: 6, width: 2.4, climbs: 1, line: '21.1,374.2 24.9,379.6' },
   { count: 8, width: 2.4, climbs: 1, line: '18.1,378.4 17.2,384.9' },

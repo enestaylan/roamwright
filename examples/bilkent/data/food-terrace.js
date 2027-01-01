@@ -83,6 +83,7 @@ export const shopSteps = {
   },
   lip: {
     ...concrete,
+    foundation: true,
     outline: [
       [40.5, 17.2],
       [40.5, 17.54],
