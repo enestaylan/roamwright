@@ -18,6 +18,7 @@ import { clamp } from '../../math/numbers/scalar.js';
  */
 export const COUPLINGS = Object.freeze({
   carry: { limpArms: true, bothHands: true },
+  jaw: {},
   shoulderCarry: { limpArms: true },
   drag: { limpArms: true, bothHands: true },
   ankleDrag: { limpArms: true },
