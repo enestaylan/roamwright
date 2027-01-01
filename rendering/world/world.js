@@ -262,8 +262,12 @@ export async function createWorld(options = {}) {
   world.readyBefore = at => {
     const waits = [world.land?.laidBefore?.(at), world.comers.readyBefore(at)].filter(Boolean);
     if (overlooks(at.place)) {
-      const country = world.farLand.beforeView(!hasCome);
-      if (country) waits.push(country);
+      // The last trees can be hung but still hidden while the card links their material.
+      const country = world.farLand,
+        visible = country.beforeView(!hasCome),
+        linked = () => world.newcomers?.whenLinked(country.group),
+        ready = visible ? visible.then(linked) : linked();
+      if (ready) waits.push(ready);
     }
     return waits.length ? Promise.all(waits).then(() => {}) : null;
   };

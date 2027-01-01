@@ -12,6 +12,7 @@
  *     },
  *   });
  * scene.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial())); // from now on at any time
+ * const ready = newcomers.whenLinked(scene); // a promise for what has joined so far, or null
  * newcomers.step(); // each frame, before anything is drawn
  * ```
  *
@@ -39,8 +40,9 @@ export const LINKED = 'linkedAhead';
  *   meshes linked, and is kept when they are. It is given one mesh for each new pair of a material and a way to draw it, together as a root that
  *   `createShaderWarmup` takes.
  * @param {number} [o.each=1] How many such pairs are shown for the first time in one frame: the card fits each to what it is drawn into as it first draws it.
- * @returns {{ step: () => void, waiting: () => number, dispose: () => void }} `step`, once a frame before the first picture is drawn: sends for what has
- *   joined since and lets in what is ready. `waiting`: how many meshes are not seen yet.
+ * @returns {{ step: () => void, whenLinked: (part: THREE.Object3D) => Promise<void> | null, waiting: () => number, dispose: () => void }} `step`, once a frame before the first picture is drawn: sends for what has
+ *   joined since and lets in what is ready. `whenLinked(part)` waits for the meshes already under that part to be admitted, null if none wait.
+ *   Keep stepping while waiting. `waiting`: how many meshes are not seen yet.
  */
 export function createNewcomers({ root, link, each = 1 }) {
   const known = new WeakMap(), // material -> the kinds of mesh it has been linked for
@@ -83,10 +85,11 @@ export function createNewcomers({ root, link, each = 1 }) {
     });
   }
 
-  function letIn({ pair, kind, meshes }) {
+  function letIn({ pair, kind, meshes, admit }) {
     groups.delete(pair);
     for (const material of materialsOf(meshes[0])) learn(material, kind);
     for (const mesh of meshes) delete mesh.layers.test;
+    admit?.();
   }
 
   meet(root, (mesh, kind) => materialsOf(mesh).forEach(material => learn(material, kind)));
@@ -102,6 +105,20 @@ export function createNewcomers({ root, link, each = 1 }) {
       // one that cannot be linked is shown all the same: the renderer then says what is wrong with it
       // (the lights among them are the scene's already, and would be counted twice)
       link({ roots, traverse: visit => roots.forEach(visit), traverseVisible() {} }).then(done, done);
+    },
+    whenLinked(part) {
+      // A shared material may have been sent for a mesh in another part of the scene.
+      const inside = mesh => {
+        for (let node = mesh; node; node = node.parent) if (node === part) return true;
+        return false;
+      };
+      const waits = [];
+      for (const group of groups.values()) {
+        if (!group.meshes.some(inside)) continue;
+        group.ready ??= new Promise(resolve => (group.admit = resolve));
+        waits.push(group.ready);
+      }
+      return waits.length ? Promise.all(waits).then(() => {}) : null;
     },
     waiting: () => [...groups.values()].reduce((sum, { meshes }) => sum + meshes.length, 0),
     dispose() {

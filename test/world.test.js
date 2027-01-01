@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test, { afterEach, beforeEach } from 'node:test';
 import * as THREE from 'three';
+import { createNewcomers } from '../rendering/loading/newcomers.js';
 import { treesInPlan } from '../rendering/world/world-trees.js';
 import { createWorldLand } from '../rendering/world/world-land.js';
 import { createWorld as makeWorld } from '../rendering/world/world.js';
@@ -187,7 +188,12 @@ test('only a skyline arrival needs the distant country, with the loop running be
     const ready = new Promise(resolve => (finish = resolve));
     return {
       build(world) {
-        world.farLand = { heightAt: () => null, stands: () => visible, beforeView: () => (visible ? null : ready) };
+        world.farLand = {
+          group: new THREE.Group(),
+          heightAt: () => null,
+          stands: () => visible,
+          beforeView: () => (visible ? null : ready),
+        };
       },
       show() {
         visible = true;
@@ -202,12 +208,27 @@ test('only a skyline arrival needs the distant country, with the loop running be
   await settled();
   assert.ok(drawn > 0);
   assert.equal(world.title.isOpen(), true);
+  let linked;
+  const slope = world.farLand.group,
+    trees = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
+  world.newcomers = createNewcomers({ root: slope, link: () => new Promise(resolve => (linked = resolve)) });
+  slope.add(trees);
   first.show();
   await settled();
   assert.equal(world.title.isOpen(), true, 'the card has not drawn the country yet');
   run(9);
   await settled();
+  assert.equal(trees.layers.test(world.camera.layers), false);
+  assert.equal(world.title.isOpen(), true, 'the trees are still hidden by the shader queue');
+  linked();
+  await settled();
+  run(12);
+  await settled();
+  assert.ok(trees.layers.test(world.camera.layers));
+  run(15);
+  await settled();
   assert.equal(world.title.isOpen(), false);
+  world.newcomers.dispose();
   world.dispose();
 
   const alone = await createWorld(town);
