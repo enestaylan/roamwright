@@ -738,3 +738,47 @@ test('FFB-007 has two playback racks and working desks off the entrance line dur
   }
   assert.deepEqual([9, 12, 18].map(at), [0, 2, 0]);
 });
+
+test('the evening audience at FB-309 uses the same seats after the class leaves', () => {
+  const building = readBuilding(fb),
+    [id] = [...signsOf(building)].find(([, plate]) => plate === 'FB-309'),
+    { name, storey, told } = building.rooms[id],
+    rows = SOUTH_INDOORS.fb.filter(r => r.storey === storey && r.room === name),
+    audience = rows.filter(r => shareAt(r.hours, 20) > 0);
+  assert.equal(told.hall.boards.thing, 'wallScreen');
+  assert.equal(audience.length, 1);
+  assert.deepEqual(audience[0].does, { listen: 1 });
+  assert.ok(!audience[0].teacher);
+  const parts = readIndoors(building, rows, { seed: 7 }),
+    count = hour => parts.reduce((sum, part) => sum + part.count * shareAt(part.day.out, hour), 0);
+  assert.ok(count(15) > 0 && count(19) > 0 && count(20) > 0);
+  const seatsNeeded = groups => readIndoors(building, groups, { seed: 7 }).reduce((sum, part) => sum + part.count, 0);
+  assert.equal(seatsNeeded(rows), seatsNeeded([rows[0]]));
+  const together = rows.map(row => ({ ...row, hours: 1 }));
+  assert.equal(seatsNeeded(together), seatsNeeded([rows[0]]) + seatsNeeded(audience));
+  assert.equal(shareAt(SOUTH_INDOORS.fb.find(row => row.room === 'film').hours, 20), 0);
+  for (const hour of [18, 22]) assert.equal(count(hour), 0);
+  for (let i = 0; i < 24 * 6; i++) assert.ok(rows.filter(r => shareAt(r.hours, i / 6) > 0).length <= 1);
+});
+
+test('the five art buildings vary the exercises on their easels, tables and pin-up walls', () => {
+  for (const plan of [fa, fb, fc, fd, ff]) {
+    const classes = new Set(),
+      palettes = new Set();
+    for (const room of readBuilding(plan).rooms) {
+      const { use, style } = room.told;
+      if (use === 'drawingStudio') {
+        const subject = style.drawingPlace.table.shows;
+        assert.deepEqual(subject, style.pinUpWall.shows);
+        classes.add(subject.join(' '));
+      }
+      if (use === 'paintingStudio') {
+        const work = style.easelWithCanvas.canvas;
+        const key = [work.shows, work.paper, ...work.inks].join(' ');
+        assert.ok(!palettes.has(key), plan.name);
+        palettes.add(key);
+      }
+    }
+    assert.ok(classes.size >= 5 && palettes.size >= 2, plan.name);
+  }
+});

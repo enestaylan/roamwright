@@ -178,7 +178,7 @@ const STYLE = dressedAs(LAW, ['book', 'openBook', 'wonCup', 'books', 'scroll']),
     serves: 'lectureRoom',
     ...{ floor: { surface: 'granite', colour: 0xbab2a5, wear: 0.2 }, wall: { surface: 'paint', colour: 0xeae4d6, wear: 0.1 } },
     hall: {
-      ...{ foot: [-30.5, -29.72], yaw: Math.PI / 2, gap: 2.2, stage: { deep: 2.4, high: 0.15, wood: 0xb3a58c } },
+      ...{ foot: [-30.5, -29.72], yaw: Math.PI / 2, gap: 2.2, stage: { wide: 8.72, deep: 2.4, high: 0.15, wood: 0xb3a58c } },
       ...{ rows: 11, deep: 0.92, rise: 0.34, wide: 8.8, aisles: [[-1, 1.2], [0.1, 1]] }, // the top row as high as the storey, 3.4 m
       desks: { wood: 0xd8d2bc, paint: 0x1e1e20 },
       seats: { wood: 0x2a2a2c, metal: 0x2a2a2c },
