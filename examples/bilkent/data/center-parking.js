@@ -4,6 +4,9 @@
  * @module
  */
 
+/** Paint replaces the pavement in the ground mesh. Both share this level in all four lots. */
+export const PARKING_RISE = -0.13;
+
 /** Aisle x, first and last z, side of the aisle. The west entrance cuts
  * across the first rows. The trolley return takes two spaces at the east. */
 export const ROWS = [

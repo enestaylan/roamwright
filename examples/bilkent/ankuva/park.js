@@ -4,12 +4,14 @@
  * stone, lamps and planting. The runs between flights are estimates on the slope.
  * @module
  */
+import { GRASS_LITTER } from 'roamwright/geometry/builder/city-surface.js';
 import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
 import { softCorners } from 'roamwright/math/plane/soft-corners.js';
 import { carPark, parkingStrip } from 'roamwright/geometry/ground/car-park.js';
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { shape } from './shape.js';
+import { PARKING_RISE } from '../data/center-parking.js';
 import { BIN_SCALE } from '../bins.js';
 
 const GREEN = 0x335e48,
@@ -100,7 +102,7 @@ const north = softCorners(
       aisles: [{ line: [a, b], width: 0 }],
       slant: side * 0.34,
       bay: [2.6, 4.9],
-      rise: -0.126,
+      rise: PARKING_RISE,
     }),
   ),
   // Road/66. The outer rows are short pockets in the belt of trees.
@@ -116,7 +118,7 @@ const north = softCorners(
       width: 6.2,
     })),
     isUsable: ({ x, z }) => (x > 627 && x < 650) || (x < 627 ? Math.abs(z + 1508) < 5 : Math.abs(z + 1500) < 5),
-    rise: -0.126,
+    rise: PARKING_RISE,
   }),
   // Rounded noses leave a full turning lane at both ends of the planted strip.
   borders = [
@@ -173,7 +175,7 @@ export const park = {
       '520,-1569 523,-1569 523,-1560 520,-1560',
       '520,-1557 523,-1557 523,-1548 520,-1548',
       '483,-1542.5 514,-1543 514,-1540.2 483,-1539.7',
-    ].map(outline => ({ points: softCorners(read(outline), 1) })),
+    ].map(outline => ({ points: softCorners(read(outline), 1), seed: GRASS_LITTER.leaves, colour: 0x695539 })),
   ],
   asphalt: [
     { points: north },

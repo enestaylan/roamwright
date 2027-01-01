@@ -5,6 +5,7 @@
  */
 import { carPark, parkingStrip } from 'roamwright/geometry/ground/car-park.js';
 import { readMapLine as line } from 'roamwright/geometry/maps/map-features.js';
+import { PARKING_RISE } from '../data/center-parking.js';
 import { BIN_SCALE } from '../bins.js';
 import { YARD_EDGE } from '../data/mosque-way.js';
 import { groundOf } from './place.js';
@@ -66,7 +67,7 @@ export const loadingDoors = [
 
 const a = [761, -1733],
   b = [862, -1735],
-  staff = carPark({ points: parkingStrip(a, b, 5.4), aisles: [{ line: [a, b], width: 0 }], lot: 'service', rise: -0.126 }),
+  staff = carPark({ points: parkingStrip(a, b, 5.4), aisles: [{ line: [a, b], width: 0 }], lot: 'service', rise: PARKING_RISE }),
   yard = line(
     '691,-1731 706,-1737 722,-1740 741,-1740.8 800,-1741.4 853,-1741.4 878,-1740.4 899,-1736.4 916,-1729.4 930,-1722 930,-1716 916,-1715 916,-1690 905,-1690 904,-1719 718,-1715 715,-1723 689,-1723',
   ),

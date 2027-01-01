@@ -17,6 +17,7 @@
  * marks.push(...roadMarks([{ line: [...island, island[0]], at: [-0.25] }]));
  * const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
  * const ramp = crossingApron({ from: [13.5, 0], to: [15.7, 0], run: 1.5 }); // before a road ending at x = 14
+ * const exposed = crossingApron({ from: [0, 0], to: [0, 3], paving: { edge: null } }); // no kerb across its foot
  * ```
  *
  * @level part
@@ -320,6 +321,7 @@ export function roadMarks(rows) {
 /**
  * Lower a pavement at a crossing, with sloping sides that meet the surrounding walk even on a hill.
  * Lay after the walk and before the road. Extend the low end under the road so its kerb cuts the apron to shape.
+ * Where the ramp itself cuts into the road, use `paving: { edge: null }` to close the exposed ends of the flares.
  *
  * @param {object} options
  * @param {number[]} options.from Point in the road, [x, z].
@@ -340,7 +342,8 @@ export function crossingApron({ from, to, run = 1.5, width = 2.4, flare = 1, ris
     half = width / 2,
     full = half + flare,
     foot = length - run,
-    finish = { ...APRON, ...paving, edge: false, rise },
+    // A separate kerb usually closes the foot. Never run a paving stone around each fold.
+    finish = { ...APRON, ...paving, edge: paving?.edge === null ? null : false, rise },
     areas = [{ ...finish, points: [at(0, -half), at(0, half), at(foot, half), at(foot, -half)] }];
   // Across a wing the rise depends only on distance from the clear strip. On its diagonal it equals the rise up the ramp.
   for (const side of [-1, 1]) {
