@@ -13,7 +13,8 @@
 
 import * as THREE from 'three';
 import { onCardOnly } from '../gpu/textures.js';
-import { buildCoveragePreservingMipmaps } from '../gpu/alpha-mips.js';
+import { atOnce } from '../../runtime/frames/in-steps.js';
+import { coverageMipmapWork } from '../gpu/alpha-mips.js';
 import { atlasOptions, bakeTreeImpostorRow } from './tree-impostor-row.js';
 
 /** Default maximum width or height of one impostor atlas texture in texels (WebGL 2 minimum guarantee). */
@@ -70,7 +71,16 @@ export function buildImpostorSpeciesTexture(speciesList) {
  * @param {object} [options] - `headings`, `tileSize`, `referenceThreshold`, `dilatePasses`, and optional `maxTextureSide`.
  * @returns {object} Baked impostor atlas `{ texture, speciesTexture, mipmaps, width, height, tileSize, headings, columns, rowsPerColumn, species, dispose }`.
  */
-export function treeImpostorAtlasOfRows(rows, options = {}) {
+export const treeImpostorAtlasOfRows = (rows, options) => atOnce(treeImpostorAtlasWork(rows, options));
+
+/**
+ * The same as work in steps (runtime/frames/in-steps.js), for woods that come while the world is being walked.
+ *
+ * @param {Array<{rgba: Uint8Array, species: object}>} rows A row to a tree, all baked with the same options.
+ * @param {object} [options] As `treeImpostorAtlasOfRows`.
+ * @returns {Generator<unknown, object>} For `overFrames`; returns the atlas.
+ */
+export function* treeImpostorAtlasWork(rows, options = {}) {
   if (!Array.isArray(rows) || !rows.length) {
     throw new RangeError('createTreeImpostorAtlas requires at least one prototype');
   }
@@ -105,7 +115,8 @@ export function treeImpostorAtlasOfRows(rows, options = {}) {
     }
   }
 
-  const mipmaps = buildCoveragePreservingMipmaps(atlasRgba, atlasWidth, atlasHeight, {
+  yield;
+  const mipmaps = yield* coverageMipmapWork(atlasRgba, atlasWidth, atlasHeight, {
     referenceThreshold,
     dilatePasses,
     tileWidth: tileSize,

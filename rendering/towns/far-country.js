@@ -24,7 +24,7 @@ import { overFrames } from '../../runtime/frames/in-steps.js';
 import { perspectivePointScale } from '../gpu/viewport.js';
 import { createLightPoints } from '../light/light-points.js';
 import { createFarCrowns } from '../plants/far-crowns.js';
-import { createFarTrees } from '../plants/far-trees.js';
+import { farTreesWork } from '../plants/far-trees.js';
 import { createFarHouses } from './far-houses.js';
 import { createFarTraffic } from './far-traffic.js';
 import { horizonHills, paintedLand } from '../land/painted-land.js';
@@ -102,9 +102,13 @@ export function createFarCountry({
 
   async function withAir(part, hang) {
     const [built] = await Promise.all([ask(part), crests]);
-    if (gone) return;
-    hang(built);
-    giveAir();
+    await overFrames(
+      (function* () {
+        if (gone) return;
+        hang(built);
+        giveAir();
+      })(),
+    );
   }
 
   async function land() {
@@ -145,7 +149,8 @@ export function createFarCountry({
   }
   function* planting(files, grown, names) {
     const rowsOf = kinds => kinds.map(name => grown[names.indexOf(name)].row),
-      pictured = trees && createFarTrees({ parent: group, conifers: rowsOf(trees.conifers), leafy: rowsOf(trees.leafy), tint: trees.tint, uniforms: { uShown } }); // prettier-ignore
+      pictured = trees && (yield* farTreesWork({ parent: group, conifers: rowsOf(trees.conifers), leafy: rowsOf(trees.leafy), tint: trees.tint, uniforms: { uShown } })); // prettier-ignore
+    if (gone) return pictured?.dispose();
     if (pictured) parts.push(pictured);
     for (const file of files) {
       yield;
