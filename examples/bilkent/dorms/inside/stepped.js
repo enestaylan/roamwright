@@ -12,7 +12,7 @@ import { BEDROOMS, LOOKS, residenceStyle } from './finishes.js';
 const STYLE = residenceStyle({ floor: 0xd4cbbb, curtain: 0xbf747f, door: 0xe4d9c0, frame: 0x775a37, skirting: 0x5a4034 });
 const ROOMS = { ...BEDROOMS, most: 3, wood: 0xd4c9b6 };
 
-/** From 71 to 74, uphill. */
+/** Dormitories in uphill order, each with its own triple rooms and a basement for games. */
 export const stepped = rowHouses.map((shell, i) => {
   const floors = [shell.name === '73. Yurt' ? WITH_OFFICE : ENTRANCE, MEZZANINE, ...Array(6).fill(BED_FLOOR)];
   const house = residenceHouse(shell, { floors, stairs: STAIRS, bedrooms: ROOMS, seed: 71 + i, looks: LOOKS, more: { style: STYLE } });

@@ -10,7 +10,7 @@ const SIDE = [6.65, 16.1],
   CORNER = { name: 'corner', use: 'washroom', doors: ['hall'] },
   KITCHEN = { name: 'kitchen', use: 'sharedKitchen', doors: [DOOR] },
   STUDY = { name: 'study', use: 'studyHall', doors: [DOOR] },
-  TV = { name: 'tv', use: 'televisionRoom', doors: [DOOR] },
+  TELEVISION = { name: 'tv', use: 'televisionRoom', doors: [DOOR] },
   EATING = { name: 'cafeteria', use: 'eatingRoom', doors: [DOOR] },
   GLASS = { color: 0x894929, panes: [1, 1], handle: 'pull' };
 const ENTRY = {
@@ -47,7 +47,7 @@ export const ENTRANCE = {
   parts: [
     { cut: 'z', at: [-7.8], parts: [CORNER, STUDY] },
     ENTRY,
-    { cut: 'z', at: [-7.8], parts: [{ name: 'laundry', use: 'laundry', doors: [DOOR] }, TV] },
+    { cut: 'z', at: [-7.8], parts: [{ name: 'laundry', use: 'laundry', doors: [DOOR] }, TELEVISION] },
   ],
 }; // prettier-ignore
 /** 73. Yurt has the office just behind the front door. */
@@ -62,7 +62,7 @@ export const MEZZANINE = {
   parts: [
     { cut: 'z', at: [-7.8], parts: [KITCHEN, { ...EATING, doors: [DOOR, 'kitchen'] }] },
     HALL,
-    { cut: 'z', at: [-7.8], parts: [TV, STUDY] },
+    { cut: 'z', at: [-7.8], parts: [TELEVISION, STUDY] },
   ],
 }; // prettier-ignore
 
