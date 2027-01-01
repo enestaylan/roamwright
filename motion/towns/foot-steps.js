@@ -37,6 +37,7 @@ const SLOPE = 0.5, // up to which rise by the metre their own height is the grou
   CREEPS = 0.8, // metres a second, over the last steps to a place
   HELD = 0.3, // the share of their pace below which something holds them,
   PATIENCE = 0.6, //   how many seconds of it they bear,
+  LOOKS = 0.5, //   how many seconds from one look for a way round that there is not to the next: each goes over the whole ground about them,
   PAST = 1.2, //   how many metres they then go straight on past whoever it is,
   FREES = 2, //   and after how many seconds more, where it is no person, they step over it back to their line
   NEARER = 0.2, // how far ahead on their line they look meanwhile
@@ -277,6 +278,7 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
     const isClear = (x, z) => obstacles.clear(x, z, heightAt(x, z), HIP);
     figure.goesRound = wayRound({ way: walker.way, gone: walker.gone, x: figure.ax, z: figure.az, heightAt, isClear });
     if (figure.goesRound) figure.stoodFor = 0;
+    figure.looksIn = figure.goesRound ? 0 : LOOKS;
   }
 
   // From corner to corner, until they are on their own line again.
@@ -298,7 +300,8 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   }
 
   function go(walker, figure, pace, dt) {
-    if (figure.stoodFor > PATIENCE && !figure.goesRound && obstacles) goRound(walker, figure);
+    if (figure.looksIn > 0) figure.looksIn -= dt;
+    else if (figure.stoodFor > PATIENCE && !figure.goesRound && obstacles) goRound(walker, figure);
     if (figure.goesRound) return followRound(walker, figure, pace, dt);
     const ahead = figure.pushesOn > 0 || figure.isFreed || walker.isNarrow ? NEARER : AHEAD;
     footPlace(walker.way, walker.gone + ahead, spot); // (round a corner by the line itself)

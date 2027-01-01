@@ -45,15 +45,21 @@ function atOnce(work) {
  */
 const frame = () => (typeof requestAnimationFrame === 'function' ? nextFrame() : new Promise(resolve => setTimeout(resolve, 0)));
 
+const isPromise = value => typeof value?.then === 'function';
+
 async function spread(work, { workMs = WORK_MS, now = () => performance.now(), wait = pageShare.turn }) {
+  let answer; // to a promise it handed over
   for (;;) {
     const began = now(),
       until = began + pageShare.left(workMs);
     let step;
-    do step = work.next();
-    while (!step.done && now() < until);
+    do {
+      step = work.next(answer);
+      answer = undefined;
+    } while (!step.done && !isPromise(step.value) && now() < until);
     pageShare.took(now() - began);
     if (step.done) return step.value;
+    if (isPromise(step.value)) answer = await step.value;
     await wait();
   }
 }
@@ -61,7 +67,8 @@ async function spread(work, { workMs = WORK_MS, now = () => performance.now(), w
 let last = Promise.resolve(); // the work asked for before, so that the page is held for one piece of it at a time
 
 /**
- * Runs work a few milliseconds at a time, a frame between each two, after all that was asked for before it.
+ * Runs work a few milliseconds at a time, a frame between each two, after all that was asked for before it. Work that yields a promise, as of what a worker
+ * makes for it, is given what that brings; `atOnce` cannot wait for one.
  * @template T
  * @param {Generator<unknown, T>} work
  * @param {object} [options]
@@ -72,13 +79,15 @@ let last = Promise.resolve(); // the work asked for before, so that the page is 
  */
 function overFrames(work, options = {}) {
   const done = last.then(() => spread(work, options));
-  last = done.catch(() => {});
+  const isOver = () => {};
+  last = done.then(isOver, isOver); // (not what it brought: the page would hold that until other work comes)
   return done;
 }
 
 /**
  * Runs work a step at a time, asking `breathe` between each two whether the page should have a frame: for a builder that already spreads
  * itself over frames by a breather of its own (`createBreather`, runtime/loading/lazy-sets.js), so that its steps and the work's share one slice.
+ * It waits for a promise as `overFrames` does.
  * @template T
  * @param {Generator<unknown, T>} work
  * @param {() => Promise<unknown>} breathe
@@ -86,7 +95,7 @@ function overFrames(work, options = {}) {
  */
 async function inBreaths(work, breathe) {
   let step = work.next();
-  for (; !step.done; step = work.next()) await breathe();
+  while (!step.done) step = work.next(isPromise(step.value) ? await step.value : await breathe());
   return step.value;
 }
 

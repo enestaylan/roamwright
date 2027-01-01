@@ -28,7 +28,7 @@ import {
   WAYS_HERE as MOSQUE_WAYS,
   WAY_ON,
 } from './data/mosque-way.js';
-import { CUT_SHORT, UNMAPPED } from './data/side-drives.js';
+import { CUT_SHORT, GATE_MIDDLE, GATE_PARK, UNMAPPED } from './data/side-drives.js';
 import { PICKUP } from './extras/pickup.js';
 import { PARKING, ROADS, RING_MIDDLE, STAIR_PARK } from './data/map.js';
 import { WAYS_HERE as CENTER_WAYS } from './center/grounds.js';
@@ -120,6 +120,12 @@ export const BOULEVARD_SOUTH = [204495305, 204495340, 266740651];
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
 
+/** The way in from the eastern gate and the lanes that leave its circle, each with what lies at its kerbs: a walk before the fence, yellow lines round the islands (road/28 to 30). */
+const GATE_LANES = new Map([
+  [204495322, 'gate'],
+  ...[848617139, 848617141, 848617142, 848617143, 1537464252].map(way => [way, 'gateLane']),
+]);
+
 const SEEN = 470, // metres from the square, within which one walks beside the kerbs
   EAST = 60, // and so much farther to the east, where the road bends down to the works,
   SOUTH = 320, // to the south,
@@ -146,7 +152,7 @@ const boulevard = AVENUE.filter(({ leg }) => leg === 'south' || leg === 'north')
     include: (x, z) => boulevard.some(({ line }) => nearestOnLine(line, x, z).away < BY_BOULEVARD),
   }),
   drives = new Set([...mouths, ...forks].map(({ way }) => way)),
-  isLaid = road => drives.has(road.way) || isFine(road);
+  isLaid = road => drives.has(road.way) || GATE_LANES.has(road.way) || isFine(road);
 
 /** The roads that are graded and have kerbs: the campus's own, those of a place in {@link FINE}, and what comes out on the boulevard, an `isDrive` on which nothing drives. Rows as `ROADS` has them. */
 export const NEAR_ROADS = [
@@ -155,7 +161,10 @@ export const NEAR_ROADS = [
   ...MOSQUE_DRIVES,
   ...told
     .filter((_, i) => isLaid(cityRoads[i]))
-    .map(row => (drives.has(row.way) && !met.has(row.way) ? { ...row, isDrive: true, look: row.name ? 'outer' : 'drive' } : row)),
+    .map(row => (GATE_LANES.has(row.way) ? { ...row, isDrive: true, look: GATE_LANES.get(row.way) } : row))
+    .map(row =>
+      !row.look && drives.has(row.way) && !met.has(row.way) ? { ...row, isDrive: true, look: row.name ? 'outer' : 'drive' } : row,
+    ),
 ];
 
 /** The same as they are driven, bent and not cornered: rows as {@link NEAR_ROADS}, `line` as `[x, z]` points. */
@@ -193,11 +202,13 @@ export const PAVED_LOTS = [
   readMapLine(RING_MIDDLE),
   readMapLine(MOSQUE_LOT.outline),
   readMapLine(MOSQUE_GREENS.yard),
+  GATE_MIDDLE,
+  GATE_PARK.points,
 ];
 // the island in the mouth of EE's forecourt has close corners, and the first bay lies hard by the wall (north/88, 89)
 const isForecourt = lot => lot === PARKING.indexOf(STAIR_PARK);
 const SHEET = {
-  lotCorner: lot => (isForecourt(lot) ? 2.2 : 4),
+  lotCorner: lot => (isForecourt(lot) || PAVED_LOTS[lot] === GATE_PARK.points ? 2.2 : 4),
   lotRound: lot => (isForecourt(lot) ? 0.5 : 1.5),
   roads: ROUND_ROADS,
   lots: [...PAVED_LOTS, ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],

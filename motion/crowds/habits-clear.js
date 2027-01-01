@@ -32,6 +32,8 @@ import {
   SHOULDERS,
   UPPER_ARM,
 } from '../../geometry/bodies/figure-bones.js';
+import { handSizeOf } from '../../geometry/people/figure-limbs.js';
+import { HABITS } from '../people/crowd-idle.js';
 import { outerHand, wayOnto } from '../people/hands-meet.js';
 
 const CELL = 0.03, // metres between two places the surface is known at
@@ -143,11 +145,17 @@ export function standsOut(figure) {
 }
 
 /**
- * A crowd's look with the measure of its body ({@link standsOut}) beside it, for whoever makes looks on a worker.
+ * A crowd's look with the measure of its body ({@link standsOut}) beside it, and how it holds its hands by habit, for whoever makes looks on a worker:
+ * worked out on the page, hands that lie on one another take several milliseconds of the frame in which somebody first folds them.
  * @param {{ far: object, figures?: object[] }} look As `buildCrowdLook` (geometry/people/crowd-look.js) gives it; one that has no figures is left as it is.
- * @returns {{ far: object, figures: object[], stands: ReturnType<typeof standsOut> }}
+ * @param {object} [asked] The look it was made after; without it the habits are left to the page.
+ * @returns {{ far: object, figures: object[], stands: ReturnType<typeof standsOut>, habits?: (number[] | null)[][] }}
  */
-export const measuredLook = look => (look.figures ? { ...look, stands: standsOut(crowdBody(look.figures[0])) } : look);
+export function measuredLook(look, asked) {
+  if (!look.figures) return look;
+  const stands = standsOut(crowdBody(look.figures[0]));
+  return { ...look, stands, ...(asked && { habits: [...habitsClear(HABITS, stands, look.far.sx, handSizeOf(asked))] }) };
+}
 
 /**
  * How far out from the shoulder either arm hangs for its hand to come down beside what is worn at the hip: a bag.

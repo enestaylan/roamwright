@@ -33,6 +33,7 @@ await raise();
 
 ```js
 import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { openingView } from 'roamwright/rendering/world/open-ground.js';
 import { nextFrame } from 'roamwright/runtime/frames/frame-yield.js';
 import { arriveBy, createWorldStart } from 'roamwright/runtime/loading/world-start.js';
 

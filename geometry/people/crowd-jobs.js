@@ -83,7 +83,7 @@ export function crowdJobs({
       once(
         looksOf(asked.look).map(one => one.look),
         asked,
-        () => measuredLook(buildLook(asked.look, asked.seed)),
+        () => measuredLook(buildLook(asked.look, asked.seed), asked.look),
       ),
     'crowd head': asked => once(showsHead(asked.look) ? [asked.look] : [], asked, () => wornHead(buildBody, asked.look, asked.seed)),
   };

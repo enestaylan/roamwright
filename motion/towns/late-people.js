@@ -123,12 +123,12 @@ export function createLatePeople({ most, looks = [], dressed = {}, keepers = {},
     },
     ...(seen !== undefined && { seen }),
     told: () => places.map(place => place.told()),
-    update(dt, at = hour) {
+    update(dt, at = hour, eye = null) {
       hour = at;
       comes();
       bodies.length = 0;
       for (const place of places) {
-        place.update(dt, hour);
+        place.update(dt, hour, eye);
         for (const body of place.bodies) bodies.push(body);
       }
     },

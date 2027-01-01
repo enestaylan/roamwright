@@ -26,7 +26,7 @@ import { SLOT_PINS } from './around/slot-path.js';
 import { cutRelief } from './around/west-bank.js';
 import { BEDS, DEAN_PARK, LAWNS, PARKING, STEPS, WATERS } from './data/map.js';
 import { WALK_STEPS } from './data/promenade.js';
-import { STREETS } from './data/worked.js';
+import { LOT_HEIGHTS, STREETS } from './data/worked.js';
 import { SLOPE_LEVELS } from './lojmans/slope-levels.js';
 import { STREET_LEVELS } from './lojmans/street-levels.js';
 import { NEAR_ROADS, roadSheet } from './outskirts.js';
@@ -323,7 +323,7 @@ function broadSteps(stairs) {
  * @param {{ from: number[], to: number[], y0: number, y1: number }[]} [o.own=[]] The steps the houses bring with them.
  * @param {object[]} [o.feet=[]] Where one stands who has come out of each door that is open (`footOfDoor`): a path leads on from there, if none does.
  * @param {{points:number[][], y:number}[]} [o.level=[]] Heights and outlines of what the houses have level before them: steps that would lie wholly on one lead nowhere, and are left out.
- * @param {boolean} [o.isAnew=false] Whether the roads' heights are worked out, and not read as they are written down (`worked.js`).
+ * @param {boolean} [o.isAnew=false] Whether the heights of the roads and the car parks are worked out, and not read as they are written down (`worked.js`).
  * @returns {{ roads: object[], levelled: number[][][], lots: object[], paths: object[], flights: object[], steps: object[] }} `levelled` the roads before they are bent, `lots` the car parks as grades, `flights` for `layGround`, `steps` their lines.
  */
 export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } = {}) {
@@ -353,7 +353,12 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
       : readPackedLines(STREETS, 3),
     roads = smoothRoads(levelled.map((line, i) => ({ ...streets[i], line }))),
     onRoad = roadHeights(roads),
-    lots = levelLots({ lots: LOTS, heightAt: bareLand, roads }),
+    lots = levelLots({
+      lots: LOTS,
+      heightAt: bareLand,
+      roads,
+      known: isAnew ? null : readPackedLines(LOT_HEIGHTS, 1).map(row => row.flat()),
+    }),
     inLot = lotHeights(lots, 1),
     { isOnRoad } = roadSheet(),
     ways = [

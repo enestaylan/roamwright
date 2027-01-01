@@ -96,7 +96,7 @@ test('a worker casts beasts of one build again and again, though it gives each a
       ],
       [[true, true]],
     ]) {
-      const answered = new Promise(resolve => (page.onmessage = ({ data }) => resolve(data)));
+      const answered = new Promise(resolve => (page.onmessage = ({ data }) => data.isUp || resolve(data)));
       page.postMessage({ job: 'beasts', input: { build: 'sheep', casts } });
       const { result, error } = await answered;
       assert.equal(error, undefined);

@@ -68,9 +68,19 @@ export const offRoads = (roads, usual) => (x, z) => !roads.some(road => nearestO
  * @param {{ start: { x: number, z: number, up?: number, look: number[] }, named?: ?string }} o Where the visitor begins in a world without views, and the view the page's address names (`viewInAddress`).
  * @returns {?ReturnType<typeof keptBefore>} Null where the world opens high over people's heads.
  */
-export function freeBefore(views, { start, named = null }) {
-  const rows = views?.views ?? [],
-    { x, z, up = EYE, look } = start,
-    { free, ...opening } = rows.find(({ name }) => name === named) ?? rows[0] ?? { eye: [x, up, z], look: [look[0], 0, look[1]] };
+export function freeBefore(views, o) {
+  const { free, ...opening } = openingView(views, o);
   return keptBefore(opening, free);
+}
+
+/**
+ * The view a world opens at.
+ *
+ * @param {{ views?: object[] } | false} views As `freeBefore` takes them. @param {{ start: object, named?: ?string }} o As there.
+ * @returns {{ eye: number[], look: number[], level?: number }} A row of its views, or one of the visitor's `start` in a world without any.
+ */
+export function openingView(views, { start, named = null }) {
+  const rows = views?.views ?? [],
+    { x, z, up = EYE, look } = start;
+  return rows.find(({ name }) => name === named) ?? rows[0] ?? { eye: [x, up, z], look: [look[0], 0, look[1]] };
 }

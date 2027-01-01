@@ -81,10 +81,10 @@ export const walkerAsked = (looks = DEFAULT_CROWD_LOOKS, kinds) => askedOf({ i: 
 export const looksAsked = (looks = DEFAULT_CROWD_LOOKS, kinds) => looks.map(([, look], i) => askedOf({ i, look }, looks, kinds));
 
 // How those of a look hold themselves (motion/crowds/crowd-pose.js): what is on their back, how far out an arm hangs beside a bag, the habits of their hands.
-const ownWays = (look, { figures: [near], stands }, breadth) => ({
+const ownWays = (look, { figures: [near], stands, habits }, breadth) => ({
   laden: !!look.laden,
   out: look.beside ? armsOut(near, breadth) : null,
-  habits: habitsClear(HABITS, stands ?? crowdBody(near), breadth, handSizeOf(look)),
+  habits: habits ?? habitsClear(HABITS, stands ?? crowdBody(near), breadth, handSizeOf(look)),
 });
 
 /**

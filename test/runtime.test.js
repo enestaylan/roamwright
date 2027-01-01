@@ -59,7 +59,7 @@ test('reply observers see workers attached after subscription and can unsubscrib
   assert.deepEqual(replies, [17]);
 });
 
-test('what somebody waits for goes before all that waits, but never before what it needs', async t => {
+test('what somebody waits for goes before all that waits, and what it needs goes with it', async t => {
   const done = [],
     worker = endpoint(t, {
       setUp: () => done.push('set up'),
@@ -76,7 +76,20 @@ test('what somebody waits for goes before all that waits, but never before what 
   const near = pool.hurry(() => ['near', 'nearer'].map(name => pool.run('step', name))),
     tooSoon = pool.hurry(() => pool.run('step', 'needs', [], 'setUp'));
   assert.deepEqual(await Promise.all([first, ...later, ...near, tooSoon]), ['first', 'a', 'b', 'near', 'nearer', 'needs']);
-  assert.deepEqual(done, ['first', 'near', 'nearer', 'a', 'b', 'set up', 'needs']);
+  assert.deepEqual(done, ['near', 'nearer', 'set up', 'needs', 'first', 'a', 'b']);
+});
+
+test('a page that is about to be busy waits until its workers have their first jobs, but not for one that never comes', async t => {
+  let begun = false;
+  const silent = { postMessage() {}, terminate() {} },
+    worker = endpoint(t, { step: () => (begun = true) });
+  const pool = createPool({ startWorkers: () => [worker], idleMs: 1 }),
+    step = pool.run('step');
+  await pool.handedOver(5000);
+  assert.ok(begun || (await step));
+  const alone = createPool({ startWorkers: () => [silent], idleMs: 1 });
+  void alone.run('step');
+  await alone.handedOver(20);
 });
 
 test('long work done in steps is put aside for somebody in a hurry, and goes on after', async t => {
@@ -93,6 +106,36 @@ test('long work done in steps is put aside for somebody in a hurry, and goes on 
   await new Promise(resolve => setTimeout(resolve, 20));
   await Promise.all([long, pool.hurry(() => pool.run('short'))]);
   assert.deepEqual(done, ['short', 'long']);
+});
+
+test('hurried work that waits with what it needs, behind other jobs, is shared among the workers', async t => {
+  const by = [[], []],
+    wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
+    workers = by.map(took => endpoint(t, { kit() {}, look: () => (took.push('look'), wait(20)), other: () => wait(20) })),
+    pool = createPool({ startWorkers: () => workers, idleMs: 1 }),
+    first = Array.from({ length: 4 }, () => pool.run('other'));
+  pool.prepare('kit');
+  pool.spread('kit', 2);
+  await Promise.all([...pool.hurry(() => Array.from({ length: 6 }, () => pool.run('look', null, [], 'kit'))), ...first]);
+  assert.deepEqual(
+    by.map(took => took.length),
+    [3, 3],
+  );
+});
+
+test('a page that hears late of jobs done takes them for as long as they were, and does not give one worker all the next', async () => {
+  const sent = [[], []],
+    workers = sent.map(jobs => ({ postMessage: ({ number }) => jobs.push(number), terminate() {} })),
+    pool = createPool({ startWorkers: () => workers, idleMs: 1 }),
+    began = performance.timeOrigin + performance.now();
+  for (let i = 0; i < 4; i++) void pool.run('tile');
+  await new Promise(resolve => setTimeout(resolve, 90));
+  sent[0].forEach((number, i) => workers[0].onmessage({ data: { number, doneAt: began + 40 * (i + 1) } }));
+  pool.hurry(() => Array.from({ length: 4 }, () => pool.run('tile')));
+  assert.deepEqual(
+    sent.map(jobs => jobs.length),
+    [4, 4],
+  );
 });
 
 test('once somebody goes about, long jobs made ahead leave a worker to whoever is in a hurry', async t => {
@@ -129,7 +172,7 @@ test('who is in a hurry is sent to a worker that has done such a job, not to an 
   await pool.hurry(() => pool.run('tile'));
   assert.ok(performance.now() - began < 100);
   await other;
-  assert.deepEqual(by, [['tile', 'tile', 'other', 'other', 'tile'], []]);
+  assert.deepEqual(by, [['tile', 'tile', 'other', 'tile', 'other'], []]);
 });
 
 test('who is in a hurry is sent to a worker that holds what the job needs, whatever other job it was given that for', async t => {
@@ -152,7 +195,7 @@ test('who is in a hurry is sent to a worker that holds what the job needs, whate
   await pool.hurry(() => pool.run('tile', null, [], 'ground'));
   assert.ok(performance.now() - began < 260);
   await other;
-  assert.deepEqual(by, [['ground', 'whole', 'other', 'other', 'tile'], []]);
+  assert.deepEqual(by, [['ground', 'whole', 'other', 'tile', 'other'], []]);
 });
 
 test('a rested pool keeps as many workers of a preparation as are to stay warm', async t => {
