@@ -4,7 +4,7 @@ import { createApart } from '../geometry/people/crowd-own.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { REST_WAYS, wayOf } from '../motion/people/rest-ways.js';
 import { PLACE_PEOPLE, createPlacePeople } from '../motion/towns/place-people.js';
-import { partiesOf } from '../motion/towns/place-parties.js';
+import { createPartyPlacement, partiesOf } from '../motion/towns/place-parties.js';
 
 const { figures, parties } = partiesOf({ count: 240, from: { x: 0, z: 0 }, manners: PLACE_PEOPLE, random: mulberry32(5) }),
   wayFor = ({ ph }, rest) => wayOf(rest, (Math.abs(ph) * 0.618034) % 1);
@@ -56,4 +56,40 @@ test('kin draw apart as long as there is something else to draw', () => {
     draw(0, () => 2),
     2,
   );
+});
+
+test('reset during placement discards an unfinished route and releases its seats and queue', () => {
+  const about = {},
+    seat = {},
+    queue = { waits: [] },
+    done = [];
+  let target = 2;
+  const placement = createPartyPlacement({
+    parties: ['a', 'b'],
+    stayPlaces: [seat],
+    queuePlaces: [queue],
+    about,
+    allowed: () => target,
+    isRaining: () => false,
+    *puttingDown(party, index, wanted) {
+      assert.equal(about.isPlacing, true);
+      seat.taken++;
+      queue.waits.push(party);
+      yield;
+      done.push([index, wanted]);
+    },
+    onPlaced: () => done.push('complete'),
+  });
+  placement.reset();
+  assert.equal(placement.putSome(0), true);
+  assert.equal(placement.count, 0);
+  assert.deepEqual(queue.waits, ['a']);
+  target = 1;
+  placement.reset();
+  assert.equal(seat.taken, 0);
+  assert.deepEqual(queue.waits, []);
+  assert.equal(placement.putSome(), false);
+  assert.equal(placement.count, 2);
+  assert.equal(about.isPlacing, false);
+  assert.deepEqual(done, [[0, 1], [1, 1], 'complete']);
 });
