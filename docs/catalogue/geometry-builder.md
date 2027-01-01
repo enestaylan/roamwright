@@ -164,6 +164,20 @@ loftFaces(faces, [{ at: [-0.5, 0.6], wide: 0.02, high: 0.04 }, { at: [-0.2, 0.6]
 hoop(faces, [0.7, 0.24, 0], { radius: 0.19, thick: 0.05 }); // a small wheel's tyre
 ```
 
+## A surface wider than what one sees at once, with few triangles drawn for what lies out of sight
+
+`facesInSquares` of `geometry/builder/faces-in-squares.js` ([Matter and motion](matter.md)). The faces of something wide, a campus's walls and fences, taken apart by the squares of the ground they stand on, so that what draws them can leave out the squares nobody sees.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { facesInSquares } from 'roamwright/geometry/builder/faces-in-squares.js';
+
+const faces = new CityFaces(); // … with what is built into it
+const squares = facesInSquares(faces.parts(), 120); // each again as `cityGeometry` takes it
+```
+
+**Gives back:** The same faces, each in the one square its middle lies in, with the box and the sphere of that square's own.
+
 ## A thousand copies of one model in a single draw
 
 `placeInstances` of `geometry/builder/instances.js` ([Matter and motion](matter.md)). Copies of one model: the arrays that say where each stands and its tint, filled on a worker of the pool or on the page (instanceArrays, putInstance), and the instanced meshes the page draws from them (instancedMesh, instancedTwin).

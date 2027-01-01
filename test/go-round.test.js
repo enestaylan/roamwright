@@ -4,6 +4,7 @@ import test from 'node:test';
 import { HOUSES_READ } from '../examples/bilkent/life/staff.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
+import { createAtDoors } from '../motion/towns/at-doors.js';
 import { corridorStops } from '../motion/towns/corridor-stops.js';
 import { createFootSteps } from '../motion/towns/foot-steps.js';
 import { createFootLayer } from '../motion/towns/foot-net.js';
@@ -24,6 +25,61 @@ test('the way round a counter goes by its nearer end and back to the line, and t
   assert.deepEqual(points.at(-1), [gone, 0]);
   assert.ok(points.every(([x, z]) => isClear(x, z)) && points.some(([, z]) => z < -1) && !points.some(([, z]) => z > 1.5));
   assert.equal(wayRound({ way, gone: 3.7, x: 3.7, z: 0, isClear: x => x < 4 }), null);
+});
+
+test('nobody is led round over the edge of a floor, and who stands beside a flight of steps is led to its foot', () => {
+  // the near end of the counter lies over a drop, the far one on the floor
+  const { points } = wayRound({ way, gone: 3.7, x: 3.7, z: 0, isClear, heightAt: (x, z) => (z < -0.6 ? -2 : 0) });
+  assert.ok(points.some(([, z]) => z > 1.5) && points.every(([, z]) => z > -0.6));
+  // steps climb along the line from x 4 between two cheeks: their line is free, but a cheek stands before who came past it
+  const cheeks = createPrismField([-0.6, 0.6].map(z => ({ points: [[4, z - 0.05], [4, z + 0.05], [8, z + 0.05], [8, z - 0.05]], y0: 0, y1: 2 }))), // prettier-ignore
+    heightAt = (x, z) => (x > 4 && Math.abs(z) < 0.6 ? Math.ceil((x - 4) / 0.3) * 0.16 : 0),
+    beside = { way, gone: 5, x: 5, z: 0.9, heightAt, isClear: (x, z) => cheeks.clear(x, z, heightAt(x, z), HIP) },
+    back = wayRound(beside);
+  assert.ok(
+    back.points.some(([x]) => x < 4),
+    'round the foot of the cheek',
+  );
+  assert.deepEqual(back.points.at(-1), [back.gone, 0]);
+  assert.equal(wayRound({ ...beside, z: 0.2 }), null, 'with nothing between them and their line');
+});
+
+test('whoever is set down high up a flight of steps stands there, however low they were before', () => {
+  const flight = createPrismField(Array.from({ length: 12 }, (_, i) => ({ points: [[i * 0.3, -1], [i * 0.3, 1], [3.6, 1], [3.6, -1]], y0: i * 0.17, y1: (i + 1) * 0.17 }))), // prettier-ignore
+    heightAt = x => (x < 0 || x > 3.6 ? 0 : (Math.floor(x / 0.3) + 1) * 0.17),
+    figure = { ax: -4, az: 0, ground: 0, out: 1, speed: 0, yaw: 0, ph: 1, n: 0 },
+    steps = createFootSteps({ heightAt, figures: [figure], obstacles: flight });
+  steps.putAlong({ way, gone: 2, slowed: 1, dodge: 0 }, figure);
+  assert.ok(Math.hypot(figure.ax - 2, figure.az) < 0.05, `they are at ${figure.ax}`);
+  assert.equal(figure.ground, heightAt(2));
+});
+
+test('only who stands in a doorway is on the floor behind it', () => {
+  const { onSill } = createAtDoors({ figures: [], heightAt: x => (x > 2 ? 1.5 : 0) }),
+    door = { told: { x: 0, z: 0, yaw: 0 } },
+    within = { ax: 0.4, az: 0.1, ground: 1 },
+    along = { ax: 2.4, az: 0.1, ground: 1.5 };
+  onSill(within, door);
+  onSill(along, door);
+  assert.deepEqual([within.ground, along.ground], [0, 1.5]);
+});
+
+test('who is shut in looks for a way round twice a second, not in every step', () => {
+  const shut = [[-0.3, -9, -0.2, 9], [0.3, -9, 0.4, 9], [-0.3, -0.4, 0.4, -0.3], [-0.3, 0.3, 0.4, 0.4]], // prettier-ignore
+    cage = createPrismField(shut.map(([x0, z0, x1, z1]) => ({ points: [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], y0: 0, y1: 2 }))), // prettier-ignore
+    figure = { ax: 0, az: 0, ground: 0, out: 1, speed: 0, yaw: 0, ph: 1, n: 0 },
+    walker = { way, gone: 0, slowed: 1, dodge: 0, party: { members: [figure] } };
+  let asked = 0;
+  const obstacles = { ...cage, clear: (...at) => (asked++, cage.clear(...at)) },
+    steps = createFootSteps({ heightAt: () => 0, figures: [figure], obstacles });
+  let looks = 0;
+  for (let i = 0; i < 150; i++) {
+    const before = asked;
+    steps.begin();
+    steps.go(walker, figure, 1.2, 1 / 60);
+    if (asked - before > 12) looks++;
+  }
+  assert.ok(looks > 0 && looks < 6, `${looks} looks in two and a half seconds`);
 });
 
 test('a walker held by a counter goes round it, and their legs move as far as they do', () => {

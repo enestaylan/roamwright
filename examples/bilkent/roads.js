@@ -12,6 +12,7 @@ import { roundCorners } from 'roamwright/geometry/ground/smooth-roads.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { disabledBay } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { createNotedAnswers } from 'roamwright/math/numbers/noted-answers.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { HOME_CAR } from './data/lojman-life.js';
@@ -34,6 +35,7 @@ import {
   RESEARCH_ROWS,
   RIDGE_ROWS,
   PRAYER_PARK,
+  ROAD_ROW,
   STAIR_PARK,
   WORKS_PARK,
 } from './data/map.js';
@@ -176,8 +178,18 @@ function markingsOf(lot, isFree, aisles) {
       isFree: (x, z) => (x < 177 || x > 180.6) && isFree(x, z),
       wear: 0.24,
     };
-  // One bay, nose to the bank, clear of the white wall of the stair: the asphalt runs on under it (north/89).
-  if (lot === STAIR_PARK) return { aisles: [{ line: readMapLine('192.6,-337.2 192.6,-334.65'), width: 3 }] };
+  // Three bays with their noses to the bank, the first beside the wall of the stair (north/89).
+  if (lot === STAIR_PARK)
+    return {
+      aisles: [{ line: readMapLine('193.6,-342.4 193.6,-334.6'), width: 5 }],
+      isFree: x => x < 191.5,
+      bay: [2.5, 4.8],
+      arrows: 0,
+      wear: 0.2,
+    };
+  // on the terrace's side of 1598: north of these the five for electric cars (`data/ee-forecourt.js`)
+  if (lot === ROAD_ROW)
+    return { aisles: [{ line: readMapLine('202,-319.9 202.6,-282.4'), width: 5 }], isFree: x => x > 204, bay: [2.5, 4.7], arrows: 0 };
   // two rows with their noses to the hedge and to the island, open where one drives in (north/90)
   if (lot === ELECTRICAL_PARK)
     return {
@@ -318,9 +330,10 @@ export const PARKED_SHARE = [0.25, 0.4];
 
 /**
  * @param {object[]} crossings Where people cross, as `paintedOnRoads` takes them.
+ * @param {ReturnType<typeof createNotedAnswers>} [noted] Where no other road comes near, as it was written down (`worked.js`).
  * @returns {object[]} Areas over those of the roads: their lines (`road-looks.js`), bays, trees' beds, gullies and covers.
  */
-export function onRoads(crossings) {
+export function onRoads(crossings, noted = createNotedAnswers()) {
   // no line runs across another road's mouth, and what follows a kerb ends where that turns off
   const boxes = new Map(
       streets.map(road => {
@@ -328,12 +341,13 @@ export function onRoads(crossings) {
         return [road, [Math.min(...xs) - 10, Math.max(...xs) + 10, Math.min(...zs) - 10, Math.max(...zs) + 10]];
       }),
     ),
-    isAlone = (road, spare) => (x, z) => {
-      for (const [other, [x0, x1, z0, z1]] of boxes)
-        if (other !== road && x > x0 && x < x1 && z > z0 && z < z1 && lineDistance(other.line, x, z) < other.width / 2 + spare)
-          return false;
-      return true;
-    };
+    isAlone = (road, spare) => (x, z) =>
+      noted.ask(() => {
+        for (const [other, [x0, x1, z0, z1]] of boxes)
+          if (other !== road && x > x0 && x < x1 && z > z0 && z < z1 && lineDistance(other.line, x, z) < other.width / 2 + spare)
+            return false;
+        return true;
+      });
   return [
     // the old streets of the staff's houses are patched
     ...ROUND_ROADS.filter(({ line }) => line.every(isOfStaff)).flatMap((road, i) =>
@@ -371,16 +385,22 @@ export function onRoads(crossings) {
 }
 
 // The kerbs near the middle, the road to the left of each.
-const kerbsBy = reach =>
+const kerbsBy = (reach, isMeant) =>
   kerbSides()
     .sides.map(({ line }) => line)
-    .filter(line => line.some(point => isNear(point, reach)));
+    .filter(line => isMeant(line) && line.some(point => isNear(point, reach)));
 /** How the things along the roads are drawn: by squares, and none far off, where they are smaller than a dot. */
 export const BY_ROADS = { square: 48, seenTo: 110 };
 
-/** @returns {object} What the wind has driven along the kerbs, as `strewPaving` takes it, and oil under the cars that are not there. */
-export const strewnByRoads = () => ({
-  kerbs: kerbsBy(620).map(line => ({ line, each: 1.1, reach: 0.5, shape: 'plain', colours: [0x8a6a34, 0xa8863c, 0x6e5230, 0x7c7a3a] })),
+/** @param {(line: number[][]) => boolean} [isMeant] Of which kerbs; of all. @returns {object} What the wind has driven along them, as `strewPaving` takes it, and oil under the cars that are not there. */
+export const strewnByRoads = (isMeant = () => true) => ({
+  kerbs: kerbsBy(620, isMeant).map(line => ({
+    line,
+    each: 1.1,
+    reach: 0.5,
+    shape: 'plain',
+    colours: [0x8a6a34, 0xa8863c, 0x6e5230, 0x7c7a3a],
+  })),
   stains: BAYS.filter((bay, i) => i % 3 === 0 && isNear([bay.x, bay.z], 200)).map(({ x, z, way }) => ({
     x: x + way[0] * 1.2,
     z: z + way[1] * 1.2,
@@ -390,9 +410,9 @@ export const strewnByRoads = () => ({
   seed: 23,
 });
 
-/** @returns {object} What came up in the joints of those kerbs, as `strewPaving` takes it: at their foot in the gutter, and behind the stone where the paving begins. */
-export const weedsByRoads = () => ({
-  weeds: kerbsBy(560).flatMap(line => [
+/** @param {(line: number[][]) => boolean} [isMeant] Of which kerbs; of all. @returns {object} What came up in the joints of those kerbs, as `strewPaving` takes it: at their foot in the gutter, and behind the stone where the paving begins. */
+export const weedsByRoads = (isMeant = () => true) => ({
+  weeds: kerbsBy(560, isMeant).flatMap(line => [
     { line: besideLine(line, -0.03), each: 0.3, reach: 0.03, tall: 0.12 },
     { line: besideLine(line, KERB_WIDTH + 0.02), each: 0.45, reach: 0.02, tall: 0.16 },
   ]),

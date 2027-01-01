@@ -51,7 +51,7 @@ function transferList(result) {
  * object, which may supply several handlers at once. Requests, including asynchronous work, finish FIFO, but for one in a hurry (`isUrgent`), which goes before all that wait,
  * and has a generator put aside until it is done. ArrayBuffers in a
  * successful result transfer to the caller. A handler that needs its own copy must keep a separate buffer before returning the
- * result.
+ * result. Once it can take jobs it says so (`{ isUp: true }`), for a page that is busy sends a worker nothing until it is up.
  *
  * @param {object} options
  * @param {MessagePort} options.port What the messages come through (a worker's `self`).
@@ -91,7 +91,7 @@ export function attachWorker({ port, jobs = {}, loaders = {} }) {
       const answer = await handlers.get(job)(input),
         yields = isWork(answer),
         result = yields ? await finish(answer, isUrgent) : answer;
-      port.postMessage({ result, number, yields }, transferList(result));
+      port.postMessage({ result, number, yields, doneAt: performance.timeOrigin + performance.now() }, transferList(result)); // (a busy page hears of it later)
     } catch (error) {
       port.postMessage({ error: String(error?.message ?? error) || 'Job failed', number });
     }
@@ -104,6 +104,7 @@ export function attachWorker({ port, jobs = {}, loaders = {} }) {
   let isWorking = false;
   async function workOff() {
     isWorking = true;
+    await turn(); // what was sent while the script came lies behind the first, and somebody may be in a hurry for it
     while (waiting.length) {
       await answer(takeHurried() ?? waiting.shift());
       if (waiting.length) await turn(); // so that what was sent meanwhile is among those to choose from
@@ -114,4 +115,5 @@ export function attachWorker({ port, jobs = {}, loaders = {} }) {
     waiting.push(data);
     if (!isWorking) void workOff();
   };
+  port.postMessage?.({ isUp: true });
 }

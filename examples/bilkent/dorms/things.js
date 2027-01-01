@@ -18,6 +18,8 @@ const AT_HOUSES = [
     { house, kind: 'bench', at: [[8.9, 6.6, Math.PI / 2], [13.9, 6.6, -Math.PI / 2], [4.4, 8.6, 0]] }, // on the landing, across from one another
     { house, kind: 'postBin', at: [[7.4, 8.4, 0]] },
   ]),
+  { house: '61. Yurt', kind: 'bench', at: [[26.8, 1.6, Math.PI / 2], [26.6, -3.4, Math.PI / 2]] }, // by the gable, to the small square
+  { house: '61. Yurt', kind: 'bicycles', at: [[24.4, 5.2, 0]] },
   { house: '72. Yurt', kind: 'bicycles', at: [[17.6, 9.4, 0], [19.2, 9.4, 0]] },
   { house: '74. Yurt', kind: 'bicycles', at: [[17.6, 9.2, 0]] },
   { house: '73. Yurt', kind: 'noticeBoard', papers: 9, wide: 1.2, at: [[16.4, 8.2, 0]] },

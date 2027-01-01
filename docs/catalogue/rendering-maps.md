@@ -96,7 +96,7 @@ const map = createWorldMap({
 map.update(seconds); // once a frame
 ```
 
-**Gives back:** `show` picks a place on its sheet; `setDay` tells it how light the day is, 0 to 1; `opened` is called by a page that opens a frame of its own; `key` works a key pressed while it is open, for a page that hears them itself. **Ends:** `dispose()`. **Costs:** One sheet of at most 512 x 512 points, painted while loading; the small map eight times a second; the open one each frame. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/map.js](../../examples/istanbul-1580/map.js).
+**Gives back:** `show` picks a place on its sheet; `setDay` tells it how light the day is, 0 to 1; `opened` is called by a page that opens a frame of its own; `paintAhead(breathe)` paints the land's sheet a step at a time, `breathe` waited for between two; `key` works a key pressed while it is open, for a page that hears them itself. **Ends:** `dispose()`. **Costs:** One sheet of at most 512 x 512 points, painted while loading; the small map eight times a second; the open one each frame. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/map.js](../../examples/istanbul-1580/map.js).
 
 **Made of:**
 

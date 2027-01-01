@@ -61,7 +61,7 @@ export function sword(plant, { heading, tilt, long, wide, thick, colour, age, dr
     part = shape.newPart(),
     side = [Math.cos(heading), 0, -Math.sin(heading)],
     curl = dry ? -0.06 : spec.curl * lerp(0.6, 1.2, rng()),
-    foot = 0.03 + (1 - age) * thick * 1.6,
+    foot = Math.min(0.03, spec.leaf[2] * 1.5) + (1 - age) * thick * 1.6, // a thin leaf has no keel that would reach the ground from higher up
     pointAt = t => {
       const p = moved([Math.sin(heading) * 0.02, foot, Math.cos(heading) * 0.02], direction(heading, tilt), long * t);
       p[1] = Math.max(p[1] + curl * long * t * t, 0.012 + thick * 0.35 * (1 - t));

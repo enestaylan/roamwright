@@ -23,7 +23,7 @@ const takeAway = spaces.addOverhead(field); // walkers
 spaces.solids.add(field); // flyers
 ```
 
-**Gives back:** `ground` and `push` as `spaces.addOverhead` takes them, `clear` whether a walker has room at a point; the rest a solid for `createKeepOut`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
+**Gives back:** `ground` and `push` as `spaces.addOverhead` takes them, `clear` whether a walker has room at a point; the rest a solid for `createKeepOut`. **Shown by:** [bilkent/odeon/life.js](../../examples/bilkent/odeon/life.js), [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## A camera that does not film into a tree
 
