@@ -88,15 +88,15 @@ const FIGURE_ACTS = {
   ]),
   // a blade from the hip: the hand crosses to it, and it comes out and up to the ready
   draw: defineAct(
-    0.95,
+    1.14,
     'right',
     [
       [0.3, { ra: -0.35, fr: -1.5, ry: -1.1, twist: 0.2, nod: 0.08, sink: -0.03, weight: -0.45 }],
-      [0.6, { ra: -0.95, fr: -0.6, ry: -0.3, twist: -0.2, sink: -0.02, weight: 0.45 }],
+      [0.64, { ra: -0.95, fr: -0.6, ry: -0.3, twist: -0.2, sink: -0.02, weight: 0.45 }],
       [0.85, GUARD],
     ],
     [0.4, blade],
-    { slide: { out: 1, at: [0.1, 0.4, 0.68, 0.86] } },
+    { slide: { out: 1, at: [0.1, 0.4, 0.7, 0.86] } },
   ),
   // and one carried on the back: the hand goes over the shoulder for it
   drawBack: defineAct(
@@ -263,9 +263,9 @@ const FIGURE_ACTS = {
     { grasp: [0.05, 0.9, FIST] },
   ),
   // Brace on the rear foot, drive the shield with the shoulder and recover behind it.
-  shieldDrive: defineAct(0.78, 'both', [
-    [0.24, { la: -0.72, fl: -1.6, ly: -0.22, ra: -0.4, fr: -1.35, twist: 0.26, sink: -0.12, shift: -0.04, weight: 0.8 }],
-    [0.48, { la: -1.24, fl: -0.78, ly: -0.14, ra: -0.28, fr: -1.22, twist: -0.44, lean: 0.16, shift: 0.12, weight: -0.7, stepL: 0.18 }],
+  shieldDrive: defineAct(0.9, 'both', [
+    [0.24, { la: -0.72, fl: -1.6, ly: -0.22, ra: -0.4, fr: -1.35, twist: 0.14, sink: -0.08, shift: -0.04, weight: 0.57 }],
+    [0.48, { la: -1.24, fl: -0.78, ly: -0.14, ra: -0.28, fr: -1.22, twist: -0.44, lean: 0.16, shift: 0.095, weight: -0.5, stepL: 0.18 }],
     [0.76, { la: -1.04, fl: -1.18, ra: -0.56, fr: -1.28, twist: -0.16, lean: 0.08, sink: -0.05, weight: -0.4, stepL: 0.18 }],
   ]),
   // A short rising blow with the free left hand, the other arm tucked in.
@@ -394,7 +394,7 @@ for (const name of ['throw', 'loose', 'looseBow']) FIGURE_ACTS[name].hurls = tru
  * @type {Object<string, number>}
  */
 const STEP_BACK = { recoil: 0.7, struck: 0.32, flinch: 0.3, stumble: 0.65 },
-  ANSWER = { punch: ['struck', 0.36], shieldDrive: ['struck', 0.36], leftPalm: ['struck', 0.32], give: ['take', 0.3] };
+  ANSWER = { punch: ['struck', 0.36], shieldDrive: ['struck', 0.41], leftPalm: ['struck', 0.32], give: ['take', 0.3] };
 // Poses that hold a figure to its place (a seat, the ground it sits, squats, kneels or lies on, the wall it climbs, the frame it
 // hangs from): an act that would drive it back moves only its body there.
 const ROOTED = new Set('sit sittalk perch rest crouch kneel crawl climb swim lie dead prone bound crucified suspended'.split(' '));

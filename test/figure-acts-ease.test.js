@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { defineAct } from '../motion/people/define-act.js';
-import { HAS_RIGHT } from '../motion/people/figure-act-moments.js';
-import { actOf, startAct } from '../motion/people/figure-acts.js';
-import { FR, NOD, RA } from '../motion/people/gesture-parts.js';
+import { ACT_PARTS, HAS_RIGHT, momentParts } from '../motion/people/figure-act-moments.js';
+import { FIGURE_ACTS, actOf, startAct } from '../motion/people/figure-acts.js';
+import { FR, NOD, RA, RY, TWIST } from '../motion/people/gesture-parts.js';
 
 const ACTS = {
   hold: defineAct(4, 'right', [
@@ -51,4 +51,29 @@ test('an act on its own is as it was: nothing is carried over from one that has 
   startAct(actor, 'low', 1, ACTS);
   startAct(actor, 'low', 0, ACTS);
   assert.equal(actor.act.was, null);
+});
+
+test('the sword draw and shield drive gather the arm and torso turn over successive frames', () => {
+  const parts = new Float32Array(ACT_PARTS);
+  for (const hz of [30, 60]) {
+    const dt = 1 / hz;
+    for (const [name, angle, limit] of [
+      ['draw', frame => frame[RY] * frame[HAS_RIGHT], 65],
+      ['shieldDrive', frame => frame[TWIST], 105],
+    ]) {
+      const act = FIGURE_ACTS[name];
+      let previousAngle = 0,
+        previousSpeed = 0,
+        peakAcceleration = 0;
+      for (let t = 0; t <= act.seconds * 0.78; t += dt) {
+        momentParts(parts, act, t / act.seconds);
+        const currentAngle = angle(parts),
+          speed = (currentAngle - previousAngle) / dt;
+        peakAcceleration = Math.max(peakAcceleration, Math.abs(speed - previousSpeed) / dt);
+        previousAngle = currentAngle;
+        previousSpeed = speed;
+      }
+      assert.ok(peakAcceleration < limit, `${name} at ${hz} Hz: ${peakAcceleration.toFixed(1)} rad/s²`);
+    }
+  }
 });
