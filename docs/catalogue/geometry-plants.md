@@ -728,16 +728,16 @@ plantOrchards([9000, 9200, 9000, 9200], mulberry32(3), (kind, x, z, size) => pal
 
 **Gives back:** Plants those that stand in the square [x0, x1, z0, z1).
 
-## Shrubs beside a bench that leave room for whoever sits there
+## Shrubs that leave room for seats, posts and street fittings
 
-`plantsOfBed` of `geometry/plants/bed-rows.js` ([Wholes](whole.md)). Beds of shrubs as rows of numbers, the way a worker sends them and `createPlantBeds` stands them (eight a plant: x, y, z, size, turn and three of shade): read plant by plant for whoever has to go round them, and cut back beside a bench as a gardener does, so that nobody sits in the leaves.
+`plantsOfBed` of `geometry/plants/bed-rows.js` ([Wholes](whole.md)). Beds of shrubs as rows of numbers, the way a worker sends them and `createPlantBeds` stands them (eight a plant: x, y, z, size, turn and three of shade): read plant by plant for whoever has to go round them, and trim their crowns around seats and street fittings.
 
 ```js
-import { cutBySeats, plantsOfBed } from 'roamwright/geometry/plants/bed-rows.js';
+import { trimBeds, plantsOfBed } from 'roamwright/geometry/plants/bed-rows.js';
 
 const bed = { names: ['thicket'], rows: Float32Array.of(1.2, 0, 0, 1.6, 0, 1, 1, 1) };
-const kept = cutBySeats(bed, [{ x: 0, z: 0 }]);
-plantsOfBed(kept); // [{ name: 'thicket', x: 1.2, z: 0, size: 0.33, turn: 0 }]
+const [kept] = trimBeds([bed], [{ x: 0, z: 0, r: 0.9 }]);
+plantsOfBed(kept); // the crown reaches the seat at x = 0.9
 ```
 
 **Gives back:** Its plants, for instance for `blocksOfPlants`. **Shown by:** [bilkent/standing.js](../../examples/bilkent/standing.js).

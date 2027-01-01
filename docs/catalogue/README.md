@@ -2113,7 +2113,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [seals or walruses lying on a beach](geometry-animals.md#seals-or-walruses-lying-on-a-beach): `sealAtOnce`
 - [several things as one: an armful, a load on a back, a laid table, a hoard](geometry-props-s-z.md#several-things-as-one-an-armful-a-load-on-a-back-a-laid-table-a-hoard): `buildGroup`
 - [sheaves stood together to dry in a cut cornfield](geometry-props-m-r.md#sheaves-stood-together-to-dry-in-a-cut-cornfield): `createStook`
-- [shrubs beside a bench that leave room for whoever sits there](geometry-plants.md#shrubs-beside-a-bench-that-leave-room-for-whoever-sits-there): `plantsOfBed`
+- [shrubs that leave room for seats, posts and street fittings](geometry-plants.md#shrubs-that-leave-room-for-seats-posts-and-street-fittings): `plantsOfBed`
 - [small fish that turn together as one shoal](motion-animals.md#small-fish-that-turn-together-as-one-shoal): `createShoal`
 - [smoke out of a town's chimneys, or a camp's fires, with nothing else set up](rendering-effects.md#smoke-out-of-a-towns-chimneys-or-a-camps-fires-with-nothing-else-set-up): `createSiteEffects`
 - [somebody for an advertisement, a poster or a film on a screen](rendering-people.md#somebody-for-an-advertisement-a-poster-or-a-film-on-a-screen): `createScreenActor`
