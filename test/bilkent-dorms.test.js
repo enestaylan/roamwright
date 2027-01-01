@@ -11,6 +11,8 @@ import { plantedBeds } from '../geometry/land/planted-beds.js';
 import { rowHouses } from '../examples/bilkent/dorms/row.js';
 import { bars, yurt75, yurt76 } from '../examples/bilkent/dorms/single.js';
 import { DORMITORIES } from '../examples/bilkent/dorms/index.js';
+import { readMapLine } from '../geometry/maps/map-features.js';
+import { WAYS_HERE } from '../examples/bilkent/dorms/life.js';
 import { isClear, worldOf } from '../examples/bilkent/dorms/clear.js';
 import { PLAIN, RAISED } from '../examples/bilkent/outskirts.js';
 import { insidePolygon } from '../math/plane/polygon.js';
@@ -38,6 +40,9 @@ test('a footing and a cellar shift door and bay storeys together', () => {
   );
   assert.equal(house.storeys[2].rooms.doors[0].barred, true);
 });
+let land;
+const grounds = () => (land ??= layCountry(campusGround(laidPlans)));
+
 // Sample at 5 cm intervals to catch a single riser or the lip of an apron.
 function checkWalk(ground, plan, line, rise, street = false) {
   for (let i = 1; i < line.length; i++) {
@@ -77,7 +82,7 @@ function checkSills(ground, plan) {
 }
 
 test('the stepped row keeps each sign and approach with its own house', () => {
-  const ground = layCountry(campusGround(laidPlans));
+  const ground = grounds();
   for (const [i, house] of rowHouses.entries()) {
     const { name, around, y } = house,
       plan = DORMITORIES.find(p => p.name === name),
@@ -172,7 +177,7 @@ test('no plain house of the map still stands where a dormitory is built', () => 
 });
 
 test('the paving continues under each recessed porch to the doors of the single rooms', () => {
-  const ground = layCountry(campusGround(laidPlans));
+  const ground = grounds();
   for (const house of [yurt75, yurt76]) {
     const plan = DORMITORIES.find(({ name }) => name === house.name),
       [porch] = plan.around.porches,
@@ -190,4 +195,30 @@ test('the paving continues under each recessed porch to the doors of the single 
       assert.ok(Math.abs(ground.heightAt(...worldOf(plan, [across, sill - 0.05])) - plan.y) < 0.01, house.name);
     }
   }
+});
+
+test('the outdoor walks at the residences meet each landing without crossing a drop', () => {
+  const ground = grounds(),
+    faults = [];
+  for (const { line } of WAYS_HERE) {
+    const points = readMapLine(line);
+    for (let i = 1; i < points.length; i++) {
+      const [x, z] = points[i - 1],
+        dx = points[i][0] - x,
+        dz = points[i][1] - z,
+        count = Math.ceil(Math.hypot(dx, dz) * 10);
+      let last = ground.heightAt(x, z);
+      for (let j = 1; j <= count; j++) {
+        const px = x + (dx * j) / count,
+          pz = z + (dz * j) / count,
+          high = ground.heightAt(px, pz);
+        if (!(Math.abs(high - last) < 0.19)) {
+          faults.push([px, pz, last, high].map(v => v.toFixed(2)).join(' '));
+          break;
+        }
+        last = high;
+      }
+    }
+  }
+  assert.deepEqual(faults, []);
 });

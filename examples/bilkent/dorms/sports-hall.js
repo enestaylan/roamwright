@@ -28,7 +28,12 @@ export const poolHouse = shellPlan({
   roof: { kind: 'pitched', slope: 0.22, eave: 1.7, surface: 'metal', colour: 0x5d7280, wear: 0.2 },
   around: {
     services: { pipes: 0, boxes: 0, units: 2, hoods: 3, colour: 0x8f9394, seed: 80 },
-    aprons: [{ outline: [[-13.6, -50], [-17.6, -50], [-17.6, -14], [-13.6, -14]], y: 0, surface: 'flags', colour: 0xb9ad97 }],
+    // The terrace stands 1.59 m above the verge. Cut the flight back into it to leave the lower landing off the road.
+    flights: [{ from: [-19.2, -46], to: [-16.2, -46], y0: -1.59, y1: 0, width: 2.6, steps: 10, surface: 'granite', colour: 0xb9ad97 }], // prettier-ignore
+    aprons: [
+      { outline: [[-13.6, -50], [-17.6, -50], [-17.6, -47.5], [-16.2, -47.5], [-16.2, -44.5], [-17.6, -44.5], [-17.6, -14], [-13.6, -14]], y: 0, surface: 'flags', colour: 0xb9ad97 },
+      { outline: [[-19.2, -47.3], [-20, -47.3], [-20, -44.7], [-19.2, -44.7]], y: -1.59, surface: 'flags', colour: 0xb9ad97 },
+    ], // prettier-ignore
     things: [
       leavesAt([-13.45, -46, -Math.PI / 2], { wide: 2.4, high: 2.5, color: DARK, side: 0 }),
       letters('KAPALI YÜZME HAVUZU', [-13.6, -41.6, -Math.PI / 2], 3.1, { high: 0.3, color: 0x3c4a52 }),
@@ -60,6 +65,11 @@ export const sportsHall = shellPlan({
   // two small square panes to either side of the door, one over another
   fronts: [
     ...[-7, 7].map(x => ({ near: [x, 0], windows: { ...PANE, at: [1.9, 4.5] } })),
+    // Three rows of four in the east return and two tall lights over the arcade (dorms/157).
+    { near: [24.4, -9.9], storeys: [0], windows: { ...PANE, width: 0.88, at: [6.1, 8.15, 10.2, 12.25], sill: 1.3, head: 2.35, rows: [{ sill: 3.6, head: 4.65 }] } },
+    { near: [24.4, -9.9], storeys: [1], windows: { ...PANE, width: 0.88, at: [6.1, 8.15, 10.2, 12.25], sill: 1.2, head: 2.25 } },
+    { near: [28.7, -38.5], storeys: [1], windows: { ...PANE, width: 1.35, sill: 0.45, head: 2.95, at: [2, 5.3] } },
+    { near: [28.7, -38.5], storeys: [0], windows: { ...LOGGIA, head: 3.1, at: [1.8, 4.8, 7.8] } },
     // to the west small ones by the corner, and to the north along the upper floor; below, where the hill falls away, a row of piers with shade behind them
     { near: [-28.6, -38.5], storeys: [0, 1], windows: { ...PANE, width: 0.9, at: [30.6, 32.8, 35, 37.2] } },
     { near: [-28.6, -38.5], storeys: [-1], windows: { ...LOGGIA, at: [2.6, 5.8, 9, 12.2, 15.4, 18.6, 21.8] } },
@@ -76,12 +86,15 @@ export const sportsHall = shellPlan({
       { outline: halfRound(6.2, 0.02), under: 3.55, thick: 0.5, ...PLASTER, piers: { places: [[-3.1, 2.7], [3.1, 2.7]], size: [0.55, 0.55], round: true, ...PLASTER } }, // prettier-ignore
       { outline: halfRound(4.4, 0.02), under: 4.04, thick: 0.75, ...PLASTER, piers: { places: [] } }, // the balcony over it
     ],
-    aprons: [{ outline: [[-6.4, 0.05], ...halfRound(6.4, 0.05).slice(1, -1), [6.4, 0.05]], y: 0, surface: 'granite', colour: 0xb9ad97 }], // prettier-ignore
+    // Three curved marble treads (dorms/158). Keep their ends short of the kerb on the crossfall.
+    flights: [{ round: [0, -3.9], spread: 0.51, from: [0, 4.58], to: [0, 3.56], y0: -0.41, y1: 0, steps: 3, surface: 'marble', colour: 0xd5c8b5 }], // prettier-ignore
+    aprons: [{ outline: [[-6.4, 0.05], ...halfRound(6.4, 0.05, 0.55).slice(1, -1), [6.4, 0.05]], y: 0, surface: 'marble', colour: 0xd5c8b5 }], // prettier-ignore
     things: [
       leavesAt([0, -NICHE.deep - 0.1, 0], { wide: 4.6, high: 2.9, color: DARK, side: 1 }),
       // the wall over the door, with its arch
       { thing: 'piercedWall', wide: NICHE.wide - 0.02, high: 5.2, thick: 0.4, across: 1, tiers: [{ foot: 0.05, high: 3.9, wide: 5.4 }], color: 0xe6dcc6, y: EACH + 0.2, places: [[0, -0.2, 0]] },
-      letters('ÖĞRENCİ YURTLARI SPOR SALONU', [-7, 0.02, 0], 1.55, { high: 0.17, color: 0x6e4f1e }),
+      // Brass plaque on the stone pier between the window and the recess (dorms/158).
+      { thing: 'wayBoard', rows: ['BEDEN EĞİTİMİ', 'VE SPOR MERKEZİ'], wide: 1.2, each: 0.26, gap: 0.005, posts: 0, high: 2.76, color: 0xb49859, ink: 0x493317, places: [[-4.54, 0.004, 0]] },
       { thing: 'wallGlobe', y: 2.6, places: [[-3.95, 0.02, 0], [3.95, 0.02, 0]] },
       { thing: 'planter', wide: 0.9, high: 0.5, places: [[-5.2, 1.2], [5.2, 1.2]] }, // prettier-ignore
     ],

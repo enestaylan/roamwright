@@ -325,6 +325,10 @@ Between the two lies a house of which only the entrance hall is walked into: `ha
 
 **A closed house is opened** by `openShell(plan, floors, { style, lifts })` (`geometry/premises/residence-floor.js`): `floors` has the `rooms` and `stairs` of each floor by its number, 0 the ground floor, -1 the cellar. Its fronts stay as they were; painted leaves go where a door of its own stands now. A floor that is not told keeps its one empty room.
 
+For a tower with staggered windows, `slabHouse` in `geometry/premises/slab-house.js` varies their widths and panes with the seed. Give it
+`window: { width: 1.75, panes: [1, 3], head: 2.6, blade: { upright: true, at: 0.36 } }` for one size and pattern with a vertical shade.
+The centres still vary and leave at least 15 cm of stone to either side in each bay.
+
 ### Stepped houses
 
 At the place level, `steppedHouses` repeats a shell with staggered windows and a number over each door. Give each house the local `out` coordinate of its street edge. The path runs from `way.from` to that z on either side of the house. A house can change individual fields of `sign`, `way` and `around`. Each list in `around` replaces the shared list, so `flights: []` leaves a level approach. Heights in `around` are relative to the house floor. Use `ramps` for a continuous slope.
@@ -868,6 +872,10 @@ Each shared side gets one metal screen with horizontal blades 18 cm apart. The f
 
 A window whose panes are not alike has `lights` in place of `panes`, its columns from left to right: `lights: [{ wide: 2 }, { wide: 1, rows: [1, 1, 1], sash: 1 }]` is a broad fixed pane beside
 three over one another, the middle one in a sash. The same words put a leaf and a fixed pane in one frame as a balcony's `door`.
+
+For a shade across a recessed window, give it `windows: { sunk: 0.42, blade: { at: 0.75 } }`. A metal blade starts at the pane three quarters of the way up from the sill.
+Use `blade: { upright: true, at: 0.3 }` for a fin 30 percent of the way across from the left. Set its thickness and projection past the wall in metres with `thick` and `out`
+(0.05 and 0.15 by default). Its `colour` defaults to the frame's. Set `lining: { surface: 'metal', colour: 0x333638 }` on the window to face the recess in metal.
 
 Windows one over another become a single strip of glazing with `under: { surface: 'paint', colour: 0xb6c8ce, sunk: true }`: the panel lies in the plane of the glass and goes down to the window
 below. With `span: 2` such a window stands across a floor, as at the landings of a stair. `post: true` keeps a window whole where an inner wall meets it, with a post before the wall's end.
