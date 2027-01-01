@@ -215,7 +215,7 @@ const CAFE = {
 const AUDITORIUM = {
   ...{ towards: '+z', serves: 'lectureRoom', dressing: AUDIENCE },
   hall: {
-    ...{ foot: [46.5, 57.32], yaw: 0, kind: 'auditorium', rows: 7, wide: 7.6, deep: 0.92, rise: 0.12, gap: 3.9, radius: 16 },
+    ...{ foot: [46.5, 57.32], yaw: 0, kind: 'auditorium', rows: 7, wide: 7.6, deep: 0.92, rise: 0.12, gap: 3.4, radius: 16 },
     floor: { floor: 0x676b98 },
     seats: { cloth: 0x893619, welt: 0xac7351 },
     stage: { wide: 4.44, deep: 2.64, high: 0.5, wood: 0xcdbfa4 }, // back to the wall
