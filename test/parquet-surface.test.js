@@ -32,3 +32,9 @@ test('turf with the seed of its own earth is told from every other in the shader
   assert.ok(!Object.values(GRASS_LITTER).includes(OWN_EARTH));
   assert.match(cityColour, new RegExp(`seed == ${OWN_EARTH}\\.0 \\? smoothstep`));
 });
+
+test('asphalt breaks up the repeating blotches before the broad clouds fade with distance', () => {
+  const offset = cityColour.indexOf(`if (kind == ${SURFACE.asphalt}) mottling += broad.rb`);
+  assert.ok(offset >= 0 && offset < cityColour.indexOf('broad.rgb = mix'), 'camera movement must not slide the marks');
+  assert.match(cityColour, /mid = mix\(texture2D\(uDetail, mottling\), mid, afar\)/);
+});

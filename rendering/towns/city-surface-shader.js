@@ -375,9 +375,12 @@ export const cityColour = /* glsl */ `
     // each scale lies turned another way, the blotches fade before their tile shows as a pattern, and what is over many metres never repeats in sight
     vec2 turned = vec2(place.x * 0.8 + place.y * 0.6, place.y * 0.8 - place.x * 0.6), askew = vec2(place.x * 0.92 - place.y * 0.39, place.y * 0.92 + place.x * 0.39);
     vec4 vast = texture2D(uDetail, askew * 0.0113 + own.yx), broad = texture2D(uDetail, turned * 0.083 + own), mid = vec4(0.5, 0.5, 0.5, 0.2), fine = vec4(0.5), streak = vec4(0.5);
+    // Break up the 1.64 m rows of dark spots on asphalt. Use the slow clouds before the distance fade so the spots stay put as the eye moves.
+    vec2 mottling = askew * 0.61 + own * 1.7;
+    if (${is('asphalt')}) mottling += broad.rb - 0.5;
     // a read is the dearest thing here: none is made whose pattern is finer than the pixel, nor of streaks where nothing runs down
     float afar = max(uPlain, smoothstep(0.02, 0.1, pixel)), grey = max(uPlain, smoothstep(0.12, 0.2, pixel)); broad.rgb = mix(broad.rgb, vast.brg, 0.35 + 0.3 * afar);
-    if (afar < 1.0) mid = mix(texture2D(uDetail, askew * 0.61 + own * 1.7), mid, afar);
+    if (afar < 1.0) mid = mix(texture2D(uDetail, mottling), mid, afar);
     if (grey < 1.0) fine = mix(texture2D(uDetail, place * 2.7 + own * 2.3), fine, grey);
     if (!level || kind == ${SURFACE.cloth}) streak = texture2D(uDetail, vec2(q.x * 0.41, q.y * 0.031) + own);
     vec3 body = vPaint.rgb, tone = vec3(1.0); float relief = 0.5;

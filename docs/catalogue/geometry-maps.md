@@ -68,7 +68,7 @@ const line = [[0, 0], [0, -50], [20, -80]];
 treeRows([{ line, aside: 6, apart: 5, kinds: ['ash', 'poplar'] }]); // on the right, round the bend
 ```
 
-**Gives back:** Circles for the `things` list of `standWoodsAmong`. **Shown by:** [bilkent/center/hill-trees.js](../../examples/bilkent/center/hill-trees.js), [bilkent/standing.js](../../examples/bilkent/standing.js).
+**Gives back:** Circles for the `things` list of `standWoodsAmong`. **Shown by:** [bilkent/center/hill-trees.js](../../examples/bilkent/center/hill-trees.js), [bilkent/center/planting.js](../../examples/bilkent/center/planting.js).
 
 ## Cars on the roads of a real map, one-way carriageways and scraps of road among them
 
