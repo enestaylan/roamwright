@@ -10,6 +10,14 @@ import { buildMappedQuarter } from '../geometry/towns/mapped-quarter.js';
 import { roadsideFences } from '../geometry/towns/roadside-fences.js';
 import { gateOnWay, hedgeRows, staggeredFittings } from '../geometry/towns/way-rows.js';
 
+test('ground keeps room for lone stems across cell edges independently of the house clearance', () => {
+  const clear = clearGround({ points: [{ x: -0.5, z: 50 }], pointRoom: 2, apart: 0 });
+  assert.equal(clear(0.5, 49), false);
+  assert.equal(clear(1.5, 50), true);
+  assert.equal(clear(1, 51.5), true);
+  assert.equal(clearGround({ points: [{ x: 4, z: 1 }] })(4, 1), false);
+});
+
 const road = {
     way: 1,
     line: [

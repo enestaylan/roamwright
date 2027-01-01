@@ -1858,7 +1858,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [to know where a walker bumps into a shape](geometry-ground.md#to-know-where-a-walker-bumps-into-a-shape): `footOutlines`
 - [to know where the hook, the leaf or the wheel of a machine is now](motion-machines.md#to-know-where-the-hook-the-leaf-or-the-wheel-of-a-machine-is-now): `poseParts`
 - [to know whether a name is a horse, a cow or a dog, and how tall it is](geometry-animals.md#to-know-whether-a-name-is-a-horse-a-cow-or-a-dog-and-how-tall-it-is): `breedIn`
-- [to know whether a place is clear of streets and houses](geometry-towns-a-f.md#to-know-whether-a-place-is-clear-of-streets-and-houses): `clearGround`
+- [to know whether a place is clear of streets, houses and isolated objects](geometry-towns-a-f.md#to-know-whether-a-place-is-clear-of-streets-houses-and-isolated-objects): `clearGround`
 - [to move the parts of a machine or a vehicle that I draw myself](motion-machines.md#to-move-the-parts-of-a-machine-or-a-vehicle-that-i-draw-myself): `tips`
 - [to read where the arms are at one moment of a gesture](motion-people.md#to-read-where-the-arms-are-at-one-moment-of-a-gesture): `momentParts`
 - [to see on the page the houses I have built with the house kit](rendering-towns.md#to-see-on-the-page-the-houses-i-have-built-with-the-house-kit): `createHouseKitMeshes`

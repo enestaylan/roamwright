@@ -76,6 +76,29 @@ test('the picture shows a lake as wet, a lit road as bright at night, and meets 
   assert.deepEqual([...picture.paint(100, 103)], [...dots.subarray(100 * 256 * 4, 103 * 256 * 4)]);
 });
 
+test('fields cross the edge into the distant picture and fade back to the surrounding land', () => {
+  const size = 256,
+    sheet = midwardSheet({ size, reach: 3030, near: 900 }),
+    paint = edgeCover =>
+      farCountryJobs(() => ({ hole: HOLE, reach: 3000, heightAt: hill, colour: 0x808080, edgeCover }))['far country']({
+        part: 'picture',
+        size,
+        from: 0,
+        to: size,
+      }).dots,
+    plain = paint(),
+    fields = paint(() => ({
+      colorAt(x, z, out) {
+        out[0] = x < 0 ? 200 : 50;
+        out[1] = out[2] = 128;
+        return out;
+      },
+    })),
+    red = x => 4 * (size * (size / 2) + Math.round(sheet.dotAt(x, 0)));
+  assert.ok(fields[red(-310)] > 180 && fields[red(310)] < 65);
+  assert.equal(fields[red(550)], plain[red(550)]);
+});
+
 test('a worker builds each part of a country from one telling', () => {
   let told = 0;
   const job = farCountryJobs(() => {

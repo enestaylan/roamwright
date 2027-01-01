@@ -151,7 +151,7 @@ placesAlong([[0, 0], [0, 8]], 1.6).length; // 6: both ends and what lies between
 placesAlong([[0, 0], [3, 0], [3, 3]], i => 1 + i * 0.1)[1]; // { x: 1, z: 0, yaw: ... }: the way back along the line
 ```
 
-**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/hill-trees.js](../../examples/bilkent/center/hill-trees.js).
+**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [bilkent/around/fields.js](../../examples/bilkent/around/fields.js), [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js).
 
 ## Put a printed map's coast, roads and mountains into a land's metres
 
@@ -391,7 +391,7 @@ const isInside = insidePolygon(field, 12, 5);
 const inner = insetPolygon(field, 1); // told the other way round, it is drawn out
 ```
 
-**Gives back:** True inside; either on the line itself. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js).
+**Gives back:** True inside; either on the line itself. **Shown by:** [bilkent/around/fields.js](../../examples/bilkent/around/fields.js), [bilkent/building.js](../../examples/bilkent/building.js).
 
 ## To know whether two houses or carts, turned as they stand, overlap
 

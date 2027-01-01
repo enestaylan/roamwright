@@ -5250,9 +5250,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `breedIn` of `geometry/animals/breed-families.js`: [its smallest example](geometry-animals.md#to-know-whether-a-name-is-a-horse-a-cow-or-a-dog-and-how-tall-it-is).
 
-## To know whether a place is clear of streets and houses
+## To know whether a place is clear of streets, houses and isolated objects
 
-`clearGround` of `geometry/towns/clear-ground.js`: [its smallest example](geometry-towns-a-f.md#to-know-whether-a-place-is-clear-of-streets-and-houses).
+`clearGround` of `geometry/towns/clear-ground.js`: [its smallest example](geometry-towns-a-f.md#to-know-whether-a-place-is-clear-of-streets-houses-and-isolated-objects).
 
 ## To move the parts of a machine or a vehicle that I draw myself
 

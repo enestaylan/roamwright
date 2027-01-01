@@ -3,6 +3,9 @@
  * read this.
  * @module
  */
+import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
+import { countryTrees } from 'roamwright/geometry/land/country-patches.js';
+import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { LAND_COVERS } from 'roamwright/geometry/land/land-cover-picture.js';
 import { nestedHeights } from 'roamwright/geometry/maps/nested-heights.js';
 import { FAR_GROWTH, FAR_PLANTED } from 'roamwright/geometry/plants/far-woods.js';
@@ -10,8 +13,10 @@ import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { BOXES, COVER, CRESTS, OUTLINES, RELIEF, ROADS, SQUARES } from '../data/around.js';
+import { SITE_COVER } from '../data/since-the-map.js';
 import { bareLand } from '../levels.js';
-import { FAR_ROADS, PLAIN, ROUND_ROADS, farWoods, openPlaces } from '../outskirts.js';
+import { FAR_ROADS, PLAIN, ROUND_ROADS, openPlaces } from '../outskirts.js';
+import { PLANTATIONS, SCATTER, STEPPE_COVER, TREE_ROOM, isHere, openFields } from './fields.js';
 import { BORDER, COUNTRY } from './hold.js';
 import { LANDMARKS } from './landmarks.js';
 import { QUARTERS } from './skyline.js';
@@ -31,13 +36,17 @@ const LOOKS = ['villa', 'flats', 'tower', 'office', 'public', 'works', 'mosque']
 const lines = (text, axes = 2, unit = 2) => readPackedLines(text, axes, 1).map(line => line.map(at => at.map(value => value * unit))),
   rows = (text, axes) => readPackedLines(text, axes, 1)[0];
 
-// Within the campus's own land, past where one can go: the open slopes among its roads and houses are planted too.
-function openSlopes() {
-  const { away, reach } = BORDER.border,
-    outlines = [...PLAIN.map(({ points }) => points), ...openPlaces(), ...farWoods()],
-    isClear = clearGround({ roads: [...ROUND_ROADS, ...FAR_ROADS], houses: outlines.map(footprint => ({ footprint })) });
-  return (x, z, kind) => kind !== 'wood' && away(x, z) > reach + NEAREST && isClear(x, z);
-}
+// The avenue trees stand four metres off the asphalt. Keep the same room round them as round the lone pines.
+const openSlopes = () =>
+  clearGround({
+    verge: 4 + TREE_ROOM,
+    roads: [...ROUND_ROADS, ...FAR_ROADS],
+    houses: [...PLAIN.map(({ points }) => points), ...openPlaces(), ...PLANTATIONS.map(({ points }) => points)].map(footprint => ({
+      footprint,
+    })),
+    points: countryTrees({ ...SCATTER, inside: () => false }),
+    pointRoom: TREE_ROOM,
+  });
 
 /**
  * Reads the packed data and gives the hills, the ground's cover, the roads, the houses and the horizon, in metres from the main square.
@@ -46,6 +55,9 @@ function openSlopes() {
  */
 export function aroundCampus() {
   const { hole, reach, colour } = COUNTRY,
+    onSite = insideFootprints(SITE_COVER.map(({ points }) => points)),
+    isClear = openSlopes(),
+    { away, reach: border } = BORDER.border,
     wide = nestedHeights(
       RELIEF.map(({ step, values, ...grid }) => ({ ...grid, values: Float32Array.from(readPackedLines(values, 1, 1).flat(2), value => value * step) })), // prettier-ignore
     ),
@@ -59,6 +71,13 @@ export function aroundCampus() {
   }
   return {
     ...{ hole, reach, colour, heightAt, land: STEPPE, kinds: KINDS, tiers: TIERS, seed: 11 },
+    edgeCover: () =>
+      createNaturalCover({
+        ...STEPPE_COVER,
+        areas: openFields().filter(({ points, soft }) => points.some(point => !isHere(point, 2 * soft))),
+      }),
+    // The ground under construction south of the dormitories continues past the near land.
+    isFree: (x, z) => !onSite(x, z),
     covers: Object.fromEntries(Object.entries(COVER).map(([kind, text]) => [kind, lines(text)])),
     roads: ROADS.map(({ kind, width, lines: text }) => ({
       ...{ width, lines: lines(text), lamps: LAMPS[kind], cars: CARS[kind] },
@@ -77,9 +96,10 @@ export function aroundCampus() {
       })),
     },
     woods: {
-      inside: openSlopes(),
+      inside: (x, z, kind) => kind !== 'wood' && away(x, z) > border + NEAREST && !onSite(x, z) && isClear(x, z),
       growth: { ...FAR_GROWTH, green: 0.05 },
-      planted: { ...FAR_PLANTED, share: 0.62, from: 0, on: ['scrub', 'green'] },
+      // young black pines, knee-high to some six metres, in the plantings of many years (around/42, 44, 53)
+      planted: { ...FAR_PLANTED, share: 0.62, from: 0, on: ['scrub', 'green'], ages: [1.6, 6.5], broken: 0.3 },
     },
     // Dust over the basin leaves a grey-violet succession of ridges against the blue sky.
     horizon: { colour: 0x897668, clear: 0.28, scatter: [0.85, 0.68, 0.55] },
