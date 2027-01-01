@@ -1,6 +1,6 @@
 /**
  * What people do who stay in a place for a while: how the body rests (cross-legged on a lawn, on the back, on the front over a book, leaning at a wall, beside
- * the seat and the ground of body-poses.js) and what the hands are at meanwhile (reading, writing, typing, eating, talking, listening). The two are told apart, so whoever
+ * the seat and the ground of body-poses.js) and what the hands are at meanwhile (reading, writing, typing, eating, talking, listening or raising a hand). The two are told apart, so whoever
  * sits, lies or leans can read; what they read is drawn where the pose has it (`thingOf`). How one sits down there and gets up again is in settling-down.js. The arms are
  * brought to their places once for a body (arm-to-place.js); a frame only sets them.
  *
@@ -12,6 +12,8 @@
  *   now = { t: 12, own: 0.4, rest: 0, shift: 0 };
  * restPose(body, 'prone', now); // on the front, up on the elbows
  * poseHands(body, 'prone', 'read', now);
+ * restPose(body, 'sit', now);
+ * poseHands(body, 'sit', 'ask', now); // hand up during a lesson
  * ```
  *
  * @level part
@@ -69,6 +71,7 @@ export const PASTIMES = Object.freeze([
   'paint',
   'picture',
   'listen',
+  'ask',
   'doze',
   'chat',
 ]);

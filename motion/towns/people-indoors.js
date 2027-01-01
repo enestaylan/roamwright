@@ -45,7 +45,7 @@ import { createStoreySolids } from './storey-solids.js';
 
 /** What people do in a room, by a word of `does`: what their hands are at, each with how often, and how many minutes one stays. A world adds its own words. */
 export const INDOORS = Object.freeze({
-  lecture: { at: { write: 5, listen: 6, type: 2 }, minutes: [25, 50] },
+  lecture: { at: { write: 5, listen: 6, ask: 0.5, type: 2 }, minutes: [25, 50] },
   exam: { at: { write: 8, listen: 1 }, minutes: [40, 90] },
   study: { at: { read: 4, write: 3, type: 4, phone: 1 }, minutes: [12, 60] },
   work: { at: { type: 6, write: 2, phone: 1, read: 1 }, minutes: [20, 90] },
@@ -204,6 +204,7 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
  *   Behind the counters and at the tills of each room so named somebody works, as long as anyone comes; not with `staff: false`. A number limits ordinary counter posts in order. Tills with queues always keep their cashiers.
  *   On a pass row, `together` overrides the usual shares of singles, pairs and threes in its crowd. For a family crossing together use `{ does: 'pass', many: 2, looks: ['adult', 'child'], together: [0, 1, 0] }`. Give a late crowd the same `looks` before dressing it.
  *   A `dressedFor` role reserves individual stations for people in that outfit, as at a laboratory bench. Include them in the house’s `dressed` counts.
+ *   In a `lecture` students listen, take notes, type and briefly raise a hand to ask a question.
  *   With a `teacher`, the name of a look, somebody stands before those who sit there and at the board, at the same hours.
  * @param {object} [o]
  * @param {number} [o.seed=0] The same seed gives the same people.

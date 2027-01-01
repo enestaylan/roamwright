@@ -240,6 +240,11 @@ export const DOING = {
     setArm(right, mouth[1], bite);
     turnHead(head, 0.12, 0, bite);
   },
+  ask({ right, head }, _way, { t, own }) {
+    const beat = Math.sin(2.4 * t + own * 19);
+    right.fore.rotation.x += 0.05 * beat;
+    head.rotation.x -= 0.05 + 0.03 * beat;
+  },
   listen({ head }, _way, { t, own, rest, shift }) {
     const nods = Math.max(0, Math.sin(t * 2.2)) * sstep(0.86, 0.95, Math.sin(t * 0.23 + own * 31));
     head.rotation.set(-0.02 + 0.03 * rest + 0.09 * nods, 0.12 * shift, 0.02 * shift);
