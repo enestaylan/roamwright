@@ -13,6 +13,7 @@
  * @module
  */
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
+import { conduct, violinStroke } from './ensemble-playing.js';
 import { drawOf } from '../bodies/wander.js';
 
 /**
@@ -143,6 +144,17 @@ export const DOING = {
     onKeys(right, across[1], time + 0.4, 1.73, playing);
     head.rotation.x += 0.19 * up * share;
     head.rotation.y *= 1 - 0.85 * share;
+  },
+  violin({ left, right, head, chest }, way, { t, own, shift }) {
+    const row = violinStroke(way, t, own),
+      before = Math.min(way.strokes.length - 2, Math.floor(row));
+    setArm(right, way.strokes[before], 1);
+    setArm(right, way.strokes[before + 1], row - before);
+    chest.rotation.z += 0.037 * Math.sin(t * 2.5 + own);
+    head.rotation.set(0.12 + 0.05 * shift, left.side * (0.26 + 0.06 * shift), left.side * 0.16);
+  },
+  conduct(body, _way, { t }) {
+    conduct(body, t);
   },
   type({ left, right }, _way, { t, own }, up) {
     const goes = (1 - up) * sstep(-0.5, 0.1, Math.sin(t * 0.8 + own * 40));

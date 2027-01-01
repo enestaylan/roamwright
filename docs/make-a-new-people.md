@@ -228,6 +228,25 @@ const players = createPosts({
 players.update(1 / 60);
 ```
 
+## Strings and conductor
+
+Use `violin` at a seat facing a standing `conduct` post. The seat's first posture keeps both feet down (`table` gives the distance to the stand). The crowd supplies the fiddle, bow and baton. Place the chair and score separately. Give the players the same clock. The arms follow the baton with a little individual timing, then pause together. These actions make no sound. `ensembleStrength(seconds)` gives the extent of a stroke, including the pause, for a listener to follow.
+
+```js
+import { createPosts } from 'roamwright/motion/towns/at-posts.js';
+import { ensembleStrength } from 'roamwright/motion/people/ensemble-playing.js';
+
+const players = createPosts({
+  posts: [
+    { look: 'tee', spots: [[0, 0, 0]], rest: 'sit', table: 0.75, at: { violin: 1 } },
+    { look: 'tee', spots: [[0, 3, Math.PI]], at: { conduct: 1 } },
+  ],
+  heightAt: () => 0,
+});
+players.update(1 / 60);
+const atRest = ensembleStrength(84) === 0;
+```
+
 ## Faces, hair and hands of their own
 
 One look is worn by up to four people. Each has a face, an age, a cut of hair and a beard of their own, and some of them wear glasses, so nobody stands beside their double. `personsOf` (`geometry/people/persons-today.js`) tells who they are, `persons: 1` keeps to one, and `cuts` gives the barber of a place his own list. A look's `age` gives the first wearer's age, from 0 at 18 to 1 at 80. Use `ageRange` on that scale for the others when the clothes belong to a particular age group. For example, `personsOf({ ...STUDENT_LOOKS[0], age: 0.05, ageRange: [0, 6 / 62] }, 7)` keeps all four between 18 and 24. Rows that belong to no wardrobe of today keep their own hair and beard: there only faces and ages differ.

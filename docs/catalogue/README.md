@@ -1620,6 +1620,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [sea shells, on a beach, an altar or a sill](geometry-props-s-z.md#sea-shells-on-a-beach-an-altar-or-a-sill): `fanShell`
 - [seams, hems, zips and buttons on clothes](geometry-people-s-z.md#seams-hems-zips-and-buttons-on-clothes): `SEWN`
 - [seams, pockets and creases in the clothes of one person of today who is seen near by](rendering-materials.md#seams-pockets-and-creases-in-the-clothes-of-one-person-of-today-who-is-seen-near-by): `sewnClothes`
+- [seated violinists and a conductor giving the beat with a baton](motion-people.md#seated-violinists-and-a-conductor-giving-the-beat-with-a-baton): `ensembleStrength`
 - [seats side by side on one beam, for a waiting room or a station](geometry-props-a-f.md#seats-side-by-side-on-one-beam-for-a-waiting-room-or-a-station): `seatBeam`
 - [seats, a dashboard and a steering wheel, or the inside of a bus](geometry-vehicles.md#seats-a-dashboard-and-a-steering-wheel-or-the-inside-of-a-bus): `carSeats`
 - [seats, doors or guards at even distances round a hall or a fire](math-plane.md#seats-doors-or-guards-at-even-distances-round-a-hall-or-a-fire): `placesOnArc`
@@ -3035,7 +3036,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/films](motion-films.md): 12 components, 5 other modules
 - [motion/herds](motion-herds.md): 13 components, 2 other modules
 - [motion/machines](motion-machines.md): 8 components, 0 other modules
-- [motion/people](motion-people.md): 68 components, 43 other modules
+- [motion/people](motion-people.md): 69 components, 43 other modules
 - [motion/physics](motion-physics.md): 10 components, 1 other module
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
