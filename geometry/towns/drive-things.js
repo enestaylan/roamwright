@@ -111,7 +111,8 @@ export const DRIVE_THINGS = Object.freeze({
     faces.use(SURFACE.metal, C(glass), 0.05, GLOSS);
     board(0.12, leaf - 0.12, SKID + sill, SKID + head, -0.004, 0.039);
     faces.use(SURFACE.metal, C(STEEL), 0.3);
-    board(leaf - 0.1, leaf - 0.05, SKID + 1, SKID + 1.04, -0.03, 0.065);
+    // The inner handle is hidden inside the closed cabin, where it would cut the shell rib.
+    board(leaf - 0.1, leaf - 0.05, SKID + 1, SKID + 1.04, door > 0 ? -0.03 : 0.03, 0.065);
   },
   /**
    * The guide sign at an entrance: a broad stem that is read along the road, a long head standing out from it to the left with a round end, and the panels of the houses behind it under one another.
