@@ -16,6 +16,7 @@
  * @need a table, a chest, a jug: any furniture or small thing, as it is or with a part changed
  * @module
  */
+import { mulberry32 } from '../../math/numbers/random.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { buildFrom } from './barrel-kind.js';
 import { CAFE } from './cafe-kinds.js';
@@ -106,11 +107,14 @@ export const buildThing = (into, name, options, list) => buildFrom(THINGS, into,
  * @param {string} name Which thing.
  * @param {object} style `{ wood: 0x3a2a20, wear: 0.8, chair: { arms: null } }`.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list.
+ * @param {number} [seed=1] Picks one finish where the style lists several for this name, all the same size. For example, `{ paddedChair: [{ cloth: 0x633528 }, { cloth: 0x314565 }] }`.
  * @returns {object} Options for `buildThing`.
  */
-export function styled(name, style, list) {
+export function styled(name, style, list, seed = 1) {
   const { recipe } = kindOf('thing', name, { builtIn: THINGS, list }),
     taken = Object.values(recipe).flatMap(({ part }) => Object.keys(part.takes)),
-    words = Object.entries(style).filter(([word]) => taken.includes(word));
-  return { ...Object.fromEntries(words), ...style[name] };
+    words = Object.entries(style).filter(([word]) => taken.includes(word)),
+    finishes = style[name],
+    finish = Array.isArray(finishes) ? finishes[Math.floor(mulberry32(seed)() * finishes.length)] : finishes;
+  return { ...Object.fromEntries(words), ...finish };
 }
