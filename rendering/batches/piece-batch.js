@@ -412,6 +412,7 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
             if (!boxShows(viewer.shows, clip, box.min.x, minY, box.min.z, box.max.x, box.max.y, box.max.z)) continue;
           } else if (!sphereShowsFor(viewer.shows, clip, centre.x, centre.y, centre.z, piece.sphere.radius)) continue;
         }
+        if (box && viewer.hides?.(piece, this)) continue; // (behind-others.js)
         piece.depth = clip[2] * centre.x + clip[6] * centre.y + clip[10] * centre.z + clip[14];
         _seen[seen++] = piece;
       }

@@ -40,7 +40,8 @@ const _box = new THREE.Box3(),
   _corners = new Float32Array(6);
 
 // The box a thing stands in, in the world; null where nobody can say, or where its stuff is drawn whatever stands before it.
-function boxOf(object, material) {
+function boxOf({ object, material, batch }) {
+  if (batch) return _box.copy(object.box).applyMatrix4(batch.matrixWorld);
   if (!object.isMesh || object.isSkinnedMesh || !material.depthTest || material.depthFunc === THREE.GreaterDepth) return null;
   const { geometry, matrixWorld } = object,
     { mirrorBounds } = object.userData;
@@ -66,7 +67,8 @@ export function createBehindOthers({ renderer, scene, now = () => performance.no
     lists = new WeakSet(),
     spare = [],
     places = new WeakMap(); // of the corners, in each program the boxes are drawn with
-  let view = null; // the one being drawn
+  let view = null, // the one being drawn
+    turns = 0;
 
   const material = new THREE.ShaderMaterial({
       ...{ colorWrite: false, depthWrite: false, side: THREE.DoubleSide, fog: false },
@@ -85,7 +87,7 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
   scene.add(asker);
 
   // What the card has answered by now, oldest first.
-  function hear({ asked }, time) {
+  function hear({ asked, time }) {
     let heard = 0;
     for (const { query, thing, epoch } of asked) {
       if (!gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) break;
@@ -99,35 +101,34 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
     asked.splice(0, heard);
   }
 
-  // Takes what is hidden out of a list of things to be drawn, and notes what is to be asked about.
-  function sift(list, { things, frame, ask }, time) {
-    let kept = 0;
-    for (const item of list) {
-      const { object } = item;
-      let thing = things.get(object);
-      if (!thing)
-        things.set(
-          object,
-          (thing = { object, material: item.material, drawn: -1, since: Infinity, isAsked: false, epoch: 0, turn: object.id }),
-        );
-      if (thing.drawn < frame - 1) {
-        // it comes into the picture: nobody knows yet what stands before it
-        thing.since = Infinity;
-        thing.epoch++;
-      }
-      const isHidden = time - thing.since > HIDDEN_FOR;
-      if (thing.drawn !== frame && !thing.isAsked && !((frame + thing.turn) % (thing.since < Infinity ? ASKS_HIDDEN : ASKS_SEEN)))
-        ask.push(thing);
-      thing.drawn = frame;
-      if (isHidden) view.out.push(object);
-      else list[kept++] = item;
+  // Whether a thing is left out of the picture being drawn: a mesh, or a piece of a `batch`. Notes whether it is to be asked about.
+  function isHidden(object, material, batch = null) {
+    const { things, frame, ask, time } = view;
+    let thing = things.get(object);
+    if (!thing)
+      things.set(object, (thing = { object, material, batch, drawn: -1, since: Infinity, isAsked: false, epoch: 0, turn: turns++ }));
+    if (thing.drawn < frame - 1) {
+      // it comes into the picture: nobody knows yet what stands before it
+      thing.since = Infinity;
+      thing.epoch++;
     }
+    if (thing.drawn !== frame && !thing.isAsked && !((frame + thing.turn) % (thing.since < Infinity ? ASKS_HIDDEN : ASKS_SEEN)))
+      ask.push(thing);
+    thing.drawn = frame;
+    return time - thing.since > HIDDEN_FOR;
+  }
+  // Takes what is hidden out of a list of things to be drawn.
+  function sift(list) {
+    let kept = 0;
+    for (const item of list)
+      if (isHidden(item.object, item.material)) view.out.push(item.object);
+      else list[kept++] = item;
     list.length = kept;
   }
 
   function begin(camera, list) {
-    const time = now(),
-      { x, y, z } = view.from;
+    const { x, y, z } = view.from;
+    view.time = now();
     view.from.setFromMatrixPosition(camera.matrixWorld);
     // one who has just stopped may go on
     view.pace = Math.max(Math.hypot(view.from.x - x, view.from.z - z), view.pace * 0.9);
@@ -137,21 +138,21 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
     view.frame++;
     view.out.length = 0;
     view.ask.length = 0;
-    hear(view, time);
-    if (Math.max(view.grow, view.growUp) > MOST) view.frame++; // as if all had been out of the picture
-    sift(list.opaque, view, time);
-    sift(list.transparent, view, time);
-    if (Math.max(view.grow, view.growUp) > MOST) view.ask.length = 0;
+    hear(view);
+    view.isFast = Math.max(view.grow, view.growUp) > MOST;
+    if (view.isFast) view.frame++; // as if all had been out of the picture
+    sift(list.opaque);
+    sift(list.transparent);
   }
 
   asker.onAfterRender = (_renderer, _scene, camera) => {
-    if (view?.camera !== camera || !view.ask.length) return;
+    if (view?.camera !== camera || view.isFast || !view.ask.length) return;
     const { program } = renderer.properties.get(material).currentProgram,
       at = places.get(program) ?? places.set(program, gl.getUniformLocation(program, 'uCorners')).get(program),
       { elements: into } = camera.matrixWorldInverse, // the third row: how far before the eye
       { from, grow, growUp, asked } = view;
     for (const thing of view.ask) {
-      const box = boxOf(thing.object, thing.material);
+      const box = boxOf(thing);
       if (!box) continue;
       const { min, max } = box,
         [x, y, z] = [(min.x + max.x) / 2, (min.y + max.y) / 2, (min.z + max.z) / 2],
@@ -201,17 +202,22 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
   };
   const self = {
     watch(camera) {
-      if (!views.has(camera))
-        views.set(camera, {
-          ...{ camera, from: new THREE.Vector3(), pace: 1, climb: 1, grow: 1, growUp: 1, frame: 0, out: [] },
-          things: new WeakMap(),
-          ask: [],
-          asked: [],
-        });
+      if (views.has(camera)) return;
+      // a batch asks for each of its pieces (`piece-batch.js`)
+      camera.hides = (piece, batch) => view?.camera === camera && isHidden(piece, batch.material, batch);
+      views.set(camera, {
+        ...{ camera, from: new THREE.Vector3(), pace: 1, climb: 1, grow: 1, growUp: 1, frame: 0, time: 0, isFast: true, out: [] },
+        things: new WeakMap(),
+        ask: [],
+        asked: [],
+      });
     },
     leftOut: camera => views.get(camera)?.out ?? [],
     dispose() {
-      for (const { asked } of views.values()) for (const { query } of asked) gl.deleteQuery(query);
+      for (const { camera, asked } of views.values()) {
+        delete camera.hides;
+        for (const { query } of asked) gl.deleteQuery(query);
+      }
       for (const query of spare) gl.deleteQuery(query);
       views.clear();
       scene.onBeforeRender = before;

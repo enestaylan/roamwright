@@ -35,7 +35,7 @@ import { createStandingFlocks } from 'roamwright/rendering/animals/standing-floc
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
-import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { cityBatch } from 'roamwright/rendering/towns/city-batch.js';
 import { nearFarMesh } from 'roamwright/rendering/towns/near-far-mesh.js';
 import { createFarCountry } from 'roamwright/rendering/towns/far-country.js';
 import { OPEN_PLACE, cityUniforms } from 'roamwright/rendering/towns/city-material.js';
@@ -171,8 +171,7 @@ async function build(world) {
   group.add(flying.mesh);
   lampsOfLights.update(0);
   group.add(lampsOfLights.mesh, createWireMesh([...quarter.panels, ...fences.flatMap(fence => fence.panels)], { uniforms: kit.uniforms }));
-  // Each ground has its own bounds so the distant courts can be culled independently.
-  for (const batch of [faces, yards, sports]) group.add(cityMesh(batch, kit.outside));
+  group.add(Object.assign(cityBatch([faces, yards, sports], kit.outside, world), { name: 'walls and fences' }));
   await breathe();
   for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt }))
     group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));
