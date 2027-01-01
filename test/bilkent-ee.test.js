@@ -89,3 +89,23 @@ test('the east entrance rises from the parking aisles by five broad steps, a lev
       assert.ok(rise >= 0 && rise < 0.26, `lip of ${rise} at ${x} ${road}`);
     }
 });
+
+test('the three court lifts start at street level and name the floors separately from the room numbers', () => {
+  const building = readBuilding(ee);
+  assert.equal(building.lifts.length, 3);
+  for (const { stops } of building.lifts) {
+    assert.equal(
+      stops.findIndex(({ y }) => y === 0),
+      3,
+    );
+    assert.deepEqual(
+      stops.map(({ name }) => name),
+      ['0', '1', '2', '3', '4', '5'],
+    );
+  }
+  const signs = signsOf(building);
+  for (const { rooms, index } of building.storeys) {
+    const labels = rooms.map(room => signs.get(room.id)).filter(Boolean);
+    assert.ok(labels.some(label => label.startsWith(index ? 'EE-' + index : 'EE-0')));
+  }
+});
