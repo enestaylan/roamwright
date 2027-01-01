@@ -9,8 +9,13 @@ test('a pair passes from hand to hand on sloping ground, following the throw and
       [6, 1],
     ],
     heightAt: x => x / 10,
+    looks: ['short sleeves', 'long sleeves'],
     seed: 4,
   });
+  assert.deepEqual(
+    figures.map(f => f.look),
+    ['short sleeves', 'long sleeves'],
+  );
   const catches = [],
     waits = new Set();
   let peak = 0,

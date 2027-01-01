@@ -93,6 +93,8 @@ export const campusLife = (hour, flights, standing, lamps) =>
             [234, 97],
             [240.5, 97],
           ],
+          // Leave the books and bags off the hands that receive the pass.
+          looks: SEASON === 'warm' ? ['plain tee', 'wide jeans'] : ['hooded', 'hooded girl'],
           heightAt: groundAt,
           hour: at,
           hours: SITS_OUT,

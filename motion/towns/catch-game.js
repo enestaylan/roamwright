@@ -21,13 +21,14 @@ import { createGaze, leadGaze } from './street-gaze.js';
  * @param {object} o
  * @param {number[][]} o.places Where the two stand, two pairs of metres [x, z] several paces apart.
  * @param {(x: number, z: number) => number} o.heightAt The ground under their feet.
+ * @param {string[]} [o.looks] The names of two looks with the hands free, one for each player.
  * @param {object[]} [o.traffic] The shared grids of people on foot, as for `createFootSteps`.
  * @param {number | [number, number][]} [o.hours=1] When they play, as `shareAt` reads it.
  * @param {number} [o.hour=12] The hour they begin at.
  * @param {number} [o.seed=0] The same seed gives the same pauses and throws.
  * @returns {{ figures: object[], bodies: object[], middle: { x: number, z: number }, reach: number, ball: {x: number, y:number, z:number, on:boolean, bounces:number}, update: (dt:number, hour?: number)=>void }} A mover for `standWorldPeople` with a ball for `createGameBall`.
  */
-export function createCatchGame({ places, heightAt, traffic, hours = 1, hour: begins = 12, seed = 0 }) {
+export function createCatchGame({ places, heightAt, looks, traffic, hours = 1, hour: begins = 12, seed = 0 }) {
   const random = mulberry32(seed),
     [[x, z], [u, v]] = places,
     distance = Math.hypot(x - u, z - v),
@@ -38,6 +39,7 @@ export function createCatchGame({ places, heightAt, traffic, hours = 1, hour: be
       return {
         ...{ ax, az, ground: heightAt(ax, az), onGround: false, yaw, dir: yaw, speed: 0, travel: 0, gaze: createGaze() },
         ...{
+          ...(looks && { look: looks[n] }),
           role: 'talk',
           ph: random() * 40,
           s: 1,
