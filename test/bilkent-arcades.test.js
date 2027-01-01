@@ -79,6 +79,17 @@ test('the two entrance halls leave a broad way through and the dining rooms seat
   }
 });
 
+test('the six food hall kitchens and the simit shop fit their hot serving line with heat lamps', () => {
+  const mall = readBuilding(center);
+  for (const name of [...Array.from({ length: 6 }, (_, i) => `foodHallBack${i + 1}`), 'street2Front2']) {
+    const room = mall.rooms.find(r => r.name === name);
+    const counters = fitted(mall, room).fits.flatMap(fit => fit.marks.filter(mark => mark.name === 'warmCounter'));
+    assert.equal(counters.length, 1, name);
+    const { lamps } = counters[0].told;
+    assert.ok(lamps.dome > 0 && lamps.glow >> 16 > (lamps.glow & 255), name);
+  }
+});
+
 test('the west street, market and Station have clear ways through the shop fronts', () => {
   const mall = readBuilding(center);
   const byName = name => mall.rooms.find(r => r.name === name);
