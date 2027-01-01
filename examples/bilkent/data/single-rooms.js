@@ -52,12 +52,41 @@ export const FLOOR = {
   ],
 }; // prettier-ignore
 
-/**
- * The hall behind the way in, with the desk of whoever looks after the door.
- * @param {object} o @param {number[]} o.door Where the way in is. @param {number} o.frame The colour of its frames.
- * @returns {object} The room `hall`.
- */
-const hallBehind = ({ door: [x, z], frame }) => ({
+// The rear rooms are the same on both ground floors.
+const REAR = {
+  ...{ cut: 'z', at: WALKS },
+  parts: [
+    {
+      ...{ cut: 'x', at: [9.2, 18.1] },
+      parts: [
+        { row: 'x', lines: [0, 3.12, 6.1, 9.2], window: -FRONT, walk: WALKS[0], to: 'walk', first: 1 },
+        { name: 'office', use: 'office', doors: ['walk'] },
+        { name: 'lobby', opens: ['walk'] },
+      ],
+    },
+    { name: 'walk' },
+    CORE,
+    { name: 'back' },
+    {
+      ...{ cut: 'x', at: [7, 11, 15, 19] },
+      parts: [
+        { name: 'laundry', use: 'laundry', doors: ['back'], floor: { surface: 'paint', colour: 0x7d2d28, wear: 0.2 } },
+        { name: 'store', use: 'store', doors: ['back'], sign: 'Depo' },
+        { name: 'shower3', use: 'showerRoom', doors: ['back'] },
+        { name: 'wc3', use: 'washroom', doors: ['back'] },
+        { name: 'games', use: 'televisionRoom', doors: ['back'] },
+      ],
+    },
+  ],
+}; // prettier-ignore
+
+// The two entrance centres and dark door frames, dorms/77 for 75 and dorms/71 for 76.
+const STUDY = { name: 'study', use: 'studyHall', doors: [{ to: 'hall', wide: 1.6, leaves: 2, look: PORCH }] };
+const ENTRANCES = [
+  { x: 23, z: -28.9, frame: 0x33211b },
+  { x: 23.6, z: -29.2, frame: 0x44291f },
+];
+const [HALL_75, HALL_76] = ENTRANCES.map(({ x, z, frame }) => ({
   name: 'hall',
   doors: [{ at: [x, z], wide: 1.9, high: 2.15, leaves: 2, name: 'main', glazed: { wide: 3.2, high: 2.7, across: [0.6, 2, 0.6], up: [2.2, 0.5], frame }, look: { ...PORCH, handle: 'pull', color: frame } }],
   opens: ['lobby'],
@@ -70,46 +99,19 @@ const hallBehind = ({ door: [x, z], frame }) => ({
     { thing: 'doormat', wide: 2, deep: 1.4, cloth: RED_CARPET, places: [[x, z + 1.4, 0]] },
     { thing: 'noticeBoard', wide: 1.6, high: 1, y: 1.1, places: [[18.18, -25.8, EAST]] },
   ],
-}); // prettier-ignore
+})); // prettier-ignore
 
-/**
- * The middle's ground floor and the wing before it: study hall, hall, office, a few rooms, and what one needs besides behind the core.
- * @param {object} o `door` and `frame` as `hallBehind` has them. @param {{ at: number, room: object }} [o.before] A room of its own that reaches further forward.
- * @returns {object} A cut.
- */
-export const groundOf = ({ before, ...entrance }) => ({
-  ...{ cut: 'z', at: [...(before ? [before.at] : []), -FRONT] },
-  parts: [
-    ...(before ? [before.room] : []),
-    { cut: 'x', at: [18.1], parts: [{ name: 'study', use: 'studyHall', doors: [{ to: 'hall', wide: 1.6, leaves: 2, look: PORCH }] }, hallBehind(entrance)] },
-    {
-      ...{ cut: 'z', at: WALKS },
-      parts: [
-        {
-          ...{ cut: 'x', at: [9.2, 18.1] },
-          parts: [
-            { row: 'x', lines: [0, 3.12, 6.1, 9.2], window: -FRONT, walk: WALKS[0], to: 'walk', first: 1 },
-            { name: 'office', use: 'office', doors: ['walk'] },
-            { name: 'lobby', opens: ['walk'] },
-          ],
-        },
-        { name: 'walk' },
-        CORE,
-        { name: 'back' },
-        {
-          ...{ cut: 'x', at: [7, 11, 15, 19] },
-          parts: [
-            { name: 'laundry', use: 'laundry', doors: ['back'], floor: { surface: 'paint', colour: 0x7d2d28, wear: 0.2 } },
-            { name: 'store', use: 'store', doors: ['back'], sign: 'Depo' },
-            { name: 'shower3', use: 'showerRoom', doors: ['back'] },
-            { name: 'wc3', use: 'washroom', doors: ['back'] },
-            { name: 'games', use: 'televisionRoom', doors: ['back'] },
-          ],
-        },
-      ],
-    },
-  ],
-}); // prettier-ignore
+/** Front hall between study and common room, with the bedrooms behind it. */
+export const GROUND_75 = {
+  cut: 'z', at: [-FRONT],
+  parts: [{ cut: 'x', at: [18.1], parts: [STUDY, HALL_75] }, REAR],
+}; // prettier-ignore
+
+/** The front of 76 reaches farther north at the end of the canteen. */
+export const GROUND_76 = {
+  cut: 'z', at: [-31.3, -FRONT],
+  parts: [{ name: 'nook', opens: ['canteen'] }, { cut: 'x', at: [18.1], parts: [STUDY, HALL_76] }, REAR],
+}; // prettier-ignore
 
 /** The one stair, in the middle of the core. */
 export const STAIRS = [

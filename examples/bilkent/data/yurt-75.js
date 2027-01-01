@@ -5,7 +5,7 @@
  * @module
  */
 import { linesBetween } from 'roamwright/geometry/premises/residence-floor.js';
-import { BAYS, ENDS, FLOOR, groundOf, LONG } from './single-rooms.js';
+import { BAYS, ENDS, FLOOR, GROUND_75, LONG } from './single-rooms.js';
 
 export { STAIRS } from './single-rooms.js';
 
@@ -35,7 +35,7 @@ const WING = {
 const GROUND = {
   ...{ cut: 'x', at: [LONG] },
   parts: [
-    groundOf({ door: [23, -28.9], frame: 0x33211b }),
+    GROUND_75,
     {
       ...{ cut: 'z', at: [-14.8] },
       parts: [

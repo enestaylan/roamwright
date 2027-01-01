@@ -3,7 +3,7 @@
  * for one. Metres from a corner of the bar. What it has as 75 has it is in `single-rooms.js`; Bilka is after photographs 71 to 73.
  * @module
  */
-import { FLOOR, groundOf, LONG } from './single-rooms.js';
+import { FLOOR, GROUND_76, LONG } from './single-rooms.js';
 
 export { ENDS as WINDOWS, STAIRS } from './single-rooms.js';
 
@@ -28,7 +28,7 @@ const OAK = 0x9a7350,
 const GROUND = {
   ...{ cut: 'x', at: [LONG] },
   parts: [
-    groundOf({ door: [23.6, -29.2], frame: 0x44291f, before: { at: -31.3, room: { name: 'nook', opens: ['canteen'] } } }),
+    GROUND_76,
     { name: 'canteen', use: BILKA, serves: 'cafe', doors: [{ to: 'hall', at: [LONG, -22.4], wide: 1.8, leaves: 2, look: { panes: [1, 1] } }], sign: 'Bilka' },
   ],
 }; // prettier-ignore
