@@ -9,7 +9,7 @@ import { avenueCrossings, gateHump } from '../examples/bilkent/center/avenue.js'
 import { SAPLINGS, tendLibraryBed } from '../examples/bilkent/center/library-bed.js';
 import { hillTrees } from '../examples/bilkent/center/hill-trees.js';
 import { builtAt } from '../examples/bilkent/country.js';
-import { avenueSignals, signalCrossings } from '../examples/bilkent/center/junctions.js';
+import { avenueSignals, junctionAreas, signalCrossings, splitterKerbs } from '../examples/bilkent/center/junctions.js';
 import { avenueLamps, gateWarning, junctionPosts } from '../examples/bilkent/center/roadside.js';
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { furniture } from '../examples/bilkent/furnished.js';
@@ -589,7 +589,39 @@ test('at both sets of lights people cross by paved islands and every arm that en
   ]) {
     // prettier-ignore
     const { colour, group } = land.areaAt(x, z);
-    assert.deepEqual([colour, group], [0xa09d9a, 'paving'], [x, z].join());
+    assert.deepEqual([colour, group], [0x8b8985, 'paving'], [x, z].join());
+  }
+});
+
+test('the junction fills leave the lawns between the arms open in the drawing, before the road mask', () => {
+  const { corners } = junctionAreas(roads, {});
+  for (const [x, z] of [
+    [680, -1496],
+    [739, -1494],
+    [971, -1747],
+    [1080, -1730],
+  ]) {
+    assert.ok(!isOnRoad(x, z), [x, z].join());
+    for (const { points, line, width } of corners)
+      assert.ok(points ? !insidePolygon(points, x, z) : nearestOnLine(line, x, z).away > width / 2, [x, z].join());
+  }
+});
+
+test('each paved splitter at the two lights has a single stripe following the stone round both tips', () => {
+  const kerbs = splitterKerbs();
+  assert.equal(kerbs.length, 9);
+  assert.ok(kerbs.some(line => insidePolygon(line, 694, -1481)));
+  for (const line of kerbs) {
+    for (const [i, [x, z]] of line.entries()) {
+      const [a, b] = line.at(i - 1),
+        length = Math.hypot(x - a, z - b),
+        at = d => land.areaAt((x + a) / 2 + (d * (z - b)) / length, (z + b) / 2 - (d * (x - a)) / length),
+        where = [x, z].join();
+      assert.equal(at(-0.16)?.group, 'paving', where);
+      assert.equal(at(0.24)?.colour, 0xe0b857, where);
+      // The only other paint is white where a crossing or its stop bar comes up to the edge.
+      assert.ok([0x8c8983, 0xfffefc].includes(at(0.44)?.colour), where);
+    }
   }
 });
 
