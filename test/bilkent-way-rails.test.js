@@ -8,6 +8,7 @@ import { standingOn } from '../examples/bilkent/standing.js';
 import { WALKS } from '../examples/bilkent/walks.js';
 import { LANDING_LINES, RAIL_LINES, RAIL_WIRES, YARD_OUTLINE, buildWayRails } from '../examples/bilkent/way-rails.js';
 import { LANDING_RAILS, LOT_STEPS, YARD } from '../examples/bilkent/data/way-rails.js';
+import { SHRUBS } from '../geometry/plants/shrub-kinds.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
@@ -90,7 +91,7 @@ test('the parking plates face their approaches on the verge, clear of the green 
   let kept = 0;
   for (let i = 0; i < hedge.length; i += 8) {
     if (Math.hypot(hedge[i] - west.x, hedge[i + 2] - west.z) > 5) continue;
-    assert.ok(hedge[i + 2] < west.z + 1.5 && lineDistance(rail, hedge[i], hedge[i + 2]) > 0.6);
+    assert.ok(hedge[i + 2] < west.z + 1.5);
     kept++;
   }
   assert.ok(kept >= 4);
@@ -98,6 +99,33 @@ test('the parking plates face their approaches on the verge, clear of the green 
   approach(access, [109.55, 147.9], [113.1, 147.9]);
   approach(access, [110.6, -336.5], [112, -340]);
   approach(access, [98, -204.6], [104, -210]);
+});
+
+test('even the corners of turned hedges clear the railings and walls', () => {
+  const edges = [...RAIL_LINES, ...LANDING_LINES].flatMap(line => placesAlong(line, 0.16));
+  for (const {
+    names: [name],
+    rows,
+  } of low) {
+    if (SHRUBS[name]?.build !== 'box') continue;
+    const [wide, , deep] = SHRUBS[name].crown;
+    for (let i = 0; i < rows.length; i += 8) {
+      const [x, , z, size, turn] = rows.subarray(i, i + 5),
+        along = Math.cos(turn),
+        across = Math.sin(turn),
+        nearby = size * (wide + deep) + 0.1;
+      for (const point of edges) {
+        const dx = point.x - x,
+          dz = point.z - z;
+        if (Math.abs(dx) > nearby || Math.abs(dz) > nearby) continue;
+        const gap = Math.hypot(
+          Math.max(0, Math.abs(dx * along - dz * across) - wide * size),
+          Math.max(0, Math.abs(dx * across + dz * along) - deep * size),
+        );
+        assert.ok(gap > 0.09, `${name} at ${x},${z} reaches the rail by ${point.x},${point.z}`);
+      }
+    }
+  }
 });
 
 test('nothing grows or stands in one', () => {

@@ -28,7 +28,7 @@
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { wheelchairStrokes } from '../ground/road-symbols.js';
 import { C } from '../builder/primitives.js';
-import { layWriting, textWidth } from './sign-letters.js';
+import { layWriting, strokeEdges, textWidth } from './sign-letters.js';
 
 const RED = 0xb02a2a,
   BLUE = 0x24579c,
@@ -68,12 +68,15 @@ const arrowTo = (angle, size = 0.6, wide = 0.09) => {
 const WALKER = [ngon(10).map(([x, y]) => [x * 0.085, y * 0.085 + 0.36]), bar(0, 0.24, -0.02, -0.06, 0.07), bar(-0.02, -0.04, 0.2, -0.42, 0.045), bar(-0.02, -0.04, -0.24, -0.4, 0.045), bar(0, 0.2, 0.2, 0.02, 0.032), bar(0, 0.2, -0.2, 0.02, 0.032)]; // prettier-ignore
 
 // Fit the same strokes as the bay to the sign, leaving a blue margin on every side.
-const WHEELCHAIR = wheelchairStrokes().flatMap(({ points, width }) =>
-  points.slice(1).map(([x, y], i) => {
-    const [u, v] = points[i];
-    return bar(u, v, x, y, width / 2).map(([a, b]) => [(a - 0.1) * 0.69, (b - 0.11) * 0.69]);
-  }),
-);
+const WHEELCHAIR = wheelchairStrokes().flatMap(({ points, width, dot }) => {
+  const fit = ([x, y]) => [(x - 0.1) * 0.69, (y - 0.11) * 0.69];
+  if (dot) {
+    const [x, y] = dot;
+    return [ngon(16).map(([u, v]) => fit([x + (u * width) / 2, y + (v * width) / 2]))];
+  }
+  const edge = strokeEdges(points, width);
+  return edge.slice(1).map(([left, right], i) => [edge[i][1], right, left, edge[i][0]].map(fit));
+});
 
 /**
  * What the signs show, by name: `shape` of the plate and `size`, metres from its middle to its corner; `layers` over one another, each a colour and either the plate's own shape drawn in
@@ -110,7 +113,7 @@ export const SIGN_FACES = Object.freeze({
     size: 0.42,
     ground: WHITE,
     layers: [
-      { colour: BLUE, share: 0.94 },
+      { colour: SIGNAL, share: 0.94 },
       { colour: WHITE, pieces: WHEELCHAIR },
     ],
   },
@@ -135,7 +138,14 @@ function post(faces, u, up, colour, out = -0.035) {
 // Words in the middle of a field, as large as it lets them be; `layer` metres before its face.
 function wordsIn(faces, text, [u0, u1], [v0, v1], out, share = 0.6) {
   const high = Math.min((v1 - v0) * share, ((u1 - u0) * 0.88) / textWidth(text));
-  layWriting(faces, text, { u: (u0 + u1 - textWidth(text) * high) / 2, v: (v0 + v1 - high) / 2, high, out, pen: 0.15, steps: 4 });
+  layWriting(faces, text, {
+    u: (u0 + u1 - textWidth(text) * high) / 2,
+    v: (v0 + v1 - high) / 2,
+    high,
+    out,
+    pen: 0.15,
+    steps: high > 0.18 ? 10 : 4,
+  });
 }
 
 /**

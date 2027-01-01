@@ -89,7 +89,7 @@ export function roadHump({ from, to, form = 'dashes', deep = 2.2, rows = 4, colo
 
 /**
  * The wheelchair on a bay and on its upright sign. The head is one short broad stroke.
- * @returns {{points: number[][], width: number}[]} Lines in metres to the right and up as one reads the symbol.
+ * @returns {{points: number[][], width: number, dot?: number[]}[]} Lines in metres to the right and up as one reads the symbol. A dot gives its centre where a round pen can be used.
  */
 export function wheelchairStrokes() {
   const ring = Array.from({ length: 17 }, (_, i) => {
@@ -97,7 +97,7 @@ export function wheelchairStrokes() {
       return [-Math.sin(turn) * 0.4 + 0.02, -Math.cos(turn) * 0.4 - 0.3];
     }),
     chair = [ring, [[-0.06, 0.55], [-0.02, -0.02], [0.34, -0.04], [0.5, -0.52], [0.64, -0.48]], [[-0.04, 0.26], [0.26, 0.26]]]; // prettier-ignore
-  return [...chair.map(points => ({points, width:0.12})), { points: [[-0.06, 0.66], [-0.06, 0.88]], width:0.22 }]; // prettier-ignore
+  return [...chair.map(points => ({points, width:0.12})), { points: [[-0.06, 0.66], [-0.06, 0.88]], width:0.22, dot: [-0.06, 0.77] }]; // prettier-ignore
 }
 
 /**

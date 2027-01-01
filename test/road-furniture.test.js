@@ -128,6 +128,11 @@ test('the wheelchair fits inside its square and uses the strokes painted on the 
     ink.length,
     lines.reduce((n, { points }) => n + points.length - 1, 0),
   );
+  assert.ok(ink.at(-1).length >= 12, 'round head');
+  for (let i = 1; i < lines[0].points.length - 1; i++) {
+    assert.deepEqual(ink[i - 1][1], ink[i][0], 'inner wheel');
+    assert.deepEqual(ink[i - 1][2], ink[i][3], 'outer wheel');
+  }
   assert.ok(ink.every(piece => piece.flat().every(coord => Math.abs(coord) < layers[0].share * Math.SQRT1_2)));
   const [left, right, foot, cap] = boxOf(built({ kind: 'roadSign', face: 'wheelchair', up: 1.8 }));
   assert.ok(Math.abs(right - left - 0.594) < 0.001);

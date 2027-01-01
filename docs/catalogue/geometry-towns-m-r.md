@@ -677,7 +677,7 @@ buildFitting(faces, { ...here, kind: 'streetPlate', x: 15, text: '14. STREET', u
 buildFitting(faces, { ...here, kind: 'nameStone', x: 18, text: 'ARCHIVES', rim: 0xd6cab4 });
 ```
 
-**Gives back:** For a `roadSign`'s `drawing`.
+**Gives back:** For a `roadSign`'s `drawing`. **Shown by:** [bilkent/signs.js](../../examples/bilkent/signs.js).
 
 ## A trench that goes down into a tunnel, to walk or crawl through
 
