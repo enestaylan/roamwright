@@ -91,13 +91,25 @@ export function orderCampusTrees({ workers, seed }) {
  * @param {{ trees: Float32Array, pits: object[], low: object[], climbing: object[] }} places What grows where, as `plantedPlaces` tells it (`standing.js` has it).
  * @param {import('three').Material} stuff What the edges of the earth round the trees in the paving are drawn with, as the ground is.
  * @param {ReturnType<typeof orderCampusTrees>} ordered The trees themselves.
- * @param {() => Promise<object[]>} more Orders the trees that are set elsewhere, `{ kind, x, z, size }`, when the campus's own stand.
- * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
+ * @param {object} options
+ * @param {() => Promise<object[]>} options.more Orders the trees that are set elsewhere, `{ kind, x, z, size }`, when the campus's own stand.
+ * @param {CityFaces[]} options.lots Outdoor faces to shade before batching.
+ * @returns {{ skyAt: Function, update: (seconds: number) => void, ready: Promise<number> }} The same sky reading for the street fittings, and the trees themselves.
  */
-export function plantCampus(world, places, stuff, { leaves, kinds }, more) {
+export function plantCampus(world, places, stuff, { leaves, kinds }, { more, lots }) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
     { ready, sway } = plantLow(world, places),
     { material, update } = createTreeMaterial({ wind: sky.wind });
+  const skyAt = shadeUnderTrees(land, {
+    lots,
+    trees: places.trees,
+    heightAt: land.bareAt,
+    crowns: FORMS.map(({ name, index }) => {
+      const { park, tree } = KINDS[name],
+        kind = park ? PARK_TREES[park] : TREE_KINDS[tree];
+      return kind.forms[index].crown ?? kind.species.crown;
+    }),
+  });
   layPits(world, places.pits, stuff);
   const trees = standPlaceTrees(
     {
@@ -114,6 +126,7 @@ export function plantCampus(world, places, stuff, { leaves, kinds }, more) {
   );
   followLevel({}, ({ reach }) => trees.setReach(reach));
   return {
+    skyAt,
     ready: Promise.all([trees.ready, ready]).then(([count]) => count),
     update(seconds) {
       update(seconds);
@@ -121,24 +134,4 @@ export function plantCampus(world, places, stuff, { leaves, kinds }, more) {
       sway(seconds);
     },
   };
-}
-
-/**
- * Share one reading of the crowns between the land, the outdoor batches and the street furniture.
- * @param {object} land The campus ground.
- * @param {object} places Tree rows of the campus.
- * @param {CityFaces[]} lots Walls, fences and sports grounds before batching.
- * @returns {Function} The sky seen from the fittings put up next.
- */
-export function shadeCampus(land, places, lots) {
-  return shadeUnderTrees(land, {
-    lots,
-    trees: places.trees,
-    heightAt: land.bareAt,
-    crowns: FORMS.map(({ name, index }) => {
-      const { park, tree } = KINDS[name],
-        kind = park ? PARK_TREES[park] : TREE_KINDS[tree];
-      return kind.forms[index].crown ?? kind.species.crown;
-    }),
-  });
 }

@@ -82,7 +82,7 @@ import { CABS, PICKUP } from './extras/pickup.js';
 import { roadSheet } from './outskirts.js';
 import { groups, places, views } from './place.js';
 import { buildSportsGround } from './dorms/sports-ground.js';
-import { orderCampusTrees, plantCampus, shadeCampus } from './planting.js';
+import { orderCampusTrees, plantCampus } from './planting.js';
 import { FLOCKS } from './life/birds.js';
 import { VOICE_LEVELS, campusLife } from './life/people.js';
 import { HABITS, lights } from './life/roads.js';
@@ -210,12 +210,11 @@ async function build(world) {
   await laid.told;
   Object.assign(standing, await raised);
   await breathe(); // (and the people come)
-  const lots = [faces, yards, sports],
-    skyAt = shadeCampus(land, standing, lots);
-  group.add(Object.assign(cityBatch(lots, kit.outside, world), { name: 'walls and fences' }));
-  await breathe();
   const { furnished } = standing,
-    trees = plantCampus(world, standing, kit.outside, grown, () => orderTrees(world.workers));
+    lots = [faces, yards, sports],
+    { skyAt, ...trees } = plantCampus(world, standing, kit.outside, grown, { more: () => orderTrees(world.workers), lots });
+  await breathe();
+  group.add(Object.assign(cityBatch(lots, kit.outside, world), { name: 'walls and fences' }));
   await breathe();
   for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt, skyAt }))
     group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));

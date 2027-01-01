@@ -220,7 +220,7 @@ function underLeaves(shader) {
 
 /**
  * Gives a standard material the canopy shade of a city's meshes. Use a mesh with its own geometry and unmodified material, in the frame of the trees.
- * @param {import('three').Mesh | import('three').InstancedMesh} mesh A fixed mesh or upright copies placed by translation. Copies read the sky once at their feet.
+ * @param {import('three').Mesh | import('three').InstancedMesh} mesh A fixed mesh or upright copies placed by translation. For `isInstancedMesh`, the translation in each `instanceMatrix` gives the foot where that copy reads the sky once.
  * @param {Function} skyAt The reading from `shadeUnderTrees`.
  * @param {number} [minimum=0.5] How much diffuse light returns from the ground under a closed canopy.
  */
