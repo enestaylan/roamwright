@@ -266,7 +266,7 @@ const FIGURE_ACTS = {
   shieldDrive: defineAct(1.04, 'both', [
     [0.24, { la: -0.72, fl: -1.6, ly: -0.22, ra: -0.4, fr: -1.35, twist: 0.1, sink: -0.08, shift: -0.04, weight: 0.57 }],
     [0.48, { la: -1.24, fl: -0.78, ly: -0.14, ra: -0.28, fr: -1.22, twist: -0.35, lean: 0.12, shift: 0.075, weight: -0.5, stepL: 0.18 }],
-    [0.76, { la: -1.04, fl: -1.18, ra: -0.56, fr: -1.28, twist: -0.16, lean: 0.08, sink: -0.05, weight: -0.4, stepL: 0.18 }],
+    [0.7, { la: -0.64, fl: -0.9, ra: -0.52, fr: -1.28, twist: -0.16, lean: 0.08, sink: -0.05, weight: -0.4, stepL: 0.18 }],
   ]),
   // A short rising blow with the free left hand, the other arm tucked in.
   leftPalm: defineAct(
