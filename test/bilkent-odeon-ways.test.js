@@ -1,16 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import foyer, { around } from '../examples/bilkent/buildings/odeon.js';
+import { CAMPUS_DRESS } from '../examples/bilkent/life/people.js';
 import { behindRows } from '../examples/bilkent/odeon/behind.js';
 import { odeonBody } from '../examples/bilkent/odeon/body.js';
 import { CATS, SWALLOWS } from '../examples/bilkent/odeon/dressing.js';
 import { AT, BEHIND, HOUSE, LEVELS, STAIRS } from '../examples/bilkent/odeon/figures.js';
 import { ODEON_POSTS, odeonPeople } from '../examples/bilkent/odeon/life.js';
 import { birdKind } from '../geometry/animals/bird-breeds.js';
+import { furnishedRoom } from '../geometry/premises/room-furniture.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { createBirdFlight } from '../motion/animals/bird-flight.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
+import { createPosts } from '../motion/towns/at-posts.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 import { spacePosts, spaceStays } from '../motion/towns/standing-room.js';
+import { atOnce } from '../runtime/frames/in-steps.js';
 
 const SIDES = [1, -1],
   BODY = 0.28, // metres to each side of whoever walks
@@ -106,5 +111,56 @@ test('both cats cross level paving and even the outermost swallow clears the tow
       toTower = Math.hypot(x - AT.x - x1, Math.max(0, z0 - across, across - z1));
     assert.ok(toTower > flight.wide(wide) + kind.span / 2);
     assert.ok(y - deep - flight.bobOf(deep) > AT.y + LEVELS.plaza + 2);
+  }
+});
+
+test('the student rehearses on the stool at the keys, with both crews clear of the grand', () => {
+  const [, hall] = odeonPeople(() => AT.y + LEVELS.plaza),
+    posts = spacePosts(ODEON_POSTS, hall),
+    staff = createPosts({ posts, seed: 9, hour: 11, heightAt: hall.heightAt }),
+    player = staff.figures.find(f => f.at === 'piano'),
+    { solids } = atOnce(furnishedRoom({ open: { ...foyer, ...around } })),
+    stage = AT.y + LEVELS.stage,
+    furniture = createPrismField(solids);
+  assert.equal(staff.figures.length, 5);
+  assert.ok(CAMPUS_DRESS.characters.some(({ name }) => name === player.look));
+  assert.equal(player.role, 'sit');
+  assert.equal(player.ground, stage);
+  const x = player.ax - AT.x,
+    z = player.az - AT.z,
+    floor = stage - foyer.y;
+  assert.equal(player.yaw, 0);
+  assert.ok(Math.abs(furniture.distance(x, floor + 0.35, z + 0.17)) < 0.025, 'cushion');
+  assert.ok(Math.abs(furniture.distance(x, floor + 0.72, z + player.table)) < 0.04, 'key edge');
+  for (const solid of solids) {
+    assert.ok(Math.abs(solid.y0 - floor) < 0.001);
+    for (const [u, v] of solid.points) {
+      assert.ok(field.clear(AT.x + u, AT.z + v, stage + 0.04, BODY), 'no other furniture');
+      assert.ok(!hall.obstacles.clear(AT.x + u, AT.z + v, stage + 0.04, 0.06), 'walkers see it too');
+    }
+  }
+  for (const { spots, rest, y } of posts) {
+    if (rest === 'sit') continue;
+    for (const [a, b] of spots)
+      for (const [c, d] of spots)
+        for (let i = 0; i <= 20; i++) {
+          const u = a + ((c - a) * i) / 20,
+            v = b + ((d - b) * i) / 20;
+          assert.ok(furniture.clear(u - AT.x, v - AT.z, y - foyer.y, BODY));
+          assert.ok(Math.abs(field.ground(u, v, y + 0.1) - y) < 0.02, 'crew on the floor');
+        }
+  }
+  for (const [hour, count] of [
+    [8, 2],
+    [9, 5],
+    [17, 3],
+    [18, 0],
+    [10, 5],
+  ]) {
+    staff.update(1 / 30, hour);
+    assert.equal(staff.figures.filter(f => f.home > 0).length, count);
+    assert.equal(player.home > 0, hour >= 9 && hour < 18);
+    assert.equal(player.role, 'sit');
+    assert.equal(player.at, 'piano');
   }
 });
