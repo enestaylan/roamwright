@@ -752,6 +752,11 @@ test('the evening audience at FB-309 uses the same seats after the class leaves'
   const parts = readIndoors(building, rows, { seed: 7 }),
     count = hour => parts.reduce((sum, part) => sum + part.count * shareAt(part.day.out, hour), 0);
   assert.ok(count(15) > 0 && count(19) > 0 && count(20) > 0);
+  const seatsNeeded = groups => readIndoors(building, groups, { seed: 7 }).reduce((sum, part) => sum + part.count, 0);
+  assert.equal(seatsNeeded(rows), seatsNeeded([rows[0]]));
+  const together = rows.map(row => ({ ...row, hours: 1 }));
+  assert.equal(seatsNeeded(together), seatsNeeded([rows[0]]) + seatsNeeded(audience));
+  assert.equal(shareAt(SOUTH_INDOORS.fb.find(row => row.room === 'film').hours, 20), 0);
   for (const hour of [18, 22]) assert.equal(count(hour), 0);
   for (let i = 0; i < 24 * 6; i++) assert.ok(rows.filter(r => shareAt(r.hours, i / 6) > 0).length <= 1);
 });
