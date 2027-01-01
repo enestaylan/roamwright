@@ -15,7 +15,8 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
-import { bandBehind } from './front-faces.js';
+import { frontBounds } from './building-outside.js';
+import { frontTrim } from './front-faces.js';
 import { nearestSide } from './level-faces.js';
 import { roofHeight } from './sloped-roof.js';
 import { FOOTING } from './plan-rooms.js';
@@ -41,6 +42,59 @@ const BOX = { wide: 1.1, high: 0.56, under: 0.16 }, // metres: the room a coolin
   TRIES = 24;
 
 const overlaps = (hole, u0, u1, v0, v1) => hole.u1 > u0 && hole.u0 < u1 && hole.v1 > v0 && hole.v0 < v1;
+
+// Use the spans the wall builder actually lays. A door cuts the whole band, even above its head.
+function supports(building, front) {
+  const { words } = front;
+  if (!words.bands && !words.piers && !words.fins) return [];
+  const { piers, fins, bands } = frontTrim(front, { ...frontBounds(building, front), fronts: building.fronts });
+  return [...piers, ...fins, ...bands].sort((a, b) => b.out - a.out);
+}
+
+const SEAM = 0.01; // metres clear of a step when moving a case to one side
+
+// Bring either edge onto the flat, or slip just past the side. Keep the fitting within one
+// case width or height of its intended place before trying another spot by the door.
+function shiftsAlong(low, high, start, end, flatStart, flatEnd) {
+  return [flatStart - low + SEAM, flatEnd - high - SEAM, start - high - SEAM, end - low + SEAM].filter(
+    by => Math.abs(by) <= high - low + SEAM,
+  );
+}
+
+// Try the desired centre first. At a change of depth, try the nearest flat face on either side.
+// A shifted case still has to clear the door, other fittings and the eave.
+function mount(name, spot, pieces, clear) {
+  const [u, v] = spot,
+    shifts = [],
+    tryAt = (at, first) => {
+      const room = wallServiceRoom(name, at);
+      if (!pieces.length) return clear(at[0], room, 0) ? { spot: at, room, out: 0 } : null;
+      const { u0, u1, v0, v1 } = wallServiceRoom(name, at, true),
+        round = 4 * Number.EPSILON * Math.max(1, Math.abs(u1), Math.abs(v0), Math.abs(v1));
+      for (const piece of pieces) {
+        if (!overlaps(piece, u0, u1, v0, v1)) continue;
+        const left = piece.u0 + (piece.slants?.[0] ?? piece.slant),
+          right = piece.u1 - (piece.slants?.[1] ?? piece.slant),
+          top = piece.v1 - (piece.band?.fall ?? 0);
+        if (u0 >= left - round && u1 <= right + round && v0 >= piece.v0 - round && v1 <= top + round)
+          return clear(at[0], room, piece.out) ? { spot: at, room, out: piece.out } : null;
+        if (first) {
+          for (const du of shiftsAlong(u0, u1, piece.u0, piece.u1, left, right)) shifts.push([du, 0]);
+          for (const dv of shiftsAlong(v0, v1, piece.v0, piece.v1, piece.v0, top)) shifts.push([0, dv]);
+        }
+        return null;
+      }
+      return clear(at[0], room, 0) ? { spot: at, room, out: 0 } : null;
+    };
+  const here = tryAt(spot, true);
+  if (here || !shifts.length) return here;
+  shifts.sort(([x, y], [a, b]) => Math.hypot(x, y) - Math.hypot(a, b));
+  for (const [du, dv] of shifts) {
+    const nearby = tryAt([u + du, v + dv], false);
+    if (nearby) return nearby;
+  }
+  return null;
+}
 
 /**
  * Finds the places on the walls and the roof of a house.
@@ -120,27 +174,36 @@ export function houseServices(building, told = {}, beside = []) {
       found.boxes.push({ y, place: place(u) });
       used.push({ u0: u - BOX.wide / 2, u1: u + BOX.wide / 2, v0: y, v1: y + BOX.high });
     }
-    // Hangs one at the first of some places where the wall is free.
+    // Only walls that actually take fittings need the cut list.
+    let pieces;
+    const way = isLeft ? [ax, az] : [-ax, -az];
+    const clear = (u, { u0, u1, v0, v1 }, out) => {
+      // Check both the reserved place on the wall and the actual face of a projecting pier.
+      const x = from[0] + ax * u,
+        z = from[1] + az * u;
+      return (
+        u0 > 0.05 &&
+        u1 < length - 0.05 &&
+        v0 >= levels[0] &&
+        v1 < topOver(u) - 0.1 &&
+        !holes.some(each => overlaps(each, u0, u1, v0, v1)) &&
+        !used.some(each => overlaps(each, u0, u1, v0, v1)) &&
+        !keep.some(
+          ([px, pz]) => Math.hypot(px - x, pz - z) < KEPT || (out && Math.hypot(px - x + way[1] * out, pz - z - way[0] * out) < KEPT),
+        )
+      );
+    };
     const hang = (name, spots) => {
-      const spot = spots.find(([u, v]) => {
-        const { u0, u1, v0, v1 } = wallServiceRoom(name, [u, v]),
-          [x, z] = place(u);
-        return (
-          u0 > 0.05 &&
-          u1 < length - 0.05 &&
-          v1 < topOver(u) - 0.1 &&
-          ![...holes, ...used].some(each => overlaps(each, u0, u1, v0, v1)) &&
-          !keep.some(([px, pz]) => Math.hypot(px - x, pz - z) < KEPT)
-        );
-      });
-      if (!spot) return;
-      const room = wallServiceRoom(name, spot),
-        out = bandBehind(front, room),
-        way = isLeft ? [ax, az] : [-ax, -az];
-      used.push(room);
-      // Mount the case on the cladding. Its front can otherwise lie in the very same plane as the band.
-      const foot = out ? [from[0] - way[1] * out, from[1] + way[0] * out] : from;
-      onWalls.push({ name, spot, foot, way, isLeft });
+      pieces ??= supports(building, front);
+      for (const at of spots) {
+        const fit = mount(name, at, pieces, clear);
+        if (!fit) continue;
+        const { spot, room, out } = fit,
+          foot = out ? [from[0] - way[1] * out, from[1] + way[0] * out] : from;
+        used.push(room);
+        onWalls.push({ name, spot, foot, way, isLeft });
+        return;
+      }
     };
     if (atDoors)
       for (const { kind, u0, u1, v0, v1 } of holes) {
