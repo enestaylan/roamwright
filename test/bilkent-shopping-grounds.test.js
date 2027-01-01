@@ -14,6 +14,7 @@ import { groundOf } from '../examples/bilkent/center/place.js';
 import { loadingDoors } from '../examples/bilkent/center/service.js';
 import { centerGrounds } from '../examples/bilkent/center/grounds.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
+import { createSight } from './seen-ground.js';
 
 const groundPlan = campusGround(laidPlans),
   campus = layCountry(groundPlan);
@@ -206,5 +207,40 @@ test('the park beds hold the chestnuts and shrubs, the benches stand level and t
     assert.ok(Math.max(...feet) - Math.min(...feet) < 0.02, `uneven seat at ${x}, ${z}`);
     for (const other of [...bins, ...park.trees, ...park.lamps])
       assert.ok(Math.hypot(other.x - x, other.z - z) > 1.8, `blocked seat at ${x}, ${z}`);
+  }
+});
+
+test('the two sunken car parks meet the bank even while the adjoining tile is still coarse', () => {
+  // The long edges cross a tile boundary at x = 640. Look almost horizontally
+  // from the asphalt into the exposed 13 cm step, so the top alone cannot hide a gap.
+  const heightAt = (x, z) => (x + z) * 0.025,
+    land = layCountry({
+      size: 128,
+      heightAt,
+      round: { size: 4096, later: 200, cell: 16, fine: 4, ways: centerGrounds.areas },
+    });
+  const join = 640;
+  for (const edge of [() => -1465, x => -1678 - ((x - 643) * 19) / 28]) {
+    const tiles = [-1, 1].map(side => {
+      const x = join + side,
+        z = edge(x),
+        tile = land.tiles.findIndex(({ x0, x1, z0, z1 }, i) => i >= land.first && x0 <= x && x < x1 && z0 <= z && z < z1);
+      assert.ok(tile >= land.first);
+      return [land.buildPlain(tile), land.buildTile(tile)];
+    });
+    for (const left of [0, 1])
+      for (const right of [0, 1]) {
+        const sight = createSight();
+        sight.add(tiles[0][left], 'west');
+        sight.add(tiles[1][right], 'east');
+        for (const offset of [-2.5, -0.15, 0.15, 1]) {
+          const x = join + offset,
+            z = edge(x);
+          for (const depth of [0.03, 0.065, 0.1]) {
+            const eye = [x, heightAt(x, z) - depth, z - 0.4];
+            assert.ok(sight.look(eye, [0, 0, 1], 0.6), `open edge at ${x}, ${z}, tiles ${left}/${right}`);
+          }
+        }
+      }
   }
 });

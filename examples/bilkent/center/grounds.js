@@ -18,8 +18,9 @@ const { FLOOR, onMap } = groundOf,
 export const WAYS_HERE = [1498152780, ...park.ways, ...service.ways];
 
 const LINE = { colour: 0xd9d8d2, wear: 0.55, rise: -KERB + 0.004 },
-  ASPHALT = { surface: 'asphalt', colour: 0x8b8a86, wear: 0.5, seed: 0, rise: -KERB, edge: { width: 0.16, surface: 'granite', colour: 0x9b978f, wear: 0.45 } }, // prettier-ignore
-  SETTS = { surface: 'setts', colour: 0x9a958b, seed: 3, wear: 0.5, edge: false },
+  ASPHALT = { surface: 'asphalt', colour: 0x8b8a86, wear: 0.5, seed: 0, rise: -KERB },
+  RIM = { width: 0.16, surface: 'granite', colour: 0x9b978f, wear: 0.45 },
+  SETTS = { surface: 'setts', colour: 0x9a958b, seed: 3, wear: 0.5 },
   BED = { surface: 'grass', colour: 0x66763f, wear: 0.4, seed: 4, rise: 0.02, edge: { width: 0.18, surface: 'granite', colour: 0xb3aa9a } },
   LOT = [
     ...[[690, -1566.7], [706.6, -1566.6], [706.6, -1570.3], [734.9, -1570.8], [734.9, -1573.2], [870.1, -1575.4]], // prettier-ignore
@@ -73,8 +74,8 @@ export const centerGrounds = {
   fittings: [...park.fittings, ...service.fittings],
   benches: park.benches,
   areas: [
-    { ...ASPHALT, points: LOT },
-    ...LANES.map(lane => ({ ...ASPHALT, ...lane })),
+    { ...ASPHALT, points: LOT, edge: RIM },
+    ...LANES.map(lane => ({ ...ASPHALT, ...lane, edge: RIM })),
     // small stone between the court and the cars
     { ...SETTS, points: plan([[43, 147.6], [43, 151.2], [214, 151.2], [214, 147], [72, 147], [72, 147.6]]) }, // prettier-ignore
     ...rows.flatMap(row => row.marks),
@@ -83,7 +84,8 @@ export const centerGrounds = {
     ...crossingApron({ from: [803, -1572.8], to: [803, -1575.5], width: 4, rise: -KERB, paving: SETTS }),
     ...crossingApron({ from: [803, -1562], to: [803, -1557.8], run: 1.8, width: 3.2, flare: 0.7, rise: -KERB, paving: SETTS }),
     ...CROSSING,
-    ...[...park.asphalt, ...service.asphalt].map(row => ({ ...ASPHALT, ...row, edge: false })),
+    // The other drives have no separate kerb. Leave the bare step up to the bank.
+    ...[...park.asphalt, ...service.asphalt].map(row => ({ ...ASPHALT, ...row })),
     ...service.walks.map(row => ({ ...SETTS, ...row })),
     ...ISLANDS.map(([x, from, to]) => ({ ...BED, points: median(x, from, to, 1.6) })),
     ...[...park.beds, ...service.beds].map(row => ({ ...BED, ...row })),
