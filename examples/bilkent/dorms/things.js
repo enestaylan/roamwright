@@ -87,11 +87,16 @@ const LOOSE = [
 /** Low walls with a rail on them, and rails alone, along the terraces and the edges of the slope, `[x, z]` in the frame of a house. */
 const WALLED = { high: 1.35, post: 1.6, bar: 0.5, colour: GREEN, wall: { high: 0.55, thick: 0.3, stuff: ['stone', 0xb7a98c, 0.5] } },
   RAILED = { high: 0.95, post: 1.7, bar: 0.6, colour: GREEN };
+// The retaining wall stops outside both cheeks of the steps down to the field.
+const stairs76 = by('76. Yurt').around.flights[0],
+  [centre76, edge76] = stairs76.to,
+  half76 = stairs76.width / 2 + stairs76.cheeks.width;
 const FENCES = [
   ...[8.76,14.04].map(x => ({ house: '71. Yurt', ...IRON_FENCES.tube, colour: OCHRE, line: [[x,-13.97],[x,-15.68]] })),
   { house: '73. Yurt', ...IRON_FENCES.tube, colour: RAIL, line: [[14,-18.1],[18.95,-18.1]] },
   ...[[6.68,8.64],[16.12,14.16]].map(([end,x]) => ({ house: '74. Yurt', ...IRON_FENCES.tube, colour: RAIL, line: [[end,-17.78],[x,-17.78],[x,-20.15]] })),
-  { house: '76. Yurt', ...WALLED, line: [[20.6, -44.7], [43.6, -44.7], [43.6, -30.4]] }, // the canteen's terrace over the lawn
+  { house: '76. Yurt', ...WALLED, line: [[20.6, edge76], [centre76 - half76, edge76]] },
+  { house: '76. Yurt', ...WALLED, line: [[centre76 + half76, edge76], [43.6, edge76], [43.6, -30.4]] },
   { house: '75. Yurt', ...RAILED, line: [[18.2, -31.4], [18.2, -34.7], [21.4, -34.7]] },
   { house: '77. Yurt', ...RAILED, line: [[2.7, -21.4], [2.7, -17.8]] },
   { house: '77. Yurt', ...RAILED, colour: BLACK, line: [[62.2, -4], [62.2, 3.6], [70, 3.6]].slice(0, 2) },

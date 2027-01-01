@@ -148,7 +148,11 @@ export const yurt76 = entranceWing({
   ...{ ...AT_76, deep: 10.2, porch: 3.6, wing: STONED, ink: VIOLET, frame: FRAME_76 },
   nose: [[28.8, -10.2], [28.8, -15.2], [40.7, -15.2], [40.7, -29.2], [35.8, -29.2], [35.8, -36.8], [27.2, -36.8], [27.2, -31.3], [18.1, -31.3]], // prettier-ignore
   more: door => ({
-    aprons: [{ outline: [[18.4, -31.4], [27.1, -31.4], [27.1, -36.9], [35.9, -36.9], [35.9, -30], [43.4, -30], [43.4, -44.4], [18.4, -44.4]], y: 0, surface: 'flags', colour: 0x8f9296 }], // prettier-ignore
+    aprons: [
+      { outline: [[18.4, -31.4], [27.1, -31.4], [27.1, -36.9], [35.9, -36.9], [35.9, -30], [43.4, -30], [43.4, -44.4], [18.4, -44.4]], y: 0, surface: 'flags', colour: 0x8f9296 },
+      // The paving at the foot joins the oblique walk. The bare bank between the two stood above the lowest step.
+      { outline: [[21.9, -49.5], [25.3, -49.5], [25.3, -51.4], [21.9, -51.4]], y: -2.325, surface: 'granite', colour: 0xb7afa0 },
+    ], // prettier-ignore
     parasols: [tables.parasols],
     ramps: [{ from: [16.2, -45.6], to: [19.2, -42.6], y0: -0.6, y1: 0, width: 2.2, surface: 'flags', colour: 0xb1aba0 }],
     flights: [{ ...steps(door, 13.1, 15, 3.4) }],
