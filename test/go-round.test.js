@@ -257,3 +257,18 @@ test('in a hall parted by a net everybody finds somewhere to go, and nobody is e
   }
   assert.ok(most < 5, `somebody stood before the net for ${most} frames after they were told of`);
 });
+
+test('a solid wall ends a step over small obstacles before the walker chooses another route', () => {
+  const figure = standing({ ax: 1.87, isFreed: true, freedFor: 2 }),
+    steps = createFootSteps({ heightAt: () => 0, figures: [figure], obstacles: net });
+  steps.begin();
+  steps.creep(figure, 4, 0, 0.25);
+  assert.ok(figure.ax < 2);
+  assert.ok(figure.isBarred);
+  assert.equal(figure.isFreed, false);
+  figure.isBarred = false;
+  steps.begin();
+  steps.creep(figure, 4, 0, 0.1);
+  assert.ok(figure.ax < 2);
+  assert.equal(figure.isBarred, false);
+});
