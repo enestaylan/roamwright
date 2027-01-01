@@ -32,6 +32,8 @@ const HIDDEN_FOR = 1000, // milliseconds a thing must have been hidden for befor
   MIRROR = { asks: 7, turn: Math.cos(THREE.MathUtils.degToRad(1)), way: Infinity }, // frames from one drawing to the next of what puts no dot into it, and how far it turns and goes before all is asked anew;
   // odd numbers, or one and the same of the picture's small shifts (taa) would be asked each time
   VIEW = { asks: 5, turn: Math.cos(THREE.MathUtils.degToRad(0.2)), way: 0.02 },
+  STEP = 0.005, // metres in a frame from which on the viewer goes
+  GOING = { asks: 3, beyond: 60 }, // then a mirror is asked so often, and only about what is so many metres off: what is nearer comes into the water too fast
   LAST = 1e9; // in the order of drawing: after all that hides
 
 const systems = new WeakMap();
@@ -131,9 +133,14 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
       thing.own = turned;
       thing.blank = Infinity;
     }
-    const isLeftOut = time - thing.blank > HIDDEN_FOR,
-      isDue = !thing.isDrawnToAsk && !((frame + thing.turn) % (thing.blank < Infinity ? view.kind.asks : ASKS_SEEN));
-    if (isDue) view.drawn.set(thing.object, isLeftOut);
+    const isGoing = view.pace > STEP,
+      isLeftOut = time - thing.blank > HIDDEN_FOR && !(isGoing && thing.away < GOING.beyond),
+      asks = isGoing ? GOING.asks : view.kind.asks,
+      isDue = !thing.isDrawnToAsk && !((frame + thing.turn) % (thing.blank < Infinity ? asks : ASKS_SEEN));
+    if (isDue) {
+      thing.away = boxOf(thing)?.distanceToPoint(view.from) ?? 0;
+      view.drawn.set(thing.object, isLeftOut);
+    }
     return isLeftOut && !isDue;
   }
   // Whether a thing is left out of the picture being drawn: a mesh, or a piece of a `batch`. Notes whether it is to be asked about.
@@ -156,6 +163,7 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
           y: 0,
           z: 0,
           own: 0,
+          away: 0,
           blank: Infinity,
           isDrawnToAsk: false,
         }),

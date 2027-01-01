@@ -74,6 +74,7 @@ test('a hidden thing is left out after a second, and comes back at once', () => 
 
 test('in a mirror what puts no dot into the water is drawn in every seventh frame only, and is back once it does', () => {
   let time = 0,
+    going = 0,
     drawnNow = null;
   const shows = new Set(['rim']),
     { renderer, lists } = stage(() => true),
@@ -88,6 +89,7 @@ test('in a mirror what puts no dot into the water is drawn in every seventh fram
   const own = renderer.renderBufferDirect;
   behind.watch(camera, { isMirror: true });
   const draw = (turn = 0) => {
+      camera.position.x += going;
       time += 1000 / 60;
       camera.rotation.y = turn;
       camera.updateMatrixWorld();
@@ -102,6 +104,14 @@ test('in a mirror what puts no dot into the water is drawn in every seventh fram
   assert.equal(drawnIn(60), 60);
   drawnIn(60);
   assert.equal(drawnIn(70), 10);
+  going = 0.02;
+  assert.equal(drawnIn(20), 20, 'what is near is there from the first step on');
+  things[1].geometry.computeBoundingBox();
+  things[1].position.z = -200;
+  things[1].updateMatrixWorld();
+  drawnIn(90);
+  assert.equal(drawnIn(60), 20, 'and what is far off is asked about more often');
+  going = 0;
   assert.equal(draw(0.1), 2, 'who turns has all of it drawn');
   drawnIn(120, 0.1);
   shows.add('far');
