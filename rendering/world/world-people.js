@@ -113,7 +113,7 @@ export async function layWorldPeople({ moversInSteps, breathe, ...options }) {
  * @param {(given: { groundAt: (x: number, z: number) => number, seed: number }) => { kind: string, places: object[], size?: number, coat?: number }[]} [options.beasts] Gives the
  *   cats and dogs of the place, each with places of its own (`restingBeast`, motion/herds/crowd-beasts.js): asleep on a lawn, on a wall, or going from one to the next. A worker of the world's
  *   own that does `'herd poses'` (`herdWork`, rendering/animals/animal-herd-cast.js) makes them; else the page does.
- * @returns {{ people: object[], movers: object[], crowds: object, ready: Promise<void>, whole: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
+ * @returns {{ elapsed: number, people: object[], movers: object[], crowds: object, ready: Promise<void>, whole: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
  *   crowd: number, detail: number }) => void, raised: () => { all: number, inSight: number } }} `raised`, how much of them stands, for the title of the world; `ready` is kept once they stand, those near only as their own
  *   bodies come from the workers, the nearest first, and `whole` once all have: until `ready` `update` does nothing; by its hour of the day most of
  *   those along the roads go in at night, and those of the list stay. `follow` takes a level of
@@ -301,6 +301,10 @@ export function standWorldPeople({
   bring?.({ people: everybody(), crowds });
   return {
     raised,
+    /** Seconds on the pose clock, including time spent out of sight of the crowd. */
+    get elapsed() {
+      return passed;
+    },
     people: everybody(),
     movers: moved,
     crowds,

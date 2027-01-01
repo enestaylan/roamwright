@@ -12,6 +12,7 @@
  * @module
  */
 const VOICES = 16, // metres to the last voice
+  APPLAUSE = 38, // metres to the last handclap
   MOTOR = 42, // metres to the last bus heard
   RELEASE = { long: 0.42 }; // seconds of air escaping at the doors
 
@@ -44,6 +45,29 @@ function bouncing({ ball }) {
   };
 }
 
+// Listeners begin a little after the players stop. Hands die away before
+// conversation does, and the room is quiet by the next downbeat.
+function audience(sound, mix, figures, playing, time) {
+  if (!sound.ready() || time < 0.25 || playing(time) || playing(time - 0.25) || playing(time + 0.75)) return;
+  const ears = sound.listenerAt(),
+    clapping = time >= 4 && playing(time - 4) > 0;
+  for (let i = 0; i < figures.length; i++) {
+    const person = figures[i];
+    if (!(person.out > 0) || person.at !== 'listen') continue;
+    const x = person.ax,
+      y = person.ground + 1,
+      z = person.az,
+      distance = Math.hypot(x - ears.x, y - ears.y, z - ears.z);
+    if (distance >= APPLAUSE) continue;
+    if (clapping) {
+      if (sound.random() < 0.18) sound.placed(x, y, z, () => sound.clap(0.6 + sound.random() * 0.65), APPLAUSE);
+    } else if (distance < VOICES) {
+      mix.talk += (1 - distance / VOICES) * 0.009;
+      if (sound.random() < 0.045) sound.placed(x, y, z, () => sound.rustle(), VOICES);
+    }
+  }
+}
+
 const sameHouse = (plan, here) =>
   plan === here || (plan.name === here.name && (plan.at?.[0] ?? 0) === (here.at?.[0] ?? 0) && (plan.at?.[1] ?? 0) === (here.at?.[1] ?? 0));
 
@@ -51,6 +75,7 @@ const sameHouse = (plan, here) =>
  * @param {object} o
  * @param {object[]} [o.outdoors=[]] Groups from `createPlacePeople`. @param {object[]} [o.games=[]] Outdoor games with a ball.
  * @param {{name:string, plan:object, figures:object[], games:object[]}[]} [o.houses=[]] The people and games of each plan.
+ * @param {() => number} [o.elapsed] Seconds on the pose clock (`standWorldPeople().elapsed`) for gatherings with `playing`.
  * @param {() => object | null} [o.home] The plan the listener is in, or null outside.
  * @param {object[]} [o.buses=[]] The buses of `createBusLine`. @param {object[]} [o.strikes=[]] Where jets fall back into the water, from `createBasinWater`.
  * @param {Record<string, number>} [o.levels={}] Multiplier for voices by house name, zero for silence.
@@ -58,6 +83,7 @@ const sameHouse = (plan, here) =>
  */
 export function createLifeSounds({
   outdoors = [],
+  elapsed,
   games = [],
   houses = [],
   home = () => null,
@@ -103,7 +129,12 @@ export function createLifeSounds({
       for (let i = 0; i < motors.length; i++) motors[i](sound, mix);
       for (let i = 0; i < courts.length; i++) courts[i](sound, !plan);
       if (!plan) {
-        for (let i = 0; i < outdoors.length; i++) listen(outdoors[i], ears, 1);
+        for (let i = 0; i < outdoors.length; i++) {
+          const group = outdoors[i],
+            playing = group.playing;
+          if (!playing) listen(group, ears, 1);
+          else if (elapsed) audience(sound, mix, group.figures, playing, elapsed());
+        }
         for (let i = 0; i < jets.length; i++) {
           const { x, y, z, reach } = jets[i];
           const distance = Math.hypot(x - ears.x, y - ears.y, z - ears.z);

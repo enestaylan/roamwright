@@ -1620,6 +1620,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [sea shells, on a beach, an altar or a sill](geometry-props-s-z.md#sea-shells-on-a-beach-an-altar-or-a-sill): `fanShell`
 - [seams, hems, zips and buttons on clothes](geometry-people-s-z.md#seams-hems-zips-and-buttons-on-clothes): `SEWN`
 - [seams, pockets and creases in the clothes of one person of today who is seen near by](rendering-materials.md#seams-pockets-and-creases-in-the-clothes-of-one-person-of-today-who-is-seen-near-by): `sewnClothes`
+- [seated violinists and a conductor giving the beat with a baton](motion-people.md#seated-violinists-and-a-conductor-giving-the-beat-with-a-baton): `ensembleStrength`
 - [seats side by side on one beam, for a waiting room or a station](geometry-props-a-f.md#seats-side-by-side-on-one-beam-for-a-waiting-room-or-a-station): `seatBeam`
 - [seats, a dashboard and a steering wheel, or the inside of a bus](geometry-vehicles.md#seats-a-dashboard-and-a-steering-wheel-or-the-inside-of-a-bus): `carSeats`
 - [seats, doors or guards at even distances round a hall or a fire](math-plane.md#seats-doors-or-guards-at-even-distances-round-a-hall-or-a-fire): `placesOnArc`
@@ -1782,6 +1783,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the main door of the house that a place is, known before the house is built](geometry-premises-g-l.md#the-main-door-of-the-house-that-a-place-is-known-before-the-house-is-built): `createHouseFronts`
 - [the nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag](geometry-props-s-z.md#the-nest-of-a-large-bird-a-dragon-or-a-swamp-beast-on-the-ground-a-tower-or-a-crag): `stickNest`
 - [the net a face is sculpted on, near or far](geometry-people-a-f.md#the-net-a-face-is-sculpted-on-near-or-far): `withSkullDetail`
+- [the objects a crowd holds, with one material for all of them](rendering-people.md#the-objects-a-crowd-holds-with-one-material-for-all-of-them): `createThingsAtHand`
 - [the outline of a lake or a sea that goes on to the horizon from a wandering shore](geometry-land-m-r.md#the-outline-of-a-lake-or-a-sea-that-goes-on-to-the-horizon-from-a-wandering-shore): `openShore`
 - [the outline of a mesa, a cliff's edge or a shore that wanders, or a fan of scree, from a few points](math-plane.md#the-outline-of-a-mesa-a-cliffs-edge-or-a-shore-that-wanders-or-a-fan-of-scree-from-a-few-points): `wanderedRing`
 - [the outside of a building whose rooms are walked into](geometry-premises-a-f.md#the-outside-of-a-building-whose-rooms-are-walked-into): `buildOutside`
@@ -3038,7 +3040,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/films](motion-films.md): 12 components, 5 other modules
 - [motion/herds](motion-herds.md): 13 components, 2 other modules
 - [motion/machines](motion-machines.md): 8 components, 0 other modules
-- [motion/people](motion-people.md): 68 components, 43 other modules
+- [motion/people](motion-people.md): 69 components, 43 other modules
 - [motion/physics](motion-physics.md): 10 components, 1 other module
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
@@ -3066,7 +3068,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/measure](rendering-measure.md): 16 components, 6 other modules
 - [rendering/mirrors](rendering-mirrors.md): 9 components, 3 other modules
 - [rendering/pages](rendering-pages.md): 10 components, 3 other modules
-- [rendering/people](rendering-people.md): 47 components, 18 other modules
+- [rendering/people](rendering-people.md): 48 components, 17 other modules
 - [rendering/picture](rendering-picture.md): 15 components, 10 other modules
 - [rendering/plants](rendering-plants.md): 20 components, 5 other modules
 - [rendering/premises](rendering-premises.md): 6 components, 9 other modules

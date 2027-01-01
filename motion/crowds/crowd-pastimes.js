@@ -54,10 +54,11 @@ export function layThing(member, held, posed, scale) {
     { thing, also } = held;
   now.kind = thing?.kind ?? '';
   now.also = also?.kind ?? '';
-  if (also) hang(now.n, posed, HAND_R * 12, also.hung);
+  if (also) hang(now.n, posed, (also.chest ? CROWD_CHEST : HAND_R) * 12, also.chest ?? also.hung);
   if (!thing) return;
   const { trunk, place, tilt = 0, hung } = thing;
-  if (hung) hang(now.m, posed, HAND_R * 12, hung);
+  if (thing.chest) hang(now.m, posed, CROWD_CHEST * 12, thing.chest);
+  else if (hung) hang(now.m, posed, HAND_R * 12, hung);
   else if (trunk) write(now.m, posed, CROWD_CHEST * 12, trunk[0], trunk[1] - CHEST_AT, trunk[2], tilt);
   else {
     const [x, y, z] = place;

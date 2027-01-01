@@ -12,7 +12,7 @@
 import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { footWay } from './pavement-ways.js';
-import { KEPT } from './place-settling.js';
+import { endActivity, KEPT } from './place-settling.js';
 import { createGaze } from './street-gaze.js';
 
 const WAYS = 97, // the numbers a way of sitting is drawn by (motion/people/rest-ways.js)
@@ -60,10 +60,11 @@ export function ownNumber(nth, covers, random) {
  * @param {{ walks: Record<string, number>, stays?: Record<string, number>, children?: Record<string, number>, withChild?: number }} [o.who] Who they are, by the names of their looks, each with how
  *   often: those on their way, those who sit down (`walks` unless told), and the children who go along with somebody in `withChild` (0.4) of the parties of two or three. Any of the crowd's unless given.
  *   On short trips a visit's own `looks` say who goes there, by turns.
+ * @param {(string | string[])[]} [o.wears=[]] Looks by party, starting after the dog walkers. An array dresses friends in order.
  * @param {string[]} [o.dogs=[]] Looks, by name, of those who are out with a dog on a lead: the first of all, each alone, and they sit down nowhere.
  * @returns {{ figures: object[], parties: object[] }} `figures` for a crowd, friends one after another; `parties` who goes together.
  */
-export function partiesOf({ count, from, manners, random, visits, figures = [], looks = [], who, dogs = [] }) {
+export function partiesOf({ count, from, manners, random, visits, figures = [], looks = [], who, dogs = [], wears = [] }) {
   const total = visits ? visits.reduce((sum, stay) => sum + stay.spots.length, 0) : count,
     parties = [],
     carriedBy = chance => {
@@ -120,7 +121,7 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
       dog = dogs[parties.length],
       chance = dog ? 0 : random(),
       station = !dog && reserved > 0 && random() < reserved / left,
-      size = visits ? visits[parties.length].spots.length : station ? 1 : Math.min(left - reserved, chance < alone ? 1 : chance < alone + two ? 2 : 3),
+      size = visits ? visits[parties.length].spots.length : dog || station ? 1 : Math.min(left - reserved, chance < alone ? 1 : chance < alone + two ? 2 : 3),
       first = Math.floor(random() * (WAYS - 2)),
       covers = [],
       party = {
@@ -138,7 +139,32 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
     parties.push(party);
     left -= size;
   }
+  // Dog walkers have their own looks and take the first parties. Dress the next ones while they are still among the first to come out.
+  for (let i = 0; i < wears.length && dogs.length + i < parties.length; i++) {
+    const outfits = Array.isArray(wears[i]) ? wears[i] : [wears[i]],
+      { members } = parties[dogs.length + i];
+    for (let k = 0; k < members.length && k < outfits.length; k++) if (!isDressed(made[members[k].n])) made[members[k].n].look = outfits[k];
+  }
   return { figures: made, parties };
+}
+
+/**
+ * Count people, including everyone in a party that arrived together.
+ * @param {object[]} parties Groups returned by partiesOf.
+ * @param {object[]} queuePlaces The queues with their lists of waiting members.
+ * @param {number} stay The state of a party that reached its destination.
+ * @returns {{out: number, staying: number, queueing: number}} People out, staying and waiting in line.
+ */
+export function partyCounts(parties, queuePlaces, stay) {
+  let out = 0,
+    staying = 0,
+    queueing = 0;
+  for (const party of parties) {
+    if (!party.isIn) out += party.size;
+    if (party.state === stay) staying += party.size;
+  }
+  for (const place of queuePlaces) queueing += place.waits.length;
+  return { out, staying, queueing };
 }
 
 /**
@@ -192,6 +218,81 @@ export function createPartyPlacement({ parties, stayPlaces, queuePlaces, about, 
     putSome,
     get count() {
       return put;
+    },
+  };
+}
+
+/**
+ * Assign a district's figures to fixed places while a gathering is on. Outside its hours
+ * the caller sets out the ordinary parties again with the very same figures.
+ *
+ * @param {object} o
+ * @param {NonNullable<Parameters<typeof import('./place-people.js').createPlacePeople>[0]['gathering']>} o.gathering
+ * @param {object[]} o.figures The district's own crowd in registration order.
+ * @param {Function} o.heightAt Ground where a spot has no height.
+ * @param {object | null} o.free Ground kept clear of people before the opening camera.
+ * @param {Function} o.restAt Poses a seated visitor for the given spot (createSettling).
+ * @param {object[]} o.bodies People on doorsteps.
+ * @param {object} o.steps The same traffic grid the people walk in.
+ * @returns {{active:boolean, update:(hour:number)=>boolean, told:()=>object}} Whether the gathering holds the floor and how many are there.
+ */
+export function createGathering({ gathering, figures, heightAt, free, restAt, bodies, steps }) {
+  const {
+    hours: [from, to],
+    spots,
+  } = gathering;
+  if (spots.length !== figures.length) throw new RangeError('Give one gathering spot per figure');
+  spots.forEach(({ look }, i) => {
+    if (look && !isDressed(figures[i])) figures[i].look = look;
+  });
+  let active = false,
+    present = 0,
+    held = false;
+  function takePlace(spot, n) {
+    const figure = figures[n];
+    endActivity(figure);
+    restAt({ n, spot }, spot.rest ?? 'sit');
+    figure.ax = spot.x;
+    figure.az = spot.z;
+    figure.ground = spot.y ?? heightAt(spot.x, spot.z);
+    figure.dir = figure.yaw = spot.yaw;
+    figure.at = spot.at ?? '';
+    figure.settled = figure.doing = 1;
+    figure.gaze.heed = 0;
+    figure.isBarred = false;
+    figure.rite = '';
+    figure.talk = null;
+    figure.bag = false;
+    figure.sheltered = gathering.roofed || !!figure.inRoom;
+  }
+  return {
+    get active() {
+      return active;
+    },
+    told: () => ({ out: present, staying: present, queueing: 0 }),
+    update(hour) {
+      const on = from <= to ? hour >= from && hour < to : hour >= from || hour < to;
+      if (active === on && (!held || free.isKept())) return active;
+      if (on && !active) spots.forEach(takePlace);
+      active = on;
+      bodies.length = 0;
+      present = 0;
+      // Reserve a seat even if its occupant must wait for the opening view to clear.
+      held = !!(on && free?.isKept());
+      for (let i = 0; i < figures.length; i++) {
+        const figure = figures[i],
+          spot = spots[i];
+        if (!on) figure.at = '';
+        if (on && !(held && free.holds(spot.x, spot.z))) {
+          figure.home = figure.out = 1;
+          present++;
+        } else {
+          figure.home = -1;
+          figure.out = 0;
+        }
+      }
+      steps.begin();
+      return active;
     },
   };
 }

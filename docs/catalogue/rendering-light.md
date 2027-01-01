@@ -207,10 +207,11 @@ wisps.step(7); // in every frame, the seconds since they first showed
 
 ## A tower, a city wall or a monument lit by floodlights from below at night
 
-`ringOfFloods` of `rendering/light/flood-light.js` ([Matter and motion](matter.md)). Floodlights: lamps at the foot of a tower, a wall or a monument that wash it from below by night, brightest low down and fading up its height. They light only what is made for them (`createCityMaterial(uniforms, { floods })`), throw no shadow and cost nothing by day. `sets them round a thing, {@link rowOfFloods` along one.
+`ringOfFloods` of `rendering/light/flood-light.js` ([Matter and motion](matter.md)). Floodlights wash a wall, a group of moving people or a thin sheet. Use `createCityMaterial` on buildings and `floodWash` on standard materials. The lamps cast no shadows. A shared dimmer at zero skips their light calculation. Set them in a ring with `ringOfFloods` or along a line with `rowOfFloods`.
 
 ```js
-import { floodsRound, ringOfFloods, rowOfFloods } from 'roamwright/rendering/light/flood-light.js';
+import * as THREE from 'three';
+import { floodWash, floodsRound, ringOfFloods, rowOfFloods } from 'roamwright/rendering/light/flood-light.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 
 const round = ringOfFloods({ x: 0, y: 0, z: 0, away: 13, count: 6, up: 30 }); // a tower's, in warm white
@@ -218,9 +219,13 @@ const wall = rowOfFloods({ from: [0, 0, 6], to: [40, 0, 6], count: 5, aim: [0, 9
 const skyline = floodsRound([{ x: 900, z: 400, size: 50, height: 40 }]); // each great thing of a far shore
 const bridge = rowOfFloods({ from: [0, 1, 0], to: [0, 1, 90], count: 4, aim: [8, 14, 0], colour: 0x6f8cff, strength: 3, spread: 0.9 }); // blue, on a pier
 const material = createCityMaterial(cityUniforms(), { floods: round });
+const level = { value: 0 };
+const light = floodWash(wall, { level, through: 0.4 });
+const cloth = light(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }));
+level.value = 0.8;
 ```
 
-**Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js), [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## A wall of light round the foot of a house or a ring
 

@@ -62,6 +62,7 @@ export function createPlaceLife({
   let [line, buses, everybody] = [null, null, []],
     giveWorkers,
     premises,
+    elapsed,
     outsideGames = [],
     inside = [],
     matches = [];
@@ -117,6 +118,7 @@ export function createPlaceLife({
       let life = null;
       const all = () => ({
         outdoors: everybody,
+        elapsed,
         games: outsideGames,
         buses: line?.buses,
         strikes,
@@ -128,6 +130,7 @@ export function createPlaceLife({
     },
     show(world, uniforms) {
       premises = world.premises;
+      elapsed = () => world.people?.elapsed ?? 0;
       giveWorkers(world.workers ?? null);
       buses = line && showLine ? showLine(world, uniforms, line) : null;
       return { line, ready: Promise.resolve(buses?.ready).then(() => {}) };

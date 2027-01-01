@@ -2,6 +2,7 @@
  * The people of the campus: how they are dressed, who is out of doors, who is in a house of it, and its shuttle.
  * @module
  */
+import { floodWash } from 'roamwright/rendering/light/flood-light.js';
 import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
 import { STUDENT_LOOKS, STUDENT_SECONDS } from 'roamwright/geometry/people/looks-students.js';
 import { TODAY_LOOKS } from 'roamwright/geometry/people/looks-today.js';
@@ -14,6 +15,7 @@ import { EXTRA_POSTS } from '../extras/index.js';
 import { HOME_LOOKS, childrenAtPlay } from '../lojmans/people.js';
 import { HEADSCARVES, SITS_OUT, campusOutdoors } from './outdoors.js';
 import { ODEON_POSTS, odeonPeople } from '../odeon/life.js';
+import { PLAYERS } from '../odeon/lights.js';
 import { pianist } from '../odeon/rehearsal.js';
 import { startRoads } from './roads.js';
 import { SEASON } from './season.js';
@@ -83,7 +85,12 @@ export const campusLife = (hour, flights, standing, lamps) =>
     ...{
       hour,
       // whoever lives in the staff's houses is met out of doors alone
-      crowds: { ...CAMPUS_DRESS, lamps, clothes: CLOTHES },
+      crowds: {
+        ...CAMPUS_DRESS,
+        lamps,
+        light: lamps && floodWash(PLAYERS.floods, { level: lamps.uNight, bounds: PLAYERS.bounds }),
+        clothes: CLOTHES,
+      },
       ...campusGatherings(flights, standing),
       games: (groundAt, at, free, traffic) => [
         ...childrenAtPlay(groundAt, at, traffic),
