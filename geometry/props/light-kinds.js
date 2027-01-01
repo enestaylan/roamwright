@@ -214,6 +214,15 @@ export const LIGHTS = {
     recipe: { shade: { part: cordShade } },
   },
   wallGlobe: {
+    takesRoom: ({ bracket = {}, globe = {} }) => {
+      const diameter = globe.wide ?? 0.2;
+      return {
+        wide: Math.max(bracket.wide ?? 0.07, diameter),
+        deep: (bracket.reach ?? 0.16) + diameter / 2,
+        high: Math.max(bracket.high ?? 0.2, diameter),
+        back: 0,
+      };
+    },
     title: 'Globe lamp on a wall',
     bars: false,
     usual: { color: IRON },

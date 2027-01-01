@@ -132,6 +132,16 @@ furnish(room, 'chair', { x: 0.3, z: -0.5, yaw: Math.PI / 2 });
 furnish(room, 'showcase', { x: 3, wide: 1.3, holds: ['globe', 'microscope', ['wonCup', { high: 0.24 }]] }); // its shelves filled with these, by chance
 ```
 
+Use `fittingFloor` to reserve space for a fitting before laying out the rest of a room. It returns the four floor corners in metres. Give it the position and options you pass to `furnish` so both calls agree on which doors stand open. The last argument leaves a clear strip in front.
+
+```js
+import { THINGS } from 'roamwright/geometry/props/thing-kinds.js';
+import { fittingFloor } from 'roamwright/geometry/rooms/furnish.js';
+
+const bank = { x: 3, z: 4, yaw: Math.PI / 2, across: 4, ajar: 0.3 };
+const taken = fittingFloor(THINGS.lockers, bank, 0.6);
+```
+
 Many things are rows of data: `furnishRows(room, [{ thing: 'stool', places: [[0.2, 1.1], [1.8, 1.1, Math.PI]] }])` sets one down at each `[x, z, yaw]`, and with a room kit's `lamp` as its last argument it hangs lamps.
 
 What it gives back are the joints of the thing's parts, and `on` takes any of them. A thing on another bars nobody, nor does what is low or narrow enough to step round; `bars` says it for one thing. What one goes into, as a row of cubicles, says in its kind which joints bar the way, and only those do: `barsBy: ['stalls.walls', 'closets.body']`, each joint with its `wide`, `deep` and `high`.

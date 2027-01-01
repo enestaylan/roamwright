@@ -16,12 +16,39 @@
  * @need lockers, a changing bench, showers, a row of taps or a shoe rack
  * @module
  */
+import { mulberry32, seedOfText } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
 import { WOODEN } from './plank-top.js';
 import { STEEL, metalBench } from './sheet-metal.js';
 import { timber } from './timber.js';
+
+// The two casing plates have already taken their colours from this stream when the builder starts the doors.
+const angleOfDoor = (chance, ajar) => (chance() < ajar ? 0.5 + chance() * 1.3 : 0);
+
+/**
+ * The floor occupied by the lockers and their doors at their actual angles.
+ *
+ * @param {object} options The locker recipe's dimensions, door settings and seed.
+ * @returns {object} Width, depth and height in metres, measured from the back.
+ */
+export function lockerRoom(options) {
+  const { seed = 1, lockers: own = {} } = options,
+    { across = 6, each = 0.3, tiers = 1, foot = 0.1, high = 1.8, deep = 0.48, ajar = 0.08 } = { ...options, ...own },
+    chance = mulberry32(own.seed ?? (seed ^ seedOfText('lockers')) >>> 0),
+    broad = each - 0.012;
+  chance();
+  if (foot) chance();
+  let front = 0.02,
+    over = 0;
+  for (let i = 0; i < across * tiers; i++) {
+    const angle = angleOfDoor(chance, ajar);
+    front = Math.max(front, Math.sin(angle) * broad);
+    if (i < tiers) over = Math.max(over, -Math.cos(angle) * broad);
+  }
+  return { wide: across * each + 2 * over, deep: deep + front, high, back: 0 };
+}
 
 /** Lockers side by side and over each other, some of their doors ajar. Joints: `top`, `insides` of those that stand open. */
 export const lockers = definePart(
@@ -58,7 +85,7 @@ export const lockers = definePart(
           const x = -wide / 2 + i * each,
             y = foot + tier * tall,
             leaf = leaves[(i + tier) % leaves.length],
-            open = chance() < ajar ? 0.5 + chance() * 1.3 : 0,
+            open = angleOfDoor(chance, ajar),
             [cos, sin] = [Math.cos(open), Math.sin(open)],
             // a place on the door: `u` from its hinge, `off` before it
             on = (u, up, off) => [x + 0.006 + u * cos - off * sin, y + up, deep - 0.015 + u * sin + off * cos],
