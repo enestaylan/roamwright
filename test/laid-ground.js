@@ -237,7 +237,11 @@ async function checkWall(renderer) {
       b = read(x, y, clear, side, base);
     return a.slice(0, 3).map((v, i) => v - b[i]);
   }
-  const low = fall(100, 30),
+  // One metre up, even the coolest channel loses more than the open ground's
+  // share: the wall hides part of the sky from the ground just beside it.
+  const foot = fall(100, 20),
+    unshaded = read(100, 20, dark),
+    low = fall(100, 30),
     high = fall(100, 100),
     downhill = fall(25, 30),
     moved = fall(100, 30, -1, 80),
@@ -250,6 +254,7 @@ async function checkWall(renderer) {
   material.dispose();
   land.dispose();
   if (
+    foot[2] <= unshaded[2] * (clear.b + 0.04) ||
     low[0] < 20 ||
     low[0] <= low[2] ||
     downhill[0] < 5 ||
@@ -257,8 +262,10 @@ async function checkWall(renderer) {
     Math.abs(moved[0] - low[0]) > 1 ||
     controls.flat().some(v => Math.abs(v) > 1)
   )
-    throw new Error(`wall loss (linear bytes) low ${low}, across slope ${downhill}, moved ${moved}, controls ${controls}`);
-  return low;
+    throw new Error(
+      `wall loss (linear bytes) foot ${foot} of ${unshaded}, low ${low}, across slope ${downhill}, moved ${moved}, controls ${controls}`,
+    );
+  return `foot ${foot}, low ${low}`;
 }
 
 if (typeof document !== 'undefined') {

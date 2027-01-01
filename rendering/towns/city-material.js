@@ -218,8 +218,8 @@ export function travertineUniforms(look = {}) {
  *   `uSkyDark`: 0 by day to 1, for rooms alone, whose `uNight` stays 0: how dark the glass in their roofs is (`SKY_GLASS`, city-surface.js);
  *   `uUnglow`: what the sky's light on a wall turned away from a low sun is multiplied by besides, which takes the glow of the dusk out of it (`clears` of `CITY_AIR`);
  *   `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts;
- *   `uGroundLoss`: the share of indirect daylight lost at the foot of a wall facing its own shadow, linear RGB from `sky.env.groundLoss` (zero without a sky).
- *   The loss falls away up the first two storeys above the local street. The return and the sunward face keep their light.
+ *   `uGroundLoss`: the share of indirect daylight lost to shaded ground at a wall, linear RGB from `sky.env.groundLoss` (zero without a sky).
+ *   The loss falls away over two storeys. In the first, the wall also screens the sky from the ground beside it. Returns and sunward faces keep their light.
  *   `uCovered`: what of that light is left by day where no sky is seen; by night it is a street's;
  *   the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`).
  */
@@ -322,7 +322,8 @@ const masonry = [
 ]
   .map(name => `kind == ${SURFACE[name]}`)
   .join(' || ');
-const ABOVE_SHADOW = 7; // metres, about two storeys above the street
+const ABOVE_SHADOW = 7, // metres, about two storeys above the street
+  FIRST_STOREY = 3;
 
 // The light: less of the sky where houses hide it, what they throw back instead, and the lamps' by night; `floods`: the floodlights' besides.
 const lightOf = (floods, cloth) => /* glsl */ `
@@ -336,8 +337,13 @@ const lightOf = (floods, cloth) => /* glsl */ `
       int kind = int(vMade.x + 0.5);
       if (${masonry}) {
         float away = smoothstep(0.0, 0.45, -dot(vLN.xz, uShadeSun.xz));
-        float nearGround = 1.0 - smoothstep(0.0, ${glslOf(ABOVE_SHADOW)}, vL.y - vStreet);
-        reflectedLight.indirectDiffuse *= 1.0 - uGroundLoss * (away * nearGround * citySky * citySky);
+        float height = vL.y - vStreet, exposed = away * citySky * citySky;
+        float nearGround = 1.0 - smoothstep(0.0, ${glslOf(ABOVE_SHADOW)}, height);
+        // The ground beside the wall sees less sky too. Bound this second loss by
+        // the part common to all channels so it cannot tint the foot of the wall.
+        float commonLoss = min(uGroundLoss.r, min(uGroundLoss.g, uGroundLoss.b));
+        float screened = commonLoss * (1.0 - smoothstep(0.0, ${glslOf(FIRST_STOREY)}, height));
+        reflectedLight.indirectDiffuse *= (1.0 - uGroundLoss * (exposed * nearGround)) * (1.0 - exposed * screened);
       }
     }
     // by night a roof lies over the lamps, and under a dark sky
