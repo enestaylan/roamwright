@@ -28,7 +28,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { placeJawHold, releaseJawHold, startJawHold } from '../acting/held-by-beast.js';
+import { placeJawHold, releaseJawHold, startJawHold } from '../bodies/jaw-hold.js';
 import { hangArms, placeBodyLink } from './figure-body-links.js';
 import { COUPLINGS, comeToHold } from './figure-couplings.js';
 import { ONE_HAND_DRAGS as ONE_HAND_DRAG, ankleDragLeft, handToward, partnerLeft } from './figure-limb-drags.js';

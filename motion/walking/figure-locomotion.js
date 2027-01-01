@@ -16,7 +16,7 @@
  * @module
  */
 import { createCastKinds } from '../bodies/cast-kinds.js';
-import { rideFromJaw, takeJawRelease } from '../acting/held-by-beast.js';
+import { rideFromJaw, takeJawRelease } from '../bodies/jaw-hold.js';
 import { FIGURE_STRIDE } from './figure-stride.js';
 import { crawlAlongMove } from './crawl-contacts.js';
 import { createCloakState, resetCloakState } from '../bodies/action-dynamics.js';

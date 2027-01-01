@@ -183,7 +183,19 @@ const steps = [
 
 How one goes with another: `carry`, `jaw`, `shoulderCarry`, `cradle`, `acrossBack`, `rideBack`, `pillion` (behind a rider), `drag`, `ankleDrag`, `armDrag`, `wristsDrag`, `travois`, `holdBack`, `holdWrists`, `hoist`, `climbArm`.
 
-A `jaw` coupling joins a carrier and a limbed subject at their fitted sockets. See [Jaw holds and release](catalogue/motion-acting.md#a-beast-of-a-film-that-carries-somebody-in-its-claw-or-its-jaws).
+#### Jaw holds and release
+
+Give the carrier’s built figure a `carrySocket` on its jaw and the subject a `carryPoint` where it is held. The `jaw` coupling keeps those points together after both figures pose. The subject stays awake and keeps its initial heading relative to the carrier. A limbed subject uses its hanging pose.
+
+```js
+const steps = [
+  [12, 'couple', 'prey', 'carrier', 'jaw', 0.2],
+  [16, 'uncouple', 'prey'],
+  [16, 'move', 'prey', 5, 3, 0.6, ['ground', 0.02], 'ride'],
+];
+```
+
+The last `couple` parameter is the time to close the hold in seconds. On release the subject keeps its last body transform. An immediate `ride` continues from the hold’s velocity and eases to the landing mark.
 
 ### They ride
 
