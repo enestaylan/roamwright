@@ -68,7 +68,11 @@ const STOCK = {
   linen: { paper: 0xebe6dd, inks: [0x392e35, 0x924435, 0x4c6045, 0xc6a370] },
 };
 
-/** A painting class and the paper and palette its students have been given. */
+/** A painting class and the paper and palette its students have been given.
+ * @param {string} shows The subject to draw, as accepted by `drawnSheet`.
+ * @param {keyof typeof STOCK} stock The combination of inks and paper.
+ * @returns {object} The room description with the exercise on each easel.
+ */
 export function paintingStudio(shows, stock) {
   return { use: 'paintingStudio', style: { easelWithCanvas: { canvas: { shows, ...STOCK[stock] } } } };
 }
@@ -84,7 +88,11 @@ const SUBJECTS = {
   landscape: ['land', 'sketch', 'elevation'],
 };
 
-/** Plans, freehand work or presentation studies for one studio. Building and room seeds vary each sheet. */
+/** Plans, freehand work or presentation studies for one studio. Building and room seeds vary each sheet.
+ * @param {object} room The drawing studio with its own furniture and finishes.
+ * @param {keyof typeof SUBJECTS} subject The assignment for this class.
+ * @returns {object} The same layout with related work on tables and walls.
+ */
 export function assignment(room, subject) {
   const shows = SUBJECTS[subject];
   return {
