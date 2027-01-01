@@ -73,11 +73,11 @@ function buildSlits(faces, hole, { holes, length, floor, seed }) {
  * @param {object[]} [infills=[]] What goes on from it in the plane of its glass (`infillsOf`).
  */
 function buildWindow(faces, hole, wall, seed, closed, infills = []) {
-  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], lights, bar = 0.05, frame = 0x4a4642, hood, ledge, surround, guard } = hole,
+  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], lights, bar = 0.05, frame = 0x4a4642, hood, ledge, surround, guard, blade } = hole,
     reveal = revealSides(hole, infills),
     { shade } = faces;
   faces.shade = shade * IN_SHADE;
-  paintedWith(faces, wall, seed);
+  paintedWith(faces, hole.lining ?? wall, seed);
   faces.recess([u0, u1], [v0, v1], [-sunk, 0], ledge ? reveal & ~SIDE.bottom : reveal); // the ledge is its floor
   faces.shade = shade;
   if (bar > 0) {
@@ -96,6 +96,24 @@ function buildWindow(faces, hole, wall, seed, closed, infills = []) {
     if (lights) buildLights(faces, lights, hole, { bar, deep, sunk });
     for (let i = 1; !lights && i < panes[0]; i++) post(u0 + ((u1 - u0) * i) / panes[0] - half, u0 + ((u1 - u0) * i) / panes[0] + half);
     for (let i = 1; !lights && i < panes[1]; i++) rail(v0 + ((v1 - v0) * i) / panes[1] - half, v0 + ((v1 - v0) * i) / panes[1] + half);
+  }
+  if (blade) {
+    const { at, thick = 0.05, out = 0.15, upright = false, colour = frame } = blade,
+      [from, to] = upright ? (hole.whole ?? [u0, u1]) : [v0, v1],
+      centre = from + (to - from) * at,
+      left = upright ? u0 : v0,
+      right = upright ? u1 : v1,
+      span = [Math.max(left, centre - thick / 2), Math.min(right, centre + thick / 2)];
+    // Where a wall divides the pane, keep the fin in its original place across the whole window.
+    if (span[1] > span[0]) {
+      paintedWith(faces, { surface: 'metal', colour, wear: 0.2 }, seed);
+      // The recess closes its ends up to the wall face. Only the projecting tips need caps.
+      const across = upright ? span : [u0, u1],
+        up = upright ? [v0, v1] : span,
+        ends = upright ? SIDE.bottom + SIDE.top : SIDE.left + SIDE.right;
+      faces.slab(across, up, [-sunk, out], (closed ? SIDE.noBack : SIDE.all) - ends);
+      if (out > 0) faces.slab(across, up, [0, out], ends);
+    }
   }
   if (guard) {
     const { bars, thick = 0.022, out = 0.07, upright = false, colour = frame, high } = guard,

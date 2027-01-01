@@ -81,6 +81,24 @@ test('a shade splays at its free ends but never over the opening through it', ()
   );
 });
 
+test('a metal shade starts at its recessed pane and spans only its own opening', () => {
+  for (const upright of [false, true]) {
+    const faces = new CityFaces(),
+      blade = { upright, at: 0.3, thick: 0.06, out: 0.17 },
+      holes = [{ kind: 'window', u0: 2, u1: 4, v0: 0.5, v1: 2.5, sunk: 0.42, blade }],
+      extents = [[], [], []];
+    buildFront(faces, { from: [0, 0], to: [6, 0], levels: [0, 3], holes, words: { thick: 0.5 } }, { foot: 0, crowned: false });
+    for (let i = 0; i < faces.faces; i++) {
+      if (faces.kind[4 * i] !== SURFACE.metal) continue;
+      for (let j = 0; j < 12; j++) extents[j % 3].push(Math.round(faces.position[i * 12 + j] * 100));
+    }
+    assert.deepEqual(
+      extents.map(values => [Math.min(...values), Math.max(...values)]),
+      [upright ? [257, 263] : [200, 400], upright ? [50, 250] : [107, 113], [-42, 17]],
+    );
+  }
+});
+
 test('a surround stands proud all round its window and leaves the hole itself open', () => {
   const faces = new CityFaces(),
     holes = [{ kind: 'window', u0: 2, u1: 4, v0: 1, v1: 2, surround: { wide: 0.2, out: 0.12 } }];

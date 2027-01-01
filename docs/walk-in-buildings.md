@@ -869,6 +869,10 @@ Each shared side gets one metal screen with horizontal blades 18 cm apart. The f
 A window whose panes are not alike has `lights` in place of `panes`, its columns from left to right: `lights: [{ wide: 2 }, { wide: 1, rows: [1, 1, 1], sash: 1 }]` is a broad fixed pane beside
 three over one another, the middle one in a sash. The same words put a leaf and a fixed pane in one frame as a balcony's `door`.
 
+For a shade across a recessed window, give it `windows: { sunk: 0.42, blade: { at: 0.75 } }`. A metal blade starts at the pane three quarters of the way up from the sill.
+Use `blade: { upright: true, at: 0.3 }` for a fin 30 percent of the way across from the left. Set its thickness and projection past the wall in metres with `thick` and `out`
+(0.05 and 0.15 by default). Its `colour` defaults to the frame's. Set `lining: { surface: 'metal', colour: 0x333638 }` on the window to face the recess in metal.
+
 Windows one over another become a single strip of glazing with `under: { surface: 'paint', colour: 0xb6c8ce, sunk: true }`: the panel lies in the plane of the glass and goes down to the window
 below. With `span: 2` such a window stands across a floor, as at the landings of a stair. `post: true` keeps a window whole where an inner wall meets it, with a post before the wall's end.
 The same window in several places is told once, with a list for its place: `at: [{ at: [2.1, 6.5, 10.9], width: 0.95 }, 14]`.
