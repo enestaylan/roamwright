@@ -52,10 +52,11 @@ const areApart = (a, b) => a[0] > b[2] + MEET || b[0] > a[2] + MEET || a[1] > b[
  *
  * @template {{ line: number[][] }} T
  * @param {readonly T[]} told
+ * @param {{ isOpen?: (from: number[], to: number[]) => boolean }} [options] Whether one can go straight from one place to another: nothing is drawn to a point behind a wall.
  * @returns {T[]} The same ways, each with a line of its own.
  */
-export function joinWays(told) {
-  const ways = endsMet(told),
+export function joinWays(told, { isOpen = () => true } = {}) {
+  const ways = endsMet(told, isOpen),
     adds = ways.map(({ line }) => line.map(() => [])), // behind each point: `[share of the piece, x, z]`
     boxes = ways.map(({ line }) => boxOf(line));
   ways.forEach(({ line: own }, n) => {
@@ -73,7 +74,7 @@ export function joinWays(told) {
         if (other === n || areApart(here, boxes[other])) return;
         for (const [x, z] of [line[0], line.at(-1)]) {
           const off = Math.abs((x - ax) * dz - (z - az) * dx) / long;
-          if (off < MEET) add(x, z);
+          if (off < MEET && isOpen(own[i - 1], [x, z]) && isOpen([x, z], own[i])) add(x, z);
         }
         for (let k = 1; k < line.length; k++) {
           const [[px, pz], [qx, qz]] = [line[k - 1], line[k]],
@@ -97,7 +98,7 @@ export function joinWays(told) {
   }));
 }
 // A way that ends beside a point of another one ends at that point: rounded each by itself the two may come to lie apart.
-function endsMet(ways) {
+function endsMet(ways, isOpen) {
   const lines = ways.map(({ line }) => [...line]);
   lines.forEach(line => {
     for (const [i, far] of [[0, line.length - 1], [line.length - 1, 0]]) {
@@ -106,7 +107,7 @@ function endsMet(ways) {
       if (isBy(line[far])) continue; // (too short to be drawn to anything)
       for (const other of lines) {
         const met = other !== line && other.find(isBy);
-        if (!met) continue;
+        if (!met || !isOpen(line[i ? i - 1 : 1], met)) continue;
         line[i] = met;
         break;
       }
