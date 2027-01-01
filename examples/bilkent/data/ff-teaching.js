@@ -7,6 +7,7 @@ import { GLAZED_STUDIOS, PAIRED_DESKS } from '../dress.js';
 
 // All three stages face south. The deep west room has the broad curved rows, the other two have the plum seats and timber ceilings.
 const CARPET = { surface: 'cloth', colour: 0x68666a };
+const WEST_CARPET = { ...CARPET, colour: 0x5b5145 };
 const SMALL = {
   serves: 'lectureRoom',
   towards: '-z',
@@ -52,10 +53,11 @@ export const WEST_AUDITORIUM = {
     rows: 8,
     wide: 10.2,
     radius: 20,
-    seats: { cloth: 0x304576 },
+    seats: { cloth: 0x282f55, welt: 0x485f97 },
     stage: { ...RAKE.stage, wide: 10 },
+    floor: { floor: WEST_CARPET.colour },
   },
-  floor: CARPET,
+  floor: WEST_CARPET,
   wall: { surface: 'panel', colour: 0xcab997, dado: null },
   things: [
     screen(-17.5, 15.55),

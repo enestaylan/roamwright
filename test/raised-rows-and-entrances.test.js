@@ -324,3 +324,24 @@ test('the rows of a kind are made coarser from afar', () => {
   };
   assert.ok(drawnAt(1) < drawnAt(0) * 0.6 && drawnAt(2) <= drawnAt(1));
 });
+
+test('the band round a padded seat changes neither the faces nor the shape and leaves bare boards alone', () => {
+  const draw = (filled, welt) => {
+    const into = new GB();
+    tipSeats(into, { wide: 0.55, filled, cloth: 0x102070, tipped: 0, ...(welt != null && { welt }) });
+    return into.parts(false);
+  };
+  const plain = draw('padded'),
+    edged = draw('padded', 0xb02a11);
+  assert.deepEqual(edged.position, plain.position);
+  assert.deepEqual(edged.normal, plain.normal);
+  let band = 0,
+    cloth = 0;
+  for (let i = 0; i < plain.color.length; i += 3) {
+    if (plain.color[i + 2] <= plain.color[i] * 2) continue;
+    if (edged.color[i] > edged.color[i + 2] * 2) band++;
+    else if (edged.color[i + 2] === plain.color[i + 2]) cloth++;
+  }
+  assert.ok(band > 0 && cloth > 0, 'both the rust band and blue cloth are visible');
+  assert.deepEqual(draw('boards', 0xb02a11).color, draw('boards').color);
+});

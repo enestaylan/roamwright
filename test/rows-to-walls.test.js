@@ -7,6 +7,7 @@ import { GB } from '../geometry/builder/builder.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { DRESSINGS, dressRoom } from '../geometry/premises/room-dressing.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
+import { floorOfHall } from '../geometry/premises/hall-in-room.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { rowCuts, rowsPlan } from '../geometry/props/raised-rows.js';
 import { rowsToWalls, wallFloor, waysRound } from '../geometry/props/rows-to-walls.js';
@@ -220,4 +221,24 @@ test('a hall without a room round it, or with rows open underneath, is laid as b
   const room = startRoom('hall', { x: 0, z: 0 });
   tieredHall(room, { rows: 5, wide: 8, boards: null, round: { walls: ROOM } });
   assert.equal(room.occluders.length, 0, 'the rows shade the floor beside them as if they stood on it');
+});
+
+test('a stage meets its landing exactly, even off centre in a turned hall', () => {
+  const hall = tieredHall(startRoom('hall', { x: 0, z: 0 }), {
+      x: 1,
+      rows: 3,
+      wide: 8,
+      gap: 2,
+      stage: { wide: 4.4, deep: 2.64, high: 0.5 },
+      boards: null,
+    }),
+    floors = floorOfHall(hall, [-6, 6, -4, 5], { x: 9, y: 2, z: 8, yaw: Math.PI / 2 }),
+    onStage = (x, z) => floors.some(part => part.y1 === 2.5 && insidePolygon(part.points, 9 + z, 8 - x));
+  for (const x of [-1.19, 1, 3.19]) {
+    assert.ok(onStage(x, 2.01) && onStage(x, 4.63));
+    assert.ok(!onStage(x, 1.99) && !onStage(x, 4.65));
+  }
+  assert.ok(!onStage(-1.21, 3) && !onStage(3.21, 3));
+  assert.equal(hall.heightAt(1, 3), 0.5);
+  assert.equal(hall.rowsAt(1, 3), 0);
 });
