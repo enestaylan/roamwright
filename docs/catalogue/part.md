@@ -1904,7 +1904,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A piano, a grand piano, an organ's or a synthesiser's keyboard, a music stand, a case for a violin, a guitar or a cello
 
-`keyed` of `geometry/props/music-parts.js`: [its smallest example](geometry-props-m-r.md#a-piano-a-grand-piano-an-organs-or-a-synthesisers-keyboard-a-music-stand-a-case-for-a-violin-a-guitar-or-a-cello).
+`keyboardPlaces` of `geometry/props/music-parts.js`: [its smallest example](geometry-props-m-r.md#a-piano-a-grand-piano-an-organs-or-a-synthesisers-keyboard-a-music-stand-a-case-for-a-violin-a-guitar-or-a-cello).
 
 ## A picture finished as a film is: glow, shade in the corners, a grade
 
