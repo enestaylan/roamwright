@@ -258,7 +258,8 @@ const warmup = createShaderWarmup({ renderer, scene, camera }),
     },
   });
 scene.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial())); // from now on at any time
+const ready = newcomers.whenLinked(scene); // a promise for what has joined so far, or null
 newcomers.step(); // each frame, before anything is drawn
 ```
 
-**Gives back:** `step`, once a frame before the first picture is drawn: sends for what has joined since and lets in what is ready. `waiting`: how many meshes are not seen yet. **Ends:** `dispose()`.
+**Gives back:** `step`, once a frame before the first picture is drawn: sends for what has joined since and lets in what is ready. `whenLinked(part)` waits for the meshes already under that part to be admitted, null if none wait. Keep stepping while waiting. `waiting`: how many meshes are not seen yet. **Ends:** `dispose()`.

@@ -44,8 +44,8 @@ const STEP = 0.7, // metres between two looks along the way to the place
  * @param {{ x: number, z: number }} [options.towards] The side from which a place without a door is seen, if it can be: that of where the world opens.
  * @param {(place: object) => ({ x: number, y: number, z: number, nx: number, nz: number, wide?: number } | null)} [options.doorOf] The main door of the house a place is: the
  *   middle of its sill, the way out of it and how `wide` it is.
- * @param {(x: number, z: number, room: number) => boolean} [options.isFree] Whether nothing stands within `room` metres of a point that is no solid of the
- *   `spaces`: a tree.
+ * @param {(x: number, z: number, room: number, gone: number) => boolean} [options.isFree] Whether nothing stands within `room` metres of a point that is no solid of the
+ *   `spaces`: a tree. `gone` is the horizontal distance in metres along the view, zero at the eye.
  * @param {Partial<typeof PLACE_STAND>} [options.tuning]
  * @returns {(place: { x: number, z: number, kind?: string, reach?: number, line?: number[][] }) => ({ eye: number[], look: number[] } | null)} Finds a place's: `[x, y, z]`, `y` the
  *   height itself; null where there is no room anywhere about it.
@@ -64,7 +64,7 @@ export function createPlaceStands({ spaces, towards = { x: 0, z: 0 }, doorOf = (
       spaces.overhead.ground(x, z, foot + under) < foot + t.eye / 2 && // under no roof, and in no house
       spaces.solids.distance(x, foot + t.eye, z, t.room) >= t.room &&
       !spaces.collide(x, z, t.room / 2) &&
-      isFree(x, z, t.crowns)
+      isFree(x, z, t.crowns, 0)
     );
   }
   // Whether nothing stands between the eye and the place, but for its last `own` metres, which are the place itself.
@@ -74,7 +74,7 @@ export function createPlaceStands({ spaces, towards = { x: 0, z: 0 }, doorOf = (
     for (let gone = STEP; gone < far - own; gone += STEP) {
       const share = gone / far,
         [x, y, z] = [eye[0] + dx * share, eye[1] + dy * share, eye[2] + dz * share];
-      if (groundAt(x, z) > y - 0.2 || spaces.solids.distance(x, y, z, STEP / 2) < STEP / 2 || !isFree(x, z, STEP)) return false;
+      if (groundAt(x, z) > y - 0.2 || spaces.solids.distance(x, y, z, STEP / 2) < STEP / 2 || !isFree(x, z, STEP, gone)) return false;
     }
     return true;
   }

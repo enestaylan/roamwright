@@ -51,17 +51,19 @@ const SKYLINE = [
     text: 'The towers rise in a close group above the lower buildings along Eskişehir Road. The contrast with the open hillside below Bilkent is especially clear in the evening as the windows light up.',
   },
   {
+    // The southern ridge hides even the hilltop from the usual height over the campus.
     name: 'Ahlatlıbel',
-    eye: [150, 92, -60],
+    eye: [150, 465, -60],
     fov: 42,
     sight: [-372, 176, 3789],
     desc: 'Look south over the car park and dormitories to the ridge at Ahlatlıbel.',
     text: 'The land climbs to the south of the university. The red roofs and dark trees of the campus give way to patches of tawny grass and lines of young pines on the higher slopes.',
   },
   {
+    // From both western lookouts the near ridge must fall below the roofs, not just the tallest blocks.
     name: 'Çayyolu',
     radius: 380,
-    eye: [-193, 92, 255],
+    eye: [-193, 195, 255],
     fov: 33,
     sight: [-5582, -112, -1359],
     desc: 'Look west past the wooded hills of Beytepe towards Çayyolu.',
@@ -70,7 +72,7 @@ const SKYLINE = [
   {
     name: 'Ümitköy',
     radius: 380,
-    eye: [-288, 98, -405],
+    eye: [-288, 215, -405],
     fov: 36,
     sight: [-3969, -78, -2711],
     desc: 'Look northwest across the pines towards Ümitköy on the western approach to Ankara.',
