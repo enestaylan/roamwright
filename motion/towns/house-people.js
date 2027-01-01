@@ -14,13 +14,15 @@
  * @need the people in the houses of a place, by the plans of those houses
  * @module
  */
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { doorsOut } from '../../geometry/premises/doors-out.js';
 import { readBuilding } from '../../geometry/premises/building-plan.js';
+import { createLiftPassenger } from './lift-passengers.js';
 import { createLatePeople } from './late-people.js';
 import { placesOf } from './chair-parties.js';
-import { indoorsOf, readIndoors } from './people-indoors.js';
+import { indoorsOf, readIndoors, readIndoorsInSteps } from './people-indoors.js';
 import { createPosts } from './at-posts.js';
-import { createPlacePeople } from './place-people.js';
+import { createPlacePeopleInSteps } from './place-people.js';
 import { restOfHouse } from './rest-of-house.js';
 
 const JOB = 'people indoors',
@@ -82,7 +84,7 @@ function floorPeople(floors, storey) {
  * @property {Record<string, number>} [teachers] How many before its classes at most, by the names of their looks: whom the `teacher` of a row asks for.
  * @property {Object<string, object | (object | null)[]>} [usual] Who is in the rooms no row tells of, by their use (`restOfHouse`).
  * @property {[number, number]} middle The middle of the rooms they are in, `[x, z]` of the plan. @property {number} reach How far those go from there, metres.
- * @property {object[]} rows Who is in it (`peopleIndoors`).
+ * @property {object[]} rows Who is in it (`peopleIndoors`), plus a `ride` row for each `createLiftPassenger`.
  * @property {string[]} [looks] What all of them wear, by the names of the crowd's looks. A house whose people are dressed in more ways than one is told once for each, by another `name`.
  * @property {object[]} [games] What is played in its halls (`houseGames`, house-movers.js).
  * @property {object[]} [staff] Who works behind its counters: posts of `createPosts` whose `spots` are `[x, z]` of the plan, with one `yaw` for all of them, in the plan too, or `[x, z, yaw, what their hands are at there]`, and the `storey` they are on (0).
@@ -115,15 +117,28 @@ export const houseJobs = (houses, { seed = 7 } = {}) => ({
 export function createHousePeople(houses, { workers = null, hour = 12, seed = 7, seen = HOUSE_SEEN } = {}) {
   const here = houseJobs(houses, { seed }),
     traffic = new Map();
-  return houses.map(({ name, plan, most, dressed, looks, teachers, middle: [x, z], reach }) => {
+  return houses.map(({ name, plan, rows, most, dressed, looks, teachers, middle: [x, z], reach }) => {
     if (!traffic.has(plan)) traffic.set(plan, new Map());
     const floors = traffic.get(plan);
     const [mx, mz] = placesOf(plan)(x, z),
       read = () => Promise.resolve(workers).then(pool => (pool?.pooled() ? pool.run(JOB, name) : here[JOB](name)));
+    // Register one list. The renderer replaces each entry, so the walkers and riders must share that list.
+    const figures = [],
+      passengers = rows.filter(row => row.ride).map(row => createLiftPassenger(plan, row.ride, figures));
     const people = createLatePeople({
-      ...{ most, dressed, looks, keepers: teachers, reach, hour, seen, middle: { x: mx, z: mz } },
+      ...{ figures, most: most - passengers.length, dressed, looks, keepers: teachers, reach, hour, seen, middle: { x: mx, z: mz } },
       told: () => read().then(storeys => storeys.map(storey => floorPeople(floors, storey))),
     });
+    if (passengers.length) {
+      const { update } = people;
+      people.update = (dt, hour, eye) => {
+        update(dt, hour, eye);
+        for (const rider of passengers) {
+          rider.update(dt, hour);
+          people.bodies.push(...rider.bodies);
+        }
+      };
+    }
     return Object.assign(people, { inRooms: true }, houseVisibility(plan)); // the rooms' lamps light them
   });
 }
@@ -154,13 +169,23 @@ export function housePosts(houses) {
  * @param {{ hour?: number, seed?: number, floors?: Map<number, object[]> }} [options] Share one empty `floors` map between calls for one plan.
  * @returns {object[]} `movers` of a world's people, one for each storey.
  */
-export const standHousePeople = (plan, rows, { hour = 12, seed = 7, floors = new Map() } = {}) => {
+export const standHousePeople = (plan, rows, options) => atOnce(standHousePeopleInSteps(plan, rows, options));
+
+/** Place every storey before showing the house, with pauses for the loading page.
+ * @param {Parameters<typeof standHousePeople>} args
+ * @returns {Generator<void, object[]>}
+ */
+export function* standHousePeopleInSteps(...args) {
+  const [plan, rows, { hour = 12, seed = 7, floors = new Map() } = {}] = args;
   const gate = houseVisibility(plan);
-  return readIndoors(readBuilding(plan), rows, { seed }).flatMap(storey => {
+  const movers = [];
+  const storeys = yield* readIndoorsInSteps(readBuilding(plan), rows, { seed });
+  for (const storey of storeys) {
+    yield;
     const { seen, posts, ...options } = floorPeople(floors, storey);
-    return [
-      createPlacePeople({ ...options, hour }),
-      ...(posts?.length ? [createPosts({ posts, heightAt: options.heightAt, hour, seed })] : []),
-    ].map(mover => ({ ...mover, seen, ...gate }));
-  });
-};
+    const people = yield* createPlacePeopleInSteps({ ...options, hour });
+    const together = [people, ...(posts?.length ? [createPosts({ posts, heightAt: options.heightAt, hour, seed })] : [])];
+    for (const mover of together) movers.push({ ...mover, seen, ...gate });
+  }
+  return movers;
+}

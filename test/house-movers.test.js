@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, MeshBasicMaterial } from 'three';
-import { houseMovers } from '../motion/towns/house-movers.js';
+import { houseMovers, houseMoversInSteps } from '../motion/towns/house-movers.js';
 import { createGameBall } from '../rendering/people/game-ball.js';
 
 const plan = {
@@ -98,4 +98,38 @@ test('two turned bowling lanes play beside a court, clear the pins in order and 
   assert.ok(first.ball.on && first.figures[0].out === 1);
   drawing.dispose();
   assert.equal(parent.children.length, 0);
+});
+
+test('laying a house in steps gives back the page before anyone moves and keeps the same paths', () => {
+  const hall = {
+    ...plan,
+    storeys: [
+      {
+        height: 7,
+        rooms: {
+          name: 'hall',
+          doors: [
+            { at: [0, 6], wide: 2 },
+            { at: [32, 6], wide: 2 },
+          ],
+        },
+      },
+    ],
+  };
+  const told = { plan: hall, rows: [{ room: 'hall', does: 'pass', many: 18 }], hour: 12, seed: 7 };
+  const together = houseMovers(told);
+  const work = houseMoversInSteps(told);
+  let turns = 0,
+    step = work.next();
+  while (!step.done) {
+    turns++;
+    step = work.next();
+  }
+  const spread = step.value;
+  assert.ok(turns >= 5, 'breaks before and between the rooms, placement and games');
+  const poses = movers => movers.flatMap(m => m.figures.map(({ x, y, z, yaw, ax, az }) => [x, y, z, yaw, ax, az]));
+  assert.ok(poses(spread).length >= 10);
+  assert.deepEqual(poses(spread), poses(together));
+  for (let i = 0; i < 60; i++) for (const mover of [...together, ...spread]) mover.update(1 / 60, 12);
+  assert.deepEqual(poses(spread), poses(together));
 });

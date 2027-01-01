@@ -88,7 +88,10 @@ const OVER_PAVING = [
   { width: 2.5, line: '-38,20.4 -30,12 -26,5' },
   { width: 3, line: '46.3,16.4 58.5,16.5 82.3,16.7 104,18' }, // the car park by L
   { width: 3, line: '-4.5,68.7 0.1,69 28,71.7 38.3,79.5 52.8,98.5 90.7,102.1' }, // the lane by G
-  { width: 4, line: '0.3,-62 -12,-70 -24.4,-70' },
+  // The two planted strips separate the walks. The eastern one ends at the square instead of cutting west through both.
+  { width: 3, line: '0.3,-62 0.6,-54.5' },
+  // V opens onto the raised pavement. Go out to the street round the bed, never down the retaining wall to the red path (south-middle/50).
+  { width: 2, line: '104,197.4 108.6,198.1 109.4,205 109.4,208.6 108.4,214.9 106.1,218.6 101.3,218.9 92,218.7' },
   ...GREEN_LINES,
   // over the lawn of the Mayfest, from the road to its far side
   { width: 4, line: '201,142.8 212,134 230,122 252,112 276,102 298,96' },

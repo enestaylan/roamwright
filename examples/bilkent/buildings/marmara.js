@@ -597,8 +597,6 @@ const troughs = {
   places: [
     [-3.6, -6.15, 1.03],
     [1.8, 5.65, 0.68],
-    [-0.4, -38.75, 1.5],
-    [-0.1, -47.75, 1.5],
   ],
 };
 
@@ -645,7 +643,13 @@ const tea = { thing: 'teaGlass', y: 0.76, places: TABLES_THERE.filter((_, i) => 
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
   things: [
-    ...[troughs, westPipes, ...TERRACE_TABLES.flat(), napkins, tea],
+    troughs,
+    // The slate beside the north steps is at the foot of the flight (north/117).
+    { ...troughs, y: -0.8, places: [[-0.57, -38.18, 1.505], [-0.22, -48.02, 1.505]] }, // prettier-ignore
+    westPipes,
+    ...TERRACE_TABLES.flat(),
+    napkins,
+    tea,
     { thing: 'planter', box: { wide: 2.1, deep: 0.8, high: 0.5, rim: 0.05, color: 0x8f8d88 }, plant: { high: 1.1, wide: 0.9 }, places: [-23.4, -20.9, -18.4].map(z => [22.7, z, Math.PI / 2]) }, // prettier-ignore
     // bags put down beside the tables, out of the aisle
     {
@@ -713,7 +717,9 @@ export const around = {
       to: [0.3, -43.13],
       y0: -0.8,
       y1: 0,
-      width: 7,
+      // The cheeks sit inside the seven metres between the two aprons.
+      width: 6.4,
+      cheeks: { width: 0.3, rise: 0.24, surface: 'stone', colour: TRAVERTINE },
       steps: 5,
       colour: 0x323233,
       rail: { at: [0, 1], high: 0.9, bars: 1, surface: 'metal', colour: 0x55595c },
@@ -725,6 +731,8 @@ export const around = {
       y1: 2,
       width: 3,
       steps: 13,
+      // The bank rises faster than the steps alongside the upper landing.
+      cheeks: { width: 0.25, rise: 0.48, surface: 'stone', colour: TRAVERTINE },
       colour: 0x6b6a68,
       rail: { at: [0, 1], high: 0.9, bars: 1, surface: 'metal', colour: 0x55595c },
     },
@@ -745,19 +753,20 @@ export const around = {
       [-2.8, 8.65],
     ],
     [
-      [-1.6, -39.6],
-      [-1.6, -37.3],
-      [0.45, -37.3],
-      [0.6, -39.6],
+      [-1.473, -39.507],
+      [-1.3, -36.78],
+      [0.35, -36.88],
+      [0.527, -39.637],
     ],
     [
-      [-1.4, -49.2],
-      [-1.4, -46.7],
-      [1, -46.7],
-      [1.15, -49.2],
+      [-1.927, -46.493],
+      [-1.89, -49.3],
+      [1.15, -49.5],
+      [1, -46.68],
+      [0.073, -46.623],
     ],
   ]
-    .map(outline => ({ outline, y: 0, surface: 'flags', colour: 0x716d68, edge: { width: 0.18, surface: 'granite', colour: 0x8d877d } }))
+    .map((outline, i) => ({ outline, y: i ? -0.8 : 0, surface: 'flags', colour: 0x716d68, edge: { width: 0.18, surface: 'granite', colour: 0x8d877d } }))
     .concat({ outline: [[22.2, -57], [22.1, -40.6], [30, -40.6], [30, -57]], y: -3.6, surface: 'concrete', colour: 0x9d988c }), // prettier-ignore
 };
 

@@ -20,18 +20,28 @@ case "${1:-}" in commit | push)
   ;;
 esac
 bump=${1:-}
-passed="$(git rev-parse --path-format=absolute --git-common-dir)/passed/check"
 part() { # part <its name> <command...>
   _part=$1 _since=$(date +%s)
   shift
   "$@" || return
   echo "release: $_part: $(($(date +%s) - _since)) s"
 }
+# The previous tree may already have passed, so make check may never see these names.
+(
+  set -f
+  for file in ${TESTS:-}; do
+    [ -f "$file" ] || {
+      echo "release: missing test file: $file" >&2
+      exit 2
+    }
+  done
+)
 case "$bump" in "" | patch | minor | major) ;; *)
   echo "release: BUMP is patch, minor or major" >&2
   exit 2
   ;;
 esac
+passed="$(git rev-parse --path-format=absolute --git-common-dir)/passed/check"
 [ "$(git rev-parse --abbrev-ref HEAD)" = main ] && [ "$(git rev-parse --absolute-git-dir)" = "$(git rev-parse --path-format=absolute --git-common-dir)" ] || {
   echo "release: run from the maintainer checkout on main, not from a worktree" >&2
   exit 1

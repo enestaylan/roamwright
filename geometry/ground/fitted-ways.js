@@ -357,6 +357,8 @@ export function landingSlabs(flights, { heightAt, long = 1, off = 0.05, blend = 
     met = new Set(),
     slabs = [];
   ends.forEach((end, i) => {
+    if (end.turn && met.has(i)) return;
+    const landing = [];
     for (let j = i + 1; j < ends.length; j++) {
       const other = ends[j];
       const corner = end.turn && other.turn && apart(end.turn, other.turn) < MEETS;
@@ -369,10 +371,16 @@ export function landingSlabs(flights, { heightAt, long = 1, off = 0.05, blend = 
           const far = apart(edge.at, edge.turn) + edge.width / 2;
           corners.push(pointOf(edge, -0.5, far), pointOf(edge, 0.5, far));
         }
-      const points = hullOf(corners);
-      if (points.length > 2 && Math.abs(polygonArea(points)) > 0.02) slabs.push({ points, y: end.y });
+      if (corner) landing.push(...corners);
+      else addSlab(corners, end.y);
     }
+    // Three mouths share one surface. Separate slabs for each pair would lie in the same plane.
+    if (landing.length) addSlab(landing, end.y);
   });
+  function addSlab(corners, y) {
+    const points = hullOf(corners);
+    if (points.length > 2 && Math.abs(polygonArea(points)) > 0.02) slabs.push({ points, y });
+  }
   ends.forEach((end, i) => {
     if (met.has(i)) return;
     const misses = far => [-0.4, 0, 0.4].some(share => Math.abs(heightAt(...pointOf(end, share, far)) - end.y) > off);

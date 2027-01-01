@@ -1021,7 +1021,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a person who falls off a wall or is thrown, and lies as he landed](motion-people.md#a-person-who-falls-off-a-wall-or-is-thrown-and-lies-as-he-landed): `createFigureFall`
 - [a person who is not of the common build: long legs, broad shoulders, a short neck, a child's head](geometry-people-a-f.md#a-person-who-is-not-of-the-common-build-long-legs-broad-shoulders-a-short-neck-a-childs-head): `proportionsOf`
 - [a person's fine skin and hair fetched only as the camera comes near](rendering-people.md#a-persons-fine-skin-and-hair-fetched-only-as-the-camera-comes-near): `dropNearSkins`
-- [a piano, a grand piano, an organ's or a synthesiser's keyboard, a music stand, a case for a violin, a guitar or a cello](geometry-props-m-r.md#a-piano-a-grand-piano-an-organs-or-a-synthesisers-keyboard-a-music-stand-a-case-for-a-violin-a-guitar-or-a-cello): `keyed`
+- [a piano, a grand piano, an organ's or a synthesiser's keyboard, a music stand, a case for a violin, a guitar or a cello](geometry-props-m-r.md#a-piano-a-grand-piano-an-organs-or-a-synthesisers-keyboard-a-music-stand-a-case-for-a-violin-a-guitar-or-a-cello): `keyboardPlaces`
 - [a picture finished as a film is: glow, shade in the corners, a grade](rendering-picture.md#a-picture-finished-as-a-film-is-glow-shade-in-the-corners-a-grade): `createPostProcessing`
 - [a picture on the browser's tab for a page or a world](runtime-pages.md#a-picture-on-the-browsers-tab-for-a-page-or-a-world): `tabIcon`
 - [a picture that fits its page and no more pixels than the device can draw](rendering-gpu.md#a-picture-that-fits-its-page-and-no-more-pixels-than-the-device-can-draw): `createViewportSizer`
@@ -1858,7 +1858,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [to know where a walker bumps into a shape](geometry-ground.md#to-know-where-a-walker-bumps-into-a-shape): `footOutlines`
 - [to know where the hook, the leaf or the wheel of a machine is now](motion-machines.md#to-know-where-the-hook-the-leaf-or-the-wheel-of-a-machine-is-now): `poseParts`
 - [to know whether a name is a horse, a cow or a dog, and how tall it is](geometry-animals.md#to-know-whether-a-name-is-a-horse-a-cow-or-a-dog-and-how-tall-it-is): `breedIn`
-- [to know whether a place is clear of streets and houses](geometry-towns-a-f.md#to-know-whether-a-place-is-clear-of-streets-and-houses): `clearGround`
+- [to know whether a place is clear of streets, houses and isolated objects](geometry-towns-a-f.md#to-know-whether-a-place-is-clear-of-streets-houses-and-isolated-objects): `clearGround`
 - [to move the parts of a machine or a vehicle that I draw myself](motion-machines.md#to-move-the-parts-of-a-machine-or-a-vehicle-that-i-draw-myself): `tips`
 - [to read where the arms are at one moment of a gesture](motion-people.md#to-read-where-the-arms-are-at-one-moment-of-a-gesture): `momentParts`
 - [to see on the page the houses I have built with the house kit](rendering-towns.md#to-see-on-the-page-the-houses-i-have-built-with-the-house-kit): `createHouseKitMeshes`
@@ -2248,6 +2248,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a new part of the world that comes in without a jerk while the visitor walks](rendering-batches.md#a-new-part-of-the-world-that-comes-in-without-a-jerk-while-the-visitor-walks): `createSetRaise`
 - [a palace, a keep or a fort for whoever rules a town](geometry-towns-s-z.md#a-palace-a-keep-or-a-fort-for-whoever-rules-a-town): `createTownPalace`
 - [a park, a wood or an orchard inside an outline, or trees among a far town's houses](rendering-world.md#a-park-a-wood-or-an-orchard-inside-an-outline-or-trees-among-a-far-towns-houses): `standGroves`
+- [a passenger who walks to a lift, rides it, then steps out and continues walking](motion-towns.md#a-passenger-who-walks-to-a-lift-rides-it-then-steps-out-and-continues-walking): `createLiftPassenger`
 - [a paved highway with its milestones and an avenue of trees](rendering-towns.md#a-paved-highway-with-its-milestones-and-an-avenue-of-trees): `layPavedRoad`
 - [a petrified forest, its trees whole, broken off or lying](geometry-props-m-r.md#a-petrified-forest-its-trees-whole-broken-off-or-lying): `createStoneTreeProps`
 - [a picket line before a camp](geometry-towns-s-z.md#a-picket-line-before-a-camp): `buildPicketLine`
@@ -3039,7 +3040,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 54 components, 7 other modules
+- [motion/towns](motion-towns.md): 55 components, 7 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 13 components, 1 other module

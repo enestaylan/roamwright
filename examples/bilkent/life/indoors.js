@@ -225,8 +225,9 @@ export const INDOORS_HERE = {
     { storey: 1, room: 'lobby', does: 'work', many: 1, seats: ['swivelChair'], busy: 20, minutes: [30, 90], hours: OPEN_LATE },
     { storey: 1, room: 'lobby', does: 'wait', share: 0.7, seats: ['tubChair'], hours: WAITING },
     { storey: 1, room: 'lobby', does: 'wait', rest: 'talk', share: 0.8, minutes: [2, 8], hours: WAITING, spots: [[-8.4, 2.6, 0.6], [-7.9, 3.4, -2.6], [-9, 5.6, 1.4], [-8.2, 5.7, -1.7]] },
-    // before the lifts
-    { storey: 1, room: 'lobby', does: 'wait', isAlone: true, share: 0.75, minutes: [0.4, 1.5], hours: WAITING, spots: [[-10.6, -6.3, WEST], [-10.9, -4.4, WEST], [-10.3, -2.2, WEST], [-9.6, -5.1, WEST]] },
+    // One leaves the queue and takes the centre car to the upper landing.
+    { ride: { lift: 'lift2', from: [1, -8.6, -5.8], to: [2, -9.9, -1.25], hours: WAITING } },
+    { storey: 1, room: 'lobby', does: 'wait', isAlone: true, share: 0.75, minutes: [0.4, 1.5], hours: WAITING, spots: [[-10.6, -6.3, WEST], [-10.3, -2.2, WEST], [-9.6, -6.6, WEST]] },
     ...[2, 3, 4, 5, 6, 7].map(storey => ({ storey, room: 'liftHall', does: 'wait', many: 2, hours: WAITING })),
     ...alongAll([4, 14, 8, 6, 12, 8, 10, 4]),
   ], // prettier-ignore
@@ -255,9 +256,12 @@ export const INDOORS_HERE = {
   b: [
     ...WINTER_GARDEN,
     { storey: 0, room: 'lawBooks', ...STUDYING },
+    { storey: 0, room: 'amphitheatre', ...lesson(0.09, 0) }, // a small class in the great hall
     passes(5),
-    ...taughtIn(['Z01', 'Z02', 'Z03', 'Z04', 'Z06', 'Z07'], 1),
-    { storey: 1, room: 'cafe', does: 'eat', share: 0.55, hours: COFFEE },
+    { storey: 1, room: 'Z03', ...lesson(0.16, 2) },
+    { storey: 1, room: 'Z06', ...lesson(0.5, 1) },
+    { storey: 1, room: 'Z07', ...FEW, many: 1 },
+    { storey: 1, room: 'cafe', does: { drink: 4, chat: 3, eat: 2, read: 1 }, many: 5, hours: COFFEE },
     { storey: 1, room: 'freeLab', ...STUDYING, share: 0.6 },
     ...offices(['studentAffairs'], 1),
     ...offices(['porter'], 1, 1),
@@ -314,7 +318,8 @@ export const INDOORS_HERE = {
     { storey: 1, room: 'studyHall', does: 'study', share: 0.65, hours: LATE },
     ...storeyOf(1, 14),
     ...storeyOf(2, 10),
-    ...storeyOf(3, 14),
+    ...storeyOf(3, 13),
+    { ride: { lift: 'lift2', from: [3, 14.7, -16], to: [1, 14.65, -9.2], hours: WAITING, pause: 24 } },
     { storey: 3, room: 'entrance', does: 'work', many: 1, seats: ['swivelChair'], hours: OFFICES },
     { storey: 3, room: 'entrance', does: 'wait', share: 0.6, seats: ['tubChair', 'beamSeats'], hours: WAITING },
     ...storeyOf(4, 6),
@@ -330,6 +335,10 @@ const counterShift = (from, to) => [[from - 0.2, 0], [from, 1], [to, 1], [to + 0
 /** Who works in a house that has a page of its own (`building.html`), as {@link HOUSES_WITH_PEOPLE} tells it: by house. */
 export const STAFF_HERE = {
   ...DORMS_STAFF,
+  b: [
+    { look: 'barista', spots: [[-0.78, -24.94], [-0.78, -26.66]], yaw: Math.PI / 2, hours: COFFEE },
+    { look: 'barista', storey: 1, spots: [[3.26, -13.41], [1.72, -13.41]], yaw: Math.PI, hours: COFFEE },
+  ],
  ankuva: ankuvaStaff,
   'coffee-house': coffeeHouseStaff,
   marmara: [counterShift(7.6, 21), counterShift(11.5, 19.5)].flatMap((hours, i) => [
@@ -426,21 +435,7 @@ export const HOUSES_WITH_PEOPLE = [
   all('sn', { file: 'sn-sl', part: 0, most: 30, teachers: 1 }),
   all('sl', { dressed: { laboratory: 24 }, file: 'sn-sl', part: 1, most: 90, teachers: 2 }),
   all('sb', { dressed: { laboratory: 2 }, most: 420, teachers: 16 }),
-  all('b', {
-    most: 440,
-    teachers: 16,
-    staff: [
-      {
-        look: 'barista',
-        spots: [
-          [-0.78, -24.94],
-          [-0.78, -26.66],
-        ],
-        yaw: Math.PI / 2,
-        hours: COFFEE,
-      },
-    ],
-  }),
+  all('b', { most: 440, teachers: 16, staff: STAFF_HERE.b }),
   all('t', { most: 370, teachers: 8 }),
   all('g', { most: 770, teachers: 32 }),
   all('eb', { most: 430, teachers: 8 }),

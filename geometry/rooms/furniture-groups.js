@@ -104,11 +104,12 @@ export const lounge = (color, ...middles) => [
  * @param {object} [told]
  * @param {number} [told.y=0] How high the land is there.
  * @param {number} [told.color] The chairs' colour.
+ * @param {number[]} [told.chairs] Seats per table in order. Unspecified tables take four, or three at every third table.
  * @param {number[]} [told.cloth] The parasols' colours, which go round by panels.
  * @param {number} [told.reach=1.5] From a parasol's pole to its rim, metres.
  * @returns {{ things: object[], parasols: object }} Rows for the `things` and for the `parasols` of what stands around a house.
  */
-export const terrace = (middles, { y = 0, color = 0x6a5a48, cloth = [0xd9692a], reach = 1.5 } = {}) => ({
+export const terrace = (middles, { y = 0, color = 0x6a5a48, chairs = [], cloth = [0xd9692a], reach = 1.5 } = {}) => ({
   things: [
     { thing: 'roundTable', wide: 0.9, y, places: middles },
     {
@@ -116,7 +117,7 @@ export const terrace = (middles, { y = 0, color = 0x6a5a48, cloth = [0xd9692a], 
       y: y + DESK_TOP,
       places: middles.filter((_, i) => i % 3 !== 1).map(([x, z], i) => [x + (i % 2 ? 0.24 : -0.26), z + 0.16]),
     },
-    ...middles.map((middle, i) => seatedRound('shellChair', middle, i % 3 === 2 ? 3 : 4, 0.84, { shell: color, y })),
+    ...middles.map((middle, i) => seatedRound('shellChair', middle, chairs[i] ?? (i % 3 === 2 ? 3 : 4), 0.84, { shell: color, y })),
   ],
   parasols: { places: middles, y, reach, sides: 8, height: 2.5, colours: cloth },
 });

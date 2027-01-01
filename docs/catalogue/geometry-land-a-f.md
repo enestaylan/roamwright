@@ -240,10 +240,11 @@ const inside = (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 400,
   grounds = [{ surface: 'grass', colour: 0xa3966a }, { surface: 'soil', colour: 0x8f7859 }, { surface: 'grass', colour: 0x5f6a42 }],
   patches = countryPatches({ seed: 61, count: 40, near: 460, far: 1400, grounds });
 const margin = countryBelt({ x0: -400, x1: 400, z0: -400, z1: 400 }, 60, { sides: [2, 1, 1, 1] });
-countryTrees({ seed: 17, reach: 1600, inside, planted: patches.filter((_, i) => i % 3 === 2), roads: [] }); // [{ x, z, isPlanted, size }, ...]
+const planted = patches.filter((_, i) => i % 3 === 2).map(({ points }) => ({ points, apart: 8, gaps: 40 }));
+countryTrees({ seed: 17, reach: 1600, inside, planted, heightAt: (x, z) => 0.12 * x + 0.07 * z }); // [{ x, z, isPlanted, size }, ...]
 ```
 
-**Gives back:** The outer outline, for a ground area's `points`. **Shown by:** [bilkent/country.js](../../examples/bilkent/country.js).
+**Gives back:** The outer outline, for a ground area's `points`. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/around/fields.js](../../examples/bilkent/around/fields.js).
 
 ## Heaped earth to look at: a ramp, a dam, a barrow or a drift of sand
 

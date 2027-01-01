@@ -1904,7 +1904,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A piano, a grand piano, an organ's or a synthesiser's keyboard, a music stand, a case for a violin, a guitar or a cello
 
-`keyed` of `geometry/props/music-parts.js`: [its smallest example](geometry-props-m-r.md#a-piano-a-grand-piano-an-organs-or-a-synthesisers-keyboard-a-music-stand-a-case-for-a-violin-a-guitar-or-a-cello).
+`keyboardPlaces` of `geometry/props/music-parts.js`: [its smallest example](geometry-props-m-r.md#a-piano-a-grand-piano-an-organs-or-a-synthesisers-keyboard-a-music-stand-a-case-for-a-violin-a-guitar-or-a-cello).
 
 ## A picture finished as a film is: glow, shade in the corners, a grade
 
@@ -5250,9 +5250,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `breedIn` of `geometry/animals/breed-families.js`: [its smallest example](geometry-animals.md#to-know-whether-a-name-is-a-horse-a-cow-or-a-dog-and-how-tall-it-is).
 
-## To know whether a place is clear of streets and houses
+## To know whether a place is clear of streets, houses and isolated objects
 
-`clearGround` of `geometry/towns/clear-ground.js`: [its smallest example](geometry-towns-a-f.md#to-know-whether-a-place-is-clear-of-streets-and-houses).
+`clearGround` of `geometry/towns/clear-ground.js`: [its smallest example](geometry-towns-a-f.md#to-know-whether-a-place-is-clear-of-streets-houses-and-isolated-objects).
 
 ## To move the parts of a machine or a vehicle that I draw myself
 

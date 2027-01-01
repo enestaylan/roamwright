@@ -52,6 +52,7 @@ function portions(wanted, available) {
 
 /**
  * @param {object} o
+ * @param {object[]} [o.figures=[]] Append the room crowd to these people who move independently. Register this one list before the rooms open.
  * @param {number} o.most How many people there are at most, shared among the floors by how many each needs.
  * @param {{ x: number, z: number }} o.middle The middle of the ground they are on. @param {number} o.reach And how far it goes from there, metres.
  * @param {Record<string, number>} [o.dressed={}] How many of them are dressed for what: `{ sport: 20 }`. A crowd is dressed before it is told what each does, and nobody else runs or plays.
@@ -62,23 +63,37 @@ function portions(wanted, available) {
  * @param {number} [o.hour=12] The hour it begins at.
  * @returns {{ figures: object[], bodies: object[], middle: object, reach: number, seen?: number, ready: Promise<void>, told: () => object[], update: (dt: number, hour?: number) => void }} `ready` once they are there; whoever asks for it has them told.
  */
-export function createLatePeople({ most, looks = [], dressed = {}, keepers = {}, middle, reach, seen, told, hour: begins = 12 }) {
+export function createLatePeople({
+  most,
+  figures = [],
+  looks = [],
+  dressed = {},
+  keepers = {},
+  middle,
+  reach,
+  seen,
+  told,
+  hour: begins = 12,
+}) {
   const kits = Object.entries(dressed).flatMap(([kit, many]) => Array.from({ length: many }, () => kit)),
     postLooks = Object.entries(keepers).flatMap(([look, many]) => Array.from({ length: many }, () => look)),
-    figures = Array.from({ length: most + postLooks.length }, (_, i) => ({
+    first = figures.length,
+    bodies = [];
+  for (let i = 0; i < most + postLooks.length; i++) {
+    figures.push({
       ...{ ax: middle.x, az: middle.z, ground: 0, onGround: false, yaw: 0, speed: 0, travel: 0, gaze: createGaze(), role: 'wait' },
       ...{ ph: i * 0.77, s: 1, kin: 1 + Math.floor(i / TOGETHER), home: -1, out: 0, steady: false },
       ...(i < kits.length && { dressedFor: kits[i] }),
       ...(i < most && looks.length && { look: looks[i % looks.length] }),
       ...(i >= most && { look: postLooks[i - most], kin: undefined }),
-    })),
-    bodies = [];
+    });
+  }
   let places = [],
     hour = begins;
   // a few of them to a frame: those of a refectory at once would hold one for many
   const settle = async all => {
-    const free = figures.slice(0, most),
-      idle = postLooks.map((look, i) => ({ look, figure: figures[most + i] })),
+    const free = figures.slice(first, first + most),
+      idle = postLooks.map((look, i) => ({ look, figure: figures[first + most + i] })),
       kitted = free.splice(0, kits.length),
       mine = all.map(() => []),
       settled = [];

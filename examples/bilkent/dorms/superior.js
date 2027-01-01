@@ -154,7 +154,7 @@ const tables = terrace(TABLES['Yurt Kantini'], { color: 0x6a4a30, cloth: [GREEN,
 export const canteen = shellPlan({
   name: 'Yurt Kantini',
   ...{ at: [-7.6, 509.6], turn: -Math.PI / 2, y: 30.6 },
-  outline: [...arc, back],
+  outline: [[0.025, 0.025], ...arc.slice(1), [back[0], 0.05 - back[0]]],
   bays: arcade,
   looks: { pier: inBay([0, 1]), way: [...inBay([1]), { wall: PALE, base: null, crown: { kind: 'none' }, storeys: [0], windows: null }] },
   storeys: [{ height: LOWER }, { height: UPPER }],

@@ -18,6 +18,7 @@
  * @module
  */
 import { Matrix4 } from 'three';
+import { rectangleCorners } from '../../math/plane/rectangles.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { piercedWall } from '../props/hall-parts.js';
 import { offTop } from '../props/furniture-tops.js';
@@ -252,9 +253,9 @@ export const isFitted = (building, room) => {
  *   what hangs, `y` over 0.3, with its back inside a wall is set on its face), its `raised` (`readRaised`: its use stands up there), its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
  * @param {number[][][]} within Its floor within its walls (`buildCell`).
  * @param {{ list?: object, detail?: number, isStocked?: boolean, isMarked?: boolean }} [o] The world's own kinds of things, how coarse they are built, whether somebody paints the goods on their shelves, which are then told and not built (`gatherStock`), and whether each of `fits` tells in its `marks` which faces are of which thing (`startRoom`).
- * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, stock: import('../props/stock-rows.js').StockRow[], matrix: Matrix4, thins: boolean, marks: object[] | null }[], solids: object[], occluders: object[], lamps: object[], seats: object[], stands: object[], missing: string[] }} Each of `fits` built in a
+ * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, stock: import('../props/stock-rows.js').StockRow[], matrix: Matrix4, thins: boolean, marks: object[] | null }[], solids: object[], occluders: object[], lamps: object[], seats: object[], stands: object[], stage?: { points: number[][], y: number }, missing: string[] }} Each of `fits` built in a
  *   frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`:
- *   `{ thing, x, y, z, yaw, desk, tipped, support? }`, `support` the drop and reach to the middle of the shoes on a stool rail or a tier (`{ drop, ahead }` in metres from the seat), `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat. Where one stands at a counter or shelf is in `stands` (`standsOf`, geometry/rooms/stands.js). `missing` names what its use needs and this room has no place for.
+ *   `{ thing, x, y, z, yaw, desk, tipped, support? }`, `support` the drop and reach to the middle of the shoes on a stool rail or a tier (`{ drop, ahead }` in metres from the seat), `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat. Where one stands at a counter or shelf is in `stands` (`standsOf`, geometry/rooms/stands.js). A raised `stage` gives its outline and top in the building's frame. `missing` names what its use needs and this room has no place for.
  */
 export function fitRoom(building, room, within, o) {
   const steps = fittingSteps(building, room, within, o);
@@ -366,6 +367,11 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
     if (boards) {
       hangBoards(made, wall, { seed: 2, ...boards });
       if (rules) taken.push(...measure()); // nothing else hangs there
+    }
+    if (laid.stage) {
+      const { wide, deep, high, z } = laid.stage,
+        middle = z + deep / 2;
+      found.stage = { points: rectangleCorners(at.x + sin * middle, at.z + cos * middle, wide, deep, at.yaw), y: at.y + high };
     }
     add(made, at, { heightAt });
     found.solids.push(...floorOfHall(laid, box, at));

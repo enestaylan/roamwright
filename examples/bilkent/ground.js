@@ -36,7 +36,7 @@ import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
 import { islandAreas, wedgeCover } from './gate-circle-ground.js';
 import { LIBRARY_PASSAGE } from './center/library-bed.js';
-import { DRY, LAND, SOUTH_FIELD, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
+import { DRY, DRY_COVER, LAND, MOWN, SOUTH_FIELD, countryAreas, countryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
 import { LAID_BARE, SINCE_TRACKS, SITE_COVER } from './data/since-the-map.js';
 import {
@@ -57,7 +57,7 @@ import {
   PATHS,
 } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
-import { RESEARCH } from './data/research.js';
+import { RESEARCH_COURTS } from './data/research-courts.js';
 import { VERGES } from './data/planting.js';
 import { aboveCrossing, slopeAprons } from './dorms/crossings.js';
 import { WALKED_INTO } from './dorms/index.js';
@@ -68,6 +68,7 @@ import { courtGround } from './lojmans/courts.js';
 import { CLEARING, LOWER_COVER, LOWER_GRASS, LOWER_WALL } from './around/lower-bank.js';
 import { SLOT } from './around/slot-path.js';
 import { DRY_DITCH, VERGE_COVER, VERGE_GRASS } from './around/eastern-verge.js';
+import { STEPPE_COVER } from './around/fields.js';
 import { DORM_SLOPE_COVER } from './around/dorm-slope.js';
 import { HILL_BARE, HILL_COVER, HILL_GRASS, HILL_TRACKS, OLD_TRACE } from './around/east-hill.js';
 import { GARDEN_TRACKS } from './around/market-bank.js';
@@ -75,13 +76,13 @@ import { coveredGround, quarterCover } from './lojmans/cover.js';
 import { PLAYGROUND } from './lojmans/playground.js';
 import { schoolGround, schoolSteps } from './lojmans/school.js';
 import { slopeGround } from './lojmans/slope.js';
-import { BOULEVARD_SOUTH, FAR_ROADS, PAVED_LOTS, ROUND_ROADS, courts, farWoods, lakes, roadSheet } from './outskirts.js';
+import { BOULEVARD_SOUTH, FAR_ROADS, PAVED_LOTS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { clubAreas } from './estates/club.js';
 import { estateCourts } from './estates/courts.js';
 import { pathAreas } from './estates/paths.js';
 import { pondAreas } from './estates/pond.js';
 import { STREETS, streetAreas, streetMouths } from './estates/streets.js';
-import { estateCover, woodCover } from './estates/wood.js';
+import { estateCover } from './estates/wood.js';
 import { AT, FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
 import { onRoads } from './roads.js';
 import {
@@ -108,10 +109,10 @@ import { thingsInPaving } from './things.js';
 import { WALKS } from './walks.js';
 
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
-  STEPPE = { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: OWN_EARTH, covered: true }, // brown earth through dry grass, measured in photographs from the boulevard
+  STEPPE = { surface: 'grass', colour: SOUTH_FIELD.strawColour, wear: 0.65, seed: OWN_EARTH, covered: true }, // brown earth through dry grass, measured in photographs from the boulevard
   SLOPE = 2, // which of the map's greens is no lawn but the dry hills to the south-east, set with pines
   KERBSTONE = { width: KERB_WIDTH, surface: 'granite', colour: 0xae9d89, wear: 0.5, seed: KERB_STONES },
-  LAWN = { surface: 'grass', colour: 0x586046, wear: 0.45, seed: GRASS_LITTER.leaves },
+  LAWN = { surface: 'grass', colour: MOWN.grass, wear: 0.45, seed: GRASS_LITTER.leaves },
   BED = {
     surface: 'grass',
     colour: 0x59683a,
@@ -187,7 +188,7 @@ const isBy = (line, [x, z], reach) =>
 
 // Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by; nobody waters
 // the slopes at the campus's edge.
-const CELL = 2, // metres between the points at which the land's height is held
+const CELL = STEPPE_COVER.held, // metres between the points at which the land's height is held
   TILE = 72; // and to a side of the squares it is drawn in: a third fewer draws over the whole campus than with 48
 const fromSquare = line => Math.hypot(line[line.length >> 1][0] + 30, line[line.length >> 1][1] - 60); // metres from the middle of the campus to that of a line
 const LEAF_BED = { grass: 0x606646 };
@@ -199,33 +200,36 @@ const banks = [
   ...[CLEARING, WEST_CUT].map(points => ({ points, soft: 3, dry: 0.3, tones: LEAF_BED })),
   LOWER_COVER,
 ];
+// Paths continue onto the fine road tiles beyond the campus.
+const wornWalks = WALKS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })).filter(
+  ({ line }) => !line.some(([x, z]) => insidePolygon(GREEN, x, z)),
+);
+// The outer woods run across both grids. Their litter thins gradually into open steppe.
+const estateBeds = estateCover();
+const woodBeds = WOODS.map(line => {
+  const points = readMapLine(line);
+  if (points.some(isBeyond)) return { points, soft: 12, dry: 0.23, damp: 0.12, worn: 0.3, tones: LEAF_BED };
+  return {
+    points,
+    soft: 3.5,
+    strays: line === PINE_BEND ? 0 : 4,
+    damp: 0.05,
+    ...(line === PINE_BEND ? { dry: 0.95, worn: 0.39, tones: { straw: 0xb89f80, earth: 0x998268 } } : { dry: 0.62, worn: 0.3 }),
+  };
+});
 // Inside the bend between 1609 and 1610 the pines stand over pale needles, with only a little rough grass at the verge.
 const grassOfCampus = () =>
   createNaturalCover({
-    ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
+    ...{ country: 'lawn', seed: 7, held: CELL, tones: MOWN },
     areas: [
-      ...dryCover(),
-      // the straw of the open field it runs out into without a seam, trodden through here and there
-      {
-        points: SOUTH_FIELD.straw,
-        soft: 28,
-        dry: 0.95,
-        damp: 0,
-        worn: 0.24,
-        tones: { grass: 0x74734f, straw: STEPPE.colour, earth: 0xa39478 },
-      },
-      ...WOODS.map(line => ({
-        points: readMapLine(line),
-        soft: 3.5,
-        strays: line === PINE_BEND ? 0 : 4,
-        damp: 0.05,
-        ...(line === PINE_BEND ? { dry: 0.95, worn: 0.39, tones: { straw: 0xb89f80, earth: 0x998268 } } : { dry: 0.62, worn: 0.3 }),
-      })),
+      ...DRY_COVER,
+      ...woodBeds,
       // The verge is worn to earth under the ash trees behind the uphill stop.
       { x: 5, z: -224, radius: 8, soft: 4, dry: 0.94, damp: 0.02, worn: 0.8 },
       // A dry, trampled nose at the turn, with straw left on the uphill side (around/44, 94).
       { x: 228, z: -153, radius: 6, soft: 3, dry: 0.98, damp: 0, worn: 0.73, stony: 0.18, tones: { earth: 0xb39570, straw: 0xc1a476 } },
       ...banks,
+      ...estateBeds.filter(({ points }) => points.some(point => !isBeyond(point))),
       ...WEST_COVER,
       ...VERGE_COVER,
       ...SITE_COVER,
@@ -248,16 +252,7 @@ const grassOfCampus = () =>
       ...VERGE_GRASS,
       ...DRY_GROUND.flatMap(({ unmown }) => (unmown ? [{ ...unmown, line: readMapLine(unmown.line) }] : [])),
     ],
-    ways: [
-      ...WALKS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })).filter(
-        ({ line }) => !line.some(([x, z]) => insidePolygon(GREEN, x, z)),
-      ),
-      ...GREEN_WAYS,
-      ...GARDEN_TRACKS,
-      ...HILL_TRACKS,
-      ...SINCE_TRACKS,
-      OLD_TRACE,
-    ],
+    ways: [...wornWalks, ...GREEN_WAYS, ...GARDEN_TRACKS, ...HILL_TRACKS, ...SINCE_TRACKS, OLD_TRACE],
   });
 
 let led = [];
@@ -295,7 +290,7 @@ export function askedOfWays(plans) {
     doors = plans.map((plan, i) =>
       doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false, houses: plans }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
     );
-  for (const plan of Object.values(RESEARCH)) rounds.push(groundAround(plan, plan.around));
+  for (const plan of RESEARCH_COURTS) rounds.push(groundAround(plan, plan.around));
   led = doors.flat();
   beside = plans.flatMap(standingBy);
   rounds.push(schoolSteps()); // a closed house, whose doors lead nowhere
@@ -478,12 +473,13 @@ export function campusGround(plans, isAnew = false) {
     areas: [
       ...each([...DRY, LAWNS[SLOPE]], { ...STEPPE, covered: true }), // up to the road, whose verge is mown
       { ...STEPPE, points: SOUTH_FIELD.verge },
-      ...WOODS.map(line => ({
-        points: readMapLine(line),
+      ...woodBeds.map(({ points }, i) => ({
+        points,
         surface: 'grass',
         colour: LEAF_BED.grass,
         wear: 0.55,
-        ...(line === PINE_BEND ? { seed: GRASS_LITTER.needles, covered: true } : { seed: GRASS_LITTER.leaves }),
+        seed: WOODS[i] === PINE_BEND ? GRASS_LITTER.needles : GRASS_LITTER.leaves,
+        covered: WOODS[i] === PINE_BEND || points.some(isBeyond),
       })),
       ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
       ...DRY_GROUND.filter(({ turf }) => turf).map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
@@ -579,24 +575,15 @@ export function campusGround(plans, isAnew = false) {
         ...streetMouths(roadSheet().isOnRoad),
       ],
       cover: createNaturalCover({
-        ...{ country: 'steppe', seed: 7, held: 6, tones: { straw: 0x979064, grass: 0x86855a } },
+        ...STEPPE_COVER,
+        ways: wornWalks.filter(isOver),
         areas: [
           ...countryCover(),
-          ...farWoods().map(woodCover),
-          ...WOODS.map(readMapLine)
-            .filter(line => line.some(isBeyond))
-            .map(points => ({
-              points,
-              soft: 12,
-              dry: 0.23,
-              damp: 0.12,
-              worn: 0.3,
-              tones: LEAF_BED,
-            })),
+          ...woodBeds.filter(({ points }) => points.some(isBeyond)),
           ...banks.filter(({ x: cx, z: cz, radius, soft, points = [[cx + radius, cz - radius]] }) =>
             points.some(([x, z]) => x + soft >= LAND.x1 || z - soft <= LAND.z0),
           ),
-          ...estateCover(),
+          ...estateBeds,
           ...gardenCover,
           wedgeCover,
         ],

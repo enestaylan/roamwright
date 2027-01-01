@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CityFaces } from '../geometry/builder/city-surface.js';
+import { layFlight } from '../geometry/ground/outdoor-flight.js';
 import { footOfDoor } from '../geometry/ground/fitted-ways.js';
 import { heldHeights } from '../geometry/ground/ground-heights.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
@@ -16,7 +17,7 @@ import { insidePolygon, stretchCrossing } from '../math/plane/polygon.js';
 import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
-import { DEAN_PARK, PARKING, PATHS } from '../examples/bilkent/data/map.js';
+import { DEAN_PARK, PARKING, PATHS, STEPS } from '../examples/bilkent/data/map.js';
 import { UPPER_COURT } from '../examples/bilkent/data/food-terrace.js';
 import { BENCHES } from '../examples/bilkent/things.js';
 import { WALK_POSTS } from '../examples/bilkent/data/promenade.js';
@@ -506,7 +507,11 @@ test('the promenade keeps every lamp clear of the coping and the side paths open
     assert.equal(land.areaAt(x, 132).seed, 4, told([x, 132]));
   }
   assert.equal(land.surfaceAt(-33.3, 92.4), 'drain');
-  const flights = ground.flights.filter(flight => flight.cheeks?.cap);
+  const walk = STEPS.filter(row => row.promenade).map(row => readMapLine(row.line)),
+    // Grading can move either end up to four metres away from the road.
+    flights = ground.flights.filter(
+      ({ cheeks, from, to }) => cheeks?.cap && walk.some(line => Math.min(lineDistance(line, ...from), lineDistance(line, ...to)) <= 4),
+    );
   assert.equal(flights.length, 12);
   for (const { cheeks, treadColour, colour, rail } of flights) {
     assert.ok(cheeks.cap.high < cheeks.rise && cheeks.cap.out > 0);
@@ -532,6 +537,67 @@ test('every exposed campus stair has two cheeks and rails, with a middle rail ov
         assert.deepEqual(row.rail.at, [0, 0.5, 1]);
         assert.deepEqual(row.cheeks.sides, [-1, 1]);
       }
+});
+
+test('Marmara’s two flights keep every tread and both cheeks clear of the paving and troughs', () => {
+  const plan = plans.find(row => row.name === 'Marmara Yemekhanesi'),
+    { flights } = groundAround(plan, plan.around),
+    boxes = plan.around.things
+      .filter(row => row.thing === 'planter')
+      .flatMap(({ box, places }) =>
+        places.map(([x, z, angle]) =>
+          solidBox({ x: x + plan.at[0], z: z + plan.at[1], angle, hx: box.wide / 2, hz: box.deep / 2, y0: 0, y1: 1 }),
+        ),
+      );
+  assert.equal(flights.length, 2);
+  for (const flight of flights) {
+    const stair = layFlight(flight);
+    for (const { points, y } of stair.treads()) {
+      const [x, z] = points[0].map((v, i) => (v + points[2][i]) / 2);
+      assert.ok(Math.abs(land.heightAt(x, z) - y) < 0.005, told([x, z]));
+    }
+    for (const {
+      outline: [a, b, c, d],
+      topAt,
+    } of stair.walls) {
+      for (let i = 0; i <= flight.steps * 2; i++) {
+        const u = i / (2 * flight.steps);
+        for (const [start, end] of [
+          [a, b],
+          [d, c],
+        ]) {
+          const [x, z] = start.map((v, k) => v + (end[k] - v) * u);
+          assert.ok(land.heightAt(x, z) <= topAt(x, z) + 0.005, 'buried cheek at ' + told([x, z]));
+          assert.ok(
+            boxes.every(box => box.distance(x, 0.5, z) > 0.03),
+            'trough at ' + told([x, z]),
+          );
+        }
+      }
+    }
+  }
+});
+
+test('a stone bed flanks each end of the seven grey steps at the red corner of AB', () => {
+  const { flight, point } = approachAt(-182.86, 129.72);
+  assert.equal(flight.steps, 7);
+  // The landing doubles back behind the south bed. Check the whole turn, right up to the red screen.
+  for (const south of [6.45, 7.15, 7.77, 8])
+    for (const east of [0.4, 1.4, 2.5, 3.75, 4.99]) {
+      const corner = point(-south / flight.width, -east);
+      assert.equal(land.areaAt(...corner)?.surface, 'granite', told(corner));
+      assert.ok(Math.abs(land.heightAt(...corner) - flight.y1) < 0.005, told(corner));
+    }
+  for (const side of [-1, 1]) {
+    const bed = land.areaAt(...point(side * 0.92, -1.2));
+    assert.equal(bed.surface, 'soil');
+    assert.deepEqual(bed.edge.cap, flight.cheeks.cap);
+    assert.ok(bed.edge.rise >= 0.4);
+    for (const q of [0.46, 0]) {
+      const [x, z] = point(side * q, 0.5);
+      assert.ok(Math.abs(land.heightAt(x, z) - flight.y0) < 0.01);
+    }
+  }
 });
 
 test('the west stair above the car park has level turns clear of both roads', () => {
