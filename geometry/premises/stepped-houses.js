@@ -3,7 +3,14 @@
  *
  * ```js
  * import { steppedHouses } from 'roamwright/geometry/premises/stepped-houses.js';
- * const row = steppedHouses({outline:[[0,0],[0,6],[10,6],[10,0]],levels:[3,3],window:{width:0.8},piers:{out:0.1},doors:[[5,6]],sign:{place:[5,6,0],y:2.6,high:0.25},way:{from:[5,6],width:2,surface:'flags'},around:{things:[{thing:'doormat',places:[[5,6.5,0]]}]}},[{name:'House',number:1,at:[0,0],turn:0,y:2,out:12}]);
+ * const row = steppedHouses({
+ *   outline: [[0,0],[0,6],[10,6],[10,0]], levels: [3,3], window: {width:0.8}, piers: {out:0.1},
+ *   doors: [[5,0]], sign: {place:[5,-0.15,Math.PI], y:2.6, high:0.25}, way: {from:[5,0], width:3, surface:'flags'},
+ * }, [
+ *   {name:'Low', number:1, at:[0,0], y:2, out:-7},
+ *   {name:'High', number:2, at:[10,0], y:2.45, out:-7, way:{from:[5,-3]},
+ *     around:{flights:[{from:[5,-3], to:[5,-2], y0:-0.45, y1:0, width:3, steps:3}]}},
+ * ]);
  * ```
  *
  * @level place
@@ -37,32 +44,34 @@ export function pierWindows({ near, long }, { levels, piers, window, spacing = 3
 
 /**
  * Repeat a plan on a slope. Each house has an elevation, a sign and a path ending at its own street edge.
- * @param {object} plan Shell with levels, piers, window, sign placement and a way ending towards positive z.
+ * @param {object} plan Shell with levels, piers, window, sign placement and a way to the street on either side.
  * @param {number[]} plan.levels Floor heights in metres. @param {object} plan.window Pane pattern. @param {object} plan.piers Pier finish.
  * @param {number} [plan.spacing=3.15] Bay pitch in metres. @param {number} [plan.narrow=1.05] Width of a short wall pier in metres.
  * @param {number} [plan.wide=1.75] Width of a long wall pier in metres.
  * @param {object} [plan.around] Fittings and approaches. @param {object} plan.sign Placement and size. @param {object} plan.way Path start, width and finish.
- * @param {object[]} rows Each gives name, at, turn, y, number, ink and path endpoint out.
+ * @param {object[]} rows Each gives name, at, turn, y, number, ink and path endpoint out (local z). A row's sign, way and around override the shared fields.
+ *   Give way.from in local metres and the landing and stair levels in around relative to this house's y. An empty array clears a shared row of fittings or flights.
  * @returns {object[]} Closed houses in row order.
  */
 export function steppedHouses({ levels, piers, window, sign, way, around = {}, spacing, narrow, wide, ...plan }, rows) {
   const fronts = wallsOf(plan.outline)
     .filter(({ long }) => long > 3.4)
     .flatMap(wall => pierWindows(wall, { levels, piers, window, spacing, narrow, wide }));
-  const [entry, ...things] = around.things ?? [];
-  return rows.map(({ number, ink, out, ...site }) =>
-    shellPlan({
+  return rows.map(({ number, ink, out, sign: ownSign, way: ownWay, around: ownGround, ...site }) => {
+    const { place, y, high } = { ...sign, ...ownSign },
+      { from, ...finish } = { ...way, ...ownWay },
+      { services, things = [], ways = [], ...ground } = { ...around, ...ownGround };
+    return shellPlan({
       ...plan,
       ...site,
       storeys: levels.map(height => ({ height })),
       fronts,
       around: {
-        services: { ...around.services, seed: number },
-        things: [...(entry ? [entry] : []), letters(String(number), sign.place, sign.y, { high: sign.high, color: ink }), ...things],
-        aprons: around.aprons,
-        flights: around.flights,
-        ways: [{ line: [way.from, [way.from[0], out]], width: way.width, surface: way.surface, colour: way.colour }],
+        services: { ...services, seed: number },
+        things: [...things, letters(String(number), place, y, { high, color: ink })],
+        ...ground,
+        ways: [{ line: [from, [from[0], out]], ...finish }, ...ways],
       },
-    }),
-  );
+    });
+  });
 }
