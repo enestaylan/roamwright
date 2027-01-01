@@ -73,6 +73,11 @@ const occlusionShader = (
       const float RING[8] = float[8](0.125, 0.75, 0.375, 0.0, 0.625, 0.25, 0.875, 0.5);
       vec2 srAspect = vec2(sr / uAspect, sr);
       const float sinBias = 0.05, invNorm = 1.0 / (1.0 - sinBias);
+      // Limit a sample's height above the receiving plane as well as its distance. A rail hanging clear of the
+      // plane otherwise leaves a broad stripe behind it. Measure along the normal so a sloping plane stays whole.
+      // When the screen cap leaves only a hand's breadth of reach, keep the full corner response.
+      // As it opens out, narrow the depth of the disc to a third of its width.
+      float planeScale = 1.0 + 2.0 * smoothstep(0.25, 0.42, near);
       if (dist < 90.0) {
         for (int i = 0; i < 8; i++) {
           float rf = sqrt(0.08 + 0.90 * fract(RING[i] + rJit * 0.125));
@@ -80,9 +85,10 @@ const occlusionShader = (
           dir = ROT * dir;
           vec3 d = vp(uv + o, invPx) - P;
           float len = sqrt(dot(d, d) + 1e-6);
-          float sinH = (dot(N, d) - bias) / max(len, 0.04);
+          float height = dot(N, d);
+          float sinH = (height - bias) / max(len, 0.04);
           float h = clamp((sinH - sinBias) * invNorm, 0.0, 1.0);
-          occ += h * rad / (len + 0.12 * rad) * (1.0 - smoothstep(near, near * 2.0, len));
+          occ += h * rad / (len + 0.12 * rad) * (1.0 - smoothstep(near, near * 2.0, max(len, height * planeScale)));
         }
         occ *= 0.125;
       } else {
@@ -93,9 +99,10 @@ const occlusionShader = (
           dir = ROT2 * dir;
           vec3 d = vp(uv + o, invPx) - P;
           float len = sqrt(dot(d, d) + 1e-6);
-          float sinH = (dot(N, d) - bias) / max(len, 0.04);
+          float height = dot(N, d);
+          float sinH = (height - bias) / max(len, 0.04);
           float h = clamp((sinH - sinBias) * invNorm, 0.0, 1.0);
-          occ += h * rad / (len + 0.12 * rad) * (1.0 - smoothstep(near, near * 2.0, len));
+          occ += h * rad / (len + 0.12 * rad) * (1.0 - smoothstep(near, near * 2.0, max(len, height * planeScale)));
         }
         occ *= 0.25;
       }
@@ -106,7 +113,7 @@ const occlusionShader = (
         float r = uContact.x, screenRadius = min(r / (dist * 2.0 * uTan.y), 0.06);
         float pixels = screenRadius ${smallDepth ? '/ uFullPx' : '* invPx'}.y;
         if (pixels > 1.5) {
-          float contact = 0.0;
+          float contact = 0.0, contactScale = min(2.0, planeScale);
           float ca = a0 * 2.0 + 0.392699;
           vec2 direction = vec2(cos(ca), sin(ca));
           const float cSinBias = 0.12, cInvNorm = 1.0 / (1.0 - cSinBias);
@@ -115,8 +122,9 @@ const occlusionShader = (
             direction = vec2(-direction.y, direction.x);
             vec3 delta = vp(uv + dUV, invPx) - P;
             float separation = length(delta);
-            float horizon = clamp(((dot(N, delta) - r * 0.045) / max(separation, r * 0.12) - cSinBias) * cInvNorm, 0.0, 1.0);
-            contact += horizon * (1.0 - smoothstep(r * 0.4, r * 2.0, separation));
+            float height = dot(N, delta);
+            float horizon = clamp(((height - r * 0.045) / max(separation, r * 0.12) - cSinBias) * cInvNorm, 0.0, 1.0);
+            contact += horizon * (1.0 - smoothstep(r * 0.4, r * 2.0, max(separation, height * contactScale)));
           }
           float scale = smoothstep(1.5, 3.0, pixels) * smoothstep(1.5, 3.0, dist) * (1.0 - smoothstep(32.0, 45.0, dist));
           ao *= 1.0 - clamp(uContact.y * 0.38 * contact * scale, 0.0, 0.55);

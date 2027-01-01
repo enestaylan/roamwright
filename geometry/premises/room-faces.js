@@ -21,9 +21,8 @@ import { CityFaces, OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-s
 import { stuffOver, stuffSeed } from '../builder/stuff-seeds.js';
 import { C } from '../builder/primitives.js';
 import { layFlight } from '../ground/outdoor-flight.js';
-import { lampsOnLevel } from '../../math/light/interior-bake.js';
 import { convexParts, cutBy, griddedParts } from '../../math/plane/polygon-cut.js';
-import { insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
 import { SLAB, ceilingOf } from './plan-rooms.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
 import { sheenOf, thrownBack } from './floor-gleams.js';
@@ -35,7 +34,7 @@ import { buildBlock, buildRail, joinRails, lay } from './level-faces.js';
 import { BOARDS, layBeams, layBoards } from './hung-ceiling.js';
 import { buildLanternShaft } from './roof-lantern.js';
 import { buildRoofLightShaft } from './roof-lights.js';
-import { ceilingParts, insideWalls, lampPlaces } from './room-ceiling.js';
+import { ceilingParts, insideWalls, lampPlaces, lightAtTables } from './room-ceiling.js';
 import { layFlushLamps } from './porch-fittings.js';
 import { archesIn } from './plan-walls.js';
 import { BEAD, layBead, layHoleBead, standsOut } from './soft-corners.js';
@@ -57,7 +56,6 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   DOWN = 0.85, // of the light of a lamp in a ceiling, what goes down only
   LEVEL = 1, // how bright the lamps of a room make its tables in the mean, whatever its height and however many they are: some 400 lux
   STRONGEST = 10, // and no lamp gives more than this for it: a deep shaft with one lamp is dim at its foot
-  WORKTOP = 0.8, // metres over the floor
   LAMP_CASE = 0xdadad6,
   SILL = Object.freeze({ surface: 'paint', colour: 0xd9d5ca, wear: 0.2 });
 
@@ -104,21 +102,6 @@ export function buildReveal(faces, { u0, u1, v0, v1, goesUp, goesDown }, [back, 
   if (!goesUp) faces.face([[u0, v1, back], [u1, v1, back], [u0, v1, front], [u1, v1, front]]); // prettier-ignore
   use(faces, sill);
   if (!goesDown) faces.face([[u0, v0, front], [u1, v0, front], [u0, v0, back], [u1, v0, back]]); // prettier-ignore
-}
-
-// How high the floor lies that a room's lamps shine on: its own, or that of the room it is over.
-// How bright lamps make a room at the height of its tables, in the mean over what lies under its ceiling.
-function levelUnder(lamps, covered, y) {
-  let [sum, many] = [0, 0];
-  for (const part of covered) {
-    const [x, z] = polygonCentre(part);
-    for (const [ax, az] of part)
-      for (const share of [0.15, 0.45, 0.75]) {
-        sum += ((lampsOnLevel(lamps, x + (ax - x) * share, y, z + (az - z) * share) * polygonArea(part)) / part.length) * share;
-        many += (polygonArea(part) / part.length) * share;
-      }
-  }
-  return Math.max(1e-3, sum / (many || 1));
 }
 
 // The edge of a floor or a ceiling, in short lengths: light is baked at the corners, and those at its ends stand in the walls.
@@ -498,7 +481,7 @@ export function* cellInSteps(building, cell, { bars = 0x33363a } = {}) {
         range: Math.max(LAMP_REACH, deep * 2.2),
         down: DOWN,
       })),
-      strength = power * Math.min(STRONGEST, LEVEL / levelUnder(lit, covered, lid - deep + WORKTOP)),
+      strength = power * Math.min(STRONGEST, LEVEL / lightAtTables(lit, covered, lid - deep)),
       back =
         bounce && lit.length
           ? thrownBack(covered, { floor: room.floor?.colour ?? 0x8f8b84, shine, bounce, power, many: lit.length, y: lid - deep })
