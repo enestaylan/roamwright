@@ -3,7 +3,8 @@
  * eight thousand. Woods stand where the land's cover has them; on open slopes young trees stand in rows, as they were planted, in patches. Worker-safe.
  *
  * ```js
- * const [trees] = planFarWoods({ kindAt: x => (x > 900 ? 'wood' : null), heightAt: () => 0, from: 400, to: 6000 });
+ * const planted = { ages: [1.6, 6.5], broken: 0.3 };
+ * const [trees] = planFarWoods({ kindAt: x => (x > 900 ? 'wood' : null), heightAt: x => 0.12 * x, from: 400, to: 6000, planted });
  * trees.places; // x, y, z and the breadth of each crown
  * ```
  *
@@ -37,7 +38,7 @@ export const FAR_PLANTED = Object.freeze({
  * @param {number[]} [o.middle=[0, 0]] @param {(x: number, z: number, kind: string | null) => boolean} [o.isFree] Whether one may stand there, on ground of that kind: these are trees for the distance, so keep them off where one can walk up to them.
  * @param {(x: number, z: number) => string} [o.fileOf] In which file a tree is kept; those of one are drawn together.
  * @param {typeof FAR_GROWTH} [o.growth=FAR_GROWTH]
- * @param {typeof FAR_PLANTED} [o.planted=FAR_PLANTED]
+ * @param {Partial<typeof FAR_PLANTED> & {from?: number}} [o.planted=FAR_PLANTED] Rows may begin nearer than the woods. Both end within `to`.
  * @param {number} [o.near=0] How far from the middle one may come, metres.
  * @param {number} [o.fine=0.0155] The distance between two trees, as a share of how far off one sees them from there. @param {number} [o.least=7.5] And the least, metres.
  * @param {number} [o.seed=0]
@@ -77,7 +78,13 @@ export function planFarWoods({
         [x, z] = [mx + Math.cos(a) * r, mz + Math.sin(a) * r],
         kind = kindAt(x, z),
         thick = growth[kind] ?? 0;
-      if (!thick || random() > thick * (kind === 'wood' ? 0.72 + 0.5 * vnoise(x / 60, z / 60, seed + 5) : 1) || !isFree(x, z, kind))
+      if (
+        r < from ||
+        r > to ||
+        !thick ||
+        random() > thick * (kind === 'wood' ? 0.72 + 0.5 * vnoise(x / 60, z / 60, seed + 5) : 1) ||
+        !isFree(x, z, kind)
+      )
         continue;
       const isLeafy = kind === 'wood' ? vnoise(x / 130, z / 130, seed + 6) > 0.74 : random() < 0.6,
         grown = 0.75 + 0.5 * vnoise(x / 210, z / 210, seed + 7);
@@ -91,7 +98,7 @@ export function planFarWoods({
   const {
       share,
       from: begin = from,
-      to: end,
+      to: last,
       every,
       row,
       on,
@@ -102,20 +109,32 @@ export function planFarWoods({
       broken,
       hollows,
     } = { ...FAR_PLANTED, ...planted },
-    side = 90;
+    end = Math.min(to, last),
+    side = 90,
+    sample = 40, // metres from the centre to either bank
+    grade = 0.03; // minimum rise per metre on a planted slope
+  if (!(every > 0 && row > 0 && clump > 0)) throw new RangeError('Planting distances must be positive');
   for (let i = Math.floor((mx - end) / side); i * side < mx + end; i++)
     for (let j = Math.floor((mz - end) / side); j * side < mz + end; j++) {
       const [cx, cz] = [(i + 0.5) * side, (j + 0.5) * side],
-        [east, west, south, north] = [heightAt(cx + 40, cz), heightAt(cx - 40, cz), heightAt(cx, cz + 40), heightAt(cx, cz - 40)],
+        [east, west, south, north] = [
+          heightAt(cx + sample, cz),
+          heightAt(cx - sample, cz),
+          heightAt(cx, cz + sample),
+          heightAt(cx, cz - sample),
+        ],
         [gx, gz] = [east - west, south - north],
-        steep = Math.hypot(gx, gz) / 80,
-        turn = Math.atan2(gx, -gz),
-        // how far the middle lies below its four sides, metres: a fold of the ground
-        fold = sstep(0, 3, (east + west + south + north) / 4 - heightAt(cx, cz)),
+        steep = Math.hypot(gx, gz) / (2 * sample),
+        middle = heightAt(cx, cz),
+        across = (east + west) / 2 - middle,
+        along = (north + south) / 2 - middle;
+      // Equal banks cancel in the gradient. Follow the valley floor between them.
+      if (steep < grade && Math.max(across, along) < sample * grade) continue;
+      const turn = steep >= grade ? Math.atan2(gx, -gz) : across > along ? Math.PI / 2 : 0,
+        [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+        fold = sstep(0, 3, (across + along) / 2),
         // so many more stand in a fold, and so many fewer on the open slopes
         hollow = 1 + hollows * (2 * fold - 1);
-      if (steep < 0.03) continue;
-      const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
       for (let u = -side * 0.7; u < side * 0.7; u += every)
         for (let v = -side * 0.7, line = 0; v < side * 0.7; v += row, line++) {
           const [pu, pv] = [u + (random() - 0.5) * 2.4, v + (random() - 0.5) * 2],

@@ -8,13 +8,16 @@
  *   grounds = [{ surface: 'grass', colour: 0xa3966a }, { surface: 'soil', colour: 0x8f7859 }, { surface: 'grass', colour: 0x5f6a42 }],
  *   patches = countryPatches({ seed: 61, count: 40, near: 460, far: 1400, grounds });
  * const margin = countryBelt({ x0: -400, x1: 400, z0: -400, z1: 400 }, 60, { sides: [2, 1, 1, 1] });
- * countryTrees({ seed: 17, reach: 1600, inside, planted: patches.filter((_, i) => i % 3 === 2), roads: [] }); // [{ x, z, isPlanted, size }, ...]
+ * const planted = patches.filter((_, i) => i % 3 === 2).map(({ points }) => ({ points, apart: 8, gaps: 40 }));
+ * countryTrees({ seed: 17, reach: 1600, inside, planted, heightAt: (x, z) => 0.12 * x + 0.07 * z }); // [{ x, z, isPlanted, size }, ...]
  * ```
  *
  * @level part
  * @need fields, plots of young wood and lone trees in open country round a place
  * @module
  */
+import { onWays, PointBuckets } from '../ground/point-buckets.js';
+import { outlineDistance, outlineEdges } from '../ground/shore-grid.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp, sstep } from '../../math/numbers/scalar.js';
@@ -33,6 +36,7 @@ const CORNERS = 22, // points of a patch's edge
   RAGGED = 0.7, // how far a margin's tongues and bays reach, as a share of its width
   TONGUE = 220, // metres along its edge from one tongue to the next
   AVENUE = 17, // and along a road
+  CLEAR = 2, // metres kept free beside a road
   VERGE = 4; // metres from a road's edge to its trees
 
 /**
@@ -118,82 +122,38 @@ export function countryPatches({ seed, count, near, far, grounds }) {
   return Array.from({ length: count }, (_, i) => ({ seed: 4, ...grounds[i % grounds.length], points: patchAt(random, near, far) }));
 }
 
-// The stretches of roads that may lie within `CLEAR` metres of a place, filed by squares: a tree asks for those of its own square alone.
-const FILED = 40, // metres, the side of a square
-  CLEAR = 2; // metres kept free beside a road
-function stretchesNear(roads) {
-  const squares = new Map(),
-    keyOf = (i, j) => i * 65536 + j,
-    none = [];
-  for (const { line, width } of roads)
-    for (let i = 1; i < line.length; i++) {
-      const [[ax, az], [bx, bz]] = [line[i - 1], line[i]],
-        off = width / 2 + CLEAR,
-        stretch = { ax, az, dx: bx - ax, dz: bz - az, off },
-        [i0, i1] = [Math.min(ax, bx) - off, Math.max(ax, bx) + off].map(x => Math.floor(x / FILED)),
-        [j0, j1] = [Math.min(az, bz) - off, Math.max(az, bz) + off].map(z => Math.floor(z / FILED));
-      for (let a = i0; a <= i1; a++)
-        for (let b = j0; b <= j1; b++) {
-          const list = squares.get(keyOf(a, b));
-          if (list) list.push(stretch);
-          else squares.set(keyOf(a, b), [stretch]);
-        }
-    }
-  return (x, z) => squares.get(keyOf(Math.floor(x / FILED), Math.floor(z / FILED))) ?? none;
-}
-
-// The way a plot's rows run, radians from x towards z: along its slope where the ground is known and falls, else anyhow but square to the map.
-function rowsOf(points, heightAt, random) {
-  const spin = random() * Math.PI;
-  if (!heightAt) return spin;
+// Mean direction and mean steepness need the same samples. Opposite slopes cancel only in the direction.
+function plotSlope(points, heightAt, spin) {
+  if (!heightAt) return { rows: spin, slope: 0 };
   const [xs, zs] = [points.map(p => p[0]), points.map(p => p[1])],
     [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-  let [gx, gz] = [0, 0];
+  let gx = 0,
+    gz = 0,
+    sum = 0,
+    count = 0;
   for (let i = 0; i < 5; i++)
     for (let j = 0; j < 5; j++) {
       const [x, z] = [lerp(x0, x1, (i + 0.5) / 5), lerp(z0, z1, (j + 0.5) / 5)];
       if (!insidePolygon(points, x, z)) continue;
-      gx += heightAt(x + 4, z) - heightAt(x - 4, z);
-      gz += heightAt(x, z + 4) - heightAt(x, z - 4);
-    }
-  return Math.hypot(gx, gz) > 1e-6 ? Math.atan2(gz, gx) + Math.PI / 2 : spin;
-}
-
-// The mean fall of the ground within an outline, metres to the metre.
-function plotSlope(points, heightAt) {
-  const [xs, zs] = [points.map(p => p[0]), points.map(p => p[1])],
-    [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-  let [sum, count] = [0, 0];
-  for (let i = 0; i < 5; i++)
-    for (let j = 0; j < 5; j++) {
-      const [x, z] = [lerp(x0, x1, (i + 0.5) / 5), lerp(z0, z1, (j + 0.5) / 5)];
-      if (!insidePolygon(points, x, z)) continue;
-      sum += Math.hypot(heightAt(x + 4, z) - heightAt(x - 4, z), heightAt(x, z + 4) - heightAt(x, z - 4)) / 8;
+      const dx = heightAt(x + 4, z) - heightAt(x - 4, z),
+        dz = heightAt(x, z + 4) - heightAt(x, z - 4);
+      gx += dx;
+      gz += dz;
+      sum += Math.hypot(dx, dz);
       count++;
     }
-  return count ? sum / count : 0;
-}
-
-// Metres from a point to the nearest side of an outline.
-function inFrom(points, x, z) {
-  let least = Infinity;
-  for (let k = 0; k < points.length; k++) {
-    const [[ax, az], [bx, bz]] = [points[k], points[(k + 1) % points.length]],
-      [dx, dz] = [bx - ax, bz - az],
-      t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    least = Math.min(least, Math.hypot(x - ax - dx * t, z - az - dz * t));
-  }
-  return least;
+  return { rows: Math.hypot(gx, gz) > 1e-6 ? Math.atan2(gz, gx) + Math.PI / 2 : spin, slope: count ? sum / (8 * count) : 0 };
 }
 
 // Moves a point up or down the slope onto the nearest line of one height, `step` metres over the next; where the ground is flat, or the line lies far, it stays.
-function onContour(x, z, step, heightAt) {
+function onContour(x, z, step, apart, heightAt) {
   const [gx, gz] = [(heightAt(x + 2, z) - heightAt(x - 2, z)) / 4, (heightAt(x, z + 2) - heightAt(x, z - 2)) / 4],
-    slope = gx * gx + gz * gz;
-  if (slope < 4e-4) return [x, z];
+    slopeSquared = gx * gx + gz * gz;
+  if (slopeSquared < 4e-4) return [x, z];
   const height = heightAt(x, z),
     up = Math.round(height / step) * step - height;
-  return Math.abs(up) > step ? [x, z] : [x + (gx * up) / slope, z + (gz * up) / slope];
+  // One small rise can be many rows away on a terrace. Keep the original position beyond half a spacing.
+  return up * up > 0.25 * apart * apart * slopeSquared ? [x, z] : [x + (gx * up) / slopeSquared, z + (gz * up) / slopeSquared];
 }
 
 /**
@@ -202,7 +162,7 @@ function onContour(x, z, step, heightAt) {
  * @param {(x: number, z: number) => boolean} o.inside What is the place itself, where none of these stand.
  * @param {{ points: number[][], apart?: number, sizes?: number[], stray?: number, kept?: number, gaps?: number, ageSpan?: number, clumps?: number, edge?: number, rows?: number }[]} [o.planted=[]]
  *   Patches that are planted with young trees in rows: `apart` metres from one to the next (15), of `sizes` from the least to the most, shares of a grown one. Their rows run along the slope of
- *   `heightAt` and follow its lines of one height, else at `rows` radians from x towards z, else anyhow, never square to the map. Those of a planting of `ageSpan` metres across came up in the same
+ *   `heightAt` and follow contours within half a spacing. Give `rows` in radians from x towards z for straight rows instead. On flat ground the angle is chosen by seed. Those of a planting of `ageSpan` metres across came up in the same
  *   years and are of a size (110, 0 for each its own); those that came up keep together by `clumps` (0.5, 0 to 1), and a plot thins out over its outer `edge` metres (twice `apart`). Where many died
  *   the rows are hard to tell: `stray`, the share of `apart` by which one stands off its row (0.2), `kept`, the share that came up (0.8), and `gaps`, about how many metres from one bare place
  *   among them to the next (0: none), which also breaks each row in stretches.
@@ -213,40 +173,41 @@ function onContour(x, z, step, heightAt) {
  */
 export function countryTrees({ seed, reach, inside, planted = [], roads = [], heightAt, lined = 7, alone = 260 }) {
   const random = mulberry32(seed),
-    trees = [];
+    trees = [],
+    stems = new PointBuckets(trees, ROW),
+    isOnRoad = onWays(roads, CLEAR, 40);
   planted.forEach((plot, number) => {
     const { points, apart = ROW, sizes: [least, most] = YOUNG, stray = STRAY, kept = KEPT, gaps = 0 } = plot,
-      { ageSpan = AGE_SPAN, clumps = CLUMPS, edge = EDGE * apart, rows = rowsOf(points, heightAt, random) } = plot,
+      { ageSpan = AGE_SPAN, clumps = CLUMPS, edge = EDGE * apart } = plot,
+      { rows, slope } = plot.rows === undefined ? plotSlope(points, heightAt, random() * Math.PI) : { rows: plot.rows, slope: 0 },
+      outline = outlineEdges(points),
       [cos, sin] = [Math.cos(rows), Math.sin(rows)],
       us = points.map(([x, z]) => x * cos + z * sin),
       vs = points.map(([x, z]) => z * cos - x * sin),
       // the rise from one row to the next, so that each keeps to one height: the plot's own mean slope across its rows
-      step = heightAt && apart * plotSlope(points, heightAt),
+      step = apart * slope,
+      lastRow = Math.max(...vs) / apart,
+      first = Math.floor(Math.min(...us) / apart),
+      last = Math.max(...us) / apart,
       own = seed + number * 31,
-      taken = new Set();
-    for (let j = Math.floor(Math.min(...vs) / apart); j <= Math.max(...vs) / apart; j++)
-      for (let i = Math.floor(Math.min(...us) / apart); i <= Math.max(...us) / apart; i++) {
-        // the same number of throws for each place, so that a changed outline moves no tree within it
+      room = apart * 0.25; // two bent rows may meet, even after their strays
+    if (!(apart > 0)) throw new RangeError('Tree spacing must be positive');
+    for (let j = Math.floor(Math.min(...vs) / apart); j <= lastRow; j++)
+      for (let i = first; i <= last; i++) {
+        // Draw before filtering so that a gap does not move the rest of the row.
         const [aside, along, take, grown] = [random(), random(), random(), random()],
           [u, v] = [i * apart, j * apart];
         let [x, z] = [u * cos - v * sin, v * cos + u * sin];
-        if (step > 0.05) {
-          [x, z] = onContour(x, z, step, heightAt);
-          // where the ground is gentler than the plot's mean, two rows come to one line: the first keeps the place
-          const key = `${Math.round(x / (apart * 0.6))},${Math.round(z / (apart * 0.6))}`;
-          if (taken.has(key)) continue;
-          taken.add(key);
-        }
+        if (step > 0.05) [x, z] = onContour(x, z, step, apart, heightAt);
         x += (aside - 0.5) * 2 * stray * apart;
         z += (along - 0.5) * 2 * stray * apart;
-        if (
-          !insidePolygon(points, x, z) ||
-          (gaps && (vnoise(x / gaps, z / gaps, seed) < FAILED || vnoise(u / gaps + j * 5.3, j * 0.7, own) < FAILED / 2))
-        )
+        const inset = outlineDistance(outline, x, z, edge);
+        if (inset < 1e-6 || (gaps && (vnoise(x / gaps, z / gaps, seed) < FAILED || vnoise(u / gaps + j * 5.3, j * 0.7, own) < FAILED / 2)))
           continue;
         const together = 1 + clumps * (2 * sstep(0.2, 0.8, vnoise(x / (apart * 3), z / (apart * 3), own + 1)) - 1),
-          rim = edge > 0 ? sstep(0, edge, inFrom(points, x, z)) : 1;
+          rim = edge > 0 ? sstep(0, edge, inset) : 1;
         if (take >= kept * together * (0.25 + 0.75 * rim)) continue;
+        if (stems.some(x, z, room, tree => (tree.x - x) ** 2 + (tree.z - z) ** 2 < room * room)) continue;
         const age = ageSpan > 0 ? 0.3 * grown + 0.7 * sstep(0.15, 0.85, vnoise(x / ageSpan, z / ageSpan, own + 2)) : grown;
         trees.push({ x, z, isPlanted: true, size: lerp(least, most, age) });
       }
@@ -269,11 +230,5 @@ export function countryTrees({ seed, reach, inside, planted = [], roads = [], he
     const [x, z] = [0, 1].map(() => (random() * 2 - 1) * reach);
     trees.push({ x, z, isPlanted: random() < 0.4, size: 0.35 + 0.4 * random() });
   }
-  const byRoads = stretchesNear(roads),
-    isOnRoad = (x, z) =>
-      byRoads(x, z).some(({ ax, az, dx, dz, off }) => {
-        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-        return Math.hypot(x - ax - dx * t, z - az - dz * t) < off;
-      });
   return trees.filter(({ x, z }) => Math.max(Math.abs(x), Math.abs(z)) < reach && !inside(x, z) && !isOnRoad(x, z));
 }

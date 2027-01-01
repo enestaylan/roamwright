@@ -109,3 +109,45 @@ test('planted slopes far off stand in plantings of different ages, and gather in
   assert.ok(Math.max(...means) - Math.min(...means) > 2.5, `heights of plantings ${Math.min(...means)} to ${Math.max(...means)}`);
   assert.ok(counts[0] / 90 > 1.2 * (counts[1] / 360), `${counts} in the fold and on its sides`);
 });
+
+test('a planted distance band has both groups and gaps, keeps its clearings and ends at the edge of the land', () => {
+  const heightAt = (x, z) => 0.16 * x + 0.12 * z,
+    make = () =>
+      planFarWoods({
+        kindAt: () => 'scrub',
+        heightAt,
+        from: 200,
+        to: 520,
+        growth: {},
+        isFree: x => Math.abs(x) > 8,
+        planted: { share: 1, broken: 0.45, clumps: 0.8, ages: [2, 7] },
+      }),
+    files = make(),
+    [{ places, looks }] = files,
+    sectors = new Array(36).fill(0);
+  assert.deepEqual(files, make());
+  for (let i = 0; i < places.length; i += 4) {
+    const [x, y, z] = places.subarray(i, i + 3),
+      distance = Math.hypot(x, z);
+    assert.ok(distance >= 200 && distance <= 520 && Math.abs(x) > 8);
+    assert.ok(Math.abs(y - heightAt(x, z) + 0.3) < 0.001);
+    assert.ok(looks[i] >= 21 && looks[i] <= 75);
+    if (distance >= 350 && distance < 400) sectors[Math.floor((Math.atan2(z, x) / (2 * Math.PI) + 0.5) * sectors.length)]++;
+  }
+  assert.ok(Math.min(...sectors) < 0.25 * Math.max(...sectors) && Math.max(...sectors) > 10);
+});
+
+test('opposite banks meeting in a level valley still carry trees across its floor', () => {
+  const plan = {
+      kindAt: () => 'scrub',
+      from: 0,
+      to: 400,
+      growth: {},
+      planted: { share: 1, hollows: 1, broken: 0 },
+      isFree: x => Math.abs(x - 45) < 12,
+    },
+    flat = planFarWoods({ ...plan, heightAt: () => 3 }),
+    valley = planFarWoods({ ...plan, heightAt: x => 0.22 * Math.abs(x - 45) });
+  assert.equal(flat.length, 0);
+  assert.ok(valley.length && valley[0].places.length > 100);
+});

@@ -79,3 +79,49 @@ test('a margin round worked land reaches out in tongues and bays, closes on itse
   assert.ok(even.every(away => Math.abs(away - 60) < 1e-9));
   assert.notDeepEqual(countryBelt(land, 60, { seed: 1 }), countryBelt(land, 60));
 });
+
+test('where a hillside levels out, its contours cannot pull whole rows together or leave a strip bare', () => {
+  const points = [[0, 0], [300, 0], [300, 300], [0, 300]], // prettier-ignore
+    heightAt = (x, z) => 0.5 * Math.min(z, 150) + 0.025 * z,
+    make = () =>
+      countryTrees({
+        seed: 17,
+        reach: 500,
+        inside: () => false,
+        alone: 0,
+        heightAt,
+        planted: [{ points, apart: 10, stray: 0, edge: 0, clumps: 0, kept: 1 }],
+        roads: [
+          {
+            line: [
+              [150, 0],
+              [150, 300],
+            ],
+            width: 4,
+          },
+        ],
+      }),
+    trees = make();
+  assert.deepEqual(trees, make());
+  assert.ok(trees.every(({ x }) => Math.abs(x - 150) >= 4));
+  for (let z = 170; z <= 280; z += 10) {
+    const row = trees.filter(tree => Math.abs(tree.z - z) <= 5);
+    assert.ok(row.length >= 27, `only ${row.length} trees within half a spacing of ${z}`);
+  }
+});
+
+test('surveyed rows stay straight on a slope and overlapping plots leave room for each stem', () => {
+  const points = [[0, 0], [100, 0], [100, 100], [0, 100]], // prettier-ignore
+    plot = { points, rows: 0, apart: 5, stray: 0, kept: 1, edge: 0, clumps: 0 },
+    trees = countryTrees({
+      seed: 5,
+      reach: 200,
+      inside: () => false,
+      planted: [plot, plot],
+      heightAt: (x, z) => x * 0.17 + z * 0.06,
+      alone: 0,
+    });
+  assert.equal(trees.length, 19 * 19);
+  assert.equal(new Set(trees.map(({ x, z }) => x + ',' + z)).size, trees.length);
+  assert.ok(trees.every(({ x, z }) => x % 5 === 0 && z % 5 === 0));
+});
