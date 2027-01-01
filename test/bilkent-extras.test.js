@@ -516,22 +516,21 @@ test('the waiting cab is entirely inside the kerb and clear of the through lanes
   }
 });
 
-test('the spur to the dormitory lawn starts below the last stair and clears its rails', () => {
+test('the spur to the dormitory lawn starts beyond the last stair and clears its rails and posts', () => {
   const part = outside().parts.find(row => row.ways.some(({ line }) => line.some(([x, z]) => x === -66.5 && z === 520))),
     [start, finish] = part.ways.find(({ line }) => line.some(([x, z]) => x === -66.5 && z === 520) && line.some(([x]) => x < -75)).line;
   const landing = [-76, 512.7],
     meets = point => point && Math.hypot(point[0] - landing[0], point[1] - landing[1]) < 0.01,
     stairs = campusGround(plans).flights.filter(({ turnFrom, turnTo }) => meets(turnFrom) || meets(turnTo)),
     top = stairs.find(({ turnFrom }) => meets(turnFrom)),
-    rails = part.blocks.filter(block => Math.abs(block.r - 0.32) < 1e-6),
-    clearOfRails = (x, z) => rails.every(block => Math.hypot(x - block.x, z - block.z) >= block.r);
+    open = (x, z) => part.blocks.every(block => Math.hypot(x - block.x, z - block.z) >= block.r);
   assert.equal(stairs.length, 3);
   assert.ok(Math.hypot(top.to[0] - start[0], top.to[1] - start[1]) < 2, 'the path meets the top of the flight before the road');
   assert.ok(Math.abs(top.y1 - part.heightAt(...start)) < 0.22, 'the path starts level with the landing');
   for (const end of [start, [-81.6, 511.88], [-70, 513.18], [-75, 507.4]]) {
     for (let i = 0; i <= 30; i++) {
       const [x, z] = landing.map((value, k) => value + ((end[k] - value) * i) / 30);
-      assert.ok(clearOfRails(x, z), `rail at ${x}, ${z}`);
+      assert.ok(open(x, z), `blocked at ${x}, ${z}`);
     }
   }
   let last = part.heightAt(...start);
@@ -539,7 +538,7 @@ test('the spur to the dormitory lawn starts below the last stair and clears its 
     const [x, z] = start.map((value, k) => value + ((finish[k] - value) * i) / 40),
       height = part.heightAt(x, z);
     assert.ok(Math.abs(height - last) < 0.22, `rise at ${x}, ${z}: ${height - last}`);
-    assert.ok(clearOfRails(x, z), 'before the rail');
+    assert.ok(open(x, z), 'before the rail');
     last = height;
   }
 });
