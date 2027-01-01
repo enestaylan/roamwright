@@ -36,12 +36,12 @@ const TAP = Object.freeze({ ms: 300, px: 10 }),
  * @param {(x: number, z: number) => number} options.groundAt The ground's height, metres.
  * @param {{ distance: (x: number, y: number, z: number, reach?: number) => number }} [options.solids] What stands on it (`createSpaces().solids`).
  * @param {number} [options.far=400] Metres it goes.
- * @returns {(from: THREE.Vector3, way: THREE.Vector3, out: THREE.Vector3) => 'ground' | 'solid' | null} Goes from a point in a direction (of length
- *   1) to the first thing in its way, writes where that is, and says what kind it is; null for the open sky.
+ * @returns {(from: THREE.Vector3, way: THREE.Vector3, out: THREE.Vector3, distance?: number) => 'ground' | 'solid' | null} Goes from a point in a direction (of length
+ *   1) to the first thing in its way, writes where that is, and says what kind it is. Null for the open sky. A target distance in metres replaces `far` for that ray.
  */
 export function createSightRay({ groundAt, solids = { distance: () => Infinity }, far = 400 }) {
-  return function firstOf(from, way, out) {
-    for (let gone = 0; gone < far; ) {
+  return function firstOf(from, way, out, distance = far) {
+    for (let gone = 0; gone < distance; ) {
       out.copy(from).addScaledVector(way, gone);
       const over = out.y - groundAt(out.x, out.z);
       if (over <= 0) return 'ground';

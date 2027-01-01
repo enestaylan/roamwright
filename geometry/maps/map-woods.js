@@ -5,10 +5,12 @@
  * Worker-safe.
  *
  * ```js
- * import { clearOfSigns, treeRows, treeStems } from 'roamwright/geometry/maps/map-woods.js';
+ * import { clearOfSigns, treeClearance, treeRows, treeStems } from 'roamwright/geometry/maps/map-woods.js';
  *
  * treeStems([0, 2, 8, 1, 0.4], { r: 3 }); // [{ x: 0, z: 8, r: 3 }] for standWoodsAmong's things
  * clearOfSigns([0, 2, 8, 1, 0.4], [{ x: 2, z: 8, ax: 1, az: 0 }]); // empty: its leaves would grow through the plate
+ * const isFree = treeClearance([0, 2, 8, 1, 0.4], { reachOf: () => 4 });
+ * isFree(3, 8, 2.6, 0); // false: the trunk is clear but the eye is in the leaves
  * const line = [[0, 0], [0, -50], [20, -80]];
  * treeRows([{ line, aside: 6, apart: 5, kinds: ['ash', 'poplar'] }]); // on the right, round the bend
  * ```
@@ -18,6 +20,7 @@
  * ```
  *
  * @level place
+ * @need a view clear of low branches when arriving in a wood
  * @need plant rows of trees and shrubs along a road through existing woods
  * @need road signs that no tree grows through and no trunk hides
  * @need trees on the open ground of a map that knows only houses and streets
@@ -117,6 +120,44 @@ export function treeStems(trees, { r = 0, rect } = {}) {
   return stems;
 }
 
+const lowBoughs = () => 3.6; // metres from the trunk at eye height
+
+/**
+ * Index the trees once for `createPlaceStands`. Close leaves fill the view. Farther off only the trunks need to stay out of the way.
+ * @param {ArrayLike<number>} trees The five numbers per tree of {@link mapTrees}.
+ * @param {object} [options]
+ * @param {(form:number) => number} [options.reachOf] Radius of the branches at eye height as in {@link clearOfSigns}. Zero for ground cover.
+ * @param {number} [options.forms] For equal shares as in `treeForms`, how many forms to ask for once each instead of once per tree.
+ * @param {number} [options.near=3] Metres from the eye along the view in which to avoid branches.
+ * @param {number} [options.margin=0.4] Extra metres around the branches to cover the gaps between sight samples.
+ * @returns {(x:number, z:number, room:number, gone:number) => boolean} The `isFree` of `createPlaceStands`. Leave `room` metres about the trunk at every distance.
+ */
+export function treeClearance(trees, { reachOf = lowBoughs, forms, near = 3, margin = 0.4 } = {}) {
+  // Store offsets into the planted wood to avoid allocating one object per tree on arrival.
+  const spread = forms ? Array.from({ length: forms }, (_, i) => reachOf((i + 0.5) / forms)) : null,
+    radii = new Float32Array(trees.length / TREE_NUMBERS),
+    stems = PointBuckets.fromPositions(trees, 8, TREE_NUMBERS, i => {
+      const form = trees[i + 4],
+        radius = trees[i + 3] * (spread ? spread[Math.floor(form * forms)] : reachOf(form));
+      radii[i / TREE_NUMBERS] = radius;
+      return radii[i / TREE_NUMBERS];
+    });
+  return (x, z, room, gone) => {
+    const branches = gone <= near;
+    return !stems.some(
+      x,
+      z,
+      branches ? Math.max(room, margin) : room,
+      i => {
+        const reach = branches ? radii[i / TREE_NUMBERS] : 0,
+          radius = reach > 0 ? Math.max(room, reach + margin) : room;
+        return (trees[i] - x) ** 2 + (trees[i + 2] - z) ** 2 < radius * radius;
+      },
+      branches,
+    );
+  };
+}
+
 const BEFORE = { near: 0.8, far: 4, side: 0.7 }; // metres before a sign, and to either side of its middle, where no trunk hides it
 
 /**
@@ -127,7 +168,7 @@ const BEFORE = { near: 0.8, far: 4, side: 0.7 }; // metres before a sign, and to
  * @param {(form: number) => number} [reachOf] How far a tree's boughs reach from its trunk at the height of a plate, metres at the size 1, by its fifth number: 3.6 unless told, 0 for what grows below it.
  * @returns {Float32Array} The rest, as they came.
  */
-export function clearOfSigns(trees, signs, reachOf = () => 3.6) {
+export function clearOfSigns(trees, signs, reachOf = lowBoughs) {
   const kept = [];
   for (let i = 0; i < trees.length; i += TREE_NUMBERS) {
     const [x, , z, size, form] = trees.slice(i, i + TREE_NUMBERS),
