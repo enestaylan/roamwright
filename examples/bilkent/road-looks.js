@@ -111,6 +111,9 @@ const DASHES = { width: 0.13, dash: [2.4, 4.2], wear: 0.26 },
     ring: { right: {}, left: { walk: WALKS.slabs }, middle: DASHES },
     // behind the gates of the offices, the hotel and the works: a kerb, and neither lines nor walk
     drive: { right: {}, left: {}, middle: null },
+    // the way in from the eastern gate: a walk of asphalt before the fence, and yellow lines round the islands of its circle
+    gate: { right: { paint: WHITE_EDGE, walk: WALKS.dark }, left: { paint: YELLOW_EDGE }, middle: null },
+    gateLane: { right: { paint: YELLOW_EDGE }, left: { paint: YELLOW_EDGE }, middle: null },
     halfRing: { right: {}, left: {}, middle: DASHES },
     inner: { right: { paint: YELLOW_BAND, walk: WALKS.dark }, left: { paint: WHITE_EDGE }, middle: YELLOW_DASHES }, // prettier-ignore
     outer: {
