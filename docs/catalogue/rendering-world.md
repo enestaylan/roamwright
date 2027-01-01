@@ -379,7 +379,7 @@ const world = await createWorld({
 world.sky.setHour(21);
 ```
 
-**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `comeTo(at)`, the same with a bar over the page if it takes longer than a moment (resolves to false when superseded), `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `farLand`, for a `build` that adds a `createFarCountry` to set: a visit to a place with a `sight` waits for that country, as does its name, `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `breathe()`, to be awaited between the steps of long work (`createBreather`), `opensWith(promise)`, for a `build` that has something made meanwhile which the first picture shall wait for, `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `comeTo(at)`, the same with a bar over the page if it takes longer than a moment (resolves to false when superseded), `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `farLand`, for a `build` that adds a `createFarCountry` to set: a visit to a place with a `sight` waits for that country, as does its name, `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `waitNear({ x, z, radius, ready, group })` to hold arrivals beside a landmark until it can be drawn (`createWorldArrivals`), `breathe()`, to be awaited between the steps of long work (`createBreather`), `opensWith(promise)`, for a `build` that has something made meanwhile which the first picture shall wait for, `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 **Made of:**
 
@@ -571,15 +571,17 @@ const people = {
 `createWorldArrivals` of `rendering/world/world-arrivals.js` ([A world](world.md)). Prepare what a visitor will see on arrival. A jump waits for the ground and nearby rooms. A lookout also needs the distant land and its materials.
 
 ```js
+import * as THREE from 'three';
 import { createWorldArrivals } from 'roamwright/rendering/world/world-arrivals.js';
 
 const world = { comers: { readyBefore: () => null, foresee: () => {} } };
 const arrivals = createWorldArrivals(world, { places: [], isOpening: () => false });
+arrivals.waitNear({ x: 0, z: 0, radius: 90, ready: Promise.resolve(), group: new THREE.Group() });
 arrivals.foresee({ x: 3, y: 2, z: 8 });
 await arrivals.readyBefore({ x: 3, y: 2, z: 8 });
 ```
 
-**Gives back:** `foresee(at)` starts work in advance. `first()` and `readyBefore(at)` give a promise or null when ready.
+**Gives back:** `foresee(at)` starts work in advance. `first()` and `readyBefore(at)` give a promise or null when ready. In a world's build, `world.waitNear({ x, z, radius, ready, group })` holds arrivals within that many metres until a landmark's construction promise resolves and the materials in its group are linked. Other arrivals go on as usual.
 
 ## No shader is made in the middle of a world's first picture
 

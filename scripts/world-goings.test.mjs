@@ -168,3 +168,36 @@ test('a sample lets a passer-by get out of frame and reports a lasting obstructi
   person.out = 0;
   assert.equal(await clearSample({ within: 0 }), true);
 });
+
+test('a jump near unfinished scenery waits for its meshes and their materials, even without a place name', async () => {
+  const built = Promise.withResolvers(),
+    linked = Promise.withResolvers(),
+    group = {},
+    seen = [],
+    world = {
+      comers: { readyBefore: () => null },
+      newcomers: {
+        whenLinked(part) {
+          seen.push(part);
+          return linked.promise;
+        },
+      },
+    },
+    arrivals = createWorldArrivals(world, { places: [], isOpening: () => false }),
+    near = { x: 8, z: 14 };
+  arrivals.waitNear({ x: 5, z: 10, radius: 6, ready: built.promise, group });
+  assert.equal(arrivals.readyBefore({ x: 8, z: 15.5 }), null);
+  let moved = false;
+  const moving = arrivals.readyBefore(near).then(() => (moved = true));
+  await new Promise(setImmediate);
+  assert.equal(moved, false);
+  assert.deepEqual(seen, []);
+  built.resolve();
+  await new Promise(setImmediate);
+  assert.deepEqual(seen, [group]);
+  assert.equal(moved, false);
+  assert.equal(arrivals.readyBefore({ x: -90, z: 0 }), null);
+  linked.resolve();
+  await moving;
+  assert.equal(arrivals.readyBefore(near), null);
+});

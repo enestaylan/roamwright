@@ -169,7 +169,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @returns {Promise<object>} Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`,
  *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held
  *   only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `comeTo(at)`, the same with a bar over the page if it takes longer than a moment (resolves to false when superseded), `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `farLand`, for a `build` that adds a `createFarCountry` to set: a visit to a place with a `sight` waits for that country, as does its name, `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds
- *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `breathe()`, to be awaited between the steps of long work (`createBreather`), `opensWith(promise)`, for a `build` that has something made meanwhile
+ *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `waitNear({ x, z, radius, ready, group })` to hold arrivals beside a landmark until it can be drawn (`createWorldArrivals`),
+ *   `breathe()`, to be awaited between the steps of long work (`createBreather`), `opensWith(promise)`, for a `build` that has something made meanwhile
  *   which the first picture shall wait for, `loop` and `dispose()`.
  * @throws {TypeError} In one line, for an option that is not there or holds what it cannot.
  */
@@ -263,6 +264,7 @@ export async function createWorld(options = {}) {
   const arrivals = createWorldArrivals(world, { places, isOpening: () => !hasCome }),
     arrivalWait = createArrivalWait({ text: say.arrival, doc });
   world.readyBefore = arrivals.readyBefore;
+  world.waitNear = arrivals.waitNear;
   world.comeTo = at => arrivalWait(world.readyBefore(at));
   undo.push(arrivalWait.dispose);
   function enter() {
