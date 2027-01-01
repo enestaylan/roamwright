@@ -1,7 +1,8 @@
 /**
  * West of AB, looking across the bend into the car park (south-middle/107 and nanotam-unam/06).
- * The seven steps and the pale walls are visible. The tree hides the north end and the return
- * of the landing behind the cypress. Their lengths are estimates in the building's frame.
+ * The seven steps and the pale walls are visible. The turn behind the cypress is inferred.
+ * NANOTAM's plant yard starts at (-19.94, 23.02) in this frame. Its west pavement ends at
+ * (-21.47, 36.77), with room for the walk between the service wall and the first parking bay.
  * @module
  */
 import ab from '../buildings/ab.js';
@@ -56,14 +57,35 @@ const RED_CORNER = approach({
       y: 4.35,
       outline: [
         [-19.88, 17.05],
-        [-19.88, 22.4],
-        [-17.4, 22.4],
-        [-17.4, 17.05],
+        [-19.88, 20.65],
+        [-22.32, 20.65],
+        [-22.32, 22.95],
+        [-17.4, 22.95],
+        [-17.4, 18.3],
+        [-16.8, 18.3],
+        [-16.8, 17.05],
+      ],
+    },
+    {
+      // Leave the far end on the same grade as the flags running south past the plant yard.
+      ...PAVING,
+      y: 4.35,
+      meet: [-21.4, 22.95, -21.4, 28],
+      outline: [
+        [-22.32, 22.95],
+        // The concrete flue base projects into the verge. Pass west of it, clear of the bays.
+        [-22.58, 34.3],
+        [-22.54, 36.94],
+        [-22.22, 38],
+        [-20.7, 38],
+        [-21.55, 36.94],
+        [-21.58, 34.3],
+        [-20.69, 22.95],
       ],
     },
     ...[
       [7.6, 12.25],
-      [17.05, 22.4],
+      [17.05, 20.65],
     ].map(([a, b]) => ({
       surface: 'soil',
       colour: 0x574736,

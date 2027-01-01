@@ -7,10 +7,11 @@ import { guardFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { IRON_FENCES, buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { insetPolygon } from 'roamwright/math/plane/polygon.js';
-import { DORM_WIRE, DRIVE_WALL, LOT_STEPS, PORTAL_WALLS, TUBES, YARD } from './data/way-rails.js';
+import { DORM_WIRE, DRIVE_WALL, LANDING_RAILS, LOT_STEPS, PORTAL_WALLS, TUBES, YARD } from './data/way-rails.js';
 
 const laid = row => ({ ...row, line: readMapLine(row.line) }),
   tubes = TUBES.map(laid),
+  landings = LANDING_RAILS.map(laid),
   drive = laid(DRIVE_WALL),
   portal = PORTAL_WALLS.lines.map(line => ({ line: readMapLine(line) })),
   dorms = laid(DORM_WIRE),
@@ -19,8 +20,11 @@ const laid = row => ({ ...row, line: readMapLine(row.line) }),
 /** The outline of the yard's wall, `[x, z]`; nothing grows in it. */
 export const YARD_OUTLINE = readMapLine(YARD.line);
 
-/** Every line of them, `[x, z]`. */
+/** Lines on the verge, `[x, z]`. */
 export const RAIL_LINES = [...tubes, drive, ...portal, dorms].map(({ line }) => line).concat([[...YARD_OUTLINE, YARD_OUTLINE[0]]]);
+
+/** The edges of the paved landings and their retaining walls. */
+export const LANDING_LINES = landings.map(({ line }) => line);
 
 const room = (line, r) => placesAlong(line, 1.2).map(({ x, z }) => ({ x, z, r }));
 
@@ -32,7 +36,7 @@ const ROOM = new Map([
 
 /** Places that plants, benches and bins keep away from, metres: behind a railing nobody would reach them. */
 export const RAIL_ROOM = [
-  ...RAIL_LINES.flatMap(line => room(line, ROOM.get(line) ?? 1.15)),
+  ...[...RAIL_LINES, ...LANDING_LINES].flatMap(line => room(line, ROOM.get(line) ?? 1.15)),
   ...[LOT_STEPS, YARD.steps].flatMap(({ from, to, width }) =>
     placesAlong([from, to], 0.8).map(({ x, z }) => ({ x, z, r: width / 2 + 0.9 })),
   ),
@@ -91,7 +95,7 @@ export const railFlights = () => [
  * @returns {{ points: number[][], y0: number, y1: number }[]} What one cannot walk through, metres.
  */
 export const buildWayRails = (faces, groundAt) => [
-  ...buildIronFence(faces, { ...IRON_FENCES.bent, stuff: 'paint', runs: tubes, heightAt: groundAt }).solids,
+  ...buildIronFence(faces, { ...IRON_FENCES.bent, stuff: 'paint', runs: [...tubes, ...landings], heightAt: groundAt }).solids,
   ...buildIronFence(faces, { ...drive, heightAt: groundAt }).solids,
   ...buildIronFence(faces, { ...PORTAL_WALLS, runs: portal, heightAt: groundAt }).solids,
 ];

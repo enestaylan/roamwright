@@ -6,10 +6,11 @@ import { campusGround } from '../examples/bilkent/ground.js';
 import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { WALKS } from '../examples/bilkent/walks.js';
-import { RAIL_LINES, RAIL_WIRES, YARD_OUTLINE, buildWayRails } from '../examples/bilkent/way-rails.js';
-import { LOT_STEPS, YARD } from '../examples/bilkent/data/way-rails.js';
+import { LANDING_LINES, RAIL_LINES, RAIL_WIRES, YARD_OUTLINE, buildWayRails } from '../examples/bilkent/way-rails.js';
+import { LANDING_RAILS, LOT_STEPS, YARD } from '../examples/bilkent/data/way-rails.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
+import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { placesAlong } from '../math/plane/along-line.js';
 import { insidePolygon } from '../math/plane/polygon.js';
@@ -17,7 +18,9 @@ import { insidePolygon } from '../math/plane/polygon.js';
 const ground = campusGround(plans),
   land = layCountry(ground),
   { isOnRoad } = roadSheet(),
-  places = RAIL_LINES.flatMap(line => placesAlong(line, 0.5)),
+  verge = RAIL_LINES.flatMap(line => placesAlong(line, 0.5)),
+  edges = LANDING_LINES.flatMap(line => placesAlong(line, 0.25)),
+  places = [...verge, ...edges],
   SOFT = ['grass', 'soil', 'unpaved', 'concrete'];
 
 const crosses = ([a, b], [c, d]) => {
@@ -26,16 +29,21 @@ const crosses = ([a, b], [c, d]) => {
 };
 const pieces = line => line.slice(1).map((to, i) => [line[i], to]);
 
-test('a railing, a wall or wire beside a way stands on soft ground, off every road, walk and house', () => {
+test('rails stand clear of roads and houses, on the verge or at the edge of a paved landing', () => {
   for (const { x, z } of places) {
     assert.ok(!isOnRoad(x, z), `on a road at ${x} ${z}`);
     assert.ok(!builtAt(x, z), `in a house at ${x} ${z}`);
-    assert.ok(SOFT.includes(land.surfaceAt(x, z)), `on ${land.surfaceAt(x, z)} at ${x} ${z}`);
+  }
+  for (const { x, z } of verge) assert.ok(SOFT.includes(land.surfaceAt(x, z)), `on ${land.surfaceAt(x, z)} at ${x} ${z}`);
+  for (const { x, z } of edges) {
+    const surface = land.surfaceAt(x, z);
+    assert.ok(['flags', 'granite'].includes(surface), `on ${surface} at ${x} ${z}`);
+    assert.ok(Math.abs(land.heightAt(x, z) - (surface === 'flags' ? 10.1 : 11.15)) < 0.01, `off the landing at ${x} ${z}`);
   }
 });
 
 test('no path of the campus runs into one', () => {
-  const lines = RAIL_LINES.flatMap(pieces);
+  const lines = [...RAIL_LINES, ...LANDING_LINES].flatMap(pieces);
   for (const { line } of WALKS)
     for (const way of pieces(readMapLine(line)))
       for (const rail of lines) assert.ok(!crosses(way, rail), `${JSON.stringify(way)} is barred by ${JSON.stringify(rail)}`);
@@ -70,6 +78,10 @@ test('what bars the way is as high as it looks', () => {
   assert.ok(solids.length > 30);
   for (const { points, y1 } of solids) {
     const [x, z] = [0, 1].map(k => points.reduce((sum, point) => sum + point[k], 0) / points.length);
-    assert.ok(y1 - land.heightAt(x, z) > 0.55 && y1 - land.heightAt(x, z) < 1.45, `${y1 - land.heightAt(x, z)} at ${x} ${z}`);
+    const landing = LANDING_LINES.findIndex(line => lineDistance(line, x, z) < 0.001),
+      rise = y1 - land.heightAt(x, z);
+    // At the forecourt the rail stands on top of the retaining wall.
+    if (landing >= 0) assert.ok(Math.abs(rise - (LANDING_RAILS[landing].wall?.high ?? 0) - 1) < 0.005, `${rise} at ${x} ${z}`);
+    else assert.ok(rise > 0.55 && rise < 1.45, `${rise} at ${x} ${z}`);
   }
 });
