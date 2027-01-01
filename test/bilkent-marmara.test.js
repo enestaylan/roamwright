@@ -40,7 +40,7 @@ test('two people can eat across each Marmara table without either tray crossing 
 });
 
 test('Marmara south entrance reaches both furnished dining rooms on foot and leads back outside', () => {
-  const { actor, building } = visit(plan, around),
+  const { actor, building, field } = visit(plan, around),
     { player } = actor,
     door = building.doors.find(d => d.name === 'main'),
     { off } = door.ways[1],
@@ -62,6 +62,11 @@ test('Marmara south entrance reaches both furnished dining rooms on foot and lea
   for (const point of hall) reach(point);
   reach([9.1, 0]);
   reach([6.15, 0]);
+  // The place beside the entrance at campus (122, −137) lies on the last treads of the first flight.
+  const x = 122 - plan.at[0],
+    z = -137 - plan.at[1],
+    tread = field.ground(x, z, 2.1);
+  assert.ok(tread > 1.5 && tread <= 2 && field.clear(x, z, tread, 0.3), `lower flight blocked at ${x}, ${tread}, ${z}`);
   reach(stairs[0]);
   reach(stairs[1]);
   assert.ok(Math.abs(player.y - EYE - 2) < 0.1);
