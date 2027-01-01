@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { closedBody } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { groundOf } from '../examples/bilkent/center/place.js';
+import { loadingDoors } from '../examples/bilkent/center/service.js';
 import { centerGrounds } from '../examples/bilkent/center/grounds.js';
 import { PLAIN, RAISED } from '../examples/bilkent/outskirts.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
@@ -28,7 +29,7 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
 import { along, wayThrough } from '../math/plane/ways.js';
 import { insidePolygon } from '../math/plane/polygon.js';
-import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
+import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 import { PLACE_FIELDS } from '../rendering/maps/place-kinds.js';
 import { checkWholeRows } from '../runtime/kinds/check-rows.js';
 
@@ -113,21 +114,26 @@ test('every marked space in the Center car park is available to the cars, clear 
     bays = centerGrounds.bays.filter(bay => bay.lot === 'center'),
     lot = areas.find(({ surface, points }) => surface === 'asphalt' && points).points,
     stripes = areas
-      .filter(({ surface, points }) => surface === 'paint' && points[2][0] - points[0][0] < 0.11)
-      .map(({ points: [[left, start], , [right, end]] }) => ({ x: (left + right) / 2, z: (start + end) / 2 })),
-    spaces = stripes.filter(({ x, z }) => stripes.some(other => other.z === z && Math.abs(other.x - x - 2.55) < 0.001));
-  assert.ok(spaces.length);
+      .filter(({ surface, line }) => surface === 'marking' && line && insidePolygon(lot, ...line[0]))
+      .map(({ line: [[left, z], [right, end]] }) => {
+        assert.equal(z, end);
+        assert.ok(Math.abs(Math.abs(left - right) - 5) < 0.001);
+        return { x: (left + right) / 2, z };
+      }),
+    spaces = stripes.filter(({ x, z }) => stripes.some(other => other.x === x && Math.abs(other.z - z - 2.55) < 0.001));
+  assert.equal(spaces.length, 211);
   assert.equal(spaces.length, bays.length);
   for (const { x, z } of spaces)
     assert.ok(
-      bays.some(bay => Math.abs(bay.x - x - 1.275) < 0.001 && Math.abs(bay.z - z) < 0.06),
+      bays.some(bay => Math.abs(bay.z - z - 1.275) < 0.001 && Math.abs(bay.x - x) < 0.001),
       `no cars beside ${x}, ${z}`,
     );
-  for (const { x, z } of bays) {
+  for (const { x, z, yaw } of bays) {
+    assert.ok(Math.abs(Math.cos(yaw)) < 0.001);
     assert.ok(x < 796 || x > 806 || z > -1562, 'crossing');
     assert.ok(Math.abs(x - 815.75) > 2.55 || Math.abs(z + 1555.3) > 2.5, 'trolley return');
-    for (const dx of [-1.275, 1.275])
-      for (const dz of [-2.5, 2.5]) assert.ok(insidePolygon(lot, x + dx, z + dz), `off the asphalt at ${x}, ${z}`);
+    for (const dx of [-2.5, 2.5])
+      for (const dz of [-1.275, 1.275]) assert.ok(insidePolygon(lot, x + dx, z + dz), `off the asphalt at ${x}, ${z}`);
   }
 });
 
@@ -136,13 +142,67 @@ test('both malls share the parked cars across four lots with room around the tre
     cars = carsInBays(bays, { heightAt: campus.heightAt, seed: 5, taken }),
     lots = Map.groupBy(bays, bay => bay.lot);
   assert.equal(lots.size, 4);
-  assert.ok(cars.length <= 81, 'more cars than stood before the Center alone');
+  assert.equal(cars.length, 81);
+  for (const { points } of solidsOfCars(cars))
+    for (const [x, z] of points) assert.ok(['asphalt', 'marking'].includes(campus.surfaceAt(x, z)), `car over the kerb at ${x}, ${z}`);
   for (const [name, spaces] of lots) {
     const parked = cars.filter(({ x, z }) => spaces.some(bay => Math.hypot(bay.x - x, bay.z - z) < 0.6));
     assert.ok(parked.length >= 0.25 * spaces.length && parked.length <= 0.4 * spaces.length, name);
-    for (const { x, z } of spaces) assert.equal(campus.surfaceAt(x, z), 'asphalt', name);
+    for (const { x, z, yaw } of spaces) {
+      assert.equal(campus.surfaceAt(x, z), 'asphalt', name);
+      // Include empty bays. The side of a parked car can reach a path or a bed even when its centre is clear.
+      for (const u of [-0.98, 0.98])
+        for (const v of [-2.45, 2.45]) {
+          const surface = campus.surfaceAt(x + v * Math.sin(yaw) + u * Math.cos(yaw), z + v * Math.cos(yaw) - u * Math.sin(yaw));
+          assert.ok(['asphalt', 'marking'].includes(surface), `${name} bay at ${x}, ${z} over ${surface}`);
+        }
+    }
   }
   for (const { x, z } of [...trees, ...lamps, ...benches]) assert.equal(campus.surfaceAt(x, z), 'grass', [x, z].join());
+});
+
+test('the two drives round the planted loop, the angled ranks and the way to the crossing stay open', () => {
+  const road = (x, z) => assert.equal(campus.surfaceAt(x, z), 'asphalt', `drive at ${x}, ${z}`);
+  for (let z = -1523; z <= -1483; z++) {
+    assert.equal(campus.surfaceAt(638.5, z), 'grass');
+    for (const x of [627.4, 649.4]) for (const dx of [-2.85, 0, 2.85]) road(x + dx, z);
+  }
+  for (let x = 553; x < 598; x++) for (const dz of [-8.2, 8.2]) road(x, -1658 - ((x - 554) * 1.5) / 43.6 + dz);
+  for (let x = 696; x <= 755; x++) road(x, -1548);
+  for (let x = 756; x <= 798; x++) for (const z of [-1537, -1534, -1532]) road(x, z);
+  for (let x = 760; x <= 905; x += 4) road(x, -1726);
+  for (let z = -1559; z < -1507; z++) {
+    assert.equal(campus.surfaceAt(803, z), 'setts');
+    if (z < -1539 || z > -1530) assert.equal(campus.surfaceAt(769, z), 'setts');
+  }
+  for (let i = 0; i < 8; i++) assert.equal(campus.surfaceAt(799 + i * 0.95, -1566.8), 'marking');
+  for (const { surface, line } of centerGrounds.areas) {
+    if (surface !== 'marking' || !line) continue;
+    const [[x, z], [u, v]] = line;
+    for (const t of [0.01, 0.5, 0.99])
+      assert.equal(campus.surfaceAt(x + (u - x) * t, z + (v - z) * t), 'marking', `buried divider at ${x}, ${z}`);
+  }
+});
+
+test('the crossing has two dropped kerbs and each loading shutter opens onto paving all the way to the drive', () => {
+  for (const x of [801.5, 803, 804.5])
+    for (let z = -1577; z < -1556; z += 0.1) {
+      assert.notEqual(campus.surfaceAt(x, z), 'grass');
+      assert.ok(Math.abs(campus.heightAt(x, z) - campus.heightAt(x, z - 0.1)) < 0.03, `lip at ${x}, ${z}`);
+    }
+  for (const { thing, places } of loadingDoors) {
+    if (thing !== 'shopFront') continue;
+    for (const [u, v, facing] of places) {
+      let distance = 1;
+      for (; distance <= 13; distance += 0.5) {
+        const at = groundOf.onMap(u + distance * Math.sin(facing), v + distance * Math.cos(facing));
+        const surface = campus.surfaceAt(...at);
+        if (surface === 'asphalt') break;
+        assert.equal(surface, 'setts', `gap at ${at}`);
+      }
+      assert.ok(distance <= 13, `no drive before shutter at ${u}, ${v}`);
+    }
+  }
 });
 
 test('both malls meet the road and the west lawn on level landings with a rail on each side', () => {
