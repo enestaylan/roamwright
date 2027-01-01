@@ -56,6 +56,7 @@ import {
   LOW_BY_WALKS,
   MAIN_WALK,
   MAYFEST_ROW,
+  MESCIT_ROW,
   OPEN_GRASS,
   RESEARCH_TREES,
   SINGLES,
@@ -263,6 +264,7 @@ function firstPlaces(isOpen, seed, clear) {
   for (const [name, [line, size]] of [...Object.entries(DRY_TREES), ...Object.entries(BY_LAW)])
     for (const [x, z] of readMapLine(line)) stand(name, x, z, size);
   for (const [x, z] of readMapLine(MAYFEST_ROW)) stand('blueSpruce', x, z, 0.54 + 0.19 * pick());
+  for (const [x, z] of readMapLine(MESCIT_ROW)) stand(pick() < 0.7 ? 'ash' : 'maple', x, z, 0.76 + 0.19 * pick());
   for (const { kind, x, z, size } of standWoods(GATE_WOODS, { isOpen, seed: 41 })) stand(kind, x, z, size);
   return first;
 }

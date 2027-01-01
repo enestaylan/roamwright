@@ -423,6 +423,8 @@ export const PICTURED_SHRUBS = [
   { at: '110.2,-338.2 111.6,-331.7', kind: 'barberry', reach: 0.1, count: 1, size: [0.45, 0.55] },
   { at: '110.2,-336.4 111.3,-334.8 110.9,-333.2 111.8,-332', kind: 'rose', reach: 0.3, count: 2, size: [0.4, 0.55] },
   { at: '180.8,-318.4 180.8,-317.4 180.8,-316.5 180.8,-315.5 180.8,-314.6 180.8,-313.6 180.8,-312.7 180.8,-311.8 180.8,-310.8 180.8,-309.8 180.8,-308.9 180.8,-307.9 180.8,-307.0 180.8,-306.0 180.8,-305.1 180.8,-304.1 180.8,-303.2 180.8,-302.2 180.8,-301.3 180.8,-300.3 180.8,-299.4', kind: 'ivyScreen', reach: 0.08, count: 1, size: [0.85, 1.05] },
+  // The two beds beside AB’s red screen, away from the coping (south-middle/107).
+  { at: '-182.59,123.50 -182.48,124.45 -182.37,125.44 -182.28,126.29 -181.54,132.95 -181.44,133.89 -181.34,134.83 -181.24,135.73 -181.15,136.52', kind: 'ball', reach: 0.12, count: 1, size: [0.77, 0.95] },
 ]; // prettier-ignore
 
 /** Single trees, `x,z` each: the birches on the lawn before B, four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
@@ -452,7 +454,8 @@ export const RESEARCH_TREES = [
   ['redPlum', 0.5, '97.2,205.2'],
   // The west verge and the planted pocket below the pylon; south of them stands the row of `DRY_GROUND`.
   ['blackPine', 0.67, '-193.8,139.1'],
-  ['ash', 0.62, '-193.5,125 -193.4,120.2 -193.5,115.2'], // before the red wall of SU (south-middle/107)
+  ['ash', 0.62, '-193.5,125 -193.4,120.2 -193.5,115.2'], // before the red wall of AB (south-middle/107, nanotam-unam/06)
+  ['cypress', 0.36, '-180.65,133.75 -181.63,124.91'],
   ['ash', 0.56, '-193,145.7 -192.1,152.6 -191.2,159.1 -190.35,165.8 -189.6,171.6'],
   // two golden ones: on the lawn before the steps, and beside the wall with the name, whose letters it leaves free
   ['goldenCypress', 0.52, '-182.7,180.8 -178.2,196'],
@@ -662,7 +665,7 @@ export const MEDIAN_LOW = [
 
 /** Bushes among the park trees, and how far in metres to keep other plants from them. */
 export const BUSHES = { juniper: 1.6, privet: 0.9 };
-/** Verges kept mown, a line round each, on which nothing grows but what is named for them (`RESEARCH_TREES`, `GROUPS`): the lawn between the road and NANOTAM, and before SU (south-middle/107). */
+/** Verges kept mown, a line round each, on which nothing grows but what is named for them (`RESEARCH_TREES`, `GROUPS`): the lawn between the road and NANOTAM, and before AB (south-middle/107). */
 export const MOWN = [WEDGE.line, '-200,128 -178.5,128 -176,215 -172,240 -186.5,240', '-201,112 -179,112 -178.5,128 -200,128'];
 
 /** At the head of the long bed on the promenade (south-middle/10). The three stems share a single patch of soil. */
@@ -680,6 +683,11 @@ export const DRUM = {
 /** Blue spruces behind the shelter and up the western edge of the Mayfest lawn (south-middle/106, north/51). */
 export const MAYFEST_ROW =
   '185.4,139.6 186.1,132.9 185.6,125.5 186.3,119.4 186.2,113.1 185.3,105.8 185.6,99.2 186,92.7 186.4,86.8 185.9,80.7';
+
+// The broad crowns opposite the field start again beyond the crossing and stop before the drive.
+// Trunks estimated from the crowns and pavement edge (north/51, south-middle/119).
+export const MESCIT_ROW =
+  '221,158.7 226.8,157.6 232.4,156.9 237.5,156 243.3,155 249,153.8 253.8,152.6 258.6,151 264.1,149.2 269,147.9 274.5,146.2 279.1,144 284.7,141 289.2,138.2 293.8,135.3 297.8,132.2';
 
 /** Mown all the way out to the kerb beside the Mescit stop. */
 export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 318,92 300,113 278,130 250,142 221,146 188,146';

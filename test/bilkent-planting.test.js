@@ -36,6 +36,7 @@ import {
   MAIN_WALK,
   MAYFEST_LAWN,
   MAYFEST_ROW,
+  MESCIT_ROW,
   SINGLES,
   SINGLES_IN_PITS,
   TREELESS,
@@ -279,6 +280,13 @@ test('the Mayfest field stays open behind the shelter, with trees along its west
   assert.ok(!shrubs.some(({ x, z }) => insidePolygon(lawn, x, z)));
   for (const field of TREELESS.map(readMapLine)) assert.ok(!stems.some(({ x, z }) => insidePolygon(field, x, z)));
   for (const [x, z] of readMapLine(MAYFEST_ROW)) assert.ok(stems.some(tree => Math.hypot(tree.x - x, tree.z - z) < 0.01));
+  const row = readMapLine(MESCIT_ROW);
+  assert.ok(row[0][0] > 218 && row[0][0] < 223 && row.at(-1)[0] > 296 && row.at(-1)[0] < 300);
+  for (const [i, [x, z]] of row.entries()) {
+    assert.ok(isOpen(x, z) && !insidePolygon(lawn, x, z));
+    assert.equal(stems.filter(tree => Math.hypot(tree.x - x, tree.z - z) < 2).length, 1);
+    if (i) assert.ok(Math.hypot(x - row[i - 1][0], z - row[i - 1][1]) < 6.5);
+  }
   const near = standing.furnished.filter(({ x, z }) => Math.hypot(x - MESCIT.x, z - MESCIT.z) < 10);
   assert.equal(near.filter(one => one.kind === 'stop').length, 1);
   assert.equal(land.surfaceAt(MESCIT.x, MESCIT.z), 'concrete');
