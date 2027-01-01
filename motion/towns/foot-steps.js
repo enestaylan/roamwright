@@ -251,6 +251,7 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
     if (apartFrom(ax, az, figure.ax, figure.az)) return;
     figure.ax = ax;
     figure.az = az;
+    figure.metPerson = true;
     if (figure.isFreed) barred(figure);
   }
 
@@ -337,9 +338,14 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
 
   function goRound(walker, figure) {
     // (each place at its own height: up a flight of steps their line goes on over what bars whoever stands beside it)
-    const isClear = (x, z) => (obstacles ? obstacles.clear(x, z, heightAt(x, z), HIP) : openAt(x, z, SPARE) && (!isFree || isFree(x, z)));
+    // A route planned round a post must also get round the people standing beside it.
+    asideFor(null, figure, 0, 0, 0);
+    const isClear = (x, z) =>
+      apartFrom(figure.ax, figure.az, x, z) &&
+      (obstacles ? obstacles.clear(x, z, heightAt(x, z), HIP) : openAt(x, z, SPARE) && (!isFree || isFree(x, z)));
     figure.goesRound = wayRound({ way: walker.way, gone: walker.gone, x: figure.ax, z: figure.az, heightAt, isClear });
-    if (figure.goesRound) figure.stoodFor = 0;
+    // Trying the same blocked corner again does not restart the waiting time.
+    if (figure.goesRound && !figure.metPerson) figure.stoodFor = 0;
     figure.looksIn = figure.goesRound ? 0 : obstacles ? LOOKS : FREES;
   }
 
@@ -355,6 +361,10 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
       nz = az + ((z - az) / (off || 1)) * moved;
     if (!canPass(figure, nx, nz)) {
       tell(figure, ax, az, goes, dt);
+      if (figure.stoodFor > PATIENCE) {
+        figure.goesRound = null;
+        figure.metPerson = true;
+      }
       return;
     }
     figure.ax = nx;
@@ -369,7 +379,7 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
 
   function go(walker, figure, pace, dt) {
     if (figure.looksIn > 0) figure.looksIn -= dt;
-    else if (figure.stoodFor > PATIENCE && !figure.goesRound && (obstacles || figure.metBlock)) goRound(walker, figure);
+    else if (figure.stoodFor > PATIENCE && !figure.goesRound && (obstacles || figure.metBlock || figure.metPerson)) goRound(walker, figure);
     if (figure.goesRound) return followRound(walker, figure, pace, dt);
     const ahead = walker.isNarrow || figure.isFreed ? NEARER : AHEAD;
     footPlace(walker.way, walker.gone + ahead, spot); // (round a corner by the line itself)
@@ -407,6 +417,7 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
         }
       }
     }
+    figure.metPerson = false;
     advance(figure, x, z, true);
     yieldToOthers(figure, ax, az);
     const went = tell(figure, ax, az, pace * walker.slowed * faces, dt);
@@ -418,7 +429,8 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   function creep(figure, x, z, dt) {
     const [dx, dz] = [x - figure.ax, z - figure.az],
       off = Math.hypot(dx, dz);
-    if (off < 0.03) {
+    asideFor(null, figure, 0, 0, 0);
+    if (off < 0.03 && apartFrom(figure.ax, figure.az, x, z)) {
       figure.ax = x;
       figure.az = z;
       return true;
@@ -435,6 +447,7 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
     // (a small step is taken as one stands)
     if (off > 0.16) figure.yaw += round * Math.min(1, dt * TURN);
     advance(figure, figure.ax + (dx / off) * moved, figure.az + (dz / off) * moved);
+    yieldToOthers(figure, ax, az);
     stepOver(figure, tell(figure, ax, az, pace, dt), heightAt);
     return false;
   }
@@ -461,7 +474,7 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
       putAlong(member, figure);
       if (far === 0 || far === 1) continue;
       // Where there is no room abreast, start a step behind or ahead on the same line. Seats and doors stay put.
-      for (let step = 1; step <= 6; step++) {
+      for (let step = 1; step <= 12; step++) {
         let clear = true;
         for (let j = 0; j < member.n; j++) {
           const other = figures[j];

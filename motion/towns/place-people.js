@@ -279,6 +279,9 @@ export function* createPlacePeopleInSteps({
       }
       member.narrowLast = place.told.narrow ? way.at.at(-1) - last : 0;
       layer.bend(way, clamp(party.own + (beside / manners.beside) * 0.3, 0, 1));
+      // The corners and distances of an unfinished detour belong to the old destination.
+      figure.goesRound = null;
+      figure.looksIn = 0;
       member.gone = 0;
       member.short = isDoor(place) && place.told.yaw === undefined ? Math.min(party.own * SPREAD, way.at.at(-1) / 2) : 0;
       Object.assign(figure, {

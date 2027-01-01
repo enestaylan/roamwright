@@ -521,7 +521,10 @@ export function campusOutdoors(landAt, shuttle, flights, { blocks: standing, sur
     canStay = (x, z) => onRoad(x, z) < 0 && edges(x, z) < 0 && !isInView(x, z),
     clear = besideWays(districts.flatMap(part => part.ways)),
     spaced = spaceStays(districts, { reserved: stations, canStay, clear, reach: 5 }),
-    reserved = spaced.flatMap(({ stays }) => stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 1.2 })))),
+    // Beside a bench the occupied place includes the step taken to stand up.
+    reserved = spaced.flatMap(({ stays }) =>
+      stays.flatMap(({ spots, rest = 'sit' }) => spots.map(({ x, z }) => ({ x, z, r: rest === 'sit' ? 1.6 : 1.2 }))),
+    ),
     atDoors = doorGroups({
       doors: gatheringDoors(),
       heightAt: groundAt,
