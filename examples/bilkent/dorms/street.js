@@ -115,11 +115,12 @@ export const STREET = [
         landings: [{ after: 1, long: 0.42 }], asBuilt: 'dorms/92', rail: { ...HAND, at: [0] }, cheeks: { ...CHEEK, sides: [-1], width: 0.08 },
       }],
       ways: PARK_WALKS,
+      // Follow the slant of the parking bay up to the stair. A gap here exposes the lower bank behind the kerb.
       aprons: [
-        { ...PAVING, y: SECOND.y0, meet: [7.8,-16.75,3.8,-16.75], outline: [[3.8,-15],[3.8,-17.4],[7.8,-17.4],[7.8,-15]] },
+        { ...PAVING, y: SECOND.y0, meet: [7.8,-16.75,3.8,-16.75], outline: [[3.8,-15],[3.8,-17.397],[7.8,-17.436],[7.8,-15]] },
         { ...PAVING, y: SECOND.y0, meet: [15.2,-16.75,19.2,-16.75], outline: [[15.2,-15],[15.2,-17.4],[19.2,-17.4],[19.2,-15]] },
-        { ...MARBLE, y: SECOND.y0, outline: [[7.8,-15.22],[7.8,-17.4],[8.95,-17.4],[8.95,-15.22]] },
-        { ...MARBLE, y: SECOND.y0, outline: [[8.95,-16.07],[8.95,-17.4],[15.2,-17.4],[15.2,-16.07]] },
+        { ...MARBLE, y: SECOND.y0, outline: [[7.8,-15.22],[7.8,-17.436],[8.95,-17.448],[8.95,-15.22]] },
+        { ...MARBLE, y: SECOND.y0, outline: [[8.95,-16.07],[8.95,-17.448],[15.2,-17.4],[15.2,-16.07]] },
       ],
       things: [{ ...TROUGH, y: SECOND.y0, places: [[8.56,-15.88,Math.PI/2]] }],
     },
