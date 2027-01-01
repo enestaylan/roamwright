@@ -807,6 +807,29 @@ The parts are to be had by themselves: `liftCabin` and `buttonPlate` (`geometry/
 
 On a front, porch, deck or floor, `{ surface: 'tile', tile: 0.15 }` lays 15 cm squares. The default is 10 cm. The side is rounded to centimetres between 2 and 255 (`tileSeed` in `geometry/builder/stuff-seeds.js`).
 
+The level 2 part `framedBays` gives a level 3 building two rows for the same wall. Its `frame` colours the piers. Its `panel` colours the infill below the windows and the fins on the top storey. The narrow windows there inherit `front.windows.frame` just as the wider ones below do.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { framedBays } from 'roamwright/geometry/premises/framed-bays.js';
+
+const building = readBuilding({
+  name: 'Gallery',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  front: { windows: { frame: 0x343539 } },
+  fronts: framedBays([6, 8], { long: 12, bays: 4, top: 1, frame: 0x81634b, panel: 0xdedcd2 }),
+  storeys: [
+    { height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 0], wide: 1, glazed: { wide: 3, frame: 0x244035 }, look: { color: 0x81462d } }] } },
+    { height: 3.4, rooms: { name: 'loft' } },
+  ],
+});
+const court = building.fronts.find(front => front.words.piers);
+court.own[0].windows.under.colour; // 0xdedcd2
+court.own[1].windows.frame; // 0x343539
+```
+
+The entrance on the opposite wall has a green fixed frame and brown leaves. For one colour throughout a glazed entrance, give only `look.color` on the door. Set `glazed.frame` when the fixed bars differ.
+
 To clad one pier differently, use `piers: { every: 6, finishes: { 0: { surface: 'panel', colour: 0xa9abaa } } }`. Count from zero at the left as seen from outside, including omitted ends and piers skipped at doors. The same applies to fins.
 
 `{ wall: { surface, colour, wear }, thick: 0.35, margin: 1.1, windows, piers, bands, base, crown, storeys }`
