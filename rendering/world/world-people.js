@@ -334,7 +334,7 @@ export function standWorldPeople({
           Math.hypot(mover.middle.x - camera.position.x, mover.middle.z - camera.position.z) <
           mover.reach + (mover.seen ?? SEEN_WITHIN) + AHEAD
         ) {
-          mover.update(Math.min(seconds, LONGEST), hour);
+          mover.update(Math.min(seconds, LONGEST), hour, camera.position);
           led.get(mover)?.update(Math.min(seconds, LONGEST), passed);
         }
       updater.updateCrowds();
