@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+import { PointBuckets, insideFootprints, onWays } from 'roamwright/geometry/ground/point-buckets.js';
+import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { distanceToRectangle, rectangleCorners, rectanglePenetration, rectanglesOverlap } from 'roamwright/math/plane/rectangles.js';
 import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
 import { deckTop } from 'roamwright/motion/solids/spaces.js';
@@ -82,4 +84,29 @@ test('rectangles press into each other by the least overlap over their edge axes
   // the depth axis is the width axis turned a quarter: a long rectangle turned a quarter is the tall one
   assert.ok(Math.abs(rectanglePenetration(rect(0, 0, Math.PI / 2, 4, 1), rect(0, 4.5, 0, 1, 1)) - 0.5) < 1e-12);
   assert.ok(Math.abs(rectanglePenetration(rect(1e7, -3e6, 0.3, 2, 1), rect(1e7, -3e6, 0.3, 2, 1)) - 2) < 1e-6);
+});
+
+test('of outlines of any size and of ways only those are asked that reach the square of the place', () => {
+  let asked = 0;
+  const counted = points => new Proxy(points, { get: (of, key) => (key === '0' && asked++, Reflect.get(of, key)) }),
+    houses = Array.from({ length: 400 }, (_, i) => [[i * 20, 0], [i * 20 + 9, 1], [i * 20 + 5, 12]]), // prettier-ignore
+    outlines = [...houses.map(counted), [[-500, -500], [300, -500], [-500, 300]], [[1e5, 1e5], [9e5, 1e5], [1e5, 9e5]], []], // prettier-ignore
+    inside = insideFootprints(outlines),
+    ways = [{ line: [[-50, 0], [40, 30], [200, -10]], width: 7 }, { line: [[0, 500], [0, 500]], width: 2 }], // prettier-ignore
+    driven = onWays(ways, 3);
+  asked = 0;
+  for (let i = 0; i < 500; i++) {
+    const [x, z] = [((i * 37) % 700) - 250, ((i * 61) % 400) - 200];
+    const isInside = outlines.some(points => points.length && insidePolygon(points, x, z));
+    asked = 0;
+    assert.equal(inside(x, z), isInside);
+    assert.ok(asked < 12, `${asked} looks at houses for one place`);
+    for (const beyond of [0, 1, 3])
+      assert.equal(
+        driven(x, z, beyond),
+        ways.some(({ line, width }) => lineDistance(line, x, z) < width / 2 + beyond),
+      );
+  }
+  assert.ok(inside(2e5, 2e5), 'one too large to file');
+  assert.ok(driven(0, 500.5));
 });

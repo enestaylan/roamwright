@@ -48,7 +48,7 @@ import { createNewcomers } from '../loading/newcomers.js';
 import { createSentAhead } from '../loading/sent-ahead.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { sightRanges } from './world-places.js';
-import { freeBefore, offRoads, openGround } from './open-ground.js';
+import { freeBefore, offRoads, openGround, openingView } from './open-ground.js';
 import { createWorldAddresses } from './world-addresses.js';
 import { createWorldComers, keepWith } from '../../motion/visitor/world-comers.js';
 import { worldContract } from './world-contract.js';
@@ -65,7 +65,7 @@ import { createWorldWarmup } from './world-warmup.js';
 import { createWorldTitle } from './world-title.js';
 import { createWorldPage, layPageGround, newCanvas } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
-import { sendAheadForPeople, standWorldPeople } from './world-people.js';
+import { layWorldPeople, sendAheadForPeople } from './world-people.js';
 import { createWorldLevels } from './world-levels.js';
 import { createWorldPicture } from './world-picture.js';
 import { createWorldProgress } from './world-progress.js';
@@ -164,7 +164,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @returns {Promise<object>} Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`,
  *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held
  *   only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `comeTo(at)`, the same with a bar over the page if it takes longer than a moment, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `farLand`, for a `build` that adds a `createFarCountry` to set: until it stands no `sight` in it is named, `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds
- *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`.
+ *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `breathe()`, to be awaited between the steps of long work (`createBreather`), `opensWith(promise)`, for a `build` that has something made meanwhile
+ *   which the first picture shall wait for, `loop` and `dispose()`.
  * @throws {TypeError} In one line, for an option that is not there or holds what it cannot.
  */
 export async function createWorld(options = {}) {
@@ -186,7 +187,7 @@ export async function createWorld(options = {}) {
     ),
     // the author's rule and the world's own hold together
     trees: part('trees', ({ openAt, clearAt, ...more }) => standWorldTrees({ ...more, clearAt: (x, z) => openAt(x, z) && clearAt(x, z) })),
-    people: part('people', standWorldPeople),
+    people: part('people', layWorldPeople),
     sky: part('sky', createWorldSky),
     picture: part('picture', createWorldPicture),
     quality: part('quality', createWorldQuality) ?? (more => createWorldQuality({ ...more, level: 'medium' })),
@@ -242,6 +243,12 @@ export async function createWorld(options = {}) {
     comers: createWorldComers({ hurry: inHurry }),
   });
   keepWith(worldGroup, world.comers);
+  world.breathe = createBreather({ unseen: () => !drawn }); // while no frame shows anything, one given back is only waited for
+  const before = []; // what the first picture is not drawn without
+  world.opensWith = made => {
+    before.push(made);
+    made.catch(() => {}); // (told where it is waited for)
+  };
   world.readyBefore = at => {
     const waits = [world.land?.laidBefore?.(at), world.comers.readyBefore(at)].filter(Boolean);
     return waits.length ? Promise.all(waits).then(() => {}) : null;
@@ -300,7 +307,8 @@ export async function createWorld(options = {}) {
   }
   host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES && !isArriving, draw: drawPicture });
   undo.push(() => delete host.ROAMWRIGHT);
-  world.free = freeBefore(given.views, { start, named: viewInAddress(host) ?? world.addresses?.view() });
+  const begins = { start, named: viewInAddress(host) ?? world.addresses?.view() };
+  world.free = freeBefore(given.views, begins);
   const standing = make();
   world.title =
     makes.title?.({
@@ -326,6 +334,7 @@ export async function createWorld(options = {}) {
     if (makes.people && typeof given.people !== 'function') sendAheadForPeople(world.workers, { kinds, ...given.people });
     const shared = { parent: worldGroup, camera, seed, workers: world.workers };
 
+    let hasNothingElse = true; // to do but wait: the page then helps its workers with the ground
     await begin('land');
     world.stuffs = makes.stuffs?.({ seed, workers: world.workers }) ?? null;
     const rows = [...rowsOf(given.houses, 'houses'), ...rowsOf(given.machines, 'list')];
@@ -337,7 +346,8 @@ export async function createWorld(options = {}) {
         surfaces: world.stuffs?.uniforms,
         keepLevel: rows.map(({ x, z }) => [x, z]),
         whole: isWhole,
-        breathe: createBreather({ unseen: () => !drawn }), // no frame shows anything yet: one given back is only waited for
+        breathe: world.breathe,
+        isIdle: () => hasNothingElse,
       })),
       waterLevel = land.seaLevel ?? undefined,
       spaces = (world.spaces = createSpaces({
@@ -350,6 +360,7 @@ export async function createWorld(options = {}) {
         waterLevel,
         water: waterLevel !== undefined, // which holds one who flies, and is not waded into over the knee
       }));
+    hasNothingElse = false;
     world.ground = spaces.worldSpace.ground;
     spaces.worldSpace.lookouts = sightRanges(places, rowsOf(given.views, 'views'), world.ground);
     if (land.solids) spaces.addSolids(spaces.worldSpace, land.solids);
@@ -409,7 +420,11 @@ export async function createWorld(options = {}) {
       await begin('people');
       world.free = world.addresses?.free() ?? world.free; // the houses and the trees stand, and those who come go round it
       const town = { groundAt: land.groundAt, roads, homes: world.homes, kinds, indoors: () => world.premises };
-      world.people = makes.people({ ...shared, ...town, renderer, spaces, flyer: () => flyerIn(world), free: world.free });
+      const own = { flyer: () => flyerIn(world), free: world.free, breathe: world.breathe, isOpening: () => !hasCome };
+      const { eye, look, level } = openingView(given.views, begins); // whoever is in view first is made first
+      camera.position.set(eye[0], (level ?? land.groundAt(eye[0], eye[2])) + eye[1], eye[2]);
+      camera.lookAt(look[0], (level ?? land.groundAt(look[0], look[2])) + look[1], look[2]);
+      world.people = await makes.people({ ...shared, ...town, renderer, spaces, ...own });
       if (world.people?.crowds?.near) world.nearby.add(world.people.crowds.near);
     }
     await begin('page');
@@ -433,13 +448,14 @@ export async function createWorld(options = {}) {
     const begun = world.lamps?.shineOn ? null : programs?.all();
     begun?.catch(() => {}); // (it is told of below)
     await begin('waiting');
+    hasNothingElse = true;
     await progress.everyOne({
-      ground: Promise.all([settled, underfoot]),
+      ground: Promise.all([settled, underfoot, land.stands?.()]),
       stuffs: world.stuffs?.ready,
       trees: world.trees?.ready,
       sky: world.sky?.ready,
       people: world.people?.ready,
-      houses: world.premises?.ready,
+      houses: Promise.all([world.premises?.ready, ...before]),
     });
     world.lamps?.shineOn?.(worldGroup); // on whatever stands there by now, before any of it is drawn
     await begin('picture');

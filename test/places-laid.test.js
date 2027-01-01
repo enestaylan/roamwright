@@ -97,3 +97,28 @@ test('while all workers are busy the page lays the chairs round a house itself',
   assert.ok(barring.length && around.group.children.length);
   around.dispose();
 });
+
+test('the walls of a room take some frames while nobody waits for them, and none to one who stands in the house', t => {
+  let clock = 0;
+  t.mock.method(performance, 'now', () => (clock += 2)); // a page on which each piece of work takes long
+  const parent = new THREE.Group(),
+    camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 900),
+    kit = createWalkInKit({ mirrored: new THREE.Texture() }),
+    framesFrom = at => {
+      const house = createWalkInBuilding({ plan: DINER, kit, parent }),
+        hasRoom = () => house.group.getObjectByName('room') !== undefined;
+      camera.position.set(inWorld(at).x, 1.7, inWorld(at).z);
+      camera.lookAt(inWorld([5, 0]).x, 1, inWorld([5, 0]).z);
+      camera.updateMatrixWorld();
+      let frames = 0;
+      while (!hasRoom() && frames < 200) {
+        house.update(1 / 60, { camera });
+        frames++;
+      }
+      house.dispose();
+      return frames;
+    };
+  const outside = framesFrom([5, 14]);
+  assert.ok(outside > 3 && outside < 60, `${outside} frames`);
+  assert.equal(framesFrom([5, 6]), 1);
+});

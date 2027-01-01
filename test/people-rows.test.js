@@ -7,7 +7,7 @@ import { createCrowdDresser } from '../geometry/people/crowd-dresser.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { peopleOf } from '../motion/crowds/crowd-kinds.js';
 import { passersAlong, planPeople } from '../motion/towns/people-rows.js';
-import { standWorldPeople } from '../rendering/world/world-people.js';
+import { layWorldPeople, standWorldPeople } from '../rendering/world/world-people.js';
 import { createKindList, defineKind, kindsOf } from '../runtime/kinds/kinds.js';
 import { crowdsOf } from './world-around.js';
 
@@ -101,6 +101,53 @@ test('late at night most who walk have gone in, and by day nobody has', async ()
   assert.equal(isTurned(), true, 'five hours in a frame');
   people.update(1 / 60, null, 7.0002);
   assert.equal(isTurned(), false, 'the day passes');
+});
+
+test('the bodies of those in the first view are asked for before any other, and the others once the page is open', async () => {
+  let isOpening = true;
+  const crowds = crowdsOf()(),
+    all = [],
+    wanted = [];
+  Object.assign(crowds, {
+    addCrowd: list => (all.push(...list), { list }),
+    build: () => all.forEach((one, i) => ((one.look = i), (crowds.batches.batches.variants[i] = { i, size: 1 }))),
+  });
+  Object.assign(crowds.batches, { wantLook: ({ i }) => wanted.push(i), looksWanted: () => wanted.length > 0 });
+  const people = standWorldPeople({
+    ...{ parent: new THREE.Group(), camera: new THREE.PerspectiveCamera(), renderer: null, spaces: null, groundAt: () => -1.7 },
+    workers: { pooled: () => true },
+    list: [40, 3, -50, -20, -400].map(z => ({ x: 0, z })), // one looks to -z
+    createCrowds: () => crowds,
+    isOpening: () => isOpening,
+  });
+  await people.ready;
+  assert.deepEqual(wanted.splice(0), [1, 3, 2], 'the nearest of them first, and who stands close behind one');
+  people.update(1 / 60, null);
+  assert.deepEqual(wanted, [], 'the workers have enough to do for the first picture');
+  isOpening = false;
+  people.update(1 / 60, null);
+  assert.deepEqual(wanted, [0, 4], 'then who stands farther behind one, or too far off to be told');
+});
+
+test('on a page that opens those who go by their own hours are set out a step at a time', async () => {
+  const heard = [];
+  let rains = null;
+  const people = await layWorldPeople({
+    ...{ parent: new THREE.Group(), camera: new THREE.PerspectiveCamera(), renderer: null, spaces: null, groundAt: () => 0 },
+    createCrowds: crowdsOf(),
+    breathe: async () => heard.push('breath'),
+    *moversInSteps({ isRaining }) {
+      rains = isRaining;
+      heard.push('one');
+      yield;
+      heard.push('other');
+      return [{ figures: [], middle: { x: 0, z: 0 }, reach: 1, update() {} }];
+    },
+  });
+  assert.deepEqual([heard, people.movers.length], [['one', 'breath', 'other'], 1]);
+  await people.ready;
+  people.update(1 / 60, null, 12, null, 0.5);
+  assert.equal(rains(), true, 'and they hear of the rain');
 });
 
 test('those of a list stand among as many more as are asked for', () => {
