@@ -100,3 +100,15 @@ test('a leg is thrown nowhere as a beast sets off, breaks off its gallop or stop
       );
     }
 });
+
+test('both feet of a turn land near the animal as it sets off far from the origin', () => {
+  const hound = beast('hound');
+  Object.assign(hound.at, { x: 12000, z: -8000 });
+  hound.step(FRAME, 0);
+  const { legs, leg: length } = hound.rig;
+  for (let i = 0; i < 30 && legs.filter(leg => leg.air).length !== 2; i++) hound.step(FRAME, 0, 2);
+  assert.equal(legs.filter(leg => leg.air).length, 2, 'the turn used a diagonal pair');
+  hound.step(FRAME, 1.3, 2);
+  assert.equal(hound.rig.moving, true);
+  for (const leg of legs) assert.ok(Math.hypot(leg.x - leg.fx, leg.z - leg.fz) < length, 'a turn reaches at most one leg length');
+});

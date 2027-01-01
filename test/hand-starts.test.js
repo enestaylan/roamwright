@@ -63,6 +63,12 @@ test('the hands of someone who has searched low down come away easily, the trunk
   assert.ok(most < 0.4, `from rest to ${most.toFixed(2)} m/s in a frame`);
 });
 
+for (const fps of [60, 30])
+  test(`a discharge gathers speed through the caster's arms at ${fps} frames a second`, () => {
+    const most = quickestStart(fps, 'cast', a => (a.recoil = 1));
+    assert.ok(most < ABRUPT, `from rest to ${most.toFixed(2)} m/s in a frame`);
+  });
+
 test('a limb gathers speed with the speed it has, brakes freely, and turns back only from standstill', () => {
   const dt = 1 / 60;
   assert.ok(gatherSpeed(400, 0, dt) < 15);
