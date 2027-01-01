@@ -83,9 +83,9 @@ export const DESK_WORK = {
   },
   projector: { title: 'Projector', bars: false, recipe: { body: { part: projectorBody } } },
   rollScreen: {
+    takesRoom: ({ wide = 2.4, high = 1.6, off = 0.12 }) => ({ wide: wide + 0.12, deep: off + 0.06, high, back: 0 }),
     title: 'Sheet for a thrown picture',
     bars: false,
-    takesRoom: ({ wide = 2.4, high = 1.6 }) => ({ wide: wide + 0.12, deep: 0.18, high, back: 0 }),
     recipe: { sheet: { part: rollSheet } },
   },
   computerPlace: {
