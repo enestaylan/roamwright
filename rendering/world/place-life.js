@@ -22,6 +22,7 @@ import { createPosts } from '../../motion/towns/at-posts.js';
 import { houseGames } from '../../motion/towns/house-movers.js';
 import { HOUSE_SEEN, createHousePeople, housePosts, houseVisibility } from '../../motion/towns/house-people.js';
 import { createPlacePeople } from '../../motion/towns/place-people.js';
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { createLifeSounds } from '../../runtime/sound/life-sounds.js';
 import { dressedPeople } from './dressed-people.js';
 
@@ -68,15 +69,23 @@ export function createPlaceLife({
   function* onFoot() {
     for (const { figures } of everybody) yield* figures;
   }
-  function movers({ groundAt, free = null, isRaining }) {
+  // a part of the place at a time: all of them together hold the page for seconds
+  function* moversInSteps({ groundAt, free = null, isRaining }) {
     line = startLine?.(groundAt, onFoot) ?? null;
+    yield;
     const traffic = []; // all out of doors see each other, whichever part they belong to
-    everybody = (outdoors?.(groundAt, line) ?? []).map(options =>
-      createPlacePeople({ free, traffic, waitsFor: line?.isDriven, isRaining, ...options, hour }),
-    );
+    everybody = [];
+    for (const options of outdoors?.(groundAt, line) ?? []) {
+      yield;
+      everybody.push(createPlacePeople({ free, traffic, waitsFor: line?.isDriven, isRaining, ...options, hour }));
+    }
+    yield;
     outsideGames = games?.(groundAt, hour, free, traffic) ?? [];
+    yield;
     inside = createHousePeople(houses, { workers, hour });
+    yield;
     matches = houses.map(({ plan, games = [] }) => houseGames(plan, games, hour));
+    yield;
     // Keep the shared staff batch except where a door has to hide one house independently.
     const behind = housePosts(houses.filter(({ plan }) => plan.peopleAtDoors == null)),
       crews = houses
@@ -96,9 +105,17 @@ export function createPlaceLife({
     );
   }
   return {
-    people: { ...(clothes && { clothes }), createCrowds: dressedPeople(dressed), movers, beasts: () => beasts },
+    people: {
+      ...(clothes && { clothes }),
+      createCrowds: dressedPeople(dressed),
+      movers: given => atOnce(moversInSteps(given)),
+      moversInSteps,
+      beasts: () => beasts,
+    },
     sounds({ strikes, levels } = {}) {
-      return createLifeSounds({
+      // (the page may be there before the people are)
+      let life = null;
+      const all = () => ({
         outdoors: everybody,
         games: outsideGames,
         buses: line?.buses,
@@ -107,6 +124,7 @@ export function createPlaceLife({
         home: () => premises?.home() ?? null,
         houses: houses.map(({ name, plan }, i) => ({ name, plan, figures: inside[i].figures, games: matches[i] })),
       });
+      return { hasBuses: line ? !!line.buses?.length : !!startLine, mix: sound => (life ??= createLifeSounds(all())).mix(sound) };
     },
     show(world, uniforms) {
       premises = world.premises;

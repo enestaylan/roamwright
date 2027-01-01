@@ -22,12 +22,17 @@ import {
   STONE_CHANGES,
 } from '../data/avenue.js';
 import { LIBRARY_BAYS, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../outskirts.js';
+import { stretchesAlike } from 'roamwright/geometry/ground/kerb-side.js';
 import { GATE_GROUND } from '../data/gates.js';
+import { DRIVE_STUFF, GATE_CROSSING, stuffByGate } from '../data/side-drives.js';
 import { LIBRARY_BED, LIBRARY_PASSAGE } from './library-bed.js';
 import { signalCrossings } from './junctions.js';
 import { EAST_MEDIAN, medianBed } from './median.js';
 
-const onEast = leg => leg === 'south' || leg === 'north';
+const onEast = leg => leg === 'south' || leg === 'north',
+  GATE_LEGS = ['entry', 'circle', 'exit'],
+  // the circle inside the eastern gate and what leads to it, of one pale asphalt with the way in (road/28, 30, 64)
+  isInGate = ({ leg, arm, name }) => (leg ? GATE_LEGS.includes(leg) : !arm && name === '1600. Cadde');
 
 const HILL = { surface: 'flags', colour: 0xf7f6ef, wear: 0.54, seed: 6 },
   LIP = { side: 'right', width: 0.12, rise: 0.09, colour: 0xbebcb5, nose: 0.018, wear: 0.48 },
@@ -165,6 +170,16 @@ function crossingPaint(road, rise, crossings, under) {
   );
 }
 
+// The piece between the gate's two mouths, which has no leg of its own.
+const joinsSouth = ({ leg, line }) => !leg && line[0][0] > 1390 && line[0][1] > -31;
+// What a stretch is laid with where it is not the avenue's own asphalt.
+const stuffAt = road => (onEast(road.leg) ? EAST_ROAD : isInGate(road) || joinsSouth(road) ? DRIVE_STUFF.gate : null);
+// The boulevard is as pale as its gate from the stop line on, by the newest picture from above (road/64), and grey farther north (road/20 to 26).
+const piecesOf = road =>
+  onEast(road.leg)
+    ? stretchesAlike(road.line, (_, z) => stuffByGate(z) ?? EAST_ROAD)
+    : [{ line: road.line, kind: road.hill ? ASPHALT : stuffAt(road) }];
+
 /**
  * At the bends where a new street name starts, the outside kerb sweeps round the two square ends.
  * @param {object[]} roads The roads on the map, as laid.
@@ -179,14 +194,12 @@ function avenueSurface(roads, asphalt) {
   });
   return [
     ...corners,
+    { ...asphalt, ...DRIVE_STUFF.gate, points: GATE_CROSSING },
     ...APRONS.map(points => ({ ...asphalt, ...ASPHALT, points })),
-    // The sheet trims the extra bitumen to the rounded kerbs, including where they leave the straight at an island nose.
-    ...roads.map(({ line, width, hill, leg }) => ({
-      ...asphalt,
-      ...(hill ? ASPHALT : onEast(leg) && EAST_ROAD),
-      line,
-      width: hill ? width + 0.8 : width,
-    })),
+    // The sheet trims the extra bitumen to the rounded kerbs, including where they leave the straight at an island nose. The boulevard lies over the mouths of its gate.
+    ...[...roads.filter(isInGate), ...roads.filter(road => !isInGate(road))].flatMap(road =>
+      piecesOf(road).map(({ line, kind }) => ({ ...asphalt, ...kind, line, width: road.hill ? road.width + 0.8 : road.width })),
+    ),
   ];
 }
 
@@ -338,6 +351,9 @@ function avenueWalks(roads, rise) {
   ];
 }
 
+// The legs with lines at their kerbs; those of the eastern gate have them round the islands of its circle (road/28, 30).
+const PAINTED = new Set(['out', 'back', 'south', 'north', 'slip', ...GATE_LEGS]);
+
 /**
  * @param {object[]} roads The roads on the map, as laid.
  * @param {{rise: number, colour: number}} asphalt Height offset in metres and sRGB colour of the road.
@@ -348,7 +364,6 @@ function avenueWalks(roads, rise) {
 function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
   const { rise } = asphalt,
     under = roadBrightness(asphalt.colour),
-    eastUnder = roadBrightness(EAST_ROAD.colour),
     hillUnder = roadBrightness(ASPHALT.colour);
   // No line runs over the mouth of another road, nor over the open middle of a junction.
   const drives = ROUND_ROADS.filter(({ isDrive, name }) => isDrive && !name),
@@ -356,7 +371,7 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
     isAtDrive = (x, z) => drives.some(({ line, width }) => nearestOnLine(line, x, z).away < width / 2 + 7);
   const lines = roads.flatMap(road => {
     const { leg, arm, name, line, width, lanes = width > 6 ? 2 : 1 } = road;
-    if (leg ? !['out', 'back', 'south', 'north', 'slip'].includes(leg) : !arm && !name) return [];
+    if (leg ? !PAINTED.has(leg) : !arm && !name) return [];
     const inset = width / 2 - (AT_GATE[leg] ? 0.34 : 0.24),
       crossings = [...avenueCrossings(road), ...(road.hill ? [] : signalCrossings(road))],
       sides = [1, -1].map(side => ({ side, breaks: roadGaps(line, side * (width / 2 + 0.15), isOnRoad) })),
@@ -367,7 +382,7 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
       outside = road.hill && leg === 'out' ? roadGaps(line, width / 2 + 0.15, (x, z) => !besideBays(z) && isOnRoad(x, z)) : dashBreaks[0],
       // At the booth the two lanes separate around the barrier cabinets.
       gaps = crossings.map(({ along, hump, stop }) => (hump ? [along - 7, along + 7] : [along + Math.min(stop, -1.75) - 0.25, along + 2])),
-      stretch = { line, rise, under: road.hill ? hillUnder : onEast(leg) ? eastUnder : under },
+      stretch = { line, rise, under: road.hill ? hillUnder : stuffAt(road) ? roadBrightness(stuffAt(road).colour) : under },
       // The extra broken yellow line runs beside the office gate, and from the railing's southern half on past the drives to the hotel.
       // The ends of the bays between the views from the road are estimates.
       byGate = leg === 'south' ? roadGaps(line, 0, (_, z) => z < -1254 || (z > -1175 && z < -960) || z > -579) : null,

@@ -167,6 +167,35 @@ test('a world that goes on raising houses by its frames keeps its title until th
   world.dispose();
 });
 
+test('a page that opens within a house keeps its title until the rooms stand that are seen from there', async () => {
+  let come;
+  const made = new Promise(resolve => (come = resolve)),
+    world = await createWorld({
+      ...{ ...street, title: {}, houses: 0, people: false },
+      build({ comers, camera }) {
+        const { x, y, z } = camera.position;
+        comers.add([
+          {
+            ...{ x, y, z, radius: 9, reach: () => 60, isWithin: true, contains: () => true, make: () => made },
+            stand: () => ({ show() {}, letGo() {} }),
+          },
+        ]);
+      },
+    });
+  async function draw(times) {
+    for (let i = 0; i < times; i++) {
+      run(3); // (each at a time of its own)
+      await settled();
+    }
+  }
+  await draw(8);
+  assert.equal(world.title.isOpen(), true);
+  come(1);
+  await draw(8);
+  assert.equal(world.title.isOpen(), false);
+  world.dispose();
+});
+
 test('a title that the page opened on is taken as it stands', async () => {
   const opened = openTitle({ name: 'Haven', opening: 'One moment' }, globalThis);
   assert.equal(opened.querySelector('.ld-bar span').textContent, 'One moment');
@@ -456,6 +485,28 @@ test('the author adds what is the world’s own, and is told of each frame', asy
   assert.deepEqual([world.camera.position.x, world.camera.position.y.toFixed(1), world.camera.position.z], [3, '1.8', 4]);
   run(2);
   assert.deepEqual(seen, [0, 'The valley']);
+  world.dispose();
+});
+
+test('where what stands on a land is still worked out, its people come once that is told, and the builder makes way for them', async () => {
+  const seen = [];
+  let tell;
+  const world = await createWorld({
+    ...small,
+    land: given => Object.assign(createWorldLand({ ...given, size: 160 }), { told: new Promise(resolve => (tell = resolve)) }),
+    async build(world) {
+      const { position } = world.camera,
+        at = position.toArray();
+      seen.push(world.people ? 'people' : 'nobody yet');
+      tell();
+      await world.land.told;
+      await world.breathe();
+      seen.push(world.people ? 'people' : 'nobody yet');
+      assert.deepEqual(position.toArray(), at, 'the camera is where it was');
+    },
+  });
+  assert.deepEqual(seen, ['nobody yet', 'people']);
+  assert.equal(world.people.people.length, 2);
   world.dispose();
 });
 

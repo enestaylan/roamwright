@@ -60,6 +60,7 @@ const INSIDE = 0,
   RISE = 4,
   LINE = 5,
   TURNED = 0.5, // hours in one step, past which the day is not passing but was turned
+  FAR_OFF = 60, // metres from the eye from which on one frame's step cannot be told from two frames' step in one
   NEAR_DOOR = 5, // metres from a door within which its leaves are told of them
   MISSED = 3.2, // metres before a door at which one sees that it has shut
   CALLED = 4, // seconds in the mean until who waits for a door goes to it as it opens
@@ -112,8 +113,9 @@ const INSIDE = 0,
  * @param {boolean} [o.isAtOnce=true] Whether all are set down before it returns, which takes a frame or many where there are hundreds between tables. Else `putSome(ms)` does so party after party, true while
  *   some are left, and `update` goes on with it: they come to the same places.
  * @returns {{ figures: object[], putSome: (ms?: number) => boolean, owners: number[], walkers: object[], bodies: { x: number, y: number, z: number, vx: number, vz: number, radius: number }[], middle: { x: number, z: number }, reach: number, on: () => number,
- *   told: () => { out: number, staying: number, queueing: number }, update: (dt: number, hour?: number) => void }} `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it
- *   (`standWorldPremises`); `middle` and `reach` the ground they are on.
+ *   told: () => { out: number, staying: number, queueing: number }, update: (dt: number, hour?: number, eye?: { x: number, z: number }) => void }} `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it
+ *   (`standWorldPremises`); `middle` and `reach` the ground they are on. Told where the `eye` is, `update` moves
+ *   those far from it in every other frame, two frames' way at once.
  */
 export function createPlacePeople({
   ways,
@@ -364,6 +366,7 @@ export function createPlacePeople({
     if (left < MISSED && left > 1.8 && isDoor(party.goal) && isShut(party.goal)) return turnFrom(party);
     if (isBarred(party)) return turnAway(party);
     let done = true;
+    party.isAtDoor = false;
     party.members.forEach((member, i) => {
       const figure = figures[member.n],
         whole = (member.way.at.at(-1) ?? 0) - member.short,
@@ -387,7 +390,9 @@ export function createPlacePeople({
       figure.role = member.habit;
       if (member.habit !== 'phone') lookBeside(figure.gaze, i ? -1 : party.size > 1 ? 1 : 0, now, member.n * 5, dt);
       const isAtDoor = (party.fromDoor && member.gone < NEAR_DOOR) || (left < NEAR_DOOR && isDoor(party.goal));
-      if (isAtDoor) comesToDoor(member, figure, pace);
+      if (!isAtDoor) return;
+      party.isAtDoor = true;
+      comesToDoor(member, figure, pace);
     });
     if (!done) return;
     if (isDoor(party.goal)) goIn(party);
@@ -480,7 +485,8 @@ export function createPlacePeople({
   function hide({ members }, isHidden) {
     for (const { n } of members) Object.assign(figures[n], isHidden ? { home: -1, out: 0 } : { home: 1, out: 1 });
   }
-  let putting = null; // who is being set down
+  let frames = 0,
+    putting = null; // who is being set down
   // Party after party for so many milliseconds; true while some are left.
   function putSome(ms = Infinity) {
     about.isWet = !!isRaining();
@@ -582,7 +588,13 @@ export function createPlacePeople({
       about.out++;
     }
   }
-  function update(dt, at = about.hour) {
+  // Whoever is far from the eye takes two frames' step in every other frame; not before a door, which is told of them in each.
+  function isPassedOver(party, i, eye, dt) {
+    const { ax, az } = figures[party.members[0].n];
+    party.owed = (party.owed ?? 0) + dt;
+    return (i + frames) % 2 === 0 && !party.isAtDoor && Math.hypot(ax - eye.x, az - eye.z) > FAR_OFF;
+  }
+  function update(dt, at = about.hour, eye = null) {
     const gone = Math.abs(at - about.hour),
       isTurned = Math.min(gone, 24 - gone) > TURNED;
     about.hour = at;
@@ -595,7 +607,13 @@ export function createPlacePeople({
       think();
     }
     steps.begin();
-    for (let i = 0; i < put; i++) if (!parties[i].isIn) step(parties[i], dt);
+    frames++;
+    for (let i = 0; i < put; i++) {
+      const party = parties[i];
+      if (party.isIn || (eye && isPassedOver(party, i, eye, dt))) continue;
+      step(party, party.owed || dt);
+      party.owed = 0;
+    }
   }
 
   putAnew();

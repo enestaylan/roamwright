@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { createClothTextures } from '../../math/textures/cloth-textures.js';
 import { fillPixels } from '../../math/textures/surface-textures.js';
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { createClothMaterial } from '../materials/cloth-material.js';
 
 const SHEET = 256; // texels a side of its weave and its creases
@@ -40,11 +41,27 @@ const sheetOf = (make, colour) => {
  * @param {readonly number[] | null} [options.cloth=null] - For what hangs under a stretched cloth: how much of the light in the open that cloth lets through, linear.
  * @returns {THREE.MeshStandardMaterial} The material; its two textures are its own.
  */
-export function createSailclothMaterial({ seed = 42, wind = null, time = { value: 0 }, cloth = null } = {}) {
-  const { weave, crumple } = createClothTextures({ seed });
+export const createSailclothMaterial = options => atOnce(sailclothWork(options));
+
+/**
+ * The same as work in steps (runtime/frames/in-steps.js), for a cloth that is hung while the world is being walked: its weave and its creases take a good ten milliseconds each.
+ *
+ * @param {object} [options] As `createSailclothMaterial`.
+ * @param {number} [options.seed=42] Seeds the weave and the creases.
+ * @param {object | null} [options.wind=null] The uniforms of the wind it works in.
+ * @param {{ value: number }} [options.time] The uniform that holds the world's seconds.
+ * @param {readonly number[] | null} [options.cloth=null] How much of the light in the open a cloth stretched over it lets through, linear.
+ * @returns {Generator<unknown, THREE.MeshStandardMaterial>} For `overFrames` or `inBreaths`.
+ */
+export function* sailclothWork({ seed = 42, wind = null, time = { value: 0 }, cloth = null } = {}) {
+  const { weave, crumple } = createClothTextures({ seed }),
+    weaveTexture = sheetOf(weave, true);
+  yield;
+  const crumpleTexture = sheetOf(crumple, false);
+  yield;
   return createClothMaterial({
-    weaveTexture: sheetOf(weave, true),
-    crumpleTexture: sheetOf(crumple, false),
+    weaveTexture,
+    crumpleTexture,
     uniforms: { uTime: time },
     wind,
     cloth,

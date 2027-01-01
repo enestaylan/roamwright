@@ -18,6 +18,7 @@
  * @need fallen leaves, weeds in the joints of a kerb, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
  * @module
  */
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { roomier } from '../../math/numbers/array-room.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
@@ -83,7 +84,16 @@ function sheet(channels) {
  * @returns {{ things: { position: Float32Array, color: Float32Array, index: Uint32Array }, films: { position: Float32Array, color: Float32Array, index: Uint32Array }, count: number }} `things` lie on the
  *   paving, their colours linear; `films` are in it, their colours with a fourth number, how much they cover.
  */
-export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs = [], weeds = [], trodden = [], stains = [], seed = 1 }) {
+export const strewPaving = o => atOnce(strewPavingWork(o));
+
+/**
+ * The same as work in steps, a line of it at a time, for what is laid while somebody walks about.
+ *
+ * @param {object} o As {@link strewPaving} takes it.
+ * @returns {Generator<unknown, object>} For `overFrames`; returns what it gives.
+ */
+export function* strewPavingWork(o) {
+  const { groundAt, isOpen = () => true, leaves = [], kerbs = [], weeds = [], trodden = [], stains = [], seed = 1 } = o;
   const random = mulberry32(seed * 131 + 17),
     things = sheet(3),
     films = sheet(4),
@@ -203,8 +213,14 @@ export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs 
       }
     }
   };
-  for (const { line, each, reach = 0.4, ...kind } of kerbs) along({ line, each, reach }, (x, z) => leaf(x, z, kind));
-  for (const { line, each, reach = 0.06, ...kind } of weeds) along({ line, each, reach }, (x, z) => weed(x, z, kind));
+  for (const { line, each, reach = 0.4, ...kind } of kerbs) {
+    along({ line, each, reach }, (x, z) => leaf(x, z, kind));
+    yield;
+  }
+  for (const { line, each, reach = 0.06, ...kind } of weeds) {
+    along({ line, each, reach }, (x, z) => weed(x, z, kind));
+    yield;
+  }
   for (const { points, gum = 0, ends = 0, papers = 0, stains: spots = 0 } of trodden) {
     const [xs, zs] = [points.map(([x]) => x), points.map(([, z]) => z)],
       [x0, x1, z0, z1] = [min(...xs), max(...xs), min(...zs), max(...zs)],

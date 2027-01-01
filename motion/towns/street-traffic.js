@@ -53,6 +53,7 @@ export const DRIVING = Object.freeze({
 
 const PAST = 4; // seconds one has to get past what it stood beside
 const TRAIL = 6; // pieces a vehicle remembers behind it: enough for a long tram over two junctions
+const HEIGHTS = 8; // frames from one look at the height of a vehicle to the next
 
 /**
  * One vehicle on its way. Read, not written, by others.
@@ -494,14 +495,17 @@ export function createStreetTraffic({
 
   const bodies = vehicles.map(({ kind: { length, width } }) => ({ x: 0, y: 0, z: 0, yaw: 0, length, width, v: 0 })),
     middle = {};
+  let told = 0;
   function tellBodies() {
+    told++;
     for (const vehicle of vehicles) {
       const body = bodies[vehicle.id],
         { dx, dz } = behind(vehicle, body.length / 2, middle),
         long = Math.hypot(dx, dz) || 1;
       body.x = middle.x - (dz / long) * vehicle.aside;
       body.z = middle.z + (dx / long) * vehicle.aside;
-      body.y = heightAt(body.x, body.z);
+      // (which storey of a bridge they are on is all that is asked of their height: each has it anew every few frames)
+      if (told === 1 || (told + vehicle.id) % HEIGHTS === 0) body.y = heightAt(body.x, body.z);
       body.yaw = Math.atan2(dx, dz);
       body.v = vehicle.v;
     }

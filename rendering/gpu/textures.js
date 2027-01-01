@@ -139,10 +139,10 @@ function onCardOnly(texture, { isOwn = false } = {}) {
 }
 
 /**
- * Creates a banded RGBA float `DataTexture` uploader for `renderer`. Each band of contiguous texel rows
+ * Creates a banded RGBA `DataTexture` uploader for `renderer`, of floats or of bytes. Each band of contiguous texel rows
  * `[y, y + bandRows)` goes up in a single `texSubImage2D` call through Three.js's cached `WebGLState`
  * instead of one call per row, while allocating immutable GPU storage on the first upload via `initTexture`.
- * Falls back to `renderer.initTexture(texture)` when called without row bounds.
+ * A texture that asks for its smaller sizes gets them with its last band. Falls back to `renderer.initTexture(texture)` when called without row bounds.
  *
  * @param {THREE.WebGLRenderer} renderer
  * @returns {((texture: THREE.DataTexture, y?: number, bandRows?: number) => void) & { bandUpload: true }}
@@ -169,7 +169,7 @@ function createTextureBandUploader(renderer) {
     if (!webglTexture || bandRows <= 0) return;
     const gl = renderer.getContext(),
       state = renderer.state,
-      { width, data } = texture.image,
+      { width, height, data } = texture.image,
       rowFloats = width * 4;
     state.bindTexture(gl.TEXTURE_2D, webglTexture);
     state.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
@@ -186,9 +186,10 @@ function createTextureBandUploader(renderer) {
       width,
       bandRows,
       gl.RGBA,
-      gl.FLOAT,
+      data instanceof Float32Array ? gl.FLOAT : gl.UNSIGNED_BYTE,
       data.subarray(y * rowFloats, (y + bandRows) * rowFloats),
     );
+    if (texture.generateMipmaps && y + bandRows >= height) gl.generateMipmap(gl.TEXTURE_2D);
     texture.clearUpdateRanges();
   };
   upload.bandUpload = true;
