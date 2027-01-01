@@ -105,7 +105,7 @@ const beds = createFlowerBeds([{ points: [[0, 0], [0, 2], [3, 2], [3, 0]], groun
 scene.add(beds.mesh);
 ```
 
-**Gives back:** `count` plants. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `count` plants. **Ends:** `dispose()`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Grass and flowers about the walker, on ground told as data
 

@@ -1462,6 +1462,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `CueCursor` of `runtime/films/cue-cursor.js`: [its smallest example](runtime-films.md#things-that-each-happen-once-at-their-second-a-bell-a-line-a-door).
 
+## Things under an awning, a tent or a membrane roof that are not to look blue
+
+`throughCloth` of `rendering/materials/light-through-cloth.js`: [its smallest example](rendering-materials.md#things-under-an-awning-a-tent-or-a-membrane-roof-that-are-not-to-look-blue).
+
 ## Thousands of still things whose places are worked out once
 
 `trackWorldMatrices` of `motion/bodies/world-matrices.js`: [its smallest example](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once).
