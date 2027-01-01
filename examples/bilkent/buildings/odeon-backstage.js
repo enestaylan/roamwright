@@ -16,6 +16,9 @@ const { room, well, high, door, foyer } = BACKSTAGE,
   [NEAR, FAR] = [room[1] + IN, room[3] - IN], // the room's long walls, by how far they are from the axis
   [FORE, BACK] = [room[0] + IN, room[2] - IN], // and its short ones
   STAIR = [10.55, 15.7], // where the stair begins and ends
+  // Keep the turn between the head of the stair and the furniture open on both sides.
+  CONSOLE = [[BACK - 0.46, 10.72, WEST]],
+  DESK_HEIGHT = 0.74,
   OAK = 0x6b5239;
 
 // The lines of both plans for one side of the axis: `side` 1 is south.
@@ -86,7 +89,7 @@ export default [
       { thing: 'chair', places: MIRRORS.map(([x, z], i) => [x + 0.05 * (i % 2), z - 0.85, 0.2 * ((i % 3) - 1)]) },
       { thing: 'waterBottle', y: 0.75, places: [[7, FAR - 0.24, 0], [9.9, FAR - 0.3, 0]] }, // prettier-ignore
       { thing: 'clothesRail', colors: [0x17181b, 0x1d1e22, 0x22252b, 0xe8e6e0], places: [[13.3, FAR - 0.45, 0], [15.1, FAR - 0.45, 0.06]] }, // prettier-ignore
-      { thing: 'sofa', cloth: 0x4d5a50, places: [[BACK - 0.5, 10.1, WEST]] },
+      { thing: 'sofa', cloth: 0x4d5a50, places: [[BACK - 0.5, 10.95, WEST]] },
       { thing: 'celloCase', places: [[FORE + 0.45, 11.5, EAST + 0.3]] },
       { thing: 'violinCase', places: [[8.4, NEAR + 0.5, 0.4]] },
       { thing: 'noteStand', places: [[9.4, NEAR + 1, 0.5]] },
@@ -105,14 +108,15 @@ export default [
     floor: { surface: 'concrete', colour: 0xa7a49c, wear: 0.4 },
     things: [
       { thing: 'steelShelves', places: [[6.6, FAR - 0.25, Math.PI], [7.9, FAR - 0.25, Math.PI]] }, // prettier-ignore
-      { thing: 'mixingDesk', places: [[BACK - 0.55, 10.2, WEST]] },
-      { thing: 'swivelChair', places: [[BACK - 1.4, 10.3, EAST]] },
+      { thing: 'table', wide: 1.2, deep: 0.76, high: DESK_HEIGHT, places: CONSOLE },
+      { thing: 'mixingDesk', y: DESK_HEIGHT, places: CONSOLE },
+      { thing: 'swivelChair', places: [[BACK - 1.4, 10.72, EAST]] },
       { thing: 'foldingChair', places: along(9.6, 0.62, 5, FAR - 0.4, Math.PI) },
       { thing: 'noteStand', sheet: false, places: [[13.1, FAR - 0.5, 0.4], [13.6, FAR - 0.8, 1.2], [13.9, FAR - 0.4, 2]] }, // prettier-ignore
       { thing: 'crate', places: [[8.6, NEAR + 0.45, 0.05], [9.3, NEAR + 0.5, -0.08]] }, // prettier-ignore
       { thing: 'celloCase', places: [[FORE + 0.45, 11.5, EAST + 0.3], [FORE + 0.45, 10.8, EAST - 0.1]] }, // prettier-ignore
       { thing: 'roundSpeaker', places: [[15, FAR - 0.5, Math.PI]] },
-      { thing: 'ladder', places: [[BACK - 0.3, 8, WEST]] },
+      { thing: 'ladder', places: [[BACK - 0.59, 11.68, WEST]] },
     ],
   }),
 ];
