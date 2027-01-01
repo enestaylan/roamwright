@@ -29,6 +29,8 @@ The land has a hole where the building stands: `layGround({ holes: [groundUnder(
 
 `standWorldPremises` does all of the above for the buildings of a world: their panes and rooms follow the world's sky and hour, their doors its visitor. The land is one that is laid out (`createLaidLand`), with a hole for each. Its `kit` takes what `createWalkInKit` does: `through` is how much of the sun's own light the panes let in, `dayWindow` how much of the sky's. On the world's map, one who is in a house has the rooms of the storey they stand on round them, given `map: { sheet: { floor: () => premises?.floor() } }`.
 
+A building draws its opaque door parts together when they share a material. Each frame or leaf keeps its own position, visibility, shadows and light from both sides of the doorway. Glass is drawn separately so that the panes still sort by distance. A door you hang by itself with `drawDoor` needs no batch. To group many doors in one local frame, pass the same `batches` from `createDoorBatches(parent)` to each one, use `show(visible)` for the whole door and dispose of the batches with the building.
+
 Nothing need be done for a page with many or great houses to open soon. At the opening a worker makes the outside of each, and the plan of its rooms is read when somebody comes near, before they can be at the door. Until then `building` tells its outline, its height and its outer doors; ask `whole()` for the rooms before that. Whoever is set down before a house finds the rooms behind its glass, and whoever walks up sees its painted panes give way softly.
 
 ```js

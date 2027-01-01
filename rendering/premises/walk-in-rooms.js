@@ -12,6 +12,7 @@ import { insidePolygon } from '../../math/plane/polygon.js';
 import { pageShare } from '../../runtime/frames/frame-share.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { drawCell, shellInSteps } from './drawn-cell.js';
+import { createDoorBatches } from './door-batches.js';
 import { drawDoor } from './drawn-door.js';
 import { drawLift } from './drawn-lift.js';
 
@@ -40,6 +41,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     sight = createRoomSight(building),
     courts = cells.filter(({ isSky, rooms }) => isSky && rooms.some(room => room.told.things)).map(({ id }) => id), // what stands in them is seen from all round
     built = new Map(), // the rooms there are, by their numbers, the last seen at the end
+    batches = createDoorBatches(stands),
     hung = new Map(), // the doors, likewise
     raised = new Map(), // the lifts one has come near to, by their names
     works = new Set(), // the rooms being furnished and lit
@@ -102,7 +104,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     lightSoon = each => void each.lightSoon(lightsOf(each), { yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker });
   // `isFar`: it is seen from out of doors, and may be lit over the next frames.
   function hang(door, isFar) {
-    const each = drawDoor({ door, building, materials: kit.inside });
+    const each = drawDoor({ door, building, materials: kit.inside, batches });
     if (isFar) lightSoon(each);
     else each.lightBy(lightsOf(each));
     stands.add(each.group);
@@ -190,7 +192,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     if (away > far.forgets && !coming && expected <= 0) for (const id of [...built.keys()]) letGo(id);
     for (const door of doors) if (door.isOuter && (isNear || coming) && !hung.has(door.id)) hang(door, true);
     if (!isNear) {
-      for (const each of hung.values()) each.group.visible = false;
+      for (const each of hung.values()) each.show(false);
       glaze(() => false);
       for (const each of built.values()) each.group.visible = false;
       told.seen = 0;
@@ -246,7 +248,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
       const isSeen = sidesOf(door).some(id => id !== null && seen.has(id) && built.has(id));
       if (isSeen && !hung.has(door.id)) hang(door, home === null);
       const each = hung.get(door.id);
-      if (each) each.group.visible = isSeen || (door.isOuter && home === null);
+      if (each) each.show(isSeen || (door.isOuter && home === null));
     }
     for (const { group: cabin, cell } of raised.values()) cabin.visible = seen.has(cell);
     keepFew(seen);
@@ -310,6 +312,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
       isGone = true;
       expect(0);
       for (const id of [...built.keys()]) letGo(id);
+      batches.dispose();
       for (const each of [...hung.values(), ...raised.values()]) each.dispose();
       for (const remove of takeAway) remove();
     },
