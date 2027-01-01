@@ -200,11 +200,13 @@ export const HANDS = {
   },
 };
 // What is done on one's feet with a shaft in both hands, the end of it on the ground before one, and at a counter.
+/** Forward bend in radians with both hands on a long handle. Its head lies flat when the chest bends this far. */
+export const SHAFT_LEAN = 0.15;
 const withShaft = kind => ({
   lean: {
     left: { trunk: [0.053, 0.861, 0.459], held: 'lower', grasp: 'shaft' },
     right: { trunk: [0.072, 1.308, 0.225], held: 'upper', grasp: 'shaft' },
-    ...{ lean: 0.15, looks: [0.1, 0.7, 0.9], thing: { kind, trunk: [0, 1.05, 0.36], tilt: 0 } },
+    ...{ lean: SHAFT_LEAN, looks: [0.1, 0.7, 0.9], thing: { kind, trunk: [0, 1.05, 0.36], tilt: 0 } },
   },
 });
 HANDS.sweep = withShaft('broom');

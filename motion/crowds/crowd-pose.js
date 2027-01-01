@@ -341,6 +341,8 @@ export function createCrowdPoser({
     if (idle > 0) {
       _ease.t = t;
       _ease.idle = idle;
+      // A tool worked against the ground needs weight on both feet through the stroke.
+      _ease.rests = member.at === 'sweep' || member.at === 'rake' ? 1 - member.doing : 1;
       _ease.talking = focus === 'talk';
       _ease.handsFree = !carrying;
       _ease.holds = !!holds;

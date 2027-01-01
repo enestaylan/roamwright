@@ -161,11 +161,17 @@ export const DOING = {
     right.hand.rotation.x += goes * 0.12 * Math.sin(now * TUNE.strums * TAU - 0.7);
     head.rotation.x += 0.03 * goes * (1 - up) * Math.sin((now * TUNE.strums * TAU) / 2);
   },
-  sweep({ chest, hips }, _way, { t, own }) {
+  sweep({ chest, hips }, { lean }, { t, own }) {
     // from one side to the other, quicker on the way there than back
     const turned = t * SWEEP.turns * TAU + own * 40,
       swings = Math.sin(turned + 0.5 * Math.sin(turned));
-    chest.rotation.y += SWEEP.wide * swings;
+    // Turn about the vertical before bending over the shaft. The opposite order drives one end of the brush through the floor.
+    const turn = SWEEP.wide * swings,
+      s = Math.sin(turn),
+      c = Math.cos(turn),
+      down = Math.sin(lean),
+      ahead = Math.cos(lean);
+    chest.rotation.set(Math.atan2(down, c * ahead), Math.asin(s * ahead), Math.atan2(-s * down, c));
     if (hips) hips.rotation.y += 0.25 * SWEEP.wide * swings;
   },
   serve({ chest, right }, _way, { t, own }) {

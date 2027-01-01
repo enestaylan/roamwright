@@ -216,3 +216,17 @@ test('a seated player reaches the keys of a turned grand, upright or band keyboa
     }
   }
 });
+
+test('the broom brushes the floor throughout a stroke and its return', () => {
+  const sweeper = personToday(todaysBodies(), 'sweeper'),
+    [broom] = pastimeThing('broom'),
+    { array: points } = broom.attributes.position;
+  for (let t = 0; t < 3; t += 0.18) {
+    const soles = lowest(sweeper.pose({ focus: 'wait', at: 'sweep', t }));
+    const { kind, m } = sweeper.held();
+    assert.equal(kind, 'broom');
+    let low = Infinity;
+    for (let i = 0; i < points.length; i += 3) low = Math.min(low, points[i] * m[1] + points[i + 1] * m[4] + points[i + 2] * m[7] + m[10]);
+    assert.ok(Math.abs(low - soles) < 0.015, 'brush above the soles by ' + (low - soles));
+  }
+});
