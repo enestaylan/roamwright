@@ -299,3 +299,17 @@ test('a use is told otherwise by the name of its things, and stays as it was its
   );
   assert.ok(told.some(({ thing }) => thing === 'labIsland'));
 });
+
+test('the finish of each chair is chosen once and kept across detail levels', () => {
+  const colours = [0x932719, 0x335197],
+    style = { paddedChair: colours.map(cloth => ({ cloth })) };
+  function covers(seed, detail) {
+    const room = startRoom('study', { x: 0, z: 0 }, { detail, isMarked: true });
+    furnishRoom(room, 'studyHall', { wide: 12, deep: 12, style, seed });
+    return room.marks.filter(({ name }) => name === 'paddedChair').map(({ told }) => told.cloth);
+  }
+  const first = covers(9, 2);
+  assert.deepEqual(new Set(first), new Set(colours));
+  assert.deepEqual(covers(9, 0), first);
+  assert.notDeepEqual(covers(10, 2), first);
+});

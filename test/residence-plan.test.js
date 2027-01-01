@@ -63,3 +63,15 @@ test('the whole house can be read, with a stair from every floor but the last', 
   const names = readBuilding(residenceHouse(shell, { ...house, floors: [floor, floor, floor] })).cells.flatMap(({ rooms }) => rooms.map(({ name }) => name));
   for (const name of ['101', '204', '303']) assert.ok(names.includes(name), name);
 }); // prettier-ignore
+
+test('a residence keeps its furnishing seed separate from the shared style', () => {
+  const style = { lamps: null },
+    floors = [floor, floor, floor],
+    make = seed => residenceHouse(shell, { ...house, floors, seed, more: { style } });
+  const first = make(11);
+  assert.equal(make(12).style.furnishingSeed, 12);
+  assert.equal(first.style.furnishingSeed, 11);
+  assert.deepEqual(make().style, { lamps: null });
+  assert.equal(make(0).style.furnishingSeed, 0);
+  assert.equal(residenceHouse(shell, { ...house, floors, seed: 5 }).style.furnishingSeed, 5);
+});

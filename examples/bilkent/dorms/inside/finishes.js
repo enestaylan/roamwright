@@ -11,12 +11,15 @@ export const CALLED = {
   ...{ studyHall: 'Etüt Salonu', televisionRoom: 'TV Salonu', office: 'Yurt Yönetimi' },
 };
 
-const RED_BROWN = 0x713a2d,
+const RED_BROWN = 0x632d1e,
   CUPBOARDS = {
     kitchenCounter: { color: RED_BROWN, top: { color: 0xeae7d3 } },
-    hungCupboards: { color: RED_BROWN },
+    hungCupboards: { color: 0x954431 },
     ovenColumn: { color: RED_BROWN, ovens: { casing: RED_BROWN } },
   };
+// The low, white tables in 78 have mostly red chairs, with blue ones among them (dorms/43 and 137).
+const RED_CHAIR = { cloth: 0xac352c, wood: 0x9a9692 },
+  STUDY_CHAIRS = [RED_CHAIR, RED_CHAIR, { cloth: 0x223064, wood: 0x9a9692 }];
 const NOTICES = [
   'Sessizlik saatleri\n23.00 - 07.00',
   'Oda kontrolü\nPazartesi 10.00',
@@ -51,7 +54,13 @@ export const KITCHEN = {
 export const WET = { floor: { surface: 'flags', colour: 0xb9b6ae, wear: 0.15, seed: 20 }, wall: { surface: 'paint', colour: 0xefece4, dado: { high: 2.1, surface: 'tile', colour: 0xc9c8c4 } } }; // prettier-ignore
 
 /** The finish of a room by what it is for. */
-export const LOOKS = { sharedKitchen: KITCHEN, laundry: WET, washroom: { ...WET, sign: null }, showerRoom: { ...WET, sign: null } };
+export const LOOKS = {
+  studyHall: { style: { paddedChair: STUDY_CHAIRS } },
+  sharedKitchen: KITCHEN,
+  laundry: WET,
+  washroom: { ...WET, sign: null },
+  showerRoom: { ...WET, sign: null },
+};
 
 /** What the bedrooms of every dormitory have alike: no washing dries in them, for their windows are seen from outside. */
 export const BEDROOMS = { dries: 0 };

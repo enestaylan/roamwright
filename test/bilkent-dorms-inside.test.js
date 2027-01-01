@@ -189,3 +189,37 @@ test('each yellow house opens through the numbered recess facing the street', ()
     assert.ok(dz < -7.3 && gz < -7.3 && gx < dx && Math.abs(gz - dz) < desk.wide / 2, file);
   }
 });
+
+test('neighbouring residences have distinct shared kitchens, laundries and study rooms', () => {
+  const necessities = new Map([
+    ['sharedKitchen', 'kitchenCounter'],
+    ['laundry', 'laundryTower'],
+    ['studyHall', 'tubeTable'],
+  ]);
+  const previous = new Map();
+  for (const { file, building } of HOUSES)
+    for (const cell of building.cells) {
+      const shared = cell.rooms.filter(({ told }) => necessities.has(told.use));
+      if (!shared.length) continue;
+      const { floors } = buildCell(building, cell);
+      for (const room of shared) {
+        const { fits, seats } = fitRoom(building, room, floors.get(room.id), { detail: 2, isMarked: true }),
+          items = fits.flatMap(({ marks }) => marks),
+          use = room.told.use,
+          key = [room.storey, room.name, use].join('/'),
+          required = items.find(({ name }) => name === necessities.get(use));
+        assert.ok(required, file + ' ' + key);
+        const last = previous.get(key);
+        if (last) {
+          assert.notEqual(required.told.seed, last.seed, file + ' repeats ' + last.file + ' ' + key);
+          if (use === 'studyHall') assert.notDeepEqual(seats, last.seats, file + ' repeats the chairs of ' + last.file + ' ' + key);
+        }
+        previous.set(key, { file, seed: required.told.seed, seats });
+      }
+    }
+  for (const use of necessities.keys())
+    assert.ok(
+      [...previous.keys()].some(key => key.endsWith('/' + use)),
+      use,
+    );
+});
