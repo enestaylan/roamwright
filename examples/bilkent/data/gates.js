@@ -14,7 +14,7 @@ const onIsland = turnedAbout(482, -1303, 0.4257),
   TO_SOUTH = { pick: 0.5, ax: 0.911, az: -0.413 },
   at = (place, way = OUTWARD) => ({ ...way, x: onIsland(...place)[0], z: onIsland(...place)[1] });
 
-const RED = 0xd96453, // the cabinets (road/45, in the sun)
+const RED = 0xe17260, // the cabinets (road/45, in the sun)
   ORANGE = 0xdc8748,
   WHITE = 0xe9e8e4,
   BEACON = 0xd8301f,
@@ -32,12 +32,12 @@ export const GATE_THINGS = [
   {
     ...at([-1.3, -0.1]),
     kind: 'guardHouse',
-    ...{ wide: 4.8, deep: 4.1, high: 3.35, fall: 0.5, eave: 0.1, colour: 0xf4f2ec, wear: 0.05, roof: 0x5f3f38, frame: 0x1f2022, glass: 0x20282c },
+    ...{ wide: 4.8, deep: 4.1, high: 3.35, fall: 0.5, eave: 0.1, colour: 0xf4f2ec, wear: 0.05, roof: 0x5f3f38, frame: 0x1f2022, glass: 0x403f39 },
     ...{ sill: 1.08, head: 2.3, windows: { front: [[0.035, 0.965]], left: [[0.79, 0.965]], right: [[0.035, 0.21]], back: [[0.08, 0.4]] }, doors: { back: [[0.74, 0.94]] } },
     board: { text: 'Bilkent Üniversitesi', high: 1.02, out: 0.3, round: 0.5, colour: 0xeeeeec, ink: 0x2d4f95, badge: 'shield', badgeColours: [0x4a62a0, 0xc4483c] },
   },
   // Behind the south walk under the trees (around/03, road/45). Only the cabin by the hotel bears lettering.
-  { ...TO_NORTH, x: 491, z: -1285, kind: 'guardCabin', wide: 2.7, deep: 2, solid: [1.4, 1.05, 2.54] },
+  { ...TO_NORTH, x: 491, z: -1285, kind: 'guardCabin', wide: 2.7, deep: 2, glass: 0x5d5d60, solid: [1.4, 1.05, 2.54] },
   ...GATE_FLAGS.map(({ kind: _kind, up: _up, ...pole }) => ({ ...pole, ...POLE, solid: [0.12, 0.12, 3] })),
   // a cabinet at each kerb, and the broad ones before the house
   ...[[2.9, -11.18], [2.9, 11.04]].map(place => ({
@@ -51,7 +51,7 @@ export const GATE_THINGS = [
   {
     ...{ x: 1385, z: -8.7, ax: -1, az: 0, pick: 0.5 },
     kind: 'guardHouse',
-    ...{ wide: 5.6, deep: 4.6, high: 3.35, fall: 0, eave: 0.06, stuff: 'stone', colour: 0xd0c8bc, wear: 0.25, roof: 0x5b4238, frame: 0x624b42, glass: 0x2c3437 },
+    ...{ wide: 5.6, deep: 4.6, high: 3.35, fall: 0, eave: 0.06, stuff: 'stone', colour: 0xd0c8bc, wear: 0.25, roof: 0x5b4238, frame: 0x624b42, glass: 0xadb3ac },
     ...{ sill: 0.95, head: 2.3, windows: { front: [[0.03, 0.42], [0.68, 0.9]], left: [[0.12, 0.97]] }, doors: { front: [[0.46, 0.64]] } },
     ...{ bands: [[0.72, 0.92], [2.42, 2.66]], bandColour: 0x7c6a58 },
     platform: { high: 0.64, out: [1, 0, 0.2, 2.2], colour: 0xb0aaa0, steps: { side: 'front', at: 0.4, wide: 1.6, count: 3, tread: 0.29 }, rail: { colour: WHITE, gap: 0.16, thick: 0.024 } },
