@@ -50,19 +50,19 @@ export const offices = (name, corridor, into) => ({
   })),
 });
 
-// EE's north rooms have banks of five behind each desk and a blue pad inside a dark back (inside-north/43, 60).
+// EE's north rooms have two banks of desks and a blue pad inside a dark back (inside-north/43, 60).
 const [desk, ...teachingWall] = ROOM_USES.deskClassroom;
 const desks = {
   use: [
     {
       ...desk,
-      told: { ...desk.told, wide: 3.44 },
-      rows: [3, 4],
+      told: { ...desk.told, wide: 4.92 },
+      rows: [2, 4],
       along: [0.5, 0.55],
-      beside: 0.64,
-      way: 0.65,
+      beside: 0.94,
+      way: 0.9,
       seats: 'swivelChair',
-      many: 5,
+      many: 7,
       tuck: 0.08, // the front of each seat slides eight centimetres under the top
     },
     ...teachingWall,
