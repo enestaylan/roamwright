@@ -55,6 +55,8 @@ export const PASTIMES = Object.freeze([
   'write',
   'type',
   'piano',
+  'violin',
+  'conduct',
   'unlock', // bent over a dial lock
   'phone',
   'eat',
@@ -85,7 +87,7 @@ const SEATS = new Set(['sit', 'ground', 'cross', 'heels', 'stretch']),
   isSeat = name => SEATS.has(name),
   wayFor = (at, rest, atTable) => {
     const ways = HANDS[at];
-    if (!ways || (at === 'piano' && rest !== 'sit')) return null;
+    if (!ways || ((at === 'piano' || at === 'violin') && rest !== 'sit')) return null;
     return (atTable && ways.table) || (isSeat(rest) ? ways.lap : ways[REST_WAYS[rest] ? rest : 'lean']) || null;
   };
 
@@ -190,7 +192,8 @@ function rowsOf(body, rest, n, at, now) {
   const way = wayFor(at, rest, now.table),
     resting = REST_WAYS[rest]?.[n] ?? null;
   let rows = null;
-  if (way) {
+  if (way?.prepare) rows = way.prepare(body);
+  else if (way) {
     const trunk = trunkOf(body, resting, way.lean ?? 0),
       breadth = Math.abs(body.right.upper.position.x) || 0.2,
       right = body.right.side,
@@ -390,10 +393,10 @@ export function poseHands(body, rest, at, now) {
   if (!way) return false;
   const { t, own, rest: breath, shift, share = 1 } = now,
     { chest, head, left, right } = body,
-    sway = way.across ? 0 : 0.012 * breath,
+    sway = way.across || way.strokes ? 0 : 0.012 * breath,
     looksUp = within(t, own, GLANCES.every),
     up = STARES.has(at) ? 0 : sstep(0, 0.5, looksUp) * sstep(GLANCES.stays, GLANCES.stays - 0.6, looksUp);
-  const reach = way.across ? 1 : share;
+  const reach = way.across || way.strokes ? 1 : share;
   chest.rotation.x += way.lean * reach;
   if (way.rows[0]) setArm(left, way.rows[0], reach, sway);
   if (way.rows[1]) setArm(right, way.rows[1], reach, sway);
@@ -411,8 +414,8 @@ export function poseHands(body, rest, at, now) {
  *
  * @param {import('../../geometry/bodies/skeleton.js').Body} body The same one.
  * @param {string} rest How it rests. @param {string} at What is done. @param {Parameters<typeof poseHands>[3]} now As for `poseHands`.
- * @returns {?{ thing: ?{ kind: string, trunk?: number[], place?: number[], hung?: number[], tilt?: number }, also: ?{ kind: string, hung: number[] } }} `thing`: its middle in the frame of
- *   the upright trunk, over the spot, or how it hangs on the right hand (`hungOn`); `also`: a pen, a brush or a fork in that hand; null where nothing is done.
+ * @returns {?{ thing: ?{ kind: string, trunk?: number[], place?: number[], hung?: number[], chest?: number[], tilt?: number }, also: ?{ kind: string, hung?: number[], chest?: number[] } }} `thing`: its middle in the frame of
+ *   the upright trunk, over the spot, or how it hangs on the right hand (`hungOn`); `also`: a second object. Either may have a full frame `chest` relative to the chest joint; null where nothing is done.
  */
 export const thingOf = (body, rest, at, now) => handsOf(body, rest, at, now);
 

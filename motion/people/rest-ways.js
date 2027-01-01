@@ -125,16 +125,17 @@ const IN_LAP = new Set(['read', 'write', 'type', 'play']);
  *
  * @param {string} rest How they rest, a name in `REST_WAYS`.
  * @param {number} own Their own draw, 0 to 1.
- * @param {{ table?: boolean, perch?: number, skirt?: boolean, at?: string | null }} [now] Whether they sit at a table; how many metres lower their feet stand; whether they wear a skirt; what
+ * @param {{ table?: boolean, perch?: number, footAhead?: number, skirt?: boolean, at?: string | null }} [now] Whether they sit at a table; how many metres lower their feet stand; how far ahead both feet must rest; whether they wear a skirt; what
  *   they are at.
  * @param {boolean} [works=false] Whether something lies in their lap, as they read, write, type or play.
  * @returns {number} Its place in the list.
  */
-export function wayOf(rest, own, { table = false, perch = 0, skirt = false, at = null } = {}, works = false) {
+export function wayOf(rest, own, { table = false, perch = 0, footAhead = 0, skirt = false, at = null } = {}, works = false) {
   const ways = REST_WAYS[rest],
     inLap = works && IN_LAP.has(at),
     fits = way => (!inLap || way.lap) && (skirt ? way.skirt : way.skirt !== 'only') && !(way.level && perch > 0.04);
-  if (table) return 0;
+  // A rail or a narrow tread needs both soles flat. Folding a crossed leg back puts the toe below it.
+  if (table || (footAhead && rest === 'sit')) return 0;
   let many = 0;
   for (const way of ways) if (fits(way)) many++;
   let left = Math.floor(own * 97) % many;

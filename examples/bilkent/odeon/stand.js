@@ -2,6 +2,7 @@
  * Stands the Odeon in the campus. It is built by the workers once the campus stands, or before it does for who begins beside it; its chairs and its cloths are drawn from near by.
  * @module
  */
+import { floodWash } from 'roamwright/rendering/light/flood-light.js';
 import * as THREE from 'three';
 import { releaseArray } from 'roamwright/geometry/meshes/geometry-view.js';
 import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
@@ -23,6 +24,7 @@ import { isInReach } from 'roamwright/math/numbers/kept-in-reach.js';
 import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { SWALLOWS, flags } from './dressing.js';
+import { FOOTLIGHTS, STAGE, REFLECTED, FILTERED } from './lights.js';
 import { banks } from './ends.js';
 import { brink, overhang } from './behind.js';
 import { AMONG_CLOTHS, AT, CHAIR, FOYER, HOUSE, LEVELS, UNDER_CLOTH, VEINED } from './figures.js';
@@ -128,7 +130,7 @@ export function standOdeon(world, { kit, after }) {
     const [body, roof, chair] = await Promise.all(['odeon body', 'odeon roof', 'odeon chair'].map(job => workers.run(job)));
     const outside = createCityMaterial(
       { ...kit.uniforms, ...settUniforms([COURT_PAVING]), ...travertineUniforms(VEINED) },
-      { cloth: UNDER_CLOTH },
+      { cloth: UNDER_CLOTH, floods: [...STAGE, ...FOOTLIGHTS.map(({ beam }) => beam)] },
     );
     const [stone, panes, slender] = [[body.faces, outside], [body.panes, kit.painted], [body.slender, kit.outside]].map(([faces, material]) => cityMesh(faces, material)); // prettier-ignore
     for (const mesh of [stone, panes, slender]) {
@@ -137,13 +139,16 @@ export function standOdeon(world, { kit, after }) {
     }
     panes.castShadow = slender.castShadow = false;
     await breathe();
-    const clothed = over => inBreaths(sailclothWork({ seed: 9, wind: sky?.wind?.uniforms ?? null, time, cloth: over }), breathe),
+    const wash = { level: kit.uniforms.uNight, through: 0.8 },
+      filtered = floodWash(FILTERED, wash),
+      lit = floodWash(REFLECTED, wash),
+      clothed = over => inBreaths(sailclothWork({ seed: 9, wind: sky?.wind?.uniforms ?? null, time, cloth: over }), breathe),
       cloth = await clothed(null),
       hung = await clothed(AMONG_CLOTHS);
-    sheets = sheetMesh(roof.sheets, hung);
-    const glass = sheetMesh(roof.net, createPaneNet({ glass: 0xa3aaa4, solid: 0.42 }), { shadows: false });
+    sheets = sheetMesh(roof.sheets, lit(hung));
+    const glass = sheetMesh(roof.net, lit(createPaneNet({ glass: 0xa3aaa4, solid: 0.42 })), { shadows: false });
     glass.renderOrder = 2;
-    group.add(sheetMesh(roof.skin, cloth), sheets);
+    group.add(sheetMesh(roof.skin, filtered(cloth)), sheets);
     group.add(glass);
     await breathe();
     show = standChairs(body.seats, chair, group, outside);

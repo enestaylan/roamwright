@@ -17,6 +17,7 @@ import { buildBooths, buildFoyer, buildStage } from './house.js';
 import { createMason } from './mason.js';
 import { buildTowers } from './towers.js';
 import { pianist, rehearsal } from './rehearsal.js';
+import { concert } from './concert.js';
 
 const SIDES = [1, -1],
   ROUND = 12.02, // metres from the middle that one goes round the stage: halfway between it and the first row, whose chairs stand close to the edge
@@ -195,6 +196,7 @@ export function odeonPeople(landAt) {
     {
       ...{
         heightAt: heightWithin(stands),
+        gathering: concert(theatre),
         obstacles,
         day: { out: OUT, stay: STAY.map(([hour, share]) => [hour, Math.min(1, share * 1.5)]) },
         count: 44,

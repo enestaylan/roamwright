@@ -6,6 +6,7 @@
  * @module
  */
 
+import { violinRows } from './ensemble-playing.js';
 import { SHAFT_LEAN } from './pastime-grasps.js';
 
 /** How a hand is held, for the right one: the way its thumb points and the way its back looks. */
@@ -23,6 +24,7 @@ export const HELD = {
   lower: [[-0.24, 0.86, -0.45], [0.9, 0.35, 0.19]], // and lower on it
   over: [[-1, 0, 0], [0, 0.95, 0.3]], // about a bar that lies across before one
   hangs: [[0, 0.05, 1], [1, 0, 0]], // straight down, with what is carried by its handle
+  baton: [[-0.42, 0.67, 0.61], [0.8, 0.6, -0.1]],
   pen: [[-0.72, 0.5, 0.48], [0.62, 0.76, 0.1]],
 }; // prettier-ignore
 
@@ -101,6 +103,17 @@ export const HANDS = {
       left: { place: [0.12, 0.05, 1.0], held: 'flat' },
       ...{ right: { grasp: 'pen' }, pen: [0.05, 0.006, 0.02], also: 'pen' },
       ...{ looksAt: [0, 0.02, 1.08], thing: { kind: 'notes', place: [0, 0.012, 1.08], tilt: 0 } },
+    },
+  },
+  violin: {
+    lap: { prepare: violinRows, left: { grasp: 'fingerboard' }, right: { grasp: 'bow' } },
+  },
+  conduct: {
+    lean: {
+      left: { trunk: [0.35, 1.34, 0.43], held: 'facing', grasp: 'flat' },
+      right: { trunk: [0.24, 1.41, 0.54], held: 'baton', grasp: 'baton' },
+      thing: { kind: 'baton', hand: 'baton' },
+      looks: [0, 1.42, 3],
     },
   },
   piano: {

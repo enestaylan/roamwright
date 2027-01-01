@@ -2,13 +2,16 @@
  * Draws what a crowd's people have in their hands and laps (crowd-pastimes.js says where): one draw for each form of a kind that anybody near has, none where nobody has any.
  *
  * ```js
- * const things = createThingsAtHand({ parent: scene });
+ * const things = createThingsAtHand({ parent: scene, createMaterial: createThingMaterial });
+ * const member = { ph: 0.35, bag: true, settled: 1 };
+ * const place = { x: 0, y: 0, z: 0, s: 1, rx: 0, ry: 0, rz: 0 };
  * things.begin(); // each frame, before the crowd is gone through
  * things.show(member, place); // for each who is near
  * things.end();
  * ```
  *
  * @level part
+ * @need the objects a crowd holds, with one material for all of them
  * @module
  */
 import { InstancedMesh, MeshStandardMaterial } from 'three';
@@ -19,12 +22,20 @@ const FIRST = 16, // of one form, before room is made for more
   BAG = { aside: 0.36, ahead: 0.14 }; // metres from the spot somebody rests on to the bag they set down
 
 /**
+ * The shared finish of a crowd's belongings. Apply the same local lighting as on their owners.
+ * @returns {MeshStandardMaterial} One material for all forms, coloured by their vertices.
+ */
+export function createThingMaterial() {
+  return new MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
+}
+
+/**
  * @param {object} o
  * @param {import('three').Object3D} o.parent Where they are added.
  * @param {() => import('three').Material} [o.createMaterial] Makes what they are drawn with, for geometry with colours at its corners.
  * @returns {{ begin: () => void, show: (member: object, place: object) => void, end: () => void, dispose: () => void }}
  */
-export function createThingsAtHand({ parent, createMaterial = () => new MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }) }) {
+export function createThingsAtHand({ parent, createMaterial = createThingMaterial }) {
   const kinds = new Map();
   let material = null;
 
