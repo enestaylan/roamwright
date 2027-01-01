@@ -34,7 +34,7 @@ export const rowHouses = steppedHouses(
     front: {
       wall: { surface: 'render', colour: CREAM, wear: 0.22 },
       windows: null,
-      base: { high: 0.45, out: 0.18, surface: 'render', colour: YELLOW },
+      base: { high: 0.45, out: 0.15, surface: 'render', colour: YELLOW },
       crown: { kind: 'parapet', high: 0.7, out: 0.17, surface: 'render', colour: YELLOW },
     },
 

@@ -115,7 +115,14 @@ test('the yellow dormitories have a basement, a mezzanine and six floors of four
     for (const { rooms } of floors) {
       const bedrooms = rooms.filter(({ told }) => told.serves === 'bedroom');
       assert.equal(bedrooms.length, 4, file);
-      for (const room of bedrooms) assert.equal(room.told.use.filter(({ thing }) => thing === 'drawerBed').length, 3, room.name);
+      for (const room of bedrooms) {
+        assert.equal(room.told.use.filter(({ thing }) => thing === 'drawerBed').length, 3, room.name);
+        const windows = building.walls.filter(wall => wall.a === room.id && wall.b === null && wall.holes.length);
+        assert.equal(windows.length, 1, room.where);
+        const [wall] = windows;
+        assert.ok(wall.from[1] === wall.to[1] && [-15, 0].includes(wall.from[1]), room.where);
+        assert.ok(wall.holes[0].u1 - wall.holes[0].u0 > 0.7, room.where);
+      }
     }
   }
 });

@@ -28,7 +28,7 @@ const LOWER = {
     HALL, { cut: 'z', at: [-12.5,-6.2],
       parts: [
         { name: 'stores', use: 'store', doors: ['service'] },
-        { name: 'service', use: 'meetingRoom', doors: [{ to: 'hall', wide: 1.2 }] },
+        { name: 'service', use: 'meetingRoom', doors: [{ to: 'hall', wide: 1.2, at: [17.015, -7.02] }] },
         { name: 'quiet', use: 'studyHall', doors: [{ to: 'hall', wide: 1.5, leaves: 2, look: GLASS }] },
       ] },
   ],

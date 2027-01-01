@@ -66,17 +66,34 @@ export const MEZZANINE = {
   ],
 }; // prettier-ignore
 
-const WALLS = [-10.25, -6.85, -3.45],
-  WEST_ROOMS = { row: 'z', lines: WALLS, window: 0, walk: SIDE[0], first: 1, to: 'hall' },
-  EAST_ROOMS = { row: 'z', lines: WALLS, window: 22.8, walk: SIDE[1], first: 3, to: 'hall', seed: 200 };
+// A bedroom looks out across the street or into the garden. A gable can be a party wall.
+const CROSS = [-8.48, -6.52],
+  BACK = { row: 'x', window: -15, walk: CROSS[0] },
+  FRONT = { row: 'x', window: 0, walk: CROSS[1] },
+  WEST_BAY = [3.25, SIDE[0]],
+  EAST_BAY = [SIDE[1], 19.5];
 
-/** Four rooms a floor, their partitions between the staggered windows of the gables. */
+/** Four bedrooms in pairs across a passage, each pair beside its own bathroom. */
 export const BED_FLOOR = {
-  cut: 'x', at: SIDE,
+  cut: 'x', at: [WEST_BAY[0], ...SIDE, EAST_BAY[1]],
   parts: [
-    { cut: 'z', at: [-10.25,-3.45], parts: [CORNER, WEST_ROOMS, {name:'lounge', uses:['televisionRoom','studyHall'], doors:['hall']}] },
-    HALL,
-    { cut: 'z', at: [-10.25,-3.45], parts: [{name:'showers',use:'showerRoom',doors:['hall']}, EAST_ROOMS, {name:'study',uses:['studyHall','televisionRoom'],doors:['hall']}] },
+    { ...CORNER, doors: ['west'] },
+    { cut: 'z', at: CROSS, parts: [
+      { ...BACK, lines: WEST_BAY, first: 1, to: 'west' },
+      { name: 'west', opens: ['hall'] },
+      { ...FRONT, lines: WEST_BAY, first: 2, to: 'west' },
+    ] },
+    { cut: 'z', at: [-9.9,-2.1], parts: [
+      {name:'study', uses:['studyHall','televisionRoom'],doors:['hall']},
+      HALL,
+      {name:'lounge', uses:['televisionRoom','studyHall'], doors:['hall']},
+    ] },
+    { cut: 'z', at: CROSS, parts: [
+      { ...BACK, lines: EAST_BAY, first: 3, to: 'east' },
+      { name: 'east', opens: ['hall'] },
+      { ...FRONT, lines: EAST_BAY, first: 4, to: 'east' },
+    ] },
+    {name:'showers',use:'showerRoom',doors:['east']},
   ],
 }; // prettier-ignore
 
