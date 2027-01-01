@@ -391,8 +391,8 @@ export function frontTrim(front, { foot, pierTop = Infinity, fronts = [] }) {
           const isOn = !free.some(part => part.from < pier.u1 - NEAR && part.to > pier.u0 + NEAR),
             // in an inner corner the one of two is a hair lower than the other, whose top lies over its own
             less = pier.u0 < NEAR && isInner ? LIFTED : 0;
-          // The base returning round the corner already has its underside at foot + LIFTED.
-          const v0 = (low ?? (isOn ? levels[0] : foot + 2 * LIFTED)) + less,
+          // Leave a centimetre over the returning base at foot + LIFTED. At 110 m the depth buffer needs 8 mm.
+          const v0 = (low ?? (isOn ? levels[0] : foot + 3 * LIFTED)) + less,
             v1 = high - less * 2,
             doors = holes.filter(hole => hole.kind === 'door' && hole.u0 < pier.u1 && hole.u1 > pier.u0 && hole.v0 < v1 && hole.v1 > v0);
           if (doors.length && !over) return null;
@@ -403,7 +403,7 @@ export function frontTrim(front, { foot, pierTop = Infinity, fronts = [] }) {
     },
     piers = uprights(words.piers),
     // what stands before the wall at these heights at least as far as this: what runs along it ends there
-    before = (low, high, out) => piers.filter(pier => pier.out >= out && pier.v0 <= low + 2 * LIFTED && pier.v1 >= high - 2 * LIFTED),
+    before = (low, high, out) => piers.filter(pier => pier.out >= out && pier.v0 < low + NEAR && pier.v1 >= high - 2 * LIFTED),
     // every upright that rises between these heights, a little broader: what runs along the wall is parted there
     between = (low, high, gap = 0.01) =>
       piers.filter(pier => pier.v0 < high && pier.v1 > low).map(({ u0, u1 }) => ({ u0: u0 - gap, u1: u1 + gap, isPier: true })),

@@ -88,7 +88,7 @@ export const sportsHall = shellPlan({
     ],
     // Three curved marble treads (dorms/158). Keep their ends short of the kerb on the crossfall.
     flights: [{ round: [0, -3.9], spread: 0.51, from: [0, 4.58], to: [0, 3.56], y0: -0.41, y1: 0, steps: 3, surface: 'marble', colour: 0xd5c8b5 }], // prettier-ignore
-    aprons: [{ outline: [[-6.4, 0.05], ...halfRound(6.4, 0.05, 0.55).slice(1, -1), [6.4, 0.05]], y: 0, surface: 'marble', colour: 0xd5c8b5 }], // prettier-ignore // prettier-ignore
+    aprons: [{ outline: [[-6.4, 0.05], ...halfRound(6.4, 0.05, 0.55).slice(1, -1), [6.4, 0.05]], y: 0, surface: 'marble', colour: 0xd5c8b5 }], // prettier-ignore
     things: [
       leavesAt([0, -NICHE.deep - 0.1, 0], { wide: 4.6, high: 2.9, color: DARK, side: 1 }),
       // the wall over the door, with its arch
