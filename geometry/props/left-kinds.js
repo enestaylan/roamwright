@@ -17,7 +17,12 @@ const COATS = [0x2b3038, 0x39424e, 0x4a3f38, 0x5b2f33, 0x4d5a45, 0x7a6a52, 0x222
  */
 export const LEFT = {
   coatRail: {
-    takesRoom: ({ wide = 1.2, long = 0.95 }) => ({ wide, deep: 0.26, high: long + 0.12, back: 0 }),
+    takesRoom: ({ wide = 1.2, long = 0.95, coats = {} }) => ({
+      wide: wide + (coats.broad ?? 0.46),
+      deep: 0.13 + (coats.deep ?? 0.13),
+      high: long + 0.12,
+      back: 0,
+    }),
     title: 'Pegs with coats',
     bars: false,
     hangs: true,
