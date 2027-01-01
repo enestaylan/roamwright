@@ -35,7 +35,7 @@ const SIDEWAYS = Math.PI / 2,
 
 const TILES = { surface: 'flags', seed: 60, colour: 0x8f8e8c, wear: 0.3 }, // grey stoneware, 60 cm (inside/117)
   // Inside/118: eleven bands across the nine-metre walk.
-  STRIPED = { surface: 'granite', colour: 0xd9cfbd, wear: 0.2, stripes: { surface: 'granite', colour: 0x55423b, wide: (NEW[1] - NEW[0]) / 11, along: 'x' } }, // prettier-ignore
+  STRIPED = { surface: 'granite', colour: 0xd9cfbd, wear: 0.2, stripes: { surface: 'granite', colour: 0x7a6056, wide: (NEW[1] - NEW[0]) / 11, along: 'x' } }, // prettier-ignore
   paint = (colour, more) => ({ surface: 'paint', colour, ...more }),
   // the glazed street: white steel under the roof, boards over the shops
   STREET_ROOM = {
@@ -241,7 +241,7 @@ const PLAIN = { ...STREET_ROOM, dress: null },
     ],
     things: [
       // inside/117: lying boards over Arabica's side, deep upright fins of darker wood over the other
-      { thing: 'slatPanel', lying: true, broad: 0.1, gap: 0.13, wide: 35.6, high: 4, y: 4.4, wood: WALNUT, places: [[GABLE.from + 0.08, 98, SIDEWAYS]] }, // prettier-ignore
+      { thing: 'slatPanel', lying: true, broad: 0.1, gap: 0.13, wide: 35.6, high: 4, y: 4.4, wood: 0x502f1b, places: [[GABLE.from + 0.08, 98, SIDEWAYS]] }, // prettier-ignore
       { thing: 'slatPanel', broad: 0.08, deep: 0.3, gap: 0.42, wide: 35.6, high: 4, y: 4.4, wood: 0x5a3426, places: [[GABLE.to - 0.08, 98, -SIDEWAYS]] }, // prettier-ignore
       { thing: 'shopFront', wide: 13.8, high: 4.2, door: 2.6, along: 0.7, color: 0x141414, name: { text: 'THE BODY SHOP', high: 0.4 }, browColor: 0x14351f, places: [[GABLE.from, 87, SIDEWAYS]] }, // prettier-ignore
       { thing: 'shopFront', wide: 13.6, high: 4.4, brow: 1, door: 2.8, along: 0.35, browColor: 0x141414, name: { text: 'ARABICA', high: 0.6, color: 0xf0c870 }, places: [[GABLE.from, 109, SIDEWAYS]] }, // prettier-ignore
