@@ -4,9 +4,8 @@
  * @module
  */
 import { lowDecks, solidsAround } from 'roamwright/geometry/premises/around-house.js';
-import { clearOfSigns, treeStems } from 'roamwright/geometry/maps/map-woods.js';
+import { clearOfSigns, treeClearance, treeStems } from 'roamwright/geometry/maps/map-woods.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
-import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
@@ -194,10 +193,10 @@ export function standingPlaces(land, roads) {
 /**
  * Where nobody is set down in a house or a tree. It is made on the page, of the trees a worker has set out.
  * @param {Float32Array} trees As `standingOn` tells them.
- * @returns {(x: number, z: number, room: number) => boolean} Whether a point is in no house and has no tree within `room` metres.
+ * @returns {(x: number, z: number, room: number, gone: number) => boolean} Clear of houses and trunks, and of low branches near the eye.
  */
 export function clearOfTrees(trees) {
-  const stems = new PointBuckets(treeStems(trees), 8);
+  const isFree = treeClearance(trees, { reachOf: boughsOf, forms: FORMS.length });
   // (the map's outline of the Odeon reaches over its front steps: what stands there is told by its own solids)
-  return (x, z, room) => (isOutside(x, z) || isOdeon(x, z)) && !stems.some(x, z, room, stem => Math.hypot(stem.x - x, stem.z - z) < room);
+  return (x, z, room, gone) => (isOutside(x, z) || isOdeon(x, z)) && isFree(x, z, room, gone);
 }

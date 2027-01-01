@@ -22,28 +22,38 @@ const MOMENT = 300, // milliseconds within which nobody asks where they are goin
  * @param {string} [o.text] What the bar says.
  * @param {Document} [o.doc]
  * @param {number} [o.after=300] Milliseconds before the bar is shown.
- * @returns {((ready: Promise<any> | null) => Promise<any> | null) & { dispose: () => void }} Takes what is waited for and gives it back; the last asked for alone is told.
+ * @returns {((ready: Promise<unknown> | null) => Promise<boolean> | null) & { dispose: () => void }} Null for an immediate arrival. A wait resolves to true on arrival, false when another destination supersedes it or the page closes.
  */
 export function createArrivalWait({ text = 'Preparing the place', doc = globalThis.document, after = MOMENT } = {}) {
   let bar = null,
     timer = 0,
-    waits = null;
-  function end() {
+    finish = null;
+  function end(arrived = false) {
     clearTimeout(timer);
-    waits = null;
+    finish?.(arrived);
+    finish = null;
     bar?.hide();
   }
   function wait(ready) {
     end();
     if (!ready) return ready;
-    waits = ready;
     timer = setTimeout(() => {
       bar ??= createLoadingBar({ doc, words: { step: (_, __, says) => says } });
       bar.show(1, 1, text, { over: true, full: 0, until: 0.95, within: THOUGHT });
     }, after);
-    const isHere = () => waits === ready && end();
-    ready.then(isHere, isHere);
-    return ready;
+    // A key and a map selection have different callers but share this single pending arrival.
+    return new Promise((resolve, reject) => {
+      finish = resolve;
+      ready.then(
+        () => finish === resolve && end(true),
+        error => {
+          if (finish !== resolve) return;
+          finish = null;
+          end();
+          reject(error);
+        },
+      );
+    });
   }
   return Object.assign(wait, {
     dispose() {

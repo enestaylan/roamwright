@@ -63,6 +63,15 @@ Give a world with rooms `context: { near: 0.18 }`. A visitor's eye comes to 0.35
 
 Not every room needs its row: `restOfHouse(building, rows, usual)` (`motion/towns/rest-of-house.js`, and `usual` of `houseMovers`) gives the rooms without one people by their use, a class here, two who work on there, nobody in the next. A list of rows is dealt out among the rooms of that use, so a lesson, two who read, a lesson and nobody make a lesson in half of them.
 
+When groups take turns on the same seats, put `inShifts: true` on each of their rows. Each connected part of a floor reserves enough people for the peak of their combined schedules. The groups keep their own hours and activities. For example, these rows reserve twelve people. If the second group arrives before the first leaves, the overlap counts too.
+
+```js
+const groups = [
+  { room: 'class', does: 'lecture', inShifts: true, many: 12, hours: [[8, 0], [9, 1], [11, 1], [12, 0]] },
+  { room: 'class', does: { listen: 1 }, inShifts: true, many: 8, hours: [[18, 0], [19, 1], [21, 1], [22, 0]] },
+];
+```
+
 A row with a `teacher`, the name of a look, has somebody before those who sit: `{ room: 'one', does: 'lecture', share: 0.4, teacher: 'teacher in a shirt' }`. They talk to the class with their hands, go a step, and write on the board the seats look at (`beforeClass`, `motion/towns/before-class.js`, finds both places from the seats, in a hall as in a small room). In a hall with a raised stage, for example `hall: { rows: 5, wide: 8, stage: { deep: 2.4, high: 0.15 } }`, the teacher stays on the stage to speak and write. `fitRoom` gives its outline and top as `stage.points` and `stage.y` in the building’s frame. `TEACHERS` (`geometry/people/looks-staff.js`) are four of them; in a house of `createHousePeople` say how many by its `teachers`: `{ 'teacher in a shirt': 6 }`.
 
 ```js
@@ -315,6 +324,12 @@ Give a closed plan the same `around` as a house one enters, and call `closed.upd
 Between the two lies a house of which only the entrance hall is walked into: `hallOnlyPlan({ outline, storeys, hall, door })` (`geometry/premises/hall-only-plan.js`) makes its plan, the rooms round the hall shut and there behind their windows.
 
 **A closed house is opened** by `openShell(plan, floors, { style, lifts })` (`geometry/premises/residence-floor.js`): `floors` has the `rooms` and `stairs` of each floor by its number, 0 the ground floor, -1 the cellar. Its fronts stay as they were; painted leaves go where a door of its own stands now. A floor that is not told keeps its one empty room.
+
+### Stepped houses
+
+At the place level, `steppedHouses` repeats a shell with staggered windows and a number over each door. Give each house the local `out` coordinate of its street edge. The path runs from `way.from` to that z on either side of the house. A house can change individual fields of `sign`, `way` and `around`. Each list in `around` replaces the shared list, so `flights: []` leaves a level approach. Heights in `around` are relative to the house floor. Use `ramps` for a continuous slope.
+
+[Run the two-house example](catalogue/geometry-premises-s-z.md#a-row-of-houses-with-staggered-windows-and-stepped-approaches) with one level entrance and one raised three steps.
 
 ## A house where many live
 

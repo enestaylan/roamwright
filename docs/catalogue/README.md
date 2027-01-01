@@ -2334,6 +2334,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a troop told by a film to march, fight, fall or cheer](motion-troops.md#a-troop-told-by-a-film-to-march-fight-fall-or-cheer): `applyTroopCue`
 - [a valley, an island or a land of your own height function, with its roads](rendering-world.md#a-valley-an-island-or-a-land-of-your-own-height-function-with-its-roads): `createWorldLand`
 - [a very large hall in a building one walks into: a supermarket, a factory floor, an exhibition hall](geometry-premises-m-r.md#a-very-large-hall-in-a-building-one-walks-into-a-supermarket-a-factory-floor-an-exhibition-hall): `openHall`
+- [a view clear of low branches when arriving in a wood](geometry-maps.md#a-view-clear-of-low-branches-when-arriving-in-a-wood): `treeStems`
 - [a village or a fort built on a worker as one piece of work](runtime-workers.md#a-village-or-a-fort-built-on-a-worker-as-one-piece-of-work): `createRegionPass`
 - [a village strung along its road, with yards, carts and shade trees](geometry-towns-s-z.md#a-village-strung-along-its-road-with-yards-carts-and-shade-trees): `layVillage`
 - [a village's houses along its roads, each with its front to the road](geometry-towns-g-l.md#a-villages-houses-along-its-roads-each-with-its-front-to-the-road): `standHousesAlong`
@@ -2502,7 +2503,6 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [people, souls or spirits shut up in a jewel, a sphere, a bubble or a phial](rendering-people.md#people-souls-or-spirits-shut-up-in-a-jewel-a-sphere-a-bubble-or-a-phial): `crowdedOrb`
 - [piers along a city's river](geometry-towns-a-f.md#piers-along-a-citys-river): `fingerPiers`
 - [pigeons in a square that fly up when somebody walks through them](rendering-animals.md#pigeons-in-a-square-that-fly-up-when-somebody-walks-through-them): `createStandingFlocks`
-- [plant rows of trees and shrubs along a road through existing woods](geometry-maps.md#plant-rows-of-trees-and-shrubs-along-a-road-through-existing-woods): `treeStems`
 - [pools of light on the street under its lamps and windows](rendering-light.md#pools-of-light-on-the-street-under-its-lamps-and-windows): `createLampLightMap`
 - [poolside loungers in pairs under parasols](geometry-towns-m-r.md#poolside-loungers-in-pairs-under-parasols): `terracePlaces`
 - [porters who carry goods from the harbour, and travellers through a town's gates](motion-crowds.md#porters-who-carry-goods-from-the-harbour-and-travellers-through-a-towns-gates): `giveSettlementErrands`
@@ -2632,6 +2632,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [trees set down one by one, near and far](rendering-plants.md#trees-set-down-one-by-one-near-and-far): `standTrees`
 - [trees, boulders and ground cover meshed square by square](rendering-plants.md#trees-boulders-and-ground-cover-meshed-square-by-square): `meshBoulders`
 - [two armies of a film that march, form up and clash](rendering-people.md#two-armies-of-a-film-that-march-form-up-and-clash): `createTroopDirector`
+- [two people playing catch on a lawn or in a yard](motion-towns.md#two-people-playing-catch-on-a-lawn-or-in-a-yard): `createCatchGame`
 - [vines, vegetables and bushes that the parts of a town plant, drawn in a world](rendering-world.md#vines-vegetables-and-bushes-that-the-parts-of-a-town-plant-drawn-in-a-world): `createWorldGarden`
 - [volleys of arrows between two hosts](motion-troops.md#volleys-of-arrows-between-two-hosts): `createVolleyState`
 - [walled fields with cattle and sheep round a town](geometry-towns-m-r.md#walled-fields-with-cattle-and-sheep-round-a-town): `planPaddocks`
@@ -2736,6 +2737,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [how dark it is and how the sky glows so long after sunset](rendering-sky.md#how-dark-it-is-and-how-the-sky-glows-so-long-after-sunset): `createTwilight`
 - [how far off a lake is, to spare its mirror](rendering-mirrors.md#how-far-off-a-lake-is-to-spare-its-mirror): `distanceToBounds`
 - [how long somebody takes to get up from the ground, and where the head is meanwhile](motion-films.md#how-long-somebody-takes-to-get-up-from-the-ground-and-where-the-head-is-meanwhile): `groundWayOf`
+- [keep a visitor at the previous view until the new one can be drawn](rendering-world.md#keep-a-visitor-at-the-previous-view-until-the-new-one-can-be-drawn): `createWorldArrivals`
 - [lightning or a blow that lights up a film's scene for a moment](rendering-films.md#lightning-or-a-blow-that-lights-up-a-films-scene-for-a-moment): `createSceneFlash`
 - [many houses that stay shut, built away from the page](geometry-premises-a-f.md#many-houses-that-stay-shut-built-away-from-the-page): `closedSquares`
 - [named people, each with a home, who are at hand in every scene](motion-films.md#named-people-each-with-a-home-who-are-at-hand-in-every-scene): `createCastManager`
@@ -3040,7 +3042,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 55 components, 7 other modules
+- [motion/towns](motion-towns.md): 56 components, 7 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 13 components, 1 other module
@@ -3075,7 +3077,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/towns](rendering-towns.md): 55 components, 15 other modules
 - [rendering/vehicles](rendering-vehicles.md): 12 components, 4 other modules
 - [rendering/water](rendering-water.md): 35 components, 5 other modules
-- [rendering/world](rendering-world.md): 47 components, 6 other modules
+- [rendering/world](rendering-world.md): 48 components, 6 other modules
 - [runtime/device](runtime-device.md): 11 components, 2 other modules
 - [runtime/films](runtime-films.md): 23 components, 1 other module
 - [runtime/frames](runtime-frames.md): 25 components, 0 other modules

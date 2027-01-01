@@ -5,7 +5,7 @@
  *
  * @module
  */
-import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
+import { assignment, CLEARED, DISPLAY, DRAWING, paintingStudio } from '../data/drawing-studios.js';
 import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { GLAZED_STUDIOS, PAIRED_DESKS } from '../dress.js';
@@ -225,13 +225,13 @@ export default {
         WALLS,
         {
           ...ROOMS,
-          north1: DRAWING,
-          north2: DRAWING,
+          north1: assignment(DRAWING, 'section'),
+          north2: assignment(DRAWING, 'mass'),
           north3: { use: 'modelShop' },
           south1: seminar,
           south2: seminar,
-          large: DISPLAY,
-          court: CLEARED,
+          large: assignment(DISPLAY, 'site'),
+          court: assignment(CLEARED, 'layout'),
           hall: { ...COLUMNS, things: HUNG },
         },
         { signs: { south1: 'FC-109', north1: 'FC-111', north2: 'FC-113', large: 'FC-117', north3: 'FC-120', court: 'FC-123' } },
@@ -243,13 +243,13 @@ export default {
         WALLS,
         {
           ...ROOMS,
-          north1: DRAWING,
-          north2: DRAWING,
+          north1: assignment(DRAWING, 'landscape'),
+          north2: assignment(DRAWING, 'line'),
           north3: { use: 'photoStudio' },
           south1: EAST,
           south2: { use: 'computerRoom' },
-          large: DRAWING,
-          court: DRAWING,
+          large: assignment(DRAWING, 'section'),
+          court: assignment(DRAWING, 'mass'),
           hall: { ...COLUMNS, things: HUNG },
         },
         { signs: { south1: 'FC-209', large: 'FC-217', north3: 'FC-220', court: 'FC-223' } },
@@ -261,13 +261,13 @@ export default {
         WALLS,
         {
           ...ROOMS,
-          north1: { use: 'paintingStudio' },
-          north2: { use: 'paintingStudio' },
-          north3: DRAWING,
+          north1: paintingStudio('sketch', 'charcoal'),
+          north2: paintingStudio('land', 'linen'),
+          north3: assignment(DRAWING, 'colour'),
           south1: office,
           south2: office,
           large: { use: 'gallery' },
-          court: DRAWING,
+          court: assignment(DRAWING, 'site'),
           hall: { ...COLUMNS, things: HUNG },
         },
         { signs: {} },

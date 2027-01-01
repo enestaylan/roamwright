@@ -220,13 +220,13 @@ import { createFarCountry } from 'roamwright/rendering/towns/far-country.js';
 const jobs = farCountryJobs(() => ({ hole: { x0: -600, z0: -600, x1: 600, z1: 600 }, reach: 5000, heightAt: x => Math.sin(x / 900) * 40 })),
   workers = { run: async (job, input) => jobs[job](input) },
   uniforms = { uNight: { value: 0 }, uAwake: { value: new THREE.Vector2(0.6, 0.2) } },
-  country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256 });
-world.farLand = country; // for `createWorld`: names of what lies out there wait until it stands
+  country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256, localTrees: new Float32Array([3, 0, 5, 1, 0.4]), treeRoom: 2 });
+world.farLand = country; // for `createWorld`: a lookout and the names beyond it wait until the country stands
 country.setLevel({ reach: 0.7 }); // `world.followLevel({ houses: true }, country.setLevel)`
 country.update(1 / 60); // every frame
 ```
 
-**Gives back:** `ready` is kept when all of it is there. `setLevel`: at a `reach` under 1 the small houses past the last of the country's `tiers` go, under 0.6 the trees there, the lamps and the traffic too. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `ready` is kept when all of it is there. `heightAt(x, z)` reads the relief for distant names, null on local ground or before the land arrives. `beforeView()` waits until the country has faded in, null when already clear. With `true` the title still covers the view and the next frame can show the country in full. `setLevel`: at a `reach` under 1 the small houses past the last of the country's `tiers` go, under 0.6 the trees there, the lamps and the traffic too. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## A town of today on a hill lit by its street lamps
 
@@ -813,17 +813,20 @@ river.draw(seconds); // each frame
 ```js
 import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
-import { shadeUnderTrees } from 'roamwright/rendering/towns/canopy-light.js';
+import { BoxGeometry, Mesh, MeshStandardMaterial } from 'three';
+import { shadeStandardMesh, shadeUnderTrees } from 'roamwright/rendering/towns/canopy-light.js';
 
 const faces = new CityFaces();
 faces.use(SURFACE.setts, [0.32, 0.33, 0.34]);
 faces.ground([[2,0,8], [4,0,8], [2,0,6], [4,0,6]], [[0,0], [2,0], [0,2], [2,2]]);
 const tile = cityMesh(faces);
 const trees = new Float32Array([3, 0, 7, 1, 0.5]); // one tree at 3,7
-shadeUnderTrees([tile], { trees, crowns: [{ foot: 3, top: 10, reach: 4 }] });
+const skyAt = shadeUnderTrees([tile], { trees, crowns: [{ foot: 3, top: 10, reach: 4 }] });
+const stone = new Mesh(new BoxGeometry().translate(3, 0.5, 7), new MeshStandardMaterial());
+shadeStandardMesh(stone, skyAt);
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** The open share at a point, looking up unless given a unit normal. Pass it to `buildNearAndFar` while furnishing the place, then let it go. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [from-map-town.js](../../examples/from-map-town.js).
 
 ## The trees along the pavements of a town of today, or a few unlike trees in its gardens
 
