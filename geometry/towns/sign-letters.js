@@ -3,9 +3,10 @@
  * under the letters that many tongues write (Ç, Ğ, İ, Ö, É, Ñ, Å ...). Worker-safe.
  *
  * ```js
- * import { writeText, textWidth } from 'roamwright/geometry/towns/sign-letters.js';
+ * import { writeText, textWidth, strokeEdges } from 'roamwright/geometry/towns/sign-letters.js';
  *
  * const strokes = writeText('Ankara Garı'); // lines of `[x, y]` points, in heights of a letter
+ * strokeEdges(strokes[0], 0.13); // both sides of the first stroke
  * textWidth('Ankara Garı'); // how broad it is, in the same measure
  * ```
  *
@@ -211,6 +212,36 @@ export function writeText(text, steps = 8) {
 }
 
 /**
+ * The two edges of a pen line. Neighbouring spans share their ends, even round a tight bend.
+ * @param {number[][]} points Points in the plane, left to right and up.
+ * @param {number} width Full width of the stroke, in the units of its points.
+ * @param {number} [out=0] Depth of the ink from the face it lies on.
+ * @returns {number[][][]} A pair of [x, y, depth] points at each distinct step.
+ */
+export function strokeEdges(points, width, out = 0) {
+  const half = width / 2,
+    at = points.filter((p, i, all) => !i || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > 1e-4),
+    ways = at.slice(1).map((p, i) => {
+      const [dx, dy] = [p[0] - at[i][0], p[1] - at[i][1]],
+        long = Math.hypot(dx, dy);
+      return [-dy / long, dx / long];
+    });
+  // where two pieces meet they share the line that halves the bend; the pen's ends are square
+  if (at.length < 2) return [];
+  return at.map((p, i) => {
+    const a = ways[Math.max(0, i - 1)],
+      b = ways[Math.min(ways.length - 1, i)],
+      sum = [a[0] + b[0], a[1] + b[1]],
+      long = Math.hypot(...sum),
+      // a pen that turns right back has no such line: it keeps its own breadth
+      across = long < 0.4 ? a : [sum[0] / long, sum[1] / long],
+      reach = half / Math.max(0.5, across[0] * a[0] + across[1] * a[1]),
+      past = i === 0 ? -0.6 * half : i === at.length - 1 ? 0.6 * half : 0;
+    return [1, -1].map(side => [p[0] + across[0] * reach * side + a[1] * past, p[1] + across[1] * reach * side - a[0] * past, out]);
+  });
+}
+
+/**
  * Lays a line of writing on a wall as flat strokes.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to, its frame and material set.
@@ -226,26 +257,8 @@ export function writeText(text, steps = 8) {
 export function layWriting(faces, text, { u, v, high, out, pen = 0.13, steps = 8 }) {
   const half = (pen * high) / 2;
   for (const stroke of writeText(text, steps)) {
-    const at = stroke
-        .map(([x, y]) => [u + x * high, v + half + y * (high - half * 2)])
-        .filter((p, i, all) => !i || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > 1e-4),
-      ways = at.slice(1).map((p, i) => {
-        const [dx, dy] = [p[0] - at[i][0], p[1] - at[i][1]],
-          long = Math.hypot(dx, dy);
-        return [-dy / long, dx / long];
-      });
-    // where two pieces meet they share the line that halves the bend; the pen's ends are square
-    const edge = at.map((p, i) => {
-      const a = ways[Math.max(0, i - 1)],
-        b = ways[Math.min(ways.length - 1, i)],
-        sum = [a[0] + b[0], a[1] + b[1]],
-        long = Math.hypot(...sum),
-        // a pen that turns right back has no such line: it keeps its own breadth
-        across = long < 0.4 ? a : [sum[0] / long, sum[1] / long],
-        reach = half / Math.max(0.5, across[0] * a[0] + across[1] * a[1]),
-        past = i === 0 ? -0.6 * half : i === at.length - 1 ? 0.6 * half : 0;
-      return [1, -1].map(side => [p[0] + across[0] * reach * side + a[1] * past, p[1] + across[1] * reach * side - a[0] * past, out]);
-    });
-    for (let i = 0; i + 1 < at.length; i++) faces.face([edge[i][1], edge[i + 1][1], edge[i][0], edge[i + 1][0]]);
+    const at = stroke.map(([x, y]) => [u + x * high, v + half + y * (high - half * 2)]),
+      edge = strokeEdges(at, half * 2, out);
+    for (let i = 0; i + 1 < edge.length; i++) faces.face([edge[i][1], edge[i + 1][1], edge[i][0], edge[i + 1][0]]);
   }
 }

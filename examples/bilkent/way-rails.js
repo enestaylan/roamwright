@@ -26,7 +26,10 @@ export const RAIL_LINES = [...tubes, drive, ...portal, dorms].map(({ line }) => 
 /** The edges of the paved landings and their retaining walls. */
 export const LANDING_LINES = landings.map(({ line }) => line);
 
-const room = (line, r) => placesAlong(line, 1.2).map(({ x, z }) => ({ x, z, r }));
+const room = (line, r, spacing = 1.2) => placesAlong(line, spacing).map(({ x, z }) => ({ x, z, r }));
+
+/** Clearance for the tips of branches along a rail or wall. Overlapping circles leave at least 10 cm at the narrowest point. */
+export const railMargins = () => [...RAIL_LINES, ...LANDING_LINES].flatMap(line => room(line, 0.25, 0.36));
 
 // what stands before the wire may come nearer; the shrubs behind the drive's wall must not reach over it
 const ROOM = new Map([
