@@ -3,28 +3,24 @@
  * made up after what one sees from the campus. All that lies farther out is `around/country.js`.
  * @module
  */
-import { DRY_COVERS, countryBelt, countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
+import { countryBelt, countryTrees } from 'roamwright/geometry/land/country-patches.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
-import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
+import { insideFootprints, onWays } from 'roamwright/geometry/ground/point-buckets.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
-import { COUNTRY } from './around/hold.js';
+import { PARK_WIRE, WALK_WIRE } from './around/boulevard.js';
+import { DRIVE_WIRE } from './around/side-drives.js';
+import { HILLS, PLANTATIONS, SCATTER, TREE_ROOM, WESTERN_PINES, isHere, openFields } from './around/fields.js';
 import { HOUSES } from './data/houses.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { ESTATE_HOUSES } from './estates/houses.js';
 import { clubAreas } from './estates/club.js';
 import { estateGround, isInEstates } from './estates/wood.js';
 import { SITE_COVER } from './data/since-the-map.js';
-import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods, openPlaces } from './outskirts.js';
+import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, openPlaces } from './outskirts.js';
+import { bareLand } from './levels.js';
 
 /** The campus's own land, metres: laid finely, from the staff quarter down to past the dormitories and out to past their sports ground. Its sides lie on the lines of the coarse land's squares. */
 export const LAND = { x0: -608, z0: -960, x1: 416, z1: 736 };
-const INNER = 416, // from where on the country's patches lie
-  OUTER = 2064, // how far out something may lie
-  { hole } = COUNTRY,
-  isHere = ([x, z]) => x > hole.x0 && x < hole.x1 && z > hole.z0 && z < hole.z1,
-  GROUNDS = Object.values(DRY_COVERS).map(cover => ({ cover }));
-
 // What nobody waters of the campus's own land: the hills south of it and east of the road round the Mayfest lawn, and its northern and western edge. They are the steppe they run out into, as
 // the photographs from the car park and from the air show.
 export const DRY = [
@@ -35,69 +31,64 @@ export const DRY = [
 // Below the courts the last of the watered grass runs diagonally up to the car park. The same field wraps round the west bank of the track.
 // Give the colour room to change on both sides of that line.
 export const SOUTH_FIELD = {
+  strawColour: 0x93866f,
   verge: readMapLine('-650,345 -544,362 -524,620 -501,675 -389,686 -252,625 -142,656 130,657 130,790 -650,790'),
   straw: readMapLine(
-    '-650,388 -572,408 -563,639 -539,707 -409,719 -340,699 -248,658 -136,687 130,690 104,760 28,786 -152,778 -289,803 -411,786 -543,798 -621,766 -664,688 -659,546 -684,459',
+    '-650,388 -572,408 -563,639 -539,707 -409,719 -340,699 -248,658 -136,687 130,690 104,760 28,786 -152,778 -289,803 -411,786 -543,798 -621,766 -664,688 -659,546 -669,459',
   ),
 };
 
 // What the dry land is made of, in the same tones on either side of the campus's border.
 const DRIED = { grass: 0x76784e, straw: 0x948a6b, earth: 0x86765c, stones: 0x958c7e };
 
-// Slopes set with young pines, some of them on the campus's own land: the hill behind the Mayfest lawn, close rows at its eastern edge (north/51) and thin, gapped ones south of the
-// open ground; and the valley east of the boulevard, as far as one comes, from the traffic lights to the gate of the east campus.
-const HILLS = [
-    {
-      points: readMapLine('424,86 446,60 470,-15 570,60 566,180 520,240 462,214 432,142 420,118'),
-      apart: 5,
-      sizes: [0.2, 0.5],
-      stray: 0.45,
-      gaps: 0,
-    },
-    {
-      points: readMapLine('446,216 520,244 570,190 570,700 122,700 130,690 215,560 282,385 318,330 348,304 382,240'),
-      apart: 8,
-      sizes: [0.2, 0.6],
-      stray: 0.95,
-      gaps: 46,
-    },
-  ],
-  VALLEY = readMapLine('1200,-1330 1236,-1275 1268,-1168 1264,-850 1412,-190 1560,-190 1430,-850 1420,-1200 1330,-1420');
-
 const roads = [...ROUND_ROADS, ...FAR_ROADS],
   isOut = ([x, z], spare = 0) => Math.max(LAND.x0 - x, x - LAND.x1, LAND.z0 - z, z - LAND.z1) > spare;
-
-// The avenue has mown grass between its two ways and beside them: no bare earth or stones come up to it.
-const GREEN = 20, // metres from the middle of either way
-  avenue = ROUND_ROADS.filter(({ isAvenue }) => isAvenue).map(({ line }) => line),
-  isByAvenue = points =>
-    avenue.some(
-      line => points.some(([x, z]) => nearestOnLine(line, x, z).away < GREEN) || line.some(([x, z]) => insidePolygon(points, x, z)),
-    );
-const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER, grounds: GROUNDS }).filter(
-  ({ points, cover }) => points.every(isHere) && ((cover !== DRY_COVERS.clay && cover !== DRY_COVERS.stones) || !isByAvenue(points)),
-);
 
 /** @param {number[]} point `[x, z]` @returns {boolean} Whether it lies past the campus's own land. */
 export const isBeyond = point => isOut(point);
 
 // The campus's own grass runs on past the land that is laid finely, to a border that wanders as the scrub does: farthest in the north, round the market.
-const BELT = { sides: [2.1, 0.9, 1, 0.8] };
+const BELT = { sides: [2.1, 0.9, 0.7, 0.45] };
+/** The irrigated turf before the rough grass begins. */
+export const MOWN = { grass: 0x586046, straw: 0x94895c };
 /** @returns {object[]} The areas of the country round the campus's own land, as `round` of `createLaidLand` takes them. */
 export const countryAreas = () => [estateGround(), ...cityAreas()];
 
-/** The dry land in the cover of the campus's own ground and in that round it, so that nobody sees where one ends: rows of `areas` for `createNaturalCover`. */
-export const dryCover = () =>
-  DRY.map(line => ({ points: readMapLine(line), soft: 22, strays: 17, dry: 0.95, damp: 0, worn: 0.42, tones: DRIED }));
+const banks = DRY.map(line => ({ points: readMapLine(line), soft: 22, strays: 17, dry: 0.95, damp: 0, worn: 0.42, tones: DRIED }));
+/** Dry areas shared by the campus and surrounding ground, in the order `createNaturalCover` lays them. */
+export const DRY_COVER = [
+  ...banks,
+  // The unwatered bank west of the fence runs into the pine litter. Its hidden edge is estimated from around/49 and 50.
+  {
+    points: readMapLine(
+      '-666,-1048 -527,-998 -594,-831 -526,-755 -565,-652 -452,-578 -509,-404 -556,-372 -535,-281 -582,-183 -512,-45 -552,38 -485,133 -573,286 -526,429 -634,513 -671,310 -661,75 -685,-73 -659,-315 -674,-503 -660,-786',
+    ),
+    soft: 31,
+    strays: 23,
+    dry: 0.71,
+    damp: 0.05,
+    worn: 0.27,
+    tones: DRIED,
+  },
+  { points: WESTERN_PINES.points, soft: 16, strays: 6, dry: 0.59, damp: 0.16, worn: 0.31, tones: { grass: 0x565c43, straw: 0x826e56 } },
+  {
+    points: SOUTH_FIELD.straw,
+    soft: 28,
+    strays: 13,
+    dry: 0.95,
+    damp: 0,
+    worn: 0.24,
+    tones: { grass: 0x74734f, straw: SOUTH_FIELD.strawColour, earth: 0xa39478 },
+  },
+];
 
 /** @returns {object[]} How the country round the campus lies, one patch passing softly into the next: rows of `areas` for `createNaturalCover`, the later over the earlier. */
-export const countryCover = () => [
-  ...patches.filter(({ points }) => !points.some(isInEstates)).map(({ points, cover }) => ({ ...cover, points, soft: 26 })),
-  { points: countryBelt(LAND, 105, BELT), soft: 36, dry: 0.58, worn: 0.16, tones: { grass: 0x666a4b, straw: 0x8c805b } },
-  { points: countryBelt(LAND, 66, BELT), soft: 32, dry: 0.16, worn: 0.08, tones: { grass: 0x666a4b } },
-  ...dryCover(),
-  ...SITE_COVER,
-];
+export const countryCover = () =>
+  openFields([
+    { points: countryBelt(LAND, 105, BELT), soft: 32, dry: 0.58, worn: 0.16, tones: { grass: 0x666a4b, straw: 0x8c805b } },
+    { points: countryBelt(LAND, 66, BELT), soft: 23, dry: 0.05, damp: 0.3, stony: 0, worn: 0, tones: MOWN },
+    ...DRY_COVER,
+  ]);
 
 /** The same footprints on the map and in the clearings left by the trees. */
 export const outlines = [
@@ -112,18 +103,25 @@ let around = null;
 /** @returns {object[]} Trees that stand out there, as `countryTrees` gives them: in the planted plots, along the avenue, and here and there one alone. */
 export const treesAround = () => (around ??= standAround());
 function standAround() {
-  const bare = [...openPlaces(), ...clubAreas().flatMap(({ points }) => (points ? [points] : []))];
+  const bare = [
+    ...openPlaces(),
+    ...SITE_COVER.map(({ points }) => points),
+    ...clubAreas().flatMap(({ points }) => (points ? [points] : [])),
+  ];
+  const byWire = onWays(
+    [PARK_WIRE, DRIVE_WIRE, ...WALK_WIRE].map(({ line }) => ({ line, width: 0 })),
+    0.7,
+  );
   return countryTrees({
-    ...{ seed: 17, reach: OUTER, roads, alone: 420 },
-    planted: [
-      ...patches.filter(({ cover }) => cover === DRY_COVERS.pines),
-      ...farWoods().map(points => ({ points })),
-      ...[...HILLS, { points: VALLEY, apart: 9, sizes: [0.22, 0.6] }], // low and thick on the ground, some no taller than a bush
-    ],
+    ...SCATTER,
+    roads,
+    heightAt: bareLand,
+    planted: PLANTATIONS,
     inside: (x, z) =>
-      !isHere([x, z]) ||
+      !isHere([x, z], TREE_ROOM) ||
       (!isOut([x, z], 10) && !HILLS.some(({ points }) => insidePolygon(points, x, z))) ||
       isInEstates([x, z]) ||
+      byWire(x, z) ||
       builtAt(x, z) ||
       bare.some(points => insidePolygon(points, x, z)),
   });

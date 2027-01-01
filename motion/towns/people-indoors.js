@@ -242,6 +242,7 @@ export function* readIndoorsInSteps(...args) {
   // Those of a storey who are dressed out of one list are a crowd.
   const crowds = new Map();
   for (const row of rows) {
+    if (row.ride) continue; // lift passengers travel between storeys
     const { storey = 0, looks = [] } = row,
       key = `${storey} ${looks.join()}`;
     if (!crowds.has(key)) crowds.set(key, { storey, looks, here: [] });
@@ -411,10 +412,11 @@ export function* readIndoorsInSteps(...args) {
           [frame] = lines;
         if (isApart(row)) for (const seat of seats) kept.add(seat);
         if (row.teacher) {
-          const spots = beforeClass({ seats: free, solids: fitted.solids, floor: within, y });
+          const top = fitted.stage?.y ?? y,
+            spots = beforeClass({ seats: free, solids: fitted.solids, floor: within, stage: fitted.stage?.points, y: top });
           if (spots.length)
             posts.push({
-              ...{ look: row.teacher, hours: row.hours, ...TEACHES, y: building.y + y },
+              ...{ look: row.teacher, hours: row.hours, ...TEACHES, y: building.y + top },
               spots: spots.map(([px, pz, yaw, ...at]) => [...put(px, pz), yaw + building.turn, ...at]),
             });
         }
