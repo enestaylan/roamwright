@@ -28,7 +28,7 @@ import {
   WAYS_HERE as MOSQUE_WAYS,
   WAY_ON,
 } from './data/mosque-way.js';
-import { CUT_SHORT, UNMAPPED } from './data/side-drives.js';
+import { CUT_SHORT, GATE_MIDDLE, GATE_PARK, UNMAPPED } from './data/side-drives.js';
 import { PICKUP } from './extras/pickup.js';
 import { PARKING, ROADS, RING_MIDDLE, STAIR_PARK } from './data/map.js';
 import { WAYS_HERE as CENTER_WAYS } from './center/grounds.js';
@@ -202,11 +202,13 @@ export const PAVED_LOTS = [
   readMapLine(RING_MIDDLE),
   readMapLine(MOSQUE_LOT.outline),
   readMapLine(MOSQUE_GREENS.yard),
+  GATE_MIDDLE,
+  GATE_PARK.points,
 ];
 // the island in the mouth of EE's forecourt has close corners, and the first bay lies hard by the wall (north/88, 89)
 const isForecourt = lot => lot === PARKING.indexOf(STAIR_PARK);
 const SHEET = {
-  lotCorner: lot => (isForecourt(lot) ? 2.2 : 4),
+  lotCorner: lot => (isForecourt(lot) || PAVED_LOTS[lot] === GATE_PARK.points ? 2.2 : 4),
   lotRound: lot => (isForecourt(lot) ? 0.5 : 1.5),
   roads: ROUND_ROADS,
   lots: [...PAVED_LOTS, ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],

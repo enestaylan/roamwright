@@ -126,6 +126,6 @@ export const GATE_WOODS = [
   { kinds: { locust: 4, ash: 1 }, apart: 3.1, size: [0.55, 1], line: '1379,-26.4 1391.8,-26.4 1391.9,-60 1385,-64 1379,-50', clear: 0.8 },
   { kinds: { locust: 3, ash: 2, maple: 1 }, apart: 3.9, clear: 0.7, size: [0.5, 0.78], line: '1290,-85 1329.6,-16 1342,0.6 1344.6,11.4 1351,27 1340,27 1331,12 1318,-6 1280,-76' },
   { kinds: { locust: 2, ash: 1, maple: 2 }, apart: 8.5, size: [0.6, 0.9], line: '1333,-46 1350,-34 1374,-50 1374,-70 1330,-70' },
-  { kinds: { ash: 2, maple: 1 }, apart: 5, size: [0.6, 0.85], line: '1384.5,11 1391.5,13 1391.5,62 1384.5,62' },
+  { kinds: { ash: 2, maple: 1 }, apart: 5, size: [0.6, 0.85], line: '1387.2,11 1391.5,13 1391.5,62 1387.2,62' },
   { kinds: { ash: 2, locust: 2 }, apart: 5.2, clear: 0.8, size: [0.6, 0.95], line: '1414,-160 1419,-160 1419,-26 1412.8,-26' },
 ].map(({ line, ...wood }) => ({ ...wood, points: line.split(' ').map(place => place.split(',').map(Number)) })); // prettier-ignore
