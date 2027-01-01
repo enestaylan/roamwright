@@ -68,3 +68,41 @@ test('a hidden thing is left out after a second, and comes back at once', () => 
   assert.equal(draw(), 1);
   assert.equal(draw(3), 2, 'who is set down elsewhere has everything drawn');
 });
+
+test('in a mirror what puts no dot into the water is drawn in every sixth frame only, and is back once it does', () => {
+  let time = 0,
+    drawnNow = null;
+  const shows = new Set(['rim']),
+    { renderer, lists } = stage(() => true),
+    gl = renderer.getContext(),
+    scene = new THREE.Scene(),
+    camera = new THREE.PerspectiveCamera(),
+    things = ['rim', 'far'].map(name => Object.assign(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()), { name })),
+    behind = createBehindOthers({ renderer, scene, now: () => time });
+  gl.beginQuery = (_kind, query) => (drawnNow = query);
+  gl.endQuery = () => (drawnNow = null);
+  renderer.renderBufferDirect = (_camera, _scene, _geometry, _material, { name }) => drawnNow && (drawnNow.seen = shows.has(name));
+  const own = renderer.renderBufferDirect;
+  behind.watch(camera, { isMirror: true });
+  const draw = (turn = 0) => {
+      time += 1000 / 60;
+      camera.rotation.y = turn;
+      camera.updateMatrixWorld();
+      lists.opaque.splice(0, Infinity, ...things.map(object => ({ object, material: object.material })));
+      scene.onBeforeRender(renderer, scene, camera, null);
+      lists.finish();
+      for (const { object } of lists.opaque) renderer.renderBufferDirect(camera, scene, object.geometry, object.material, object, null);
+      scene.onAfterRender(renderer, scene, camera);
+      return lists.opaque.length;
+    },
+    drawnIn = (frames, turn) => Array.from({ length: frames }, () => draw(turn)).filter(count => count === 2).length;
+  assert.equal(drawnIn(60), 60);
+  drawnIn(60);
+  assert.equal(drawnIn(60), 10);
+  assert.equal(draw(0.1), 2, 'who turns has all of it drawn');
+  drawnIn(120, 0.1);
+  shows.add('far');
+  drawnIn(7, 0.1);
+  assert.equal(drawnIn(20, 0.1), 20);
+  assert.equal(renderer.renderBufferDirect, own);
+});

@@ -373,7 +373,7 @@ export function createPlanarReflection(options) {
         maskLaid ? clipMatrix.multiplyMatrices(reflectionCamera.projectionMatrix, reflectionCamera.matrixWorldInverse) : null,
         waterLevel,
       );
-      behindOthersOf(scene)?.watch(reflectionCamera);
+      behindOthersOf(scene)?.watch(reflectionCamera, { isMirror: true });
       const cameraHeightAboveWater = Math.max(0, eye.y - waterLevel);
       const executeRender = () => {
         renderer.render(scene, reflectionCamera);
