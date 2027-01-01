@@ -40,7 +40,7 @@ import { isOdeon } from './odeon/figures.js';
 import { gardenShrubs, yardPlaces } from './staff-quarter.js';
 import { SLOPE_SHEDS } from './lojmans/slope.js';
 import { PLAY_CLEAR } from './lojmans/playground.js';
-import { RAIL_ROOM, YARD_OUTLINE } from './way-rails.js';
+import { RAIL_ROOM, YARD_OUTLINE, railMargins } from './way-rails.js';
 import { quarterPlants } from './lojmans/wood.js';
 import { FORMS, plantedBy, raisedPlants } from './planting-places.js';
 import { STOPS } from './stops.js';
@@ -185,6 +185,7 @@ export function standingPlaces(land, roads) {
     low = trimBeds(
       [...planted, ...gardenShrubs(() => 0, isOpen)],
       [
+        ...railMargins(),
         ...BENCHES.map(({ x, z }) => ({ x, z, r: LAP })),
         ...ROUNDED.filter(({ r }) => r <= TABLE),
         ...EXTRA_BLOCKS.map(({ x, z, r }) => ({ x, z, r: r + HAND })),
