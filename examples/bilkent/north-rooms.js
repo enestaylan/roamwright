@@ -39,27 +39,6 @@ export const offices = (name, corridor, into) => ({
   })),
 });
 
-// EE's north rooms have two banks of desks and a blue pad inside a dark back (inside-north/43, 60).
-const [desk, ...teachingWall] = ROOM_USES.deskClassroom;
-const desks = {
-  use: [
-    {
-      ...desk,
-      told: { ...desk.told, wide: 4.92 },
-      rows: [2, 4],
-      along: [0.5, 0.55],
-      beside: 0.94,
-      way: 0.9,
-      seats: 'swivelChair',
-      many: 7,
-      tuck: 0.08, // the front of each seat slides eight centimetres under the top
-    },
-    ...teachingWall,
-  ],
-  serves: 'classroom',
-  style: { tubeTable: { top: { color: IVORY } }, swivelChair: { shell: { shell: 0x343846, pad: 0x1f2b54 } } },
-};
-
 /**
  * The teaching spaces of EE keep their posted numbers even where they meet a different corridor.
  *
