@@ -594,6 +594,7 @@ export function campusGround(plans, isAnew = false) {
           ...estateBeds,
           ...gardenCover,
           wedgeCover,
+          ...centerGrounds.cover,
         ],
       }),
       hem: 5,

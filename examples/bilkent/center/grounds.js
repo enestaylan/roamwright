@@ -8,6 +8,7 @@ import { crossingApron, roadMarks } from 'roamwright/geometry/ground/road-marks.
 import { softCorners } from 'roamwright/math/plane/soft-corners.js';
 import { park } from '../ankuva/park.js';
 import { PARKING_RISE, ROWS, SPINES, ISLANDS, PLANTING_AND_LIGHTS } from '../data/center-parking.js';
+import { bankTrees, shoppingCover } from './planting.js';
 import { service } from './service.js';
 import { groundOf } from './place.js';
 
@@ -70,6 +71,7 @@ const BAY = plan([[118.8, 164.5], [118.8, 174.5], [128.4, 174.5], [128.4, 164.5]
 
 /** What the campus's ground, its trees, its lamps and its cars take of it. */
 export const centerGrounds = {
+  cover: shoppingCover,
   fittings: [...park.fittings, ...service.fittings],
   benches: park.benches,
   areas: [
@@ -98,6 +100,7 @@ export const centerGrounds = {
   bays: [...rows.flatMap(row => row.bays), ...service.staff.bays, ...park.lots.flatMap(lot => lot.bays)],
   trees: [
     ...park.trees,
+    ...bankTrees,
     ...alongIslands
       .filter(each => !isLamp(each))
       .map(({ x, z, i }) => ({ kind: ['maple', 'ash', 'lime'][i % 3], x, z, size: 0.5 + 0.06 * (i % 4) })),

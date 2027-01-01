@@ -4,6 +4,7 @@
  * stone, lamps and planting. The runs between flights are estimates on the slope.
  * @module
  */
+import { GRASS_LITTER } from 'roamwright/geometry/builder/city-surface.js';
 import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
 import { softCorners } from 'roamwright/math/plane/soft-corners.js';
 import { carPark, parkingStrip } from 'roamwright/geometry/ground/car-park.js';
@@ -174,7 +175,7 @@ export const park = {
       '520,-1569 523,-1569 523,-1560 520,-1560',
       '520,-1557 523,-1557 523,-1548 520,-1548',
       '483,-1542.5 514,-1543 514,-1540.2 483,-1539.7',
-    ].map(outline => ({ points: softCorners(read(outline), 1) })),
+    ].map(outline => ({ points: softCorners(read(outline), 1), seed: GRASS_LITTER.leaves, colour: 0x695539 })),
   ],
   asphalt: [
     { points: north },

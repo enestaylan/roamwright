@@ -6,12 +6,14 @@ import { BUILDINGS, laidPlans } from '../examples/bilkent/buildings.js';
 import { park } from '../examples/bilkent/ankuva/park.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { PLAIN, RAISED } from '../examples/bilkent/outskirts.js';
+import { GRASS_LITTER } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { placesAlong } from '../math/plane/along-line.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { groundOf } from '../examples/bilkent/center/place.js';
 import { loadingDoors } from '../examples/bilkent/center/service.js';
+import { bankTrees } from '../examples/bilkent/center/planting.js';
 import { centerGrounds } from '../examples/bilkent/center/grounds.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 import { createSight } from './seen-ground.js';
@@ -215,6 +217,55 @@ test('the park beds hold the chestnuts and shrubs, the benches stand level and t
     assert.ok(Math.max(...feet) - Math.min(...feet) < 0.02, `uneven seat at ${x}, ${z}`);
     for (const other of [...bins, ...park.trees, ...park.lamps])
       assert.ok(Math.hypot(other.x - x, other.z - z) > 1.8, `blocked seat at ${x}, ${z}`);
+  }
+});
+
+test('the park lawn, chestnut beds and boulevard planting stop at the dry banks', () => {
+  const cover = groundPlan.round.cover;
+  for (const [x, z] of [
+    [515, -1541],
+    [505, -1532],
+    [500, -1550],
+    [712, -1499],
+    [730, -1485],
+    [745, -1468],
+    [788, -1468],
+  ]) {
+    const at = [x, z].join();
+    assert.equal(campus.surfaceAt(x, z), 'grass', at);
+    assert.ok((campus.areaAt(x, z) ?? groundPlan.round.base).covered, at);
+    const [red, green] = cover.colorAt(x, z, []);
+    assert.ok(green > red && cover.at(x, z, [])[0] < 0.4, at);
+  }
+  for (const [x, z] of [
+    [505, -1541],
+    [521, -1565],
+  ]) {
+    assert.equal(campus.areaAt(x, z).seed, GRASS_LITTER.leaves);
+    assert.ok(cover.at(x, z, [])[3] > 0.28);
+  }
+  for (const [x, z] of [
+    [708, -1461],
+    [702, -1448],
+    [744, -1410],
+    [430, -1538],
+  ]) {
+    assert.ok(cover.at(x, z, [])[0] > 0.55, [x, z].join());
+  }
+  assert.ok(
+    bankTrees.some(tree => tree.x < 710),
+    'the group by the west drive',
+  );
+  assert.ok(bankTrees.filter(tree => tree.x > 760).length > 10, 'the belt beside the boulevard');
+  for (const tree of bankTrees) {
+    const { x, z } = tree;
+    assert.ok(centerGrounds.trees.includes(tree));
+    for (let i = 0; i < 8; i++) {
+      const angle = (i * Math.PI) / 4;
+      assert.equal(campus.surfaceAt(x + 2 * Math.cos(angle), z + 2 * Math.sin(angle)), 'grass', [x, z].join());
+    }
+    assert.ok(Math.hypot(x - 685, z + 1548) > 6, 'leave the west drive open');
+    assert.ok(Math.hypot(x - 759, z + 1458) > 10, 'leave the turn open');
   }
 });
 
