@@ -64,3 +64,16 @@ test('the short desk rows and the chairs at the windows face the board and stand
     [0, 15, 30, 45, 60, 75],
   );
 });
+
+test('the gallery door leads between the café tables, under the arch to the counter and down the stair to the pastry hall', () => {
+  thereAndBack(actor, [
+    [-2.85, -20.625, 0],
+    [1.25, -20.625, 0],
+    [1.25, -15.08, 0],
+    [1.25, -16.28],
+    [5, -16.28, 0],
+    [5, -23.9, -3.4],
+    [3, -23.98, -3.4],
+    [2.32, -25.95, -3.4],
+  ]);
+});

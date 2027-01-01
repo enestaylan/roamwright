@@ -260,7 +260,7 @@ export const INDOORS_HERE = {
     { storey: 1, room: 'Z03', ...lesson(0.16, 2) },
     { storey: 1, room: 'Z06', ...lesson(0.5, 1) },
     { storey: 1, room: 'Z07', ...FEW, many: 1 },
-    { storey: 1, room: 'cafe', does: 'eat', share: 0.55, hours: COFFEE },
+    { storey: 1, room: 'cafe', does: { drink: 4, chat: 3, eat: 2, read: 1 }, many: 5, hours: COFFEE },
     { storey: 1, room: 'freeLab', ...STUDYING, share: 0.6 },
     ...offices(['studentAffairs'], 1),
     ...offices(['porter'], 1, 1),
@@ -333,6 +333,10 @@ const counterShift = (from, to) => [[from - 0.2, 0], [from, 1], [to, 1], [to + 0
 /** Who works in a house that has a page of its own (`building.html`), as {@link HOUSES_WITH_PEOPLE} tells it: by house. */
 export const STAFF_HERE = {
   ...DORMS_STAFF,
+  b: [
+    { look: 'barista', spots: [[-0.78, -24.94], [-0.78, -26.66]], yaw: Math.PI / 2, hours: COFFEE },
+    { look: 'barista', storey: 1, spots: [[3.26, -13.41], [1.72, -13.41]], yaw: Math.PI, hours: COFFEE },
+  ],
  ankuva: ankuvaStaff,
   'coffee-house': coffeeHouseStaff,
   marmara: [counterShift(7.6, 21), counterShift(11.5, 19.5)].flatMap((hours, i) => [
@@ -429,21 +433,7 @@ export const HOUSES_WITH_PEOPLE = [
   all('sn', { file: 'sn-sl', part: 0, most: 30, teachers: 1 }),
   all('sl', { dressed: { laboratory: 24 }, file: 'sn-sl', part: 1, most: 90, teachers: 2 }),
   all('sb', { dressed: { laboratory: 2 }, most: 420, teachers: 16 }),
-  all('b', {
-    most: 440,
-    teachers: 16,
-    staff: [
-      {
-        look: 'barista',
-        spots: [
-          [-0.78, -24.94],
-          [-0.78, -26.66],
-        ],
-        yaw: Math.PI / 2,
-        hours: COFFEE,
-      },
-    ],
-  }),
+  all('b', { most: 440, teachers: 16, staff: STAFF_HERE.b }),
   all('t', { most: 370, teachers: 8 }),
   all('g', { most: 770, teachers: 32 }),
   all('eb', { most: 430, teachers: 8 }),

@@ -12,6 +12,7 @@ import { roundEnd, steppedLine } from 'roamwright/geometry/premises/plan-lines.j
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, lounge, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { FACULTY_WALL } from '../data/houses.js';
+import { mozartCafe } from '../data/law-cafe.js';
 import { SHALLOW_HALL } from '../data/law-halls.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { USES } from '../house-uses.js';
@@ -130,14 +131,6 @@ const WOODEN = { top: { color: OAK } },
   BOOKS = [
     { thing: 'tubeTable', told: { wide: 2.4, deep: 1, ...WOODEN }, along: [0.5, 0.5], rows: [3, 3], beside: 1, aisle: 1.5, seats: 'shellChair', sides: 2, many: 3, bears: [['shadeLamp', 0, 0], ['openBook', 0.5, 0.4], ['books', -0.6, -0.3]] }, // prettier-ignore
     ...['left', 'back'].flatMap(against => [0.12, 0.31, 0.5, 0.69, 0.88].map(along => ({ thing: 'bookcase', against, along }))),
-  ],
-  CAFE = [
-    { thing: 'cakeCounter', against: 'back', along: 0.36, off: 1.1 },
-    { thing: 'coffeeCounter', against: 'back', along: 0.55, off: 1.1 },
-    { thing: 'menuBoard', against: 'back', along: 0.46, off: 0, up: 1.9 },
-    { thing: 'drinksCabinet', against: 'back', along: 0.12 },
-    { thing: 'tubeTable', told: { wide: 2.2, deep: 0.8, ...WOODEN }, along: [0.5, 0.75], rows: [3, 4], beside: 1.1, aisle: 1.3, seats: ['shellChair', { shell: 0xf2f1ec }], sides: 2, many: 3, bears: [['cup', -0.5, 0.3], ['cup', 0.4, -0.4]] }, // prettier-ignore
-    { thing: 'sortingBins', against: 'left', along: 0.95 },
   ];
 
 // One floor: the rooms along the west wing's north side, its south side and in the arm; `roundNorth` and `roundEast` stand before the well's gallery, behind glass
@@ -479,12 +472,7 @@ export default {
         arm: ['Z08', ['studentAffairs', 'office']],
         armEast: [['porter', 'office', 0.87]],
         roundNorth: { name: 'freeLab', outline: LOW_NORTH, ...WEST_LAB },
-        roundEast: {
-          outline: LOW_EAST,
-          ...{ name: 'cafe', floor: { surface: 'wood', colour: 0x9a7448 }, wall: { surface: 'paint', colour: 0xe9dcc0 } },
-          ...{ use: CAFE, serves: 'café', sign: 'MOZART CAFE', towards: '+z', lamps: { every: 3.2, power: 0.8 } },
-          doors: [{ to: 'galleryEast', along: 0.35, wide: 1.7, leaves: 2, high: 2.3, look: { panes: true, color: 0xa8602c } }],
-        },
+        roundEast: mozartCafe(LOW_EAST),
         hall: {
           doors: [{ at: [0, 0], wide: 1.7, high: 2.3, leaves: 2, name: 'main', look: { panes: true, color: DARK, of: 'iron' } }],
           things: [
@@ -607,7 +595,7 @@ export const people = [
   { rooms: ['winterGarden'], use: 'wovenChair', does: 'sit', with: ['coffee', 'phone'], share: 0.7, hours: DAY },
   { rooms: ['lawBooks'], use: 'shellChair', does: 'read', share: 0.4, hours: [...DAY, ...EVENING] },
   { rooms: ['cafe', 'lowerCafe'], use: 'shellChair', does: 'sit', with: ['coffee', 'phone', 'laptop'], share: 0.45, hours: DAY },
-  { rooms: ['cafe', 'lowerCafe'], use: 'coffeeCounter', does: 'serve', many: 2, hours: DAY },
+  { rooms: ['coffeeBar', 'lowerCafe'], use: 'coffeeCounter', does: 'serve', many: 2, hours: DAY },
   { use: 'beamSeats', does: 'sit', with: ['book', 'phone'], share: 0.4, hours: DAY },
   { use: 'swivelChair', does: 'write', share: 0.55, hours: OFFICE },
   { use: 'computerPlace', does: 'type', share: 0.6, hours: DAY },
@@ -623,7 +611,7 @@ export const views = [
   { name: 'corridor', eye: [-13.2, 1.7, -23.6], look: [-40, 1.4, -23.5] },
   { name: 'amphitheatre', eye: [-44.2, 1.6, -26.1], look: [-31, -2.4, -31.5], fov: 68 },
   { name: 'classroom', eye: [-21.5, 1.7, -25.6], look: [-27.8, 1.2, -33], fov: 68 },
-  { name: 'cafe', eye: [0.8, 1.7, -21.2], look: [6, 1.1, -14], fov: 68 },
+  { name: 'cafe', eye: [1.3, 1.65, -22.14], look: [3.64, 1.32, -14.23], fov: 63 },
   { name: 'court', eye: [4.2, 5.3, -25.5], look: [-9, 4.6, -29], fov: 68 },
   { name: 'books', eye: [-2.2, -1.7, -25.7], look: [-9, -2.3, -29.5], fov: 68 },
   { name: 'laboratory', eye: [4.2, 1.7, -25.5], look: [-8, 1.2, -29], fov: 68 },
