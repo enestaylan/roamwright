@@ -24,8 +24,7 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { lineDistance } from '../ground/path-field.js';
-import { PointBuckets } from '../ground/point-buckets.js';
+import { PointBuckets, onWays } from '../ground/point-buckets.js';
 
 /**
  * One row or belt along a way.
@@ -47,7 +46,7 @@ import { PointBuckets } from '../ground/point-buckets.js';
  * @property {boolean} [isHedge=false] Whether each lies along the way, as a clipped piece of a hedge does. Fewer than three pieces in a row are no hedge, and are left out.
  */
 
-const AWAY = 60, // metres past which a way is not asked whether a place lies on it
+const SPARE = 1.2, // metres past the edge of any way that stay bare, or less where its own row stands nearer
   LEAST = 3, // pieces of a hedge in a row
   LOOK = 0.4, // metres from one look to the next for the edge of the paving
   CLOSE = 0.55; // of what it needs, how near a plant of another row may come
@@ -88,15 +87,7 @@ export function plantWays({ ways, isFree = () => true, clear = [], seed = 0 }) {
     pieces = new Map(), // how many each stretch of a hedge has
     stems = new PointBuckets(planted, 4, ({ needs }) => needs),
     kept = new PointBuckets(clear, 8, ({ r }) => r),
-    boxes = ways.map(({ line, width = 6 }) => ({
-      ...{ line, half: width / 2 },
-      box: [0, 1].flatMap(axis => [Math.min(...line.map(point => point[axis])) - AWAY, Math.max(...line.map(point => point[axis])) + AWAY]),
-    })),
-    // a belt of one road ends where another begins
-    isOnWay = (x, z, spare) =>
-      boxes.some(
-        ({ line, half, box: [x0, x1, z0, z1] }) => x > x0 && x < x1 && z > z0 && z < z1 && lineDistance(line, x, z) < half + spare - 0.05,
-      ),
+    isOnWay = onWays(ways, SPARE), // a belt of one road ends where another begins
     isCrowded = (x, z, needs) =>
       stems.find(x, z, needs, one => Math.hypot(one.x - x, one.z - z) < Math.max(one.needs, needs) * (one.row === row ? 1 : CLOSE), true);
   let row = 0;
@@ -128,7 +119,7 @@ export function plantWays({ ways, isFree = () => true, clear = [], seed = 0 }) {
               x = from[0] + over[0] * away,
               z = from[1] + over[1] * away;
             if (isCrowded(x, z, needs) || kept.find(x, z, 0, one => Math.hypot(one.x - x, one.z - z) < one.r, true)) continue;
-            if (isOnWay(x, z, Math.min(back, 1.2)) || !isFree(x, z, kind)) continue; // what takes longest is asked last
+            if (isOnWay(x, z, Math.min(back, SPARE) - 0.05) || !isFree(x, z, kind)) continue; // what takes longest is asked last
             if (place > piece + 1) part++;
             piece = place;
             const hedge = isHedge ? `${row} ${part}` : null;

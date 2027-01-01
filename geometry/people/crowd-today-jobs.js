@@ -43,7 +43,7 @@ export function todayJobs() {
   return {
     [TODAY_JOBS.bodies]: kit => (takeKept(kit), true),
     [TODAY_JOBS.kit]: peopleKit,
-    [TODAY_JOBS.look]: ({ look, seed }) => measuredLook(buildTodaysLook(buildBody, look, seed)),
+    [TODAY_JOBS.look]: ({ look, seed }) => measuredLook(buildTodaysLook(buildBody, look, seed), look),
     [TODAY_JOBS.head]: ({ look, seed }) => todaysHead(buildBody, look, seed),
     [TODAY_JOBS.skin]: skinPixels,
     [TODAY_JOBS.creases]: creasePixels,

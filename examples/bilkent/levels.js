@@ -26,7 +26,7 @@ import { SLOT_PINS } from './around/slot-path.js';
 import { cutRelief } from './around/west-bank.js';
 import { BEDS, DEAN_PARK, LAWNS, PARKING, STEPS, WATERS } from './data/map.js';
 import { WALK_STEPS } from './data/promenade.js';
-import { STREETS } from './data/worked.js';
+import { LOT_HEIGHTS, STREETS } from './data/worked.js';
 import { SLOPE_LEVELS } from './lojmans/slope-levels.js';
 import { STREET_LEVELS } from './lojmans/street-levels.js';
 import { NEAR_ROADS, roadSheet } from './outskirts.js';
@@ -69,8 +69,10 @@ export const LEVELS = [
   { name: 'science', y: 3.5, firm: true, points: readMapLine('-46.5,121 -20,121 -18.4,135 -20,150 -28,150 -46,143') },
   // Dug as deep as the foot of the walls about it: its driveway comes down to it, and the sills of the ground floor stay clear.
   { name: 'dean', y: -22.5, points: readMapLine(DEAN_PARK), first: true, flat: 2.4, blend: 5, bank: 1.6 },
-  // the landing over the wide steps by the road, before EE's east stair (north/89, road/84)
-  { name: 'stairHead', y: -28.64, points: readMapLine('183,-331.9 192.3,-332.1 192.3,-325.4 183,-325.4'), first: true, blend: 1.4 },
+  // The bottom tread shares its grade with both parking aisles. Hold the grid points on either side of its toe.
+  { name: 'stairFoot', y: -29.72, points: readMapLine('189.9,-334.1 192.1,-334.1 192.1,-319.9 189.9,-319.9'), first: true, blend: 2 },
+  { name: 'stairApron', y: -29.83, points: readMapLine('193,-334.1 195,-334.1 195,-319.9 193,-319.9'), first: true, blend: 2 },
+  { name: 'stairApproach', y: -29.94, points: readMapLine('195,-334.1 197,-334.1 197,-319.9 195,-319.9'), first: true, blend: 2 },
   // The few bays by the foot of EE's east stair lie as low as the road, under the planted bank (north/89).
   { name: 'stairPark', y: -29.95, points: readMapLine('186.2,-341.6 192,-341.8 192,-333.6 186.2,-333.6'), blend: 1.6 },
   // The bank behind the ivied fence rises at once, so that its shrubs are seen over it (north/89).
@@ -323,7 +325,7 @@ function broadSteps(stairs) {
  * @param {{ from: number[], to: number[], y0: number, y1: number }[]} [o.own=[]] The steps the houses bring with them.
  * @param {object[]} [o.feet=[]] Where one stands who has come out of each door that is open (`footOfDoor`): a path leads on from there, if none does.
  * @param {{points:number[][], y:number}[]} [o.level=[]] Heights and outlines of what the houses have level before them: steps that would lie wholly on one lead nowhere, and are left out.
- * @param {boolean} [o.isAnew=false] Whether the roads' heights are worked out, and not read as they are written down (`worked.js`).
+ * @param {boolean} [o.isAnew=false] Whether the heights of the roads and the car parks are worked out, and not read as they are written down (`worked.js`).
  * @returns {{ roads: object[], levelled: number[][][], lots: object[], paths: object[], flights: object[], steps: object[] }} `levelled` the roads before they are bent, `lots` the car parks as grades, `flights` for `layGround`, `steps` their lines.
  */
 export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } = {}) {
@@ -353,7 +355,12 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
       : readPackedLines(STREETS, 3),
     roads = smoothRoads(levelled.map((line, i) => ({ ...streets[i], line }))),
     onRoad = roadHeights(roads),
-    lots = levelLots({ lots: LOTS, heightAt: bareLand, roads }),
+    lots = levelLots({
+      lots: LOTS,
+      heightAt: bareLand,
+      roads,
+      known: isAnew ? null : readPackedLines(LOT_HEIGHTS, 1).map(row => row.flat()),
+    }),
     inLot = lotHeights(lots, 1),
     { isOnRoad } = roadSheet(),
     ways = [

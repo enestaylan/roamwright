@@ -1786,6 +1786,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `standPlaceTrees` of `rendering/plants/place-trees.js`: [its smallest example](rendering-plants.md#the-trees-of-a-real-city-along-its-streets-and-in-its-parks).
 
+## The walls and fences of a whole place, built at once, without drawing them where nobody looks
+
+`cityBatch` of `rendering/towns/city-batch.js`: [its smallest example](rendering-towns.md#the-walls-and-fences-of-a-whole-place-built-at-once-without-drawing-them-where-nobody-looks).
+
 ## The water and the jets of a fountain, a basin or a pool of any outline
 
 `createBasinWater` of `rendering/water/basin-water.js`: [its smallest example](rendering-water.md#the-water-and-the-jets-of-a-fountain-a-basin-or-a-pool-of-any-outline).

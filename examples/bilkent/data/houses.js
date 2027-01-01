@@ -331,7 +331,7 @@ export const HOUSES = [
     y: -25.69,
     door: '121.65,-428.3',
     storeys: [3.45, 3.15],
-    colour: 0xd3cbb7,
+    colour: 0xcabea0,
     roof: 'cottage',
     look: 'cottage',
     line: '123.4,-417.1 132.5,-425.2 126.2,-432.3 117.1,-424.3',

@@ -10,6 +10,7 @@
  * @need leaves and grass that do not grow thin far away
  * @module
  */
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { letGo } from '../../math/numbers/array-room.js';
 
 const BYTE_SCALE = 255;
@@ -195,7 +196,18 @@ function solveCoverageAlphaScale(rawAlpha, stride, rx, ry, width, height, refere
  * @param {number} [options.tileHeight=height] Optional atlas tile height in texels for per-tile dilation and coverage matching.
  * @returns {Array<{ data: Uint8Array, width: number, height: number }>} Full mip chain ready for `DataTexture.mipmaps`.
  */
-export function buildCoveragePreservingMipmaps(rgbaData, width, height, options = {}) {
+export const buildCoveragePreservingMipmaps = (rgbaData, width, height, options = {}) =>
+  atOnce(coverageMipmapWork(rgbaData, width, height, options));
+
+/**
+ * The same as work in steps (runtime/frames/in-steps.js), one for each size.
+ *
+ * @param {Uint8Array | Uint8ClampedArray} rgbaData The largest size, RGBA8.
+ * @param {number} width Its texels from left to right. @param {number} height From top to bottom.
+ * @param {object} [options] As `buildCoveragePreservingMipmaps`.
+ * @returns {Generator<unknown, Array<{ data: Uint8Array, width: number, height: number }>>} For `overFrames`.
+ */
+export function* coverageMipmapWork(rgbaData, width, height, options = {}) {
   if (width < 1 || height < 1 || rgbaData.length < width * height * 4) {
     throw new RangeError(`Invalid RGBA buffer (${rgbaData.length} bytes for ${width}x${height})`);
   }
@@ -239,6 +251,7 @@ export function buildCoveragePreservingMipmaps(rgbaData, width, height, options 
     currTileH = baseTileH;
 
   while (prevW > 1 || prevH > 1) {
+    yield;
     const nextW = Math.max(1, prevW >>> 1),
       nextH = Math.max(1, prevH >>> 1),
       nextTileW = Math.max(1, currTileW >>> 1),

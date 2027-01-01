@@ -43,7 +43,7 @@ import { SLOPE_SHEDS } from './lojmans/slope.js';
 import { PLAY_CLEAR } from './lojmans/playground.js';
 import { RAIL_ROOM, YARD_OUTLINE } from './way-rails.js';
 import { quarterPlants } from './lojmans/wood.js';
-import { FORMS, plantedPlaces } from './planting-places.js';
+import { FORMS, plantedBy, raisedPlants } from './planting-places.js';
 import { STOPS } from './stops.js';
 import { BENCHES, ROUNDED } from './things.js';
 
@@ -101,8 +101,38 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z) && !isPlayedO
  * @returns {{ furnished: object[], trees: Float32Array, pits: object[], low: object[], climbing: object[], solids: object[], blocks: { x: number, z: number, r: number }[] }} `furnished`: rows for `buildInSquares`, and `solids` what of
  *   them bars the way; `trees`, `pits` and `low` as `plantedPlaces` tells them; `climbing`: what grows on the walls, as `low`; `blocks`: all of it as `createPlacePeople` takes it.
  */
-export function standingOn({ surfaceAt, groundAt }, roads) {
-  const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...wayLamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
+export function standingOn(land, roads) {
+  const places = standingPlaces(land, roads);
+  return { ...places, ...standingHeights(land, places) };
+}
+
+/**
+ * How high what stands on the ground stands there, and what grows on the walls. It takes as long as a third of finding the places, and people need only those: a worker does it while
+ * the page sets them out.
+ *
+ * @param {object} land As {@link standingOn} takes it.
+ * @param {(x: number, z: number) => number} land.groundAt Its height, metres.
+ * @param {{ furnished: object[], pits: object[], low: object[] }} places As {@link standingPlaces} gives them.
+ * @returns {{ pits: object[], low: object[], solids: object[], climbing: object[] }}
+ */
+export function standingHeights({ groundAt: heightAt }, places) {
+  const [solids, climbing] = [
+    solidsOfRows(places.furnished, { heightAt }),
+    [...creepersOnWalls(heightAt, SEED), ...forecourtCreeper(heightAt)],
+  ];
+  return { ...raisedPlants({ heightAt }, places), solids, climbing };
+}
+
+/**
+ * Where all of it stands.
+ *
+ * @param {object} land As {@link standingOn} takes it.
+ * @param {object[]} roads The roads of `campusGround`.
+ * @returns {{ furnished: object[], trees: Float32Array, pits: object[], low: object[], blocks: object[] }} The same, with what {@link standingHeights} tells still on the level.
+ */
+export function standingPlaces(land, roads) {
+  const { surfaceAt, groundAt } = land,
+    known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...wayLamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isSoft = (x, z) => !isOdeon(x, z) && isSoil(surfaceAt(x, z)),
     barred = [...plans.flatMap(plan => lowDecks(plan, groundAt)), ...BARE_WITHIN],
     isOpen = (x, z) =>
@@ -146,17 +176,11 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
           return wood;
         },
       ),
-    {
-      trees: grown,
-      pits,
-      low: planted,
-    } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more, fillSlopes }),
+    { trees: grown, pits, low: planted } = plantedBy({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more, fillSlopes }),
     trees = clearOfSigns(grown, furnished.filter(({ kind }) => SIGNS.has(kind)), boughsOf), // prettier-ignore
-    low = [...planted, ...gardenShrubs(groundAt, isOpen)].map(bed => cutBySeats(bed, BENCHES)),
-    solids = solidsOfRows(furnished, { heightAt: groundAt });
+    low = [...planted, ...gardenShrubs(() => 0, isOpen)].map(bed => cutBySeats(bed, BENCHES));
   return {
-    ...{ furnished, trees, pits, low, solids },
-    climbing: [...creepersOnWalls(groundAt, SEED), ...forecourtCreeper(groundAt)],
+    ...{ furnished, trees, pits, low },
     blocks: [
       ...treeStems(trees, { r: TRUNK }),
       ...known.slice(ROUNDED.length).map(({ x, z }) => ({ x, z, r: POST })),

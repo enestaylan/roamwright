@@ -236,20 +236,28 @@ function settle({ nodes, wide }, cell) {
  * @param {number} [o.steepest=0.05] How much a lot falls at the most, as a share of the way; steeper only where its roads are.
  * @param {number} [o.cell=2] Metres between the points its heights are held at. @param {number} [o.blend=3] Metres beside it over which the land comes back at the least.
  * @param {number} [o.bank=2] Metres out to one up of the steepest bank beside it.
- * @returns {{ points: number[][], y: (x: number, z: number) => number, blend: number, bank: number, firm: true }[]} A grade for each lot, in their order, for `workedHeights` and `layGround`. Beside
+ * @param {number[][] | null} [o.known=null] What `heldAt` of each lot told when the same lots were levelled before: nothing is then worked out again.
+ * @returns {{ points: number[][], y: (x: number, z: number) => number, heldAt: () => number[], blend: number, bank: number, firm: true }[]} A grade for each lot, in their order, for `workedHeights` and `layGround`. Beside
  *   the lot its `y` is that of the nearest place on its rim.
  */
-export function levelLots({ lots, heightAt, roads = [], steepest = STEEPEST, cell = CELL, blend = 3, bank = 2 }) {
+export function levelLots({ lots, heightAt, roads = [], steepest = STEEPEST, cell = CELL, blend = 3, bank = 2, known = null }) {
   const spans = lots.map(points => [spanOf(points, 0), spanOf(points, 1)]),
     sizeOf = ([[x0, x1], [z0, z1]]) => (x1 - x0) * (z1 - z0),
     isNear = ([[a0, a1], [c0, c1]], [[b0, b1], [d0, d1]]) => a0 - BESIDE < b1 && b0 < a1 + BESIDE && c0 - BESIDE < d1 && d0 < c1 + BESIDE,
     grades = [];
   for (const index of lots.map((_, i) => i).sort((a, b) => sizeOf(spans[b]) - sizeOf(spans[a]))) {
     const points = lots[index],
-      grid = nodesOf(points, cell);
+      grid = nodesOf(points, cell),
+      held = grid.nodes.filter(Boolean),
+      y = heightsOf(grid, points, cell);
+    grades[index] = { ...{ points, y, heldAt: () => held.map(node => node.y), blend, bank }, firm: true };
+    if (known) {
+      held.forEach((node, n) => (node.y = known[index][n]));
+      continue;
+    }
     meetRoads(grid, roads, cell);
     grades.forEach((grade, other) => {
-      if (!isNear(spans[index], spans[other])) return;
+      if (other === index || !isNear(spans[index], spans[other])) return;
       for (const node of grid.nodes) {
         const away = node ? awayFrom(grade.points, node.x, node.z) : Infinity;
         if (away >= BESIDE || node.isMet) continue;
@@ -262,9 +270,7 @@ export function levelLots({ lots, heightAt, roads = [], steepest = STEEPEST, cel
       if (even) Object.assign(grid.nodes[n], { even: even.y, own: within(grid.nodes[n], even.y) - even.y });
     });
     settle(grid, cell);
-    for (const node of grid.nodes) if (node) node.y = node.even + node.off;
-    const y = heightsOf(grid, points, cell);
-    grades[index] = { ...{ points, y, blend, bank }, firm: true };
+    for (const node of held) node.y = node.even + node.off;
   }
   return grades;
 }

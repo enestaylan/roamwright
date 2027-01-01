@@ -22,7 +22,10 @@ export function createWantedLooks({ order, isMade, getAtOnce = () => Infinity })
     wanted = new Map(); // and how far off the nearest who wears it was, squared
 
   function send(variant) {
-    if (order && !isMade(variant.i) && !orders[variant.i]) orders[variant.i] = order(variant) ?? HERE;
+    if (!order || isMade(variant.i) || orders[variant.i]) return;
+    const sent = (orders[variant.i] = order(variant) ?? HERE);
+    // the next goes as it comes, and not with the next frame: a page that opens draws none for seconds
+    sent.done?.then(sendMore);
   }
 
   /** Sends as many more as may be out, the nearest first. */
