@@ -30,7 +30,7 @@ import { createFootSteps } from './foot-steps.js';
 
 import { createPlaceChoice } from './place-choice.js';
 import { shareAt } from './place-hours.js';
-import { createPartyPlacement, isDressed, partiesOf } from './place-parties.js';
+import { createGathering, createPartyPlacement, isDressed, partiesOf } from './place-parties.js';
 import { footPlace } from './pavement-ways.js';
 import { alongShelf, createSettling, endActivity, standsAt } from './place-settling.js';
 import { STANDING } from './seat-measures.js';
@@ -99,6 +99,9 @@ const INSIDE = 0,
  * @param {boolean} [o.roundTrips=false] Short trips out and back through one door. One party for each stay (one to three spots), filling in order by the share out.
  * @param {number} [o.keeps=0] With `roundTrips`, how many parties are always out by the door while the hour has that many out: whoever would go in stays on until enough others are there.
  * @param {number} [o.count] How many people there are at the busiest hour. Required unless `roundTrips` gives the number from the stays.
+ * @param {{hours: number[], roofed?: boolean, spots: {x: number, z: number, yaw: number, y?: number, rest?: string, at?: string, table?: number, perch?: number, footAhead?: number, look?: string}[]}} [o.gathering]
+ *   Assigned places within the district from one hour to another, one per figure in order. Each sits unless given another `rest` and keeps the same activity throughout.
+ *   A named look is worn all day. Set `roofed` to put umbrellas away. Outside those hours the same people follow the ordinary routes and attendance.
  * @param {number} [o.hour=12] The hour it begins at.
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {typeof PLACE_PEOPLE} [o.manners]
@@ -137,6 +140,7 @@ export function* createPlacePeopleInSteps({
   day = {},
   isRaining = () => false,
   count,
+  gathering,
   roundTrips = false,
   keeps = 0,
   hour: begins = 12,
@@ -489,7 +493,8 @@ export function* createPlacePeopleInSteps({
     puttingDown,
     onPlaced: traffic ? () => steps.begin() : null,
   });
-  const { putSome } = placement;
+  const assembly = gathering && createGathering({ gathering, figures, heightAt, free, restAt, bodies, steps });
+  const putSome = assembly ? ms => !assembly.active && placement.putSome(ms) : placement.putSome;
   function hide({ members }, isHidden) {
     for (const { n } of members) Object.assign(figures[n], isHidden ? { home: -1, out: 0 } : { home: 1, out: 1 });
   }
@@ -583,7 +588,9 @@ export function* createPlacePeopleInSteps({
       isTurned = Math.min(gone, 24 - gone) > TURNED;
     about.hour = at;
     now += dt;
-    if (isTurned) placement.reset();
+    const wasGathered = assembly?.active;
+    if (assembly?.update(at)) return;
+    if (isTurned || wasGathered) placement.reset();
     const isPutting = placement.count < parties.length && putSome(isAtOnce ? Infinity : SET_DOWN);
     bodies.length = 0;
     if (!isPutting && (thinks -= dt) <= 0) {
@@ -601,7 +608,7 @@ export function* createPlacePeopleInSteps({
   }
 
   placement.reset();
-  if (isAtOnce) {
+  if (!assembly?.update(begins) && isAtOnce) {
     yield;
     while (putSome(2)) yield;
   }
@@ -614,11 +621,14 @@ export function* createPlacePeopleInSteps({
     middle,
     reach,
     on: () => 0,
-    told: () => ({
-      out: parties.reduce((sum, { isIn, size }) => sum + (isIn ? 0 : size), 0),
-      staying: parties.reduce((sum, { state, size }) => sum + (state === STAY ? size : 0), 0),
-      queueing: queuePlaces.reduce((sum, { waits }) => sum + waits.length, 0),
-    }),
+    told: () =>
+      assembly?.active
+        ? assembly.told()
+        : {
+            out: parties.reduce((sum, { isIn, size }) => sum + (isIn ? 0 : size), 0),
+            staying: parties.reduce((sum, { state, size }) => sum + (state === STAY ? size : 0), 0),
+            queueing: queuePlaces.reduce((sum, { waits }) => sum + waits.length, 0),
+          },
     update,
   };
 }

@@ -12,7 +12,7 @@
 import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { footWay } from './pavement-ways.js';
-import { KEPT } from './place-settling.js';
+import { endActivity, KEPT } from './place-settling.js';
 import { createGaze } from './street-gaze.js';
 
 const WAYS = 97, // the numbers a way of sitting is drawn by (motion/people/rest-ways.js)
@@ -192,6 +192,81 @@ export function createPartyPlacement({ parties, stayPlaces, queuePlaces, about, 
     putSome,
     get count() {
       return put;
+    },
+  };
+}
+
+/**
+ * Assign a district's figures to fixed places while a gathering is on. Outside its hours
+ * the caller sets out the ordinary parties again with the very same figures.
+ *
+ * @param {object} o
+ * @param {NonNullable<Parameters<typeof import('./place-people.js').createPlacePeople>[0]['gathering']>} o.gathering
+ * @param {object[]} o.figures The district's own crowd in registration order.
+ * @param {Function} o.heightAt Ground where a spot has no height.
+ * @param {object | null} o.free Ground kept clear of people before the opening camera.
+ * @param {Function} o.restAt Poses a seated visitor for the given spot (createSettling).
+ * @param {object[]} o.bodies People on doorsteps.
+ * @param {object} o.steps The same traffic grid the people walk in.
+ * @returns {{active:boolean, update:(hour:number)=>boolean, told:()=>object}} Whether the gathering holds the floor and how many are there.
+ */
+export function createGathering({ gathering, figures, heightAt, free, restAt, bodies, steps }) {
+  const {
+    hours: [from, to],
+    spots,
+  } = gathering;
+  if (spots.length !== figures.length) throw new RangeError('Give one gathering spot per figure');
+  spots.forEach(({ look }, i) => {
+    if (look && !isDressed(figures[i])) figures[i].look = look;
+  });
+  let active = false,
+    present = 0,
+    held = false;
+  function takePlace(spot, n) {
+    const figure = figures[n];
+    endActivity(figure);
+    restAt({ n, spot }, spot.rest ?? 'sit');
+    figure.ax = spot.x;
+    figure.az = spot.z;
+    figure.ground = spot.y ?? heightAt(spot.x, spot.z);
+    figure.dir = figure.yaw = spot.yaw;
+    figure.at = spot.at ?? '';
+    figure.settled = figure.doing = 1;
+    figure.gaze.heed = 0;
+    figure.isBarred = false;
+    figure.rite = '';
+    figure.talk = null;
+    figure.bag = false;
+    figure.sheltered = gathering.roofed || !!figure.inRoom;
+  }
+  return {
+    get active() {
+      return active;
+    },
+    told: () => ({ out: present, staying: present, queueing: 0 }),
+    update(hour) {
+      const on = from <= to ? hour >= from && hour < to : hour >= from || hour < to;
+      if (active === on && (!held || free.isKept())) return active;
+      if (on && !active) spots.forEach(takePlace);
+      active = on;
+      bodies.length = 0;
+      present = 0;
+      // Reserve a seat even if its occupant must wait for the opening view to clear.
+      held = !!(on && free?.isKept());
+      for (let i = 0; i < figures.length; i++) {
+        const figure = figures[i],
+          spot = spots[i];
+        if (!on) figure.at = '';
+        if (on && !(held && free.holds(spot.x, spot.z))) {
+          figure.home = figure.out = 1;
+          present++;
+        } else {
+          figure.home = -1;
+          figure.out = 0;
+        }
+      }
+      steps.begin();
+      return active;
     },
   };
 }

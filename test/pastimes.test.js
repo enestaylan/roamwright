@@ -43,6 +43,19 @@ test('both shoes fold back onto a stool rail or a narrow tier, even after sittin
   }
 });
 
+test('on a narrow tread both feet stay flat even without a desk', () => {
+  const perch = 0.11,
+    footAhead = 0.43;
+  for (let ph = 0; ph < 12; ph++) {
+    const points = person.pose({ focus: 'sit', at: 'listen', perch, footAhead, ph });
+    for (const side of [-1, 1]) {
+      let sole = Infinity;
+      for (let i = 0; i < points.length; i += 3) if (points[i] * side > 0) sole = Math.min(sole, points[i + 1] + perch);
+      assert.ok(Math.abs(sole) < 0.02, `sole at ${sole}, side ${side}, draw ${ph}`);
+    }
+  }
+});
+
 test('nobody goes through the ground or jumps as they sit down or get up', () => {
   for (const focus of AT_REST) {
     let was = null;

@@ -400,6 +400,28 @@ const people = {
 };
 ```
 
+**Assigned places for a gathering.** Give `createPlacePeople` one spot per figure within its district. The same people take their places at the starting hour, keep their activity without interruption, then resume ordinary visits at the end. Heights default to the ground. A spot can name a `look` to wear all day.
+
+```js
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+
+const hall = createPlacePeople({
+  ways: [{ line: [[-5, 0], [5, 0]] }], // prettier-ignore
+  doors: [{ x: -5, z: 0 }, { x: 5, z: 0 }], // prettier-ignore
+  heightAt: () => 0,
+  count: 2,
+  gathering: {
+    hours: [18, 20],
+    roofed: true,
+    spots: [
+      { x: 0, z: 1, yaw: 0, at: 'listen' },
+      { x: 0, z: 4, yaw: Math.PI, rest: 'wait', at: 'conduct' },
+    ],
+  },
+});
+hall.update(1 / 60, 19);
+```
+
 In rain, people leave open seats and queues. Set `roofed: true` on a stay or queue under cover to keep people there with umbrellas down. With `inRain: true` on a stay, people remain in the open with umbrellas up. The standing groups at a door with `keeps` do this. Their neighbours on exposed steps go inside.
 
 By default `lessonHours` gives the share of people on the street. To fill a room during selected lessons, use `lessonHours({ first: 9, long: 0.75, gap: 0.25, count: 6, periods: [0, 2, 5] })`. The room fills for the first, third and sixth lessons and empties between them. Set `during` to give the share present in class (1 by default).

@@ -14,9 +14,11 @@ const SIDES = [1, -1],
   BLACK = 0x1b1c1e,
   { stage, plaza, court, loggia } = LEVELS;
 
-/** Whence the orchestra is led, `[x, z]` in the Odeon's frame, and the arcs of chairs round it: how far off, how many, and how far to each side, radians. */
-const LEADS = [-7.6, 0],
-  ARCS = [[3, 6, 1.15], [4.8, 9, 1.12], [6.6, 12, 1.08], [8.4, 13, 1]]; // prettier-ignore
+/** The conductor’s place, `[x, z]` in the local frame. */
+export const LEADS = [-7.6, 0];
+
+// For each arc, its radius, chair count and half angle in radians.
+const ARCS = [[3, 6, 1.15], [4.8, 9, 1.12], [6.6, 12, 1.08], [8.4, 13, 1]]; // prettier-ignore
 
 /** The orchestra's chairs, `[x, z, yaw]` in the Odeon's frame, from the first arc outwards: each looks to who leads. */
 export const ORCHESTRA = ARCS.flatMap(([far, count, half]) =>
@@ -25,7 +27,7 @@ export const ORCHESTRA = ARCS.flatMap(([far, count, half]) =>
     return [LEADS[0] + Math.cos(angle) * far, LEADS[1] + Math.sin(angle) * far, Math.atan2(-Math.cos(angle), -Math.sin(angle))];
   }),
 );
-const NOTES = 0.62; // metres before a chair that its stand is
+const NOTES = 0.93; // metres before a chair that its stand is
 
 const RED = 0xc8102e,
   BLUE = 0x20408c,
@@ -73,7 +75,7 @@ export function dressStage({ stand }) {
     stand({ ...on, kind: 'foldingSeat', x, z, yaw, colour: BLACK, frame: 0x2a2c2f, room: [0.44, 0.44], high: 0.85 });
     if (i % 2 === 0 || i < 6) stand({ ...on, kind: 'musicStand', x: x + sx * NOTES, z: z + sz * NOTES, yaw: yaw + Math.PI, up: 0.72, colour: 0xa9894d, desk: 0x8c6a3a }); // prettier-ignore
   });
-  stand({ ...on, kind: 'musicStand', x: LEADS[0] + 0.55, z: 0, yaw: WEST, up: 0.98 });
+  stand({ ...on, kind: 'musicStand', x: LEADS[0] + 0.87, z: 0, yaw: WEST, up: 0.98 });
   for (const [x, z, yaw, size] of CASES)
     stand({ ...on, kind: 'flightCase', x, z, yaw, size, room: size.slice(0, 2), high: size[2] + 0.15 });
   for (const side of SIDES) {
