@@ -13,19 +13,21 @@ const HOME = [[0, 0.25], [1.5, 0.06], [6.5, 0.05], [7.6, 0.8], [8.6, 1], [10, 0.
 
 /** Every door that is used, looking out of its house: rows as `entrances.js` has them. */
 export const doorsHere = DORMITORIES.flatMap(plan =>
-  readOuterDoors(plan).doors.map(({ x, z, nx, nz, wall }) => {
-    // The leaf hangs halfway through the wall. The outdoor walk ends at its outer face, clear of the cut for the cellar.
-    const out = wall.thick / 2,
-      [wx, wz, yaw] = worldOf(plan, [x + nx * out, z + nz * out, Math.atan2(nx, nz)]);
-    return {
-      x: wx,
-      z: wz,
-      yaw,
-      busy: plan.name === 'Yurt Kantini' ? 3 : 2,
-      hours: plan.name === 'Yurt Kantini' ? EATING : HOME,
-      house: plan,
-    };
-  }),
+  readOuterDoors(plan)
+    .doors.filter(({ name }) => name !== 'residence')
+    .map(({ x, z, nx, nz, wall }) => {
+      // The leaf hangs halfway through the wall. The outdoor walk ends at its outer face, clear of the cut for the cellar.
+      const out = wall.thick / 2,
+        [wx, wz, yaw] = worldOf(plan, [x + nx * out, z + nz * out, Math.atan2(nx, nz)]);
+      return {
+        x: wx,
+        z: wz,
+        yaw,
+        busy: plan.name === 'Yurt Kantini' ? 3 : 2,
+        hours: plan.name === 'Yurt Kantini' ? EATING : HOME,
+        house: plan,
+      };
+    }),
 ).filter(({ house, z }) => !/^(69|70)|, /.test(house.name) && !(house.name === '82. Yurt' && z < 595)); // theirs at the back are for the cook and the caretaker, and the side bars of 75 and 76 have none of their own
 
 const at = (name, ...places) => {
@@ -63,7 +65,7 @@ export const WAYS_HERE = [
 
 /** The part of the campus they live in, a row of `PARTS` in `life/outdoors.js`. */
 export const DORM_PART = {
-  ...{ name: 'dormitories', within: [-330, 396, 60, 680], count: 161 },
+  ...{ name: 'dormitories', within: [-330, 396, 60, 680], count: 125 },
   lawns: [
     { count: 9, area: '-160,384 -110,418 -84,436 -72,452 -78,484 -120,474 -150,470 -172,440' }, // the great lawn
     { count: 7, area: '-268,480 -230,476 -230,518 -258,518' }, // behind 77

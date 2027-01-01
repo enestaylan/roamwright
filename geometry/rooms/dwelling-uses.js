@@ -29,7 +29,9 @@ const BIRCH = 0xdcc7a4,
   ],
   BY_DESKS = [['dayPack', { color: 0x2d3a4a }], ['dayPack', { color: 0x6b2f33 }], ['sportsBag'], ['clothBag']]; // prettier-ignore
 
-const BESIDE = 0.765, // metres kept free to each side of the middle of a door
+const LONG_ROOM = 6, // metres needed for two beds end to end beyond the one under the window
+  BROAD_ROOM = 4.25, // wide enough for a bed alongside the door
+  BESIDE = 0.765, // metres kept free to each side of the middle of a door
   BED = [1.01, 2.06]; // metres a bed takes, across and along
 
 /**
@@ -38,7 +40,11 @@ const BESIDE = 0.765, // metres kept free to each side of the middle of a door
  * @returns {number} 1, 2 or 3.
  */
 export const sleepersIn = (wide, deep) =>
-  wide >= 4.25 && deep >= 4.6 ? 3 : (wide >= 3.3 && deep >= 4.3) || (wide >= 2.7 && deep >= 4.85) ? 2 : 1;
+  (wide >= BROAD_ROOM && deep >= 4.6) || (wide >= 3.12 && deep >= LONG_ROOM)
+    ? 3
+    : (wide >= 3.3 && deep >= 4.3) || (wide >= 2.7 && deep >= 4.85)
+      ? 2
+      : 1;
 
 /**
  * Where the door of a `bedroom` is to be: clear of the beds and of the wardrobes.
@@ -46,7 +52,9 @@ export const sleepersIn = (wide, deep) =>
  * @returns {number} Metres from the middle of its wall to the right, as one stands in the door and looks at the window.
  */
 export function doorOfBedroom(sleepers, wide, isMirrored = false) {
-  const off = sleepers === 1 ? 0.2 : sleepers === 3 ? BED[1] + BESIDE - wide / 2 : wide < 3.3 ? -0.7 : BED[0] + BESIDE - wide / 2;
+  let off = 0.2;
+  if (sleepers === 3) off = wide < BROAD_ROOM ? 0.1 : BED[1] + BESIDE - wide / 2;
+  else if (sleepers === 2) off = wide < 3.3 ? -0.7 : BED[0] + BESIDE - wide / 2;
   return isMirrored ? -off : off;
 }
 
@@ -56,7 +64,7 @@ export function doorOfBedroom(sleepers, wide, isMirrored = false) {
  *
  * @param {object} [o]
  * @param {number} [o.sleepers=1] For how many it is: so many beds, desks, chairs, shelves and wardrobes.
- * @param {number} [o.deep=4.7] Metres from its window to its door, by which the things of three find their places.
+ * @param {number} [o.deep=4.7] Metres from its window to its door. At six metres two of three beds stand end to end, leaving the doorway clear in a narrow room.
  * @param {boolean} [o.isMirrored=false] The beds stand along the right wall in place of the left one.
  * @param {number} [o.wood] The colour of its furniture.
  * @param {number[]} [o.covers] Of the beds' covers, one after another.
@@ -79,7 +87,8 @@ export function bedroom({
   dries,
   fridge = true,
 } = {}) {
-  const side = isMirrored ? 'right' : 'left',
+  const inLine = sleepers === 3 && deep >= LONG_ROOM,
+    side = isMirrored ? 'right' : 'left',
     desks = OTHER[side],
     // as one faces a wall, the window's end is at the right of the left one and at the left of the right one
     from = (wall, share) => (wall === 'left' ? 1 - share : share),
@@ -88,21 +97,27 @@ export function bedroom({
     head = isMirrored ? -1 : 1,
     // the share along a side wall at which what is so long has its middle so many metres from the window
     middle = (at, long) => (at - long / 2) / (deep - long),
-    // two lie one behind the other; of three one lies under the window and one along the wall of the door, in the corners away from the desks
+    // A third bed goes across the entrance wall only where the side cannot take it.
     beds =
       sleepers < 3
         ? places.map(i => ({ against: side, along: from(side, i / 2), head }))
         : [
             { against: 'back', along: corner, head: -head },
             { against: side, along: from(side, middle(2.05, 2)), head },
-            { against: 'front', along: 1 - corner, head },
+            inLine ? { against: side, along: from(side, middle(4.15, 2)), head } : { against: 'front', along: 1 - corner, head },
           ],
     [desk, press] = sleepers < 3 ? [1.2, 0.8] : [1, 0.55], // metres each has of the walls
     // the wall over each bed, as `against` and `along` have it for a thing so long
     overBed = (i, long) =>
-      sleepers === 3 && i === 2
+      sleepers === 3 && i === 2 && !inLine
         ? { against: 'front', along: 1 - corner }
-        : { against: side, along: from(side, middle((sleepers < 3 ? [1.05, 3.1] : [0.5, 2.05])[i], long)) },
+        : { against: side, along: from(side, middle((sleepers < 3 ? [1.05, 3.1] : [0.5, 2.05, 4.15])[i], long)) },
+    wardrobe = i => {
+      if (sleepers < 3) return { against: [desks, side, 'front'], along: 0.5 };
+      if (inLine) return { against: desks, along: from(desks, middle(3.47 + i * 0.6, press)) };
+      const first = i ? desks : side;
+      return { against: [first, OTHER[first]], along: from(first, middle([deep / 2 + 1.03, 3.47, 4.07][i], press)) };
+    },
     theirs = places.map(i => belongings({ left, dries, seed: seed * 17 + i, desk, press, over: long => overBed(i, long) }));
   return [
     ...beds.map(({ head: end, ...where }, i) => ({
@@ -125,12 +140,7 @@ export function bedroom({
       ];
     }),
     ...places.map(i => ({
-      ...{
-        thing: 'wardrobe',
-        off: 0.02,
-        against: sleepers < 3 ? [desks, side, 'front'] : i ? [desks, side] : [side, desks],
-        along: sleepers < 3 ? 0.5 : from(i ? desks : side, middle([deep / 2 + 1.03, 3.47, 4.07][i], press)),
-      },
+      ...{ thing: 'wardrobe', off: 0.02, ...wardrobe(i) },
       ...{ needed: true, told: { wide: press, color: wood }, bears: theirs[i].wardrobe },
     })),
     ...(fridge ? [{ thing: 'smallFridge', against: ['front', desks, side], along: corner }] : []),
