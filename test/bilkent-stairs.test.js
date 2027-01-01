@@ -83,3 +83,29 @@ test('from the north passage both upper walks reach the gallery and the stairs b
     walk(4.5, -21.4, entry);
   }
 });
+
+test('in 77 the cross passage between the two corridors opens into the east stair on each floor', () => {
+  const { rooms, doors, walls, stairs } = readBuilding(laidPlans.find(plan => plan.name === '77. Yurt')),
+    east = rooms.filter(room => room.name === 'stairsEast');
+  assert.equal(east.length, 5);
+  for (const room of east) {
+    const joins = ({ a, b }, from, to) => (a === from && b === to) || (b === from && a === to),
+      onFloor = name => rooms.find(other => other.storey === room.storey && other.name === name).id,
+      passage = onFloor('wayReturn');
+    for (const name of ['wayWest', 'wayEast']) {
+      const hall = onFloor(name);
+      assert.ok(
+        walls.some(wall => wall.kind === 'open' && joins(wall, passage, hall)),
+        room.where,
+      );
+    }
+    assert.ok(
+      doors.some(door => !door.barred && door.wide >= 1.2 && joins(door, passage, room.id)),
+      room.where,
+    );
+    assert.ok(
+      stairs.some(stair => stair.room === room.id || stair.above === room.id),
+      room.where,
+    );
+  }
+});

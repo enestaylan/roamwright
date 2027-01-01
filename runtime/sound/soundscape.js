@@ -1,5 +1,5 @@
 /**
- * A world's sound, synthesised with the Web Audio API (nothing is loaded): an audio context made on the first unmute, a master
+ * A world's sound, synthesised with the Web Audio API (nothing is loaded): a context prepared on demand, a master
  * gain whose mute fades, looping beds of filtered noise (wind, water, a crowd, talk, rain, a distant battle) whose levels the
  * world sets, sounds placed in the world or somewhere round the listener, the listener carried with the camera, the walker's
  * footfalls by stride, and the synthesised voices of `sound-voices.js`, `sound-impacts.js`, `sound-powers.js` and `sound-calls.js`.
@@ -47,8 +47,7 @@ export const SOUND_BEDS = Object.freeze([
 ]);
 
 /**
- * Makes a soundscape. It is silent and makes no audio context until `mute(false)`; a context made without a touch or a key is
- * woken by the first of them. Call `update(dt)` once a frame.
+ * Makes a silent soundscape. A touch can `prepare()` the audio device while the picture loads. Only `mute(false)` connects sound. Call `update(dt)` once a frame.
  *
  * @param {object} [options]
  * @param {object} [options.host=globalThis] The window the sound belongs to: its `AudioContext` (or `webkitAudioContext`) and
@@ -101,13 +100,13 @@ export function createSoundscape({
   tickSeconds = 0.25,
 } = {}) {
   const sound = {
-    /** The audio context, made on the first unmute; null before, or where the browser has none. */
+    /** The audio context, null until prepared or unmuted. */
     ctx: null,
     /** The master gain everything is heard through. */
     master: null,
-    /** The noise every bed and voice is cut from (brown, with a little white), once the context is made. */
+    /** The noise every bed and voice is cut from (brown, with a little white), once unmuted. */
     noise: null,
-    /** The looping beds by name, each `{ gain, filter }`, once the context is made. */
+    /** The looping beds by name, each `{ gain, filter }`, once unmuted. */
     beds: {},
     /** Whether the sound is muted. A new soundscape is. */
     muted: true,
@@ -127,23 +126,35 @@ export function createSoundscape({
     },
 
     /**
-     * Mutes the sound or lets it sound, fading the master over `muteFade`; the first unmute makes the context.
+     * Mutes the sound or lets it sound, fading the master over `muteFade`; the first unmute connects the voices.
      * @param {boolean} on
      */
     mute(on) {
       this.muted = on;
-      if (!on && !this.ctx) this.init();
+      if (!on && !this.noise) this.init();
       if (!on && this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
       if (this.master && this.ctx) this.master.gain.setTargetAtTime(on ? 0 : volume, this.ctx.currentTime, muteFade);
     },
 
-    /** Makes the context, the master, the noise and the beds, if unmuted and not made yet. Safe to call at any time. */
-    init() {
-      if (this.ctx || this.muted) return;
+    /** Open the device in the visitor's gesture. Nothing connects to its output until the first unmute. */
+    prepare() {
+      if (this.ctx) return;
       try {
         const AudioContextClass = host.AudioContext || host.webkitAudioContext;
         if (!AudioContextClass) return;
-        const context = (this.ctx = new AudioContextClass());
+        this.ctx = new AudioContextClass();
+      } catch {
+        this.ctx = null;
+      }
+    },
+
+    /** Makes the master, the noise and the beds once, on demand. */
+    init() {
+      if (this.noise || this.muted) return;
+      this.prepare();
+      const context = this.ctx;
+      if (!context) return;
+      try {
         if (context.state === 'suspended') {
           // made without a touch or a key (a page that enters its world by itself): it sounds from the first one on
           const wake = () => context.resume().catch(() => {});
@@ -158,7 +169,9 @@ export function createSoundscape({
         for (const bed of beds) this.beds[bed.name] = loopBed(this, bed.pink ? pink : brown, bed, noiseSeconds - seam);
         this.noise = brown;
       } catch {
+        this.master = null;
         this.ctx = null;
+        void context.close?.();
       }
     },
 
