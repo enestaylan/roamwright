@@ -114,7 +114,7 @@ export function violinStroke(way, t, own) {
 }
 
 /** Give the beat with the wrist and cue the players with the open hand.
- * @param {import('../../geometry/bodies/skeleton.js').Body} body Standing, with arms raised.
+ * @param {import('../../geometry/bodies/skeleton.js').Body} body Standing with arms raised. The right hand holds the baton, the left gives cues and the head follows the chest.
  * @param {number} t Elapsed seconds.
  * @returns {void}
  */

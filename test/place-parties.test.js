@@ -4,7 +4,7 @@ import { createApart } from '../geometry/people/crowd-own.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { REST_WAYS, wayOf } from '../motion/people/rest-ways.js';
 import { PLACE_PEOPLE, createPlacePeople } from '../motion/towns/place-people.js';
-import { createPartyPlacement, partiesOf } from '../motion/towns/place-parties.js';
+import { createPartyPlacement, partiesOf, partyCounts } from '../motion/towns/place-parties.js';
 
 const { figures, parties } = partiesOf({ count: 240, from: { x: 0, z: 0 }, manners: PLACE_PEOPLE, random: mulberry32(5) }),
   wayFor = ({ ph }, rest) => wayOf(rest, (Math.abs(ph) * 0.618034) % 1);
@@ -92,4 +92,22 @@ test('reset during placement discards an unfinished route and releases its seats
   assert.equal(placement.count, 2);
   assert.equal(about.isPlacing, false);
   assert.deepEqual(done, [[0, 1], [1, 1], 'complete']);
+});
+
+test('named looks start after dog walkers and attendance counts every friend', () => {
+  const { figures, parties } = partiesOf({
+    count: 5,
+    from: { x: 0, z: 0 },
+    random: mulberry32(5),
+    manners: { ...PLACE_PEOPLE, together: [0, 1, 0] },
+    dogs: ['walker'],
+    wears: [['singer', 'player'], 'reader'],
+  });
+  assert.deepEqual(
+    figures.slice(0, 4).map(person => person.look),
+    ['walker', 'singer', 'player', 'reader'],
+  );
+  parties[0].isIn = parties[1].isIn = false;
+  parties[1].state = 3;
+  assert.deepEqual(partyCounts(parties, [{ waits: parties[0].members }], 3), { out: 3, staying: 2, queueing: 1 });
 });

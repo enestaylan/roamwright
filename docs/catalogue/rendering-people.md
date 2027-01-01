@@ -687,6 +687,8 @@ onFrame(seconds => ball.follow(movers, seconds));
 import { createThingMaterial, createThingsAtHand } from 'roamwright/rendering/people/things-at-hand.js';
 
 const things = createThingsAtHand({ parent: scene, createMaterial: createThingMaterial });
+const member = { ph: 0.35, bag: true, settled: 1 };
+const place = { x: 0, y: 0, z: 0, s: 1, rx: 0, ry: 0, rz: 0 };
 things.begin(); // each frame, before the crowd is gone through
 things.show(member, place); // for each who is near
 things.end();

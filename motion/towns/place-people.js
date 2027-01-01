@@ -30,7 +30,7 @@ import { createFootSteps } from './foot-steps.js';
 
 import { createPlaceChoice } from './place-choice.js';
 import { shareAt } from './place-hours.js';
-import { createGathering, createPartyPlacement, isDressed, partiesOf } from './place-parties.js';
+import { createGathering, createPartyPlacement, partiesOf, partyCounts } from './place-parties.js';
 import { footPlace } from './pavement-ways.js';
 import { alongShelf, createSettling, endActivity, standsAt } from './place-settling.js';
 import { STANDING } from './seat-measures.js';
@@ -173,7 +173,7 @@ export function* createPlacePeopleInSteps({
       manners,
     }),
     visits = roundTrips ? stayPlaces.map(place => place.told) : undefined,
-    { figures, parties } = partiesOf({ count, visits, from: doors[0], manners, random, figures: given, looks, who, dogs }),
+    { figures, parties } = partiesOf({ count, visits, from: doors[0], manners, random, figures: given, looks, who, dogs, wears }),
     { bodies, onSill, comesToDoor, isWatched, standsBy } = createAtDoors({ figures, heightAt }),
     _ahead = { x: 0, y: 0, z: 0 },
     steps = createFootSteps({ heightAt, figures, obstacles, traffic, clear: layer.clear, isFree }),
@@ -182,13 +182,6 @@ export function* createPlacePeopleInSteps({
     { allowed, doorFor, isDry, isOneWayIn, isInKept, nearDoorOf, nextFor } = createPlaceChoice({
       ...{ places: { doorways, stayPlaces, queuePlaces, houses }, parties, figures, about, day, roundTrips, free, manners, random },
     });
-  // Dog walkers have their own looks and take the first parties. Dress the next ones while they are still among the first to come out.
-  for (let i = 0; i < wears.length && dogs.length + i < parties.length; i++) {
-    const looks = Array.isArray(wears[i]) ? wears[i] : [wears[i]],
-      { members } = parties[dogs.length + i];
-    for (let k = 0; k < members.length && k < looks.length; k++)
-      if (!isDressed(figures[members[k].n])) figures[members[k].n].look = looks[k];
-  }
   let now = 0,
     thinks = 0;
 
@@ -626,14 +619,7 @@ export function* createPlacePeopleInSteps({
     middle,
     reach,
     on: () => 0,
-    told: () =>
-      assembly?.active
-        ? assembly.told()
-        : {
-            out: parties.reduce((sum, { isIn, size }) => sum + (isIn ? 0 : size), 0),
-            staying: parties.reduce((sum, { state, size }) => sum + (state === STAY ? size : 0), 0),
-            queueing: queuePlaces.reduce((sum, { waits }) => sum + waits.length, 0),
-          },
+    told: () => (assembly?.active ? assembly.told() : partyCounts(parties, queuePlaces, STAY)),
     update,
   };
 }

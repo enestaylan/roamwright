@@ -60,10 +60,11 @@ export function ownNumber(nth, covers, random) {
  * @param {{ walks: Record<string, number>, stays?: Record<string, number>, children?: Record<string, number>, withChild?: number }} [o.who] Who they are, by the names of their looks, each with how
  *   often: those on their way, those who sit down (`walks` unless told), and the children who go along with somebody in `withChild` (0.4) of the parties of two or three. Any of the crowd's unless given.
  *   On short trips a visit's own `looks` say who goes there, by turns.
+ * @param {(string | string[])[]} [o.wears=[]] Looks by party, starting after the dog walkers. An array dresses friends in order.
  * @param {string[]} [o.dogs=[]] Looks, by name, of those who are out with a dog on a lead: the first of all, each alone, and they sit down nowhere.
  * @returns {{ figures: object[], parties: object[] }} `figures` for a crowd, friends one after another; `parties` who goes together.
  */
-export function partiesOf({ count, from, manners, random, visits, figures = [], looks = [], who, dogs = [] }) {
+export function partiesOf({ count, from, manners, random, visits, figures = [], looks = [], who, dogs = [], wears = [] }) {
   const total = visits ? visits.reduce((sum, stay) => sum + stay.spots.length, 0) : count,
     parties = [],
     carriedBy = chance => {
@@ -120,7 +121,7 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
       dog = dogs[parties.length],
       chance = dog ? 0 : random(),
       station = !dog && reserved > 0 && random() < reserved / left,
-      size = visits ? visits[parties.length].spots.length : station ? 1 : Math.min(left - reserved, chance < alone ? 1 : chance < alone + two ? 2 : 3),
+      size = visits ? visits[parties.length].spots.length : dog || station ? 1 : Math.min(left - reserved, chance < alone ? 1 : chance < alone + two ? 2 : 3),
       first = Math.floor(random() * (WAYS - 2)),
       covers = [],
       party = {
@@ -138,7 +139,32 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
     parties.push(party);
     left -= size;
   }
+  // Dog walkers have their own looks and take the first parties. Dress the next ones while they are still among the first to come out.
+  for (let i = 0; i < wears.length && dogs.length + i < parties.length; i++) {
+    const outfits = Array.isArray(wears[i]) ? wears[i] : [wears[i]],
+      { members } = parties[dogs.length + i];
+    for (let k = 0; k < members.length && k < outfits.length; k++) if (!isDressed(made[members[k].n])) made[members[k].n].look = outfits[k];
+  }
   return { figures: made, parties };
+}
+
+/**
+ * Count people, including everyone in a party that arrived together.
+ * @param {object[]} parties Groups returned by partiesOf.
+ * @param {object[]} queuePlaces The queues with their lists of waiting members.
+ * @param {number} stay The state of a party that reached its destination.
+ * @returns {{out: number, staying: number, queueing: number}} People out, staying and waiting in line.
+ */
+export function partyCounts(parties, queuePlaces, stay) {
+  let out = 0,
+    staying = 0,
+    queueing = 0;
+  for (const party of parties) {
+    if (!party.isIn) out += party.size;
+    if (party.state === stay) staying += party.size;
+  }
+  for (const place of queuePlaces) queueing += place.waits.length;
+  return { out, staying, queueing };
 }
 
 /**
