@@ -2,6 +2,7 @@
  * The broad walk outside the gate and the slabs down the east boulevard. The walk runs under the mouths of the side streets so the asphalt cuts it off at each kerb.
  * @module
  */
+import { coveredBy } from 'roamwright/geometry/ground/road-surface.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { ironCover } from 'roamwright/geometry/ground/drains.js';
 import { segmentDistance } from 'roamwright/geometry/ground/path-field.js';
@@ -26,7 +27,7 @@ import { stretchesAlike } from 'roamwright/geometry/ground/kerb-side.js';
 import { GATE_GROUND } from '../data/gates.js';
 import { DRIVE_STUFF, GATE_CROSSING, stuffByGate } from '../data/side-drives.js';
 import { LIBRARY_BED, LIBRARY_PASSAGE } from './library-bed.js';
-import { signalCrossings } from './junctions.js';
+import { signalCrossings, splitterKerbs } from './junctions.js';
 import { EAST_MEDIAN, medianBed } from './median.js';
 
 const onEast = leg => leg === 'south' || leg === 'north',
@@ -364,7 +365,10 @@ const PAINTED = new Set(['out', 'back', 'south', 'north', 'slip', ...GATE_LEGS])
 function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
   const { rise } = asphalt,
     under = roadBrightness(asphalt.colour),
-    hillUnder = roadBrightness(ASPHALT.colour);
+    hillUnder = roadBrightness(ASPHALT.colour),
+    splitters = splitterKerbs(),
+    // A closed stripe replaces the straight sides and round ends. Only the edge lines break here, never the lane dashes.
+    onSplitter = coveredBy(splitters.map(line => line.toReversed()));
   // No line runs over the mouth of another road, nor over the open middle of a junction.
   const drives = ROUND_ROADS.filter(({ isDrive, name }) => isDrive && !name),
     // the lanes' dashes run on past the drive of a house, whose cars wait (road/17, 21, 35)
@@ -374,7 +378,11 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
     if (leg ? !PAINTED.has(leg) : !arm && !name) return [];
     const inset = width / 2 - (AT_GATE[leg] ? 0.34 : 0.24),
       crossings = [...avenueCrossings(road), ...(road.hill ? [] : signalCrossings(road))],
-      sides = [1, -1].map(side => ({ side, breaks: roadGaps(line, side * (width / 2 + 0.15), isOnRoad) })),
+      sides = [1, -1].map(side => {
+        const offset = side * (width / 2 + 0.15),
+          breaks = roadGaps(line, offset, isOnRoad);
+        return { side, breaks, edge: road.hill ? breaks : [...breaks, ...roadGaps(line, offset, onSplitter)] };
+      }),
       dashBreaks = onEast(leg)
         ? [1, -1].map(side => roadGaps(line, side * (width / 2 + 0.15), (x, z) => isOnRoad(x, z) && !isAtDrive(x, z)))
         : sides.map(({ breaks }) => breaks),
@@ -399,15 +407,17 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
             ]
           : []),
         ...(byGate ? [{ ...stretch, at: [inset - 1.24], gaps: [...byGate, ...outside, ...gaps], dash: [1.45, 2.2], ...PAINT }] : []),
-        ...sides.map(({ side, breaks }) => ({ ...stretch, gaps: breaks, at: [side * inset], ...(road.hill && side > 0 ? WHITE : PAINT) })),
+        ...sides.map(({ side, edge }) => ({ ...stretch, gaps: edge, at: [side * inset], ...(road.hill && side > 0 ? WHITE : PAINT) })),
       ]);
     return [...stripes, ...crossingPaint(road, rise, crossings, stretch.under)].map(row => ({ ...row, group: 'road' }));
   });
   // The edge line goes round each corner with the kerb. Where the sheet closed over a corner there is no verge within, so no line either.
   const hasVerge = ({ kerb, x, z }) => {
     const [u, v] = kerb[kerb.length >> 1],
-      share = 0.5 / Math.hypot(x - u, z - v);
-    return !isOnRoad(u + (x - u) * share, v + (z - v) * share);
+      share = 0.5 / Math.hypot(x - u, z - v),
+      px = u + (x - u) * share,
+      pz = v + (z - v) * share;
+    return !isOnRoad(px, pz) && !onSplitter(px, pz);
   };
   const bends = roadMarks(
     sweeps.filter(hasVerge).map(({ kerb, x, z, radius }) => {
@@ -421,12 +431,19 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
     group: 'road',
   }));
   // The painted ring follows the actual kerb, even where the island flattens towards the side street.
-  const islands = roadSheet().kerbs.filter(hasPaintedRing);
-  const rings = roadMarks(islands.map(kerb => ({ line: [...kerb, kerb[0]], at: [-0.34], rise, under: hillUnder, ...PAINT }))).map(row => ({
-    ...row,
-    group: 'road',
-  }));
-  return [...lines, ...bends, ...rings, ...sideBars, ...gateApproach(back, rise)];
+  const rings = (loops, offset, brightness) =>
+    roadMarks(loops.map(kerb => ({ line: [...kerb, kerb[0]], at: [-offset], rise, under: brightness, ...PAINT }))).map(row => ({
+      ...row,
+      group: 'road',
+    }));
+  return [
+    ...rings(splitters, 0.24, under),
+    ...lines,
+    ...bends,
+    ...rings(roadSheet().kerbs.filter(hasPaintedRing), 0.34, hillUnder),
+    ...sideBars,
+    ...gateApproach(back, rise),
+  ];
 }
 
 /**
