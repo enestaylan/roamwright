@@ -1,6 +1,6 @@
 /**
  * The rails of a building's stairs: in one piece up the flights, round each turn and on to the next storey, round the edge of the floor over them, and a hand along the wall where a
- * wall is beside them. On a stair with `rail: { parapet: { colour: 0xb7ac93, gap: 0.25 } }` only the floor opening gets a low wall, capped in the wood of the hand.
+ * wall is beside them. Only the hand turns round the landing. Each row of straight bars ends at its last post. On a stair with `rail: { parapet: { colour: 0xb7ac93, gap: 0.25 } }` only the floor opening gets a low wall, capped in the wood of the hand.
  * The gap in metres is measured down from the hand to the cap. No side over a drop is left without one. Worker-safe.
  *
  * ```js
@@ -40,7 +40,8 @@ const IN = 0.06, // metres from an edge to the middle of its rail
  * @property {{ colour: number, gap?: number }} [parapet] A low wall round the opening only, with short posts above. The gap defaults to 0.25 m.
  * @property {number} high Metres from what one stands on to its hand. @property {object} look Its `colour`, `hand`, `filled` and `glass`, as `style.rail` has them.
  * @property {number[][]} body `[x, y, z]`, the line of its hand over all it guards. @property {number[][]} line The same with how it ends.
- * @property {{ at: number[], foot: number, top: number }[]} posts @property {number[][][]} brackets Of a hand along a wall, `[at the wall, at the hand]`.
+ * @property {{ at: number[], foot: number, top: number, run: number }[]} posts Posts of the same straight stretch share a run.
+ * @property {number[][][]} brackets Of a hand along a wall, `[at the wall, at the hand]`.
  * @property {{ from: number[], to: number[], y0: number, y1: number }[]} guards What stops who walks into it, as upright strips.
  */
 
@@ -107,7 +108,7 @@ function railAlong(stair, cell, { points, byWall = false, floors, walls, ends = 
       spots = flight ? Array.from({ length: many + 1 }, (_, k) => (Math.round((k * (count - 1)) / many) + 0.5) / count) : long < 0.45 ? [] : Array.from({ length: many + 1 }, (_, k) => (0.14 + ((long - 0.28) * k) / many) / long); // prettier-ignore
     for (const share of spots) {
       const [x, y, z] = at(share);
-      if (!byWall) posts.push({ at: [x, z], foot: foot(share), top: y });
+      if (!byWall) posts.push({ at: [x, z], foot: foot(share), top: y, run: i });
       else {
         const out = [-(to[2] - from[2]) / long, (to[0] - from[0]) / long],
           [there, here] = [out, out.map(value => -value)].map(way => ({ way, far: wallFrom(walls, [x, z], way) })),

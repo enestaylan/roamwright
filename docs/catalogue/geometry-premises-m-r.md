@@ -44,7 +44,7 @@ const ground = {
 export const hostel = residenceHouse(shell, { floors: [ground] }); // rooms 101 to 104
 ```
 
-**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/dorms/inside/yurt-76.js](../../examples/bilkent/dorms/inside/yurt-76.js), [bilkent/dorms/inside/yurt-78.js](../../examples/bilkent/dorms/inside/yurt-78.js).
+**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/dorms/inside/singles.js](../../examples/bilkent/dorms/inside/singles.js), [bilkent/dorms/inside/yurt-77.js](../../examples/bilkent/dorms/inside/yurt-77.js).
 
 ## A floor a few steps up within a room, with a low wall along its edge
 
@@ -320,7 +320,7 @@ const rooms = {
 export const hostel = openShell(shell, { 0: { rooms } });
 ```
 
-**Gives back:** From the smaller to the larger, both ends among them. **Shown by:** [bilkent/data/yurt-76.js](../../examples/bilkent/data/yurt-76.js).
+**Gives back:** From the smaller to the larger, both ends among them. **Shown by:** [bilkent/data/single-rooms.js](../../examples/bilkent/data/single-rooms.js), [bilkent/data/yurt-75.js](../../examples/bilkent/data/yurt-75.js).
 
 ## The floor, walls, ceiling and stairs of a room told in a plan
 
@@ -346,7 +346,7 @@ scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 **Made of:**
 
 - `geometry/premises/partition-faces.js`: What parts two rooms and is looked through: a wall of glass between posts, with solid panels at its foot if it is told some, and a row of framed windows in a plain wall.
-- `geometry/premises/stair-rail-faces.js`: A rail of a stair as faces: its round hand, the bars that run under it round every bend, and its posts; a closed sheet or panes in their place; or the hand alone, on brackets along a wall.
+- `geometry/premises/stair-rail-faces.js`: A rail of a stair as faces: its round hand, the straight bars between posts under it, and its posts; a closed sheet or panes in their place; or the hand alone, on brackets along a wall.
 
 ## The furniture of a room told in a plan
 
