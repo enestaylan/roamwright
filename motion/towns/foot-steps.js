@@ -130,6 +130,7 @@ export const roomToStand =
 export function createFootSteps({ heightAt, figures, obstacles, traffic = [], clear = null, isFree }) {
   const heads = new Int32Array(CELLS),
     nexts = new Int32Array(figures.length),
+    occupied = new Uint16Array(Math.min(figures.length, CELLS)),
     spot = { x: 0, y: 0, z: 0 },
     hit = { x: 0, z: 0 },
     cellOf = (i, k) => (Math.imul(i, 73856093) ^ Math.imul(k, 19349663)) & (CELLS - 1);
@@ -138,14 +139,17 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   const own = { figures, heads, nexts, x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
   traffic.push(own);
 
+  // Small groups at a door use only a handful of cells. Clear those before filing the next frame.
+  let used = 0;
   function begin() {
-    heads.fill(-1);
+    while (used) heads[occupied[--used]] = -1;
     own.x0 = own.z0 = Infinity;
     own.x1 = own.z1 = -Infinity;
     for (let n = 0; n < figures.length; n++) {
       const { out, ax, az } = figures[n];
       if (out === 0) continue;
       const cell = cellOf(Math.floor(ax / CELL), Math.floor(az / CELL));
+      if (heads[cell] < 0) occupied[used++] = cell;
       nexts[n] = heads[cell];
       heads[cell] = n;
       if (ax < own.x0) own.x0 = ax;
@@ -153,6 +157,10 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
       if (az < own.z0) own.z0 = az;
       if (az > own.z1) own.z1 = az;
     }
+    own.x0 -= SEES;
+    own.x1 += SEES;
+    own.z0 -= SEES;
+    own.z1 += SEES;
   }
 
   // A companion does not make us dodge, but still needs shoulder room in a tight turn.
@@ -175,7 +183,7 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
     const pressing = figure.pushesOn > 0 || figure.isFreed;
     for (let g = 0; g < traffic.length; g++) {
       const grid = traffic[g];
-      if (ax < grid.x0 - SEES || ax > grid.x1 + SEES || az < grid.z0 - SEES || az > grid.z1 + SEES) continue;
+      if (ax < grid.x0 || ax > grid.x1 || az < grid.z0 || az > grid.z1) continue;
       for (let i = column - 1; i <= column + 1; i++)
         for (let k = row - 1; k <= row + 1; k++)
           for (let n = grid.heads[cellOf(i, k)]; n >= 0; n = grid.nexts[n]) {
@@ -277,13 +285,12 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
       spot.x = figure.ax;
       spot.z = figure.az;
       clear(spot, SPARE);
+      if (spot.x === figure.ax && spot.z === figure.az) continue;
       const off = Math.hypot(spot.x - figure.ax, spot.z - figure.az);
       // (pushed off a small thing nobody is pushed through a large one)
-      if (off > 0) {
-        if (off > 1e-6) figure.metBlock = true;
-        for (let left = Math.ceil(off / SWEEP); left > 0; left--)
-          hold(figure, lerp(figure.ax, spot.x, 1 / left), lerp(figure.az, spot.z, 1 / left));
-      }
+      if (off > 1e-6) figure.metBlock = true;
+      for (let left = Math.ceil(off / SWEEP); left > 0; left--)
+        hold(figure, lerp(figure.ax, spot.x, 1 / left), lerp(figure.az, spot.z, 1 / left));
     }
   }
   function hold(figure, x, z) {
