@@ -402,8 +402,11 @@ const people = {
 
 **Assigned places for a gathering.** Give `createPlacePeople` one spot per figure within its district. The same people take their places at the starting hour, keep their activity without interruption, then resume ordinary visits at the end. Heights default to the ground. A spot can name a `look` to wear all day.
 
+For a performance, give the gathering `playing`, its strength by elapsed seconds. `createPlaceLife` uses the pose clock to quiet the audience during play. In the breaks, only occupied `listen` seats contribute handclaps, cloth rustles and low conversation. When mixing directly, pass `elapsed: () => world.people.elapsed` to `createLifeSounds`.
+
 ```js
 import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+import { ensembleStrength } from 'roamwright/motion/people/ensemble-playing.js';
 
 const hall = createPlacePeople({
   ways: [{ line: [[-5, 0], [5, 0]] }], // prettier-ignore
@@ -412,6 +415,7 @@ const hall = createPlacePeople({
   count: 2,
   gathering: {
     hours: [18, 20],
+    playing: ensembleStrength,
     roofed: true,
     spots: [
       { x: 0, z: 1, yaw: 0, at: 'listen' },

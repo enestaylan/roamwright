@@ -694,7 +694,7 @@ import { ensembleStrength } from 'roamwright/motion/people/ensemble-playing.js';
 const playing = ensembleStrength(12); // 0 in the pause between movements, 1 at full stroke
 ```
 
-**Gives back:** Strength from 0 to 1.
+**Gives back:** Strength from 0 to 1. **Shown by:** [bilkent/odeon/concert.js](../../examples/bilkent/odeon/concert.js).
 
 ## Somebody lying on a slope or beside a wall without sinking into it
 

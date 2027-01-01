@@ -3,6 +3,7 @@
  * The whole company comes from the people who spend the day here.
  * @module
  */
+import { ensembleStrength } from 'roamwright/motion/people/ensemble-playing.js';
 import { AT, LEVELS } from './figures.js';
 import { LEADS, ORCHESTRA } from './dressing.js';
 import { SEASON } from '../life/season.js';
@@ -52,6 +53,7 @@ export function concert(theatre) {
   });
   return {
     hours: [19, 22],
+    playing: ensembleStrength,
     roofed: true,
     spots: [
       { x: AT.x + LEADS[0], y: DECK, z: AT.z + LEADS[1], yaw: Math.PI / 2, rest: 'wait', at: 'conduct', look: 'teacher in a blazer' },

@@ -1,3 +1,5 @@
+import { ensembleStrength } from '../motion/people/ensemble-playing.js';
+import { createPlaceLife } from '../rendering/world/place-life.js';
 import { createHouseSounds } from '../runtime/sound/house-sounds.js';
 import { createCallPlaces } from '../runtime/sound/call-places.js';
 import assert from 'node:assert/strict';
@@ -661,4 +663,74 @@ test('a touch during loading prepares a single silent device, even when the page
     else end();
     assert.equal(closed, 1);
   }
+});
+
+test('a listening audience stirs only in the breaks, at occupied seats on the pose clock', () => {
+  const position = { x: 2, y: 1.6, z: 3 },
+    world = { people: { elapsed: 0 } },
+    life = createPlaceLife({
+      hour: 20,
+      crowds: { looks: [] },
+      outdoors: () => [
+        {
+          ways: [{ line: [[-5, 0], [5, 0]] }], // prettier-ignore
+          doors: [{ x: -5, z: 0 }, { x: 5, z: 0 }], // prettier-ignore
+          heightAt: () => 0,
+          count: 2,
+          gathering: {
+            hours: [19, 22],
+            playing: ensembleStrength,
+            spots: [
+              { x: 2, y: 0.6, z: 3, yaw: 0, at: 'listen' },
+              { x: 2, z: 7, yaw: Math.PI, rest: 'wait', at: 'conduct' },
+            ],
+          },
+        },
+      ],
+    }),
+    voices = life.sounds(),
+    [hall] = life.people.movers({ groundAt: () => 0 }),
+    { sound, host } = sounding({ listenerAt: () => position, random: () => 0.01 });
+  life.show(world, {});
+  function hear(time, sources = 0) {
+    world.people.elapsed = time;
+    const from = host.made.length,
+      { crowd, talk } = voices.mix(sound),
+      made = host.made.slice(from);
+    assert.equal(made.filter(n => n.kind === 'source').length, sources);
+    if (!sources) assert.equal(made.length, 0);
+    else {
+      const [pan] = made.filter(n => n.kind === 'panner');
+      assert.deepEqual([pan.positionX.value, pan.positionY.value, pan.positionZ.value], [2, 1.6, 3]);
+      assert.equal(pan.distanceModel, 'inverse');
+      assert.equal(made.filter(n => n.outs.includes(pan)).length, sources);
+      assert.ok(made.filter(n => n.kind === 'source').every(n => n.stops[0][0] <= sound.ctx.currentTime + 0.25));
+    }
+    return crowd + talk;
+  }
+  assert.equal(hear(15), 0);
+  assert.equal(hear(80, 2), 0);
+  const beside = hear(87, 1);
+  assert.ok(beside > 0);
+  position.x += 8;
+  assert.equal(hear(87, 1), beside / 2);
+  position.x += 12;
+  assert.equal(hear(87), 0);
+  hear(80, 2);
+  position.x += 20;
+  hear(80);
+  position.x = 2;
+  hall.figures[0].out = 0;
+  hear(80);
+  assert.equal(hear(87), 0);
+  hall.figures[0].out = 1;
+  sound.mute(true);
+  hear(80);
+  assert.equal(hear(87), 0);
+  sound.mute(false);
+  assert.equal(hear(94), 0);
+  hall.update(0.1, 22);
+  assert.equal(hall.playing, undefined);
+  hear(80);
+  hear(87);
 });

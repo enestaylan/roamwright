@@ -161,7 +161,7 @@ sound.ready(); // false until the visitor first asks for sound
 **Made of:**
 
 - `runtime/sound/sound-calls.js`: Synthesised calls of a place: gulls, songbirds, crows, a smith's hammer, a creaking hinge or mooring, crickets at night, a farm's cattle, sheep, dog and cock, an owl, frogs, an eagle and its wings, and a ship's timbers working.
-- `runtime/sound/sound-impacts.js`: Synthesised voices of bodies and their gear: footfalls on each kind of ground, a hoof's strike, a splash, steel on steel or on a shield, a blade drawn and sheathed, a bow loosed alone or in a volley, and the rustle of clothes and harness.
+- `runtime/sound/sound-impacts.js`: Synthesised voices of bodies and their gear: footfalls on each kind of ground, a hoof's strike, a splash, steel on steel or on a shield, a handclap, a blade drawn and sheathed, a bow loosed alone or in a volley, and the rustle of clothes and harness.
 - `runtime/sound/sound-powers.js`: Synthesised voices of what no smith made: the hum of a beam of fire, ice or darkness, the clap of one that bursts, and the two chords a film opens and closes with.
 - `runtime/sound/sound-voices.js`: The building blocks of a soundscape's synthesised voices: a held tone, a sliding call, a snap of noise, a low thud and boom, and a drone with a band of noise under it.
 - `runtime/sound/spatial-audio.js`: The pieces of sound in a world that do not depend on what is heard: a loop of noise to cut beds and voices from, a panner that places a sound in the world, and the listener carried with the camera.

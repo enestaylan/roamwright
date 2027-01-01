@@ -99,8 +99,9 @@ const INSIDE = 0,
  * @param {boolean} [o.roundTrips=false] Short trips out and back through one door. One party for each stay (one to three spots), filling in order by the share out.
  * @param {number} [o.keeps=0] With `roundTrips`, how many parties are always out by the door while the hour has that many out: whoever would go in stays on until enough others are there.
  * @param {number} [o.count] How many people there are at the busiest hour. Required unless `roundTrips` gives the number from the stays.
- * @param {{hours: number[], roofed?: boolean, spots: {x: number, z: number, yaw: number, y?: number, rest?: string, at?: string, table?: number, perch?: number, footAhead?: number, look?: string}[]}} [o.gathering]
+ * @param {{hours: number[], roofed?: boolean, playing?: (elapsed: number) => number, spots: {x: number, z: number, yaw: number, y?: number, rest?: string, at?: string, table?: number, perch?: number, footAhead?: number, look?: string}[]}} [o.gathering]
  *   Assigned places within the district from one hour to another, one per figure in order. Each sits unless given another `rest` and keeps the same activity throughout.
+ *   Give `playing` the performance strength by elapsed seconds. At zero, `createLifeSounds` lets the listeners stir and applaud.
  *   A named look is worn all day. Set `roofed` to put umbrellas away. Outside those hours the same people follow the ordinary routes and attendance.
  * @param {number} [o.hour=12] The hour it begins at.
  * @param {number} [o.seed=0] The same seed gives the same people.
@@ -116,7 +117,7 @@ const INSIDE = 0,
  * @param {boolean} [o.isAtOnce=true] Whether all are set down before it returns, which takes a frame or many where there are hundreds between tables. Else `putSome(ms)` does so party after party, true while
  *   some are left, and `update` goes on with it: they come to the same places.
  * @returns {{ figures: object[], putSome: (ms?: number) => boolean, owners: number[], walkers: object[], bodies: { x: number, y: number, z: number, vx: number, vz: number, radius: number }[], middle: { x: number, z: number }, reach: number, on: () => number,
- *   told: () => { out: number, staying: number, queueing: number }, update: (dt: number, hour?: number, eye?: { x: number, z: number }) => void }} `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it
+ *   playing?: (elapsed: number) => number, told: () => { out: number, staying: number, queueing: number }, update: (dt: number, hour?: number, eye?: { x: number, z: number }) => void }} `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it
  *   (`standWorldPremises`); `middle` and `reach` the ground they are on. Told where the `eye` is, `update` moves
  *   those far from it in every other frame, two frames' way at once. While a figure runs on a treadmill, `onBelt` is true and its `travel` records belt distance.
  */
@@ -614,6 +615,9 @@ export function* createPlacePeopleInSteps({
   }
   return {
     ...{ figures, putSome },
+    get playing() {
+      return assembly?.active ? gathering.playing : undefined;
+    },
     owners: parties.filter(({ dog }) => dog).map(({ members: [{ n }] }) => n),
     without,
     walkers: [],
