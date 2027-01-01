@@ -5,6 +5,7 @@
  */
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 import { roadsideFences } from 'roamwright/geometry/towns/roadside-fences.js';
+import { WALK_WIRE } from './boulevard.js';
 import { isSoil } from '../ground.js';
 import { ROUND_ROADS } from '../outskirts.js';
 
@@ -18,9 +19,18 @@ const bend = read('1188,-1274 1205,-1253 1212,-1237 1222,-1208 1203,-1195 1176,-
   pines = { blackPine: 8, locust: 1 },
   litter = { underwood: 4, broom: 1, bunchGrass: 4 };
 
-/** Behind the fence. Leave the low buildings and the roof of the shelter in sight. */
+// East of the examination centre the willows screen the gully. The pine rows beyond it stop at the dirt track (road/16, 21, 53, 62 and estates/18).
+const gully = read(
+    '1287,-1080 1298,-1062 1281,-1025 1292,-1000 1302,-966 1296,-931 1280,-895 1267,-856 1253,-864 1252,-910 1264,-935 1251,-967 1254,-990 1273,-1026',
+  ),
+  // Low growth in the narrow fold below the tennis courts (estates/14). The higher bank either side stays bare.
+  hollow = read('1256,-1348 1264,-1353 1277,-1337 1272,-1318 1285,-1293 1290,-1261 1303,-1239 1298,-1220 1291,-1245 1276,-1284 1267,-1314'),
+  bankRows = read('1304,-964 1321,-952 1305,-919 1293,-902 1286,-907'),
+  willows = read('1252,-1000 1261,-1005 1263,-967 1259,-959 1250,-966');
+
+/** The offices behind the fence and the opposite bank. Leave the low buildings and the roof of the shelter in sight. */
 export const OFFICE_WOOD = {
-  rect: { x0: 1160, x1: 1250, z0: -1290, z1: -790 },
+  rect: { x0: 1160, x1: 1325, z0: -1355, z1: -790 },
   seed: 330,
   trees: [
     { points: bend, kinds: pines, apart: 4, size: [0.79, 1.08] },
@@ -29,8 +39,15 @@ export const OFFICE_WOOD = {
     { points: corner, kinds: { blackPine: 5, locust: 3, ash: 1 }, apart: 4.4, size: [0.75, 1.1] },
     { points: office, kinds: { blueSpruce: 5, blackPine: 1 }, apart: 3.65, size: [0.65, 0.96] },
     { points: end, kinds: { locust: 3, blackPine: 4 }, apart: 4.8, size: [0.65, 0.9] },
+    { points: hollow, kinds: { locust: 4, ash: 1 }, apart: 5.4, size: [0.24, 0.51], kept: 0.62 },
+    { points: willows, kinds: { willow: 4, whitePoplar: 1 }, apart: 5.8, size: [0.72, 1.09] },
+    { points: gully, kinds: { willow: 2, whitePoplar: 1, locust: 5, ash: 4 }, apart: 4.7, size: [0.46, 1.02], kept: 0.88 },
+    { points: bankRows, kinds: { blackPine: 1 }, rows: 1.94, apart: 4.1, size: [0.24, 0.58], kept: 0.72 },
   ],
-  shrubs: [bend, office, end, corner].map(points => ({ points, kinds: litter, apart: 2.75, size: [0.68, 1.2], kept: 0.42 })),
+  shrubs: [
+    ...[bend, office, end, corner].map(points => ({ points, kinds: litter, apart: 2.75, size: [0.68, 1.2], kept: 0.42 })),
+    { points: hollow, kinds: { underwood: 4, oleaster: 2, bunchGrass: 1 }, apart: 3.1, size: [0.48, 1.1], kept: 0.7 },
+  ],
 };
 
 const railing = {
@@ -62,17 +79,10 @@ const street = ROUND_ROADS.find(road => road.leg === 'south'),
 export const officeRailings = ({ heightAt, surfaceAt }) =>
   roadsideFences({ ...frontage, heightAt, isOpen: (x, z) => isSoil(surfaceAt(x, z)) });
 
-// The ivy turns in behind the security cabin and goes on along the drive (road/35). The spruces between the hall and hotel stand in the open.
-// At the bend the wire passes on the street side of an older pine. The ends of the runs are estimates.
-const ivy = read('1232.4,-846 1236.2,-819 1242.69,-785 1247.8,-761 1262,-697.6 1257.4,-692 1251.8,-690.5'),
-  scrub = read('1291.7,-566 1320.1,-429 1356.65,-279.5 1386.7,-152.6 1390.63,-129 1392.8,-108.6 1394.2,-86.5 1394.5,-76'),
-  conifers = read('1232,-833 1239,-790 1261,-690 1244,-687 1222,-784 1216,-819'),
+const conifers = read('1232,-833 1239,-790 1261,-690 1244,-687 1222,-784 1216,-819'),
   hall = read('1265,-662 1277,-611 1267,-610 1257,-655'),
   acacias = read('1284,-582 1316,-429 1338,-340 1326,-337 1301,-421 1270,-574'),
   bank = read('1340,-336 1383,-151 1389,-87 1378,-86 1372,-150 1328,-333');
-
-/** Green chain link under the ivy, showing through the thorn and dry grass farther south. */
-export const WALK_WIRE = [ivy, scrub].map(line => ({ line, high: 1.8, post: 2.8, colour: 0x495948, wear: 0.42 }));
 
 const clipped = { kinds: ['ivyScreen'], every: 2.85, side: 1, back: 0.32, loose: 0.035, needs: 1.1, isHedge: true, size: [1.55, 1.71] },
   fringe = { kinds: ['ivyBank', 'ivyBank', 'thicket'], every: 1.8, side: 1, back: 0.22, loose: 0.13, needs: 0.6, size: [0.63, 0.95] };
@@ -82,9 +92,9 @@ export const WALK_WOOD = {
   rect: { x0: 1210, x1: 1400, z0: -855, z1: -65 },
   seed: 331,
   ways: [
-    { line: ivy, width: 0, plants: [clipped, fringe] },
+    { line: WALK_WIRE[0].line, width: 0, plants: [clipped, fringe] },
     {
-      line: scrub,
+      line: WALK_WIRE[1].line,
       width: 0,
       plants: [
         { ...clipped, every: 3.14, back: 0.63, chance: 0.965, size: [1.24, 1.86] },
