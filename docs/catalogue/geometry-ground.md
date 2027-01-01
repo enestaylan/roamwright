@@ -570,7 +570,7 @@ const parking=kerbBays([road],{every:6});
 
 ## Rails round the exposed sides of a stair landing
 
-`layLandingRails` of `geometry/ground/landing-rails.js` ([Parts](part.md)). Level rails between the side posts of two flights at a turn. The middle stays open, even when both flights have middle rails. The same runs stop a walker at the edge. Worker-safe.
+`layLandingRails` of `geometry/ground/landing-rails.js` ([Parts](part.md)). Level rails between the side posts of adjoining flights at a turn or junction. The middle stays open, even when both flights have middle rails. The same runs stop a walker at the edge. Worker-safe.
 
 ```js
 import { flightsAlong, layFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
@@ -660,7 +660,7 @@ const areas = mouthKerbs(drives, (x, z) => Math.abs(z) < 3.5, { paving: { surfac
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { flightsAlong, layFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
+import { flightsAlong, layFlight, stairJunctions } from 'roamwright/geometry/ground/outdoor-flight.js';
 
 const faces = new CityFaces();
 // before a door
@@ -672,6 +672,10 @@ layFlight({
 }).build(faces);
 // a lane that climbs between houses, in as many steps as it takes
 for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
+// a stair from the side meets the straight flight at a common landing
+const stairs = [{ line: [[0, 0, 0], [0, 1, 8], [0, 2, 16]] }, { line: [[8, 0, 8], [0, 1, 8]] }];
+const junctions = stairJunctions(stairs);
+stairs.flatMap(({ line }) => flightsAlong(line, { width: 2.2, landing: 2.5, junctions, rail: {} }));
 ```
 
 **Gives back:** `begins` is where each step begins, metres from the foot, and the end of the last; `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them. `turns` holds side posts for `layLandingRails`. `build` adds its faces, down into `land` where given. `land.crossings(a, b)` gives distances along an edge at which the ground changes slope. `treads()` gives the plan and height of each step including any landing. **Shown by:** [bilkent/approach.js](../../examples/bilkent/approach.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
