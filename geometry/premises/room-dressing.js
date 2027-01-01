@@ -576,7 +576,6 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
   return placed;
 }
 
-// The same wall in the room over it, with what of it is wall told along the lower one's frame; none where it does not go on.
 // The room over another of its cell at a place of the plan, if any.
 const roomOver = (building, room, x, z) =>
   building.rooms.find(each => each.under === room && each.parts.some(part => insidePolygon(part, x, z)));
@@ -588,6 +587,7 @@ function ceilingAt(building, room, x, z) {
   return room.lid ? room.lid.at(x, z) : room.y + ceilingOf(room);
 }
 
+// The same wall in the room over it, with what of it is wall told along the lower one's frame; none where it does not go on.
 function wallOver(building, id, { frame, offset }) {
   const over = stretchesOf(building, building.rooms[id]).find(
     each => each.isSolid && Math.abs(each.frame.nx - frame.nx) + Math.abs(each.frame.nz - frame.nz) < 0.02 && Math.abs((each.frame.x - frame.x) * frame.nx + (each.frame.z - frame.z) * frame.nz + each.offset - offset) < 0.04, // prettier-ignore

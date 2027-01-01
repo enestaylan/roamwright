@@ -12,7 +12,7 @@ import { roundEnd, steppedLine } from 'roamwright/geometry/premises/plan-lines.j
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, lounge, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { FACULTY_WALL } from '../data/houses.js';
-import { mozartCafe } from '../data/law-cafe.js';
+import { CAFE, COFFEE_BAR } from '../data/law-cafe.js';
 import { SHALLOW_HALL } from '../data/law-halls.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { USES } from '../house-uses.js';
@@ -208,6 +208,13 @@ const outlineWith = roundEnd => [
 // The two low floors, whose bays are twice as broad.
 const LOW_NORTH = [[-12.3, -25], ...corners(BROAD, PARTED), ...GROUND.roundNorth.slice(-3)], // prettier-ignore
   LOW_EAST = [...GROUND.roundEast.slice(0, 3), ...corners(BROAD, 0, PARTED)];
+
+// The arch crosses from the gallery wall to the joint between the two broad window bays beyond the stair.
+const ARCH_END = [LOW_EAST[1][0], LOW_EAST[4][1]],
+  MOZART = [
+    { ...CAFE, outline: [LOW_EAST[0], ARCH_END, ...LOW_EAST.slice(4)] },
+    { ...COFFEE_BAR, outline: [ARCH_END, ...LOW_EAST.slice(1, 5)] },
+  ];
 
 // Only the lowest floor reaches out under the awning. The two glass doors face one another, from the parasols through to the counter.
 const TERRACE = -3.4,
@@ -472,7 +479,7 @@ export default {
         arm: ['Z08', ['studentAffairs', 'office']],
         armEast: [['porter', 'office', 0.87]],
         roundNorth: { name: 'freeLab', outline: LOW_NORTH, ...WEST_LAB },
-        roundEast: mozartCafe(LOW_EAST),
+        roundEast: MOZART,
         hall: {
           doors: [{ at: [0, 0], wide: 1.7, high: 2.3, leaves: 2, name: 'main', look: { panes: true, color: DARK, of: 'iron' } }],
           things: [
