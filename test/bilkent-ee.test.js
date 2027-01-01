@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { laidPlans } from '../examples/bilkent/buildings.js';
+import { campusGround } from '../examples/bilkent/ground.js';
+import { layCountry } from '../geometry/ground/laid-country.js';
 import ee from '../examples/bilkent/buildings/ee.js';
 import { EASTERN_NAME } from '../examples/bilkent/ee-east.js';
 import { balconyBays, balconyPlaces } from '../geometry/premises/front-balconies.js';
@@ -54,5 +57,35 @@ test('its doors are numbered by the floor they lie on, counted from the east doo
     for (const { id } of rooms) {
       const sign = signs.get(id);
       if (sign && /\d/.test(sign)) assert.match(sign, index ? new RegExp(`^(EE-)?${index}\\d\\d$`) : /^(EE-)?\d\d$/);
+    }
+});
+
+test('the east entrance rises from the parking aisles by five broad steps, a level turn and seven narrower steps', () => {
+  const ground = campusGround(laidPlans),
+    steps = ground.flights.filter(({ from: [x, z] }) => x > 175 && x < 193 && z > -335 && z < -320).sort((a, b) => b.from[0] - a.from[0]);
+  assert.deepEqual(
+    steps.map(f => f.steps),
+    [5, 7],
+  );
+  const [lower, upper] = steps,
+    { heightAt, surfaceAt } = layCountry(ground);
+  assert.ok(lower.width > 2 * upper.width);
+  assert.equal(lower.y1, upper.y0);
+  for (const x of [182, 185, 188]) assert.ok(Math.abs(heightAt(x, -331) - upper.y0) < 0.03);
+  for (const z of [-333, -331, -325, -321]) {
+    assert.ok(Math.abs(heightAt(190.5, z) - lower.y0) < 0.03);
+    assert.equal(surfaceAt(195, z), 'flags');
+    for (let x = 191; x <= 199; x += 0.5) assert.ok(Math.abs(heightAt(x, z) - heightAt(x - 0.5, z)) < 0.075, `hump at ${x} ${z}`);
+  }
+  // Measure the rise over the last metre from either parking aisle, including the 13 cm kerb.
+  for (const x of [193, 196])
+    for (const [road, paving] of [
+      [-335, -334],
+      [-318.5, -319.5],
+    ]) {
+      assert.equal(surfaceAt(x, road), 'asphalt');
+      assert.equal(surfaceAt(x, paving), 'flags');
+      const rise = heightAt(x, paving) - heightAt(x, road);
+      assert.ok(rise >= 0 && rise < 0.26, `lip of ${rise} at ${x} ${road}`);
     }
 });

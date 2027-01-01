@@ -92,3 +92,59 @@ export const EASTERN_NAME = [
   ['DEPARTMENT OF ELECTRICAL AND ELECTRONICS ENGINEERING', 0.2, -8.62],
   ['EE', 0.24, -9.75, -10.45], // on the pier left of the door
 ].map(([text, high, y, z = -11.7]) => ({ thing: 'wallName', text, high, color: 0x93abc8, y, places: [[48.04, z, Math.PI / 2]] }));
+
+// The lower run spreads south past the spruces. Only its northern half leads straight on to the door (road/84, north/89, 94).
+const DOOR = -12.62,
+  TURN = -13.84,
+  FOOT = -14.72,
+  granite = { surface: 'granite', colour: 0xdcd7ca },
+  wall = { surface: 'render', colour: 0xe4e2dc },
+  stair = {
+    ...granite,
+    colour: 0xbcb6ab,
+    treadColour: granite.colour,
+    cheeks: { ...wall, width: 0.3, rise: 0.75 },
+    rail: { at: [0, 1], colour: STEEL },
+    asBuilt: 'road/84, north/89',
+  },
+  retaining = { ...wall, y: TURN, sunk: 1.6, high: 0.75, thick: 0.3, cap: null };
+
+/** From the two car parks on 1598 to the lower door, in the frame of the house. */
+export const EAST_STAIR = {
+  flights: [
+    { ...stair, from: [63.6, -8.65], to: [61.4, -8.65], width: 13.7, steps: 5, y0: FOOT, y1: TURN },
+    { ...stair, from: [54.6, -12.3], to: [52.4, -12.3], width: 6.4, steps: 7, y0: TURN, y1: DOOR },
+  ],
+  aprons: [
+    { outline: [[48, -19.3], [52.4, -19.3], [52.4, -5.3], [48, -5.3]], y: DOOR, surface: 'granite', colour: 0xb0aca2 }, // prettier-ignore
+    { ...granite, outline: [[54.6, -15.5], [61.4, -15.5], [61.4, -1.8], [58.6, -1.8], [58.6, -9.1], [54.6, -9.1]], y: TURN }, // prettier-ignore
+    {
+      outline: [[63.6, -15.8], [73.5, -15.8], [73, -13], [72.4, -10.6], [72.2, -8], [72.4, -5], [72.9, -2.4], [73.4, -0.5], [63.6, -0.5]], // prettier-ignore
+      y: FOOT,
+      meet: [63.6, -8.65, 65.2, -8.65],
+      surface: 'flags',
+      colour: 0xb6a59b,
+    },
+  ],
+  walls: [
+    { ...retaining, line: [[63.6, -1.65], [67.2, -1.65]], y: FOOT }, // prettier-ignore
+    { ...retaining, line: [[54.6, -15.65], [61.4, -15.65]] }, // prettier-ignore
+    { ...retaining, line: [[54.6, -8.95], [58.45, -8.95], [58.45, -1.65], [61.4, -1.65]] }, // prettier-ignore
+  ],
+  things: [
+    {
+      thing: 'settle',
+      wide: 1.6,
+      wood: 0x614438,
+      seat: { planks: 5 },
+      back: { filled: 'rails', tall: 0.43, count: 3 },
+      arms: { wood: 0x443e39 },
+      legs: { wood: 0x443e39 },
+      places: [
+        { x: 59.25, z: -6.8, yaw: Math.PI / 2, y: TURN },
+        { x: 59.25, z: -4.5, yaw: Math.PI / 2, y: TURN },
+        { x: 64.4, z: -2.4, yaw: Math.PI, y: FOOT },
+      ],
+    },
+  ],
+};
