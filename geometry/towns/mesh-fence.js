@@ -18,15 +18,22 @@
  *     { line: [[54, 0], [60, 0]] },
  *   ],
  * });
+ * // Bent concrete heads carry three wires above the mesh. A notice faces the same way as the bend.
+ * const verge = buildMeshFence(faces, {
+ *   line: [[61, 0], [69, 0]], high: 1.75, half: 0.065, postStuff: ['concrete', 0xaca698, 0.4],
+ *   strands: { rise: 0.34, reach: 0.2, count: 3 },
+ *   notices: [{ at: 4, foot: 1, wide: 0.45, high: 0.6, print: { words: [{ text: 'KEEP OUT', at: 0.6, high: 0.07 }] } }],
+ * });
  * // On a low wall of stone up a slope.
  * const garden = buildMeshFence(faces, { line: [[70, 0], [90, 0]], high: 1.5, wall: { high: 0.9, thick: 0.35, stuff: ['stone', 0x9a9184, 0.6] }, heightAt: x => 0.05 * (x - 70) });
- * scene.add(cityMesh(faces, kit.outside), createWireMesh([...panels, ...drive.panels, ...garden.panels], { uniforms }));
+ * scene.add(cityMesh(faces, kit.outside), createWireMesh([...panels, ...drive.panels, ...verge.panels, ...garden.panels], { uniforms }));
  * ```
  *
  * @level part
  * @need a chain-link fence or a mesh cage round a court, a playground, a yard or bins
  * @module
  */
+import { layPrint } from './printed-face.js';
 import { leaningSlab } from '../builder/city-lean.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
@@ -43,6 +50,9 @@ const SUNK = 0.35, // metres that a post goes into the ground
     braced: false,
     stays: false,
     roundPosts: false,
+    postStuff: null,
+    strands: null,
+    notices: [],
     colour: 0x8f9694,
     wear: 0.5,
     wall: null,
@@ -55,6 +65,11 @@ const SUNK = 0.35, // metres that a post goes into the ground
  * @property {number} [high=3.5] Over the ground. @property {number} [post=2.9] From one post to the next, about. @property {number} [half=0.03] Half of a post. @property {number} [rail=0.021] Half of a rail.
  * @property {boolean} [braced=false] Diagonal stays next to the gate posts. @property {boolean} [stays=false] The same at every corner and at both ends of the line.
  * @property {boolean} [roundPosts=false] Capped tubular uprights.
+ * @property {[string, number, number] | null} [postStuff=null] The posts' own surface, sRGB colour and wear. Otherwise they match the rails.
+ * @property {{ rise: number, reach: number, count: number, half?: number } | null} [strands=null] Wires above the mesh, on square posts only. A bent head rises by `rise` and
+ *   projects to the right of the line by `reach` (negative to the left). It carries `count` wires, each of half-width `half` (0.004). The wires stop at a gate.
+ * @property {{ at: number, foot: number, wide: number, high: number, side?: number, print: import('./printed-face.js').Print }[]} [notices] Plates on the wire,
+ *   `at` metres from the line's beginning, `foot` above the ground. The front faces along the positive normal of the frame, or the other way for `side` −1.
  * @property {boolean | null} [middle=null] Whether a rail runs half-way up; from 2.4 m on, if not said. @property {number} [colour=0x8f9694] sRGB, of the posts. @property {number} [wear=0.5] 0 to 1.
  * @property {{ high: number, thick: number, stuff: [string, number, number] } | null} [wall=null] A low wall under it, which has no gates: a name of `SURFACE`, its sRGB colour and how worn it is.
  *   The posts then stand on it, and `high` counts from its top.
@@ -92,7 +107,7 @@ function buildRun(faces, form, { panels, solids }) {
   const slip = Object.keys(form).find(key => !KNOWN.includes(key));
   if (slip) throw new TypeError(`buildMeshFence: ${tellUnknown('option', slip, KNOWN)}`);
   const { line, closed = false, gates = [], heightAt: landAt = () => 0 } = form,
-    { high, post, half, rail, middle, braced, stays, roundPosts, colour, wear, wall } = { ...USUAL, ...form },
+    { high, post, half, rail, middle, braced, stays, roundPosts, postStuff, strands, notices, colour, wear, wall } = { ...USUAL, ...form },
     heightAt = wall ? (x, z) => landAt(x, z) + wall.high : landAt,
     hasMiddle = middle ?? high >= 2.4,
     thick = wall ? wall.thick / 2 : 0.08, // half of what one cannot walk through
@@ -106,19 +121,49 @@ function buildRun(faces, form, { panels, solids }) {
     }));
   if (wall && gates.length)
     throw new RangeError('A mesh fence on a wall has no gates: tell the stretches on either side as runs of their own');
+  if (
+    strands &&
+    (roundPosts || !(strands.rise > 0) || !Number.isFinite(strands.reach) || !Number.isInteger(strands.count) || strands.count < 1)
+  )
+    throw new RangeError('A row of strands needs square uprights, a positive rise, a reach and a whole number of wires');
   const steel = () => faces.use(SURFACE.metal, C(colour), wear);
   steel();
 
+  const topped = high + (strands?.rise ?? 0);
+  // Join actual attachment points, as the normal of a post changes at every bend.
+  let first = null,
+    previous = null;
+  function tie(end) {
+    if (previous) {
+      faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+      end.forEach((point, i) => faces.bar(previous[i], point, strands.half ?? 0.004));
+    }
+    first ??= end;
+    previous = end;
+  }
   const upright = (x, z, [ax, az], up, into = wall ? 0.05 : SUNK) => {
     const y = heightAt(x, z);
     faces.place({ x, y, z, ax, az, nx: -az, nz: ax });
+    if (postStuff) faces.use(SURFACE[postStuff[0]], C(postStuff[1]), postStuff[2]);
     if (roundPosts) {
       faces.drum([0, -into, 0], up + into, [half, half], { capped: false });
       faces.drum([0, up, 0], 0.02, [half * 1.15, half]);
-      return;
+    } else if (strands) {
+      faces.slab([-half, half], [-into, up], [-half, half], SIDE.all - SIDE.bottom - SIDE.top);
+      bentHead(faces, up, half, strands);
+    } else {
+      faces.slab([-half, half], [-into, up], [-half, half], SIDE.all - SIDE.bottom);
+      faces.slab([-half * 1.25, half * 1.25], [up, up + 0.02], [-half * 1.25, half * 1.25], SIDE.all);
     }
-    faces.slab([-half, half], [-into, up], [-half, half], SIDE.all - SIDE.bottom);
-    faces.slab([-half * 1.25, half * 1.25], [up, up + 0.02], [-half * 1.25, half * 1.25], SIDE.all);
+    if (postStuff) steel();
+    if (strands)
+      tie(
+        Array.from({ length: strands.count }, (_, i) => {
+          const fraction = (i + 0.65) / strands.count,
+            out = strands.reach * fraction;
+          return [x - az * out, y + up + strands.rise * fraction, z + ax * out];
+        }),
+      );
   };
   // between two places on the ground, from `low` to `over` metres above it: its rails and its mesh
   function field([x0, z0], [x1, z1], low, over, rails) {
@@ -178,22 +223,37 @@ function buildRun(faces, form, { panels, solids }) {
         }
         if (ground[0] === ground[1]) {
           flatFrom ??= start;
-          if (n + 1 === count) bar(flatFrom, finish, high, ground);
+          if (n + 1 === count) bar(flatFrom, finish, topped, ground);
         } else {
-          if (flatFrom) bar(flatFrom, start, high, [ground[0], ground[0]]);
+          if (flatFrom) bar(flatFrom, start, topped, [ground[0], ground[0]]);
           flatFrom = null;
-          bar(start, finish, high, ground);
+          bar(start, finish, topped, ground);
         }
       }
       const isLast = !closed && i + 2 === round.length;
       if (k + 2 < stops.length || isLast) upright(...at(to), way, high); // the post a gate hangs on, or the line's end
     }
+    for (const { at: distance, side = 1, foot, wide, high: tall, print } of notices) {
+      const u = distance - along;
+      if (u < 0 || u >= long) continue;
+      if (u < wide / 2 || u + wide / 2 > long || here.some(({ from, to }) => u + wide / 2 > from && u - wide / 2 < to))
+        throw new RangeError('A mesh notice must fit on a single straight run clear of gates');
+      const [x, z] = at(u),
+        ax = side * way[0],
+        az = side * way[1];
+      faces.place({ x, y: heightAt(x, z) + foot, z, ax, az, nx: -az, nz: ax });
+      faces.slab([-wide / 2, wide / 2], [0, tall], [0.002, 0.012], SIDE.all - SIDE.front);
+      layPrint(faces, print, { wide, high: tall, at: (a, b) => [a, b, 0.012] });
+      steel();
+    }
     along += long;
   }
+  if (strands && closed && first) tie(first);
 
   function gateIn(at, way, { from, to, tall, open, pair }) {
     const width = (to - from) / (pair ? 2 : 1);
     if (from < 1e-6) upright(...at(from), way, high);
+    previous = null;
     if (tall + 0.08 < high - 0.03) field(at(from), at(to), tall + 0.08, high - 0.03, [tall + 0.08, high - 0.03]);
     const reach = width - half - 0.02 - (pair ? rail + 0.006 : half + 0.03);
     leaf(at(from + half + 0.02), way, open, reach, tall);
@@ -221,4 +281,21 @@ function buildRun(faces, form, { panels, solids }) {
     faces.slab([-0.1, -0.02], [1, 1.06], [-0.04, 0.04], SIDE.all); // its latch, at the end that opens
     bar(foot, end, tall, ground);
   }
+}
+
+// The vertical section and its continuation share an entire square at the bend.
+function bentHead(faces, up, half, { rise, reach }) {
+  const rim = [
+      [-half, half],
+      [half, half],
+      [half, -half],
+      [-half, -half],
+    ],
+    foot = rim.map(([u, out]) => [u, up, out]),
+    cap = rim.map(([u, out]) => [u, up + rise, out + reach]);
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    faces.face([foot[i], foot[j], cap[i], cap[j]]);
+  }
+  faces.face([cap[0], cap[1], cap[3], cap[2]]);
 }

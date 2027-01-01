@@ -75,9 +75,15 @@ const drive = buildMeshFence(faces, {
     { line: [[54, 0], [60, 0]] },
   ],
 });
+// Bent concrete heads carry three wires above the mesh. A notice faces the same way as the bend.
+const verge = buildMeshFence(faces, {
+  line: [[61, 0], [69, 0]], high: 1.75, half: 0.065, postStuff: ['concrete', 0xaca698, 0.4],
+  strands: { rise: 0.34, reach: 0.2, count: 3 },
+  notices: [{ at: 4, foot: 1, wide: 0.45, high: 0.6, print: { words: [{ text: 'KEEP OUT', at: 0.6, high: 0.07 }] } }],
+});
 // On a low wall of stone up a slope.
 const garden = buildMeshFence(faces, { line: [[70, 0], [90, 0]], high: 1.5, wall: { high: 0.9, thick: 0.35, stuff: ['stone', 0x9a9184, 0.6] }, heightAt: x => 0.05 * (x - 70) });
-scene.add(cityMesh(faces, kit.outside), createWireMesh([...panels, ...drive.panels, ...garden.panels], { uniforms }));
+scene.add(cityMesh(faces, kit.outside), createWireMesh([...panels, ...drive.panels, ...verge.panels, ...garden.panels], { uniforms }));
 ```
 
 **Gives back:** The wire and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
