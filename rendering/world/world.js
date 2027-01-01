@@ -263,8 +263,7 @@ export async function createWorld(options = {}) {
   };
   const arrivals = createWorldArrivals(world, { places, isOpening: () => !hasCome }),
     arrivalWait = createArrivalWait({ text: say.arrival, doc });
-  world.readyBefore = arrivals.readyBefore;
-  world.waitNear = arrivals.waitNear;
+  Object.assign(world, { readyBefore: arrivals.readyBefore, waitNear: arrivals.waitNear });
   world.comeTo = at => arrivalWait(world.readyBefore(at));
   undo.push(arrivalWait.dispose);
   function enter() {
