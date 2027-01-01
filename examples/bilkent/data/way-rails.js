@@ -9,10 +9,6 @@ export const RAIL_GREEN = 0x606e64;
 
 /** Railings of painted tube, as `buildIronFence` takes them over its `bent` form. */
 export const TUBES = [
-  // AB west landing, at the north bank, the end of the bed above the forecourt and the gap beside the plant yard.
-  { colour: 0x626668, line: '-180.494,127.156 -177.641,126.841' },
-  { colour: 0x626668, line: '-182.054,135.799 -181.821,137.906 -181.463,139.879' },
-  { colour: 0x626668, line: '-177.142,136.736 -177.074,137.352 -179.688,137.641 -179.586,138.565' },
   // at the back of the walk along FF, open where the path comes down to it (south-middle/117)
   { colour: RAIL_GREEN, line: '-50.4,415.2 -48,414.75 -44,414.25 -40,413.6 -36,412.25 -32,410.85 -24,407.52 -11.6,401.5' },
   { colour: RAIL_GREEN, line: '-8.5,399.98 11.2,390.2' },
@@ -20,6 +16,22 @@ export const TUBES = [
   { colour: 0x34443d, post: 2.9, line: '-17,-516.6 -14.68,-503' },
   // on the stone edge of the bed beside the way up to the Health Centre (south-middle/131)
   { colour: 0x8c454e, post: 1.05, high: 0.8, line: '-8.8,71.5 -9.02,75 -9.2,78 -9.36,80.9' },
+];
+
+/** AB west. A rail at each bank of the upper landing and one on the retaining wall down on the forecourt. */
+export const LANDING_RAILS = [
+  { colour: 0x626668, line: '-180.494,127.156 -177.641,126.841' },
+  { colour: 0x626668, line: '-177.142,136.736 -177.074,137.352 -179.688,137.641' },
+  {
+    colour: 0x626668,
+    line: '-182.270,135.843 -182.105,137.344 -183.546,137.503',
+    wall: {
+      high: 1.14,
+      thick: 0.4,
+      stuff: ['stone', 0xf4e7d2, 0.45],
+      cope: { high: 0.055, over: 0.018, stuff: ['granite', 0xd8cebc, 0.4] },
+    },
+  },
 ];
 
 /** The low wall of cast concrete along the drive between G and H, under its shrubs (south-middle/122). */
