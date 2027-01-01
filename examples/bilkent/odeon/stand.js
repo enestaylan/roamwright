@@ -30,7 +30,7 @@ import { brink, overhang } from './behind.js';
 import { AMONG_CLOTHS, AT, CHAIR, FOYER, HOUSE, LEVELS, UNDER_CLOTH, VEINED } from './figures.js';
 import { COURT_PAVING, flowerBoxes, planted } from './forecourt.js';
 
-const BESIDE = 420, // metres from it within which whoever begins there waits for it
+const BESIDE = 420, // metres from it within which whoever arrives waits for it
   // metres from which its hung cloths are drawn, its chairs, those with their holes and tubes, and its water; on Ultra from however far
   NEAR = { cloth: 380, chairs: 420, whole: 14, water: 260, swallows: 170 },
   HUNTS = 9, // metres a second
@@ -165,6 +165,7 @@ export function standOdeon(world, { kit, after }) {
     water = createBasinWater({ parent: worldGroup, basins: body.basins, time, around: 0.25, foam: 0.6 });
   }
   const ready = isBeside ? raise() : after.then(raise);
+  world.waitNear({ x: AT.x, z: AT.z, radius: BESIDE, ready, group });
   return {
     ...{ ready, first: isBeside ? ready : null },
     update(seconds) {
