@@ -33,7 +33,7 @@ const DARK = 0x272a30,
   SCREEN = 0xbec1c3,
   PALE = 0xf3f9ff,
   SHEET = 0x646e80,
-  YELLOW = 0xffd43c,
+  YELLOW = 0xffd955,
   EAST = Math.PI / 2;
 
 // Each six-bay screen opens one bay off centre, leaving space for the bench between them.
