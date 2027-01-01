@@ -2,7 +2,7 @@
  * Leaves out of a picture what stands wholly behind other things: a house behind a wood, the rooms of a library seen from its yard. The card itself is
  * asked, by the box of each thing against the depth of the picture just drawn, and answers a frame or two later; so a thing is drawn until it has been
  * hidden for a whole second, and its box is taken larger by what the next steps of the viewer may uncover. Somebody who flies or is set down elsewhere
- * has everything drawn. Shadows are not touched: what is behind a wall still casts its own. `createWorld` does this for its camera and its mirrors.
+ * has everything drawn, and what goes about, people and cars, always is. Shadows are not touched: what is behind a wall still casts its own. `createWorld` does this for its camera and its mirrors.
  *
  * ```js
  * const behind = createBehindOthers({ renderer, scene });
@@ -24,6 +24,7 @@ const HIDDEN_FOR = 1000, // milliseconds a thing must have been hidden for befor
   ALWAYS = 0.03, // of its distance, the least a box is taken larger by: a first step out of standing
   UPWARDS = 0.35, // of that in height, for one who walks over the ground
   MOST = 0.2, // and the most: from there on all is drawn
+  MOVED = 0.01, // metres between two questions from which on a thing goes about
   ROOM = 0.3, // metres a box is larger by in any case
   LAST = 1e9; // in the order of drawing: after all that hides
 
@@ -106,7 +107,10 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
     const { things, frame, ask, time } = view;
     let thing = things.get(object);
     if (!thing)
-      things.set(object, (thing = { object, material, batch, drawn: -1, since: Infinity, isAsked: false, epoch: 0, turn: turns++ }));
+      things.set(
+        object,
+        (thing = { object, material, batch, drawn: -1, since: Infinity, isAsked: false, epoch: 0, turn: turns++, x: NaN, y: 0, z: 0 }),
+      );
     if (thing.drawn < frame - 1) {
       // it comes into the picture: nobody knows yet what stands before it
       thing.since = Infinity;
@@ -159,11 +163,14 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
         off = Math.hypot(x - from.x, y - from.y, z - from.z),
         more = ROOM + grow * off,
         [hx, hy, hz] = [max.x - x + more, max.y - y + ROOM + growUp * off, max.z - z + more];
-      // one that reaches up to the eye is in view
+      const hasMoved = Math.abs(x - thing.x) + Math.abs(y - thing.y) + Math.abs(z - thing.z) > MOVED;
+      Object.assign(thing, { x, y, z });
+      // one that reaches up to the eye is in view, and one that moves may be at any moment
       if (
+        hasMoved ||
         -(into[2] * x + into[6] * y + into[10] * z + into[14]) -
           (Math.abs(into[2]) * hx + Math.abs(into[6]) * hy + Math.abs(into[10]) * hz) <
-        camera.near
+          camera.near
       ) {
         thing.since = Infinity;
         continue;
