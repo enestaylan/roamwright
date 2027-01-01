@@ -19,12 +19,12 @@ import { createInterface } from 'node:readline';
 import { chromium } from 'playwright';
 import { mulberry32 } from '../math/numbers/random.js';
 import fewCores from '../tools/few-cores.cjs';
-import { doorsFlownAt, heldWalkers } from './world-goings.mjs';
+import { doorsFlownAt, heldWalkers, standForSample } from './world-goings.mjs';
 
 const root = path.resolve(import.meta.dirname, '..'),
   STILL = { width: 1280, height: 720 },
   STANDS_WITHIN = 240000, // milliseconds
-  SETTLES = 3, // seconds in which the light and the far forms are there
+  WALK_SECONDS = 3, // observe motion after the view is ready
   COLUMNS = 3,
   WORD = /[a-z0-9]{2,}/g,
   told = Object.fromEntries(process.argv.slice(3).map(arg => arg.replace(/^--/, '').split('='))),
@@ -141,42 +141,8 @@ try {
   await page.addStyleTag({ content: 'body * { visibility: hidden !important } canvas { visibility: visible !important }' }); // the world alone
   const usual = await page.evaluate(() => window.world.camera.fov);
   for (const view of seen) {
-    await page.evaluate(
-      async ({ eye, look, level, hour, fov, usual, banks }) => {
-        const { camera, ground, sky, views, spaces } = window.world,
-          stand = views.standAt({ eye, look, level }), // as the world itself lays its views, over the sea where there is one
-          overWater = ([x, y, z]) => {
-            // a flat bed well below the nearest view on dry land is a river's or a sea's: the eye stands over the water, as high as that bank
-            const bed = ground(x, z),
-              isFlat = [-6, 6].every(d => Math.abs(ground(x + d, z) - bed) < 0.01 && Math.abs(ground(x, z + d) - bed) < 0.01),
-              bank = isFlat ? banks.map(([bx, bz]) => ground(bx, bz)).find(height => height > bed + 1) : undefined;
-            return [x, bank === undefined ? y : y - bed + bank, z];
-          },
-          outOfHouses = ([x, y, z]) => {
-            // a shut house is hollow: the eye goes out of it towards the nearest view, and stands on the ground there
-            const [bx, bz] = banks[0],
-              away = Math.hypot(bx - x, bz - z),
-              over = y - ground(x, z);
-            for (let went = 0; went < away; went += 2) {
-              const [px, pz] = [x + ((bx - x) * went) / away, z + ((bz - z) * went) / away],
-                py = ground(px, pz) + over;
-              if (!(spaces?.solids?.distance(px, py, pz) < 1.5)) return [px, py, pz];
-            }
-            return [bx, ground(bx, bz) + over, bz];
-          };
-        if (hour !== undefined) sky.setHour(hour);
-        Object.assign(camera, { fov: fov ?? usual }); // a view's own zoom is its own
-        camera.updateProjectionMatrix();
-        const at = banks ? overWater(outOfHouses(stand.eye)) : stand.eye,
-          [x, y, z] = at,
-          [lx, ly, lz] = stand.look;
-        await window.world.readyBefore?.({ x, y, z, look: { x: lx, y: ly, z: lz } }); // as for a visitor who jumps there
-        camera.position.set(...at);
-        camera.lookAt(...stand.look);
-      },
-      { ...view, usual },
-    );
-    const held = await page.evaluate(heldWalkers, { seconds: SETTLES }); // meanwhile the light and the far forms come
+    await page.evaluate(standForSample, { ...view, usual, within: STANDS_WITHIN });
+    const held = await page.evaluate(heldWalkers, { seconds: WALK_SECONDS });
     if (held.length) faults.push(`${view.name}: ${held.length} walk on the spot, as at ${held[0]}`);
     stills.push({ says: `${view.kind}: ${view.name}`, data: (await page.screenshot({ type: 'jpeg', quality: 82 })).toString('base64') });
   }
