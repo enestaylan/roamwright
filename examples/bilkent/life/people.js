@@ -79,7 +79,7 @@ export const campusLife = (hour, flights, standing, lamps) =>
       crowds: { ...CAMPUS_DRESS, lamps, clothes: CLOTHES },
       ...campusGatherings(flights, standing),
       games: (groundAt, at, free, traffic) => [
-        ...childrenAtPlay(groundAt, at),
+        ...childrenAtPlay(groundAt, at, traffic),
         campusTour({ hour: at, landAt: groundAt, flights, standing: standing().blocks, free, traffic }),
       ],
       houses: HOUSES_READ,

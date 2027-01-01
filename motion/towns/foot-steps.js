@@ -28,6 +28,7 @@ const SLOPE = 0.5, // up to which rise by the metre their own height is the grou
   CELLS = 4096,
   SEES = 1.9, // how far ahead somebody is seen who stands in the way,
   WIDE = 0.56, //   what is kept between two shoulders,
+  BODY = 0.405, // metres still clear when a wall pushes us back towards somebody else
   SQUEEZE = 0.425, // metres of it still kept when squeezing past
   HIP = 0.16, // metres from a shelf even when turned sideways in a narrow aisle
   SWEEP = 0.08, // metres at a time in which a step is taken past large things: less than a hip, so that nothing is too thin to be met
@@ -123,7 +124,7 @@ export const roomToStand =
  * @param {(x: number, z: number) => boolean} [o.isFree] Open ground for a detour round a post, everywhere unless given.
  * @param {(at: { x: number, z: number }, spare: number) => void} [o.clear] Moves a point out of what stands there (`createFootLayer`), for whoever is pushed aside by others.
  * Whoever cannot get past a barrier or would stand inside a round block has `isBarred` set on their figure.
- * @returns {{ canStand: (x: number, z: number) => boolean, begin: () => void, go: (walker: object, figure: object, pace: number, dt: number) => void, creep: (figure: object, x: number, z: number, dt: number) => boolean, putAlong: (walker: object, figure: object) => void, putPartyAlong: (members: object[], far: number, beside: number) => void }} `canStand` checks room for a walker. `begin` once a frame; `go` brings a
+ * @returns {{ canPass: (figure: object, x: number, z: number) => boolean, canStand: (x: number, z: number) => boolean, begin: () => void, go: (walker: object, figure: object, pace: number, dt: number) => void, creep: (figure: object, x: number, z: number, dt: number) => boolean, putAlong: (walker: object, figure: object) => void, putPartyAlong: (members: object[], far: number, beside: number) => void }} `canStand` checks room for a walker. `canPass` checks a proposed short step against nearby people after `begin`. `begin` once a frame; `go` brings a
  *   walker (`way`, `gone`, `slowed`, `dodge`, `party`: who shares it walk together, `isNarrow`: there is no room beside their line now) on along their way; `creep` leads a figure the last steps to a place, true once it
  *   is there; `putAlong` sets it down where `gone` says. `putPartyAlong` places companions a fraction of the way along their own routes, giving them space in single file on a narrow stretch.
  */
@@ -164,7 +165,9 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   }
 
   // A companion does not make us dodge, but still needs shoulder room in a tight turn.
-  let room = 1,
+  const close = [];
+  let count = 0,
+    room = 1,
     nearest = null;
   function together(members, n) {
     for (let i = 0; i < members.length; i++) if (members[i].n === n) return true;
@@ -179,6 +182,7 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
       side = 0;
     room = 1;
     nearest = null;
+    count = 0;
     let least = AHEAD * AHEAD;
     const pressing = figure.pushesOn > 0 || figure.isFreed;
     for (let g = 0; g < traffic.length; g++) {
@@ -192,11 +196,12 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
             const dx = other.ax - ax,
               dz = other.az - az,
               apart = dx * dx + dz * dz;
+            if (apart < AHEAD * AHEAD) close[count++] = other;
             if (apart < least) {
               least = apart;
               nearest = other;
             }
-            if (pressing || (grid.figures === figures && together(walker.party.members, n))) continue;
+            if (!walker || pressing || (grid.figures === figures && together(walker.party.members, n))) continue;
             const on = dx * ux + dz * uz,
               off = dz * ux - dx * uz; // (to their right)
             if (on < -0.35 || on > SEES || Math.abs(off) > WIDE) continue;
@@ -217,6 +222,7 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
           }
     }
     // A head-on push from a post has no sideways component. Take a pace to one side before returning to the line.
+    if (!walker) return 0;
     if (figure.metBlock && pressing) return (walker.dodge < -0.1 ? -1 : 1) * DODGES;
     // After waiting, pass a stopped neighbour on the open side. Keep the shoulder test even for companions.
     if (pressing && nearest) {
@@ -226,6 +232,26 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
       if (dx * ux + dz * uz > 0 && Math.abs(off) < WIDE) return (off > 0.03 ? -1 : 1) * DODGES;
     }
     return side * Math.min(1, most * 1.8) * width;
+  }
+
+  // A step against one shoulder or a wall can land on another. Somebody starting too close may always step apart.
+  function apartFrom(ax, az, x, z) {
+    for (let n = 0; n < count; n++) {
+      const other = close[n],
+        gap = (x - other.ax) ** 2 + (z - other.az) ** 2;
+      if (gap < BODY * BODY && gap < (ax - other.ax) ** 2 + (az - other.az) ** 2) return false;
+    }
+    return true;
+  }
+  function canPass(figure, x, z) {
+    asideFor(null, figure, 0, 0, 0);
+    return apartFrom(figure.ax, figure.az, x, z);
+  }
+  function yieldToOthers(figure, ax, az) {
+    if (apartFrom(ax, az, figure.ax, figure.az)) return;
+    figure.ax = ax;
+    figure.az = az;
+    if (figure.isFreed) barred(figure);
   }
 
   // What they really went, by which their legs move: nobody walks on the spot. It is taken with its direction, for whoever is pushed back as far as they step goes nowhere. Whoever is held by somebody who stays squeezes past, and at last out from between a table and a chair.
@@ -325,8 +351,14 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
       off = Math.hypot(x - ax, z - az),
       goes = pace * walker.slowed * (off > 1e-3 ? turnInto(figure, x - ax, z - az, dt) : 1),
       moved = Math.min(goes * dt, off);
-    figure.ax += ((x - ax) / (off || 1)) * moved;
-    figure.az += ((z - az) / (off || 1)) * moved;
+    const nx = ax + ((x - ax) / (off || 1)) * moved,
+      nz = az + ((z - az) / (off || 1)) * moved;
+    if (!canPass(figure, nx, nz)) {
+      tell(figure, ax, az, goes, dt);
+      return;
+    }
+    figure.ax = nx;
+    figure.az = nz;
     stepOver(figure, tell(figure, ax, az, goes, dt), heightAt);
     if (off - moved > 0.05) return;
     points.shift();
@@ -376,6 +408,7 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
       }
     }
     advance(figure, x, z, true);
+    yieldToOthers(figure, ax, az);
     const went = tell(figure, ax, az, pace * walker.slowed * faces, dt);
     walker.gone += far < AHEAD * 1.35 ? getsOn(far, ahead, paced) : Math.min(paced, went) * 0.35; // (their line waits for who is held)
     const steep = stepOver(figure, went, heightAt);
@@ -426,13 +459,17 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
         start = far * length;
       member.gone = start;
       putAlong(member, figure);
-      if (far === 0 || far === 1 || !index) continue;
+      if (far === 0 || far === 1) continue;
       // Where there is no room abreast, start a step behind or ahead on the same line. Seats and doors stay put.
-      for (let step = 1; step <= 2 * index; step++) {
+      for (let step = 1; step <= 6; step++) {
         let clear = true;
-        for (let j = 0; j < index; j++) {
-          const other = figures[members[j].n];
-          if (Math.hypot(figure.ax - other.ax, figure.az - other.az) < beside * 0.8) clear = false;
+        for (let j = 0; j < member.n; j++) {
+          const other = figures[j];
+          if (!other.out || Math.abs(other.ground - figure.ground) > 1.2) continue;
+          if ((figure.ax - other.ax) ** 2 + (figure.az - other.az) ** 2 < (beside * 0.8) ** 2) {
+            clear = false;
+            break;
+          }
         }
         if (clear) break;
         const gone = start + (step % 2 ? -1 : 1) * Math.ceil(step / 2) * beside;
@@ -442,5 +479,5 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
       }
     }
   }
-  return { begin, go, creep, putAlong, putPartyAlong, canStand: roomToStand({ heightAt, obstacles }) };
+  return { begin, go, creep, putAlong, putPartyAlong, canPass, canStand: roomToStand({ heightAt, obstacles }) };
 }

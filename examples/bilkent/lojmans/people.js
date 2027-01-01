@@ -120,7 +120,8 @@ const { frames, houses, floors } = PLAYGROUND,
  *
  * @param {(x: number, z: number) => number} heightAt The ground's height, metres.
  * @param {number} hour The hour the page begins at.
+ * @param {object[]} [traffic] Who shares the yard.
  * @returns {object[]} Movers, for the `games` of `createPlaceLife`.
  */
-export const childrenAtPlay = (heightAt, hour) =>
-  GAMES.map((game, seed) => ({ ...createTagGame({ ...game, heightAt, hour, seed, looks: ['girl', 'boy'] }), seen: SEEN }));
+export const childrenAtPlay = (heightAt, hour, traffic) =>
+  GAMES.map((game, seed) => ({ ...createTagGame({ ...game, heightAt, hour, seed, traffic, looks: ['girl', 'boy'] }), seen: SEEN }));
