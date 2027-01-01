@@ -2,13 +2,14 @@
  * L: three low blocks of two storeys, LA, LB and LC, side by side and joined by a bar with one corridor through all three.
  *
  * The plan lies along the house's own walls. Its outline is from OpenStreetMap (© OpenStreetMap contributors, ODbL), the
- * sides of its blocks drawn straight by less than 0.4 m. Known: the outline, the one door with its ramp in the inner corner, and by its photographs (north/121, 128) its cladding: tan sheets
+ * sides of its blocks drawn straight by less than 0.4 m. Known: the outline, the one door with its ramp in the inner corner, and by its photographs (south-middle/121, north/128) its cladding: tan sheets
  * in line, a white band under the parapet and white corners, few small windows deep in the wall, the ends of the blocks higher and all but blind. All rooms and both stairs are a guess.
  *
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, lounge, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { FACULTY_WALL } from '../data/houses.js';
 import { board, dressedAs, picture, pots } from '../dress.js';
 import { CHANGES, DAY, LECTURES, OFFICE } from '../hours.js';
 import { TONGUES } from '../notices.js';
@@ -16,8 +17,8 @@ import { TONGUES } from '../notices.js';
 const WHITE = 0xecebe6,
   MODULE = 1.05, // metres: the sheets are 0.8, 1.2 and 1 of it broad, by turns
   sheets = colour => ({ surface: 'cladding', colour, wear: 0.22, seed: MODULE * 100 }),
-  TAN = sheets(0xc8b592),
-  PALE = sheets(0xe6e2d3);
+  TAN = sheets(FACULTY_WALL.L),
+  PALE = sheets(0xf6f4ee);
 const OUTLINE = [
   ...[[-11.3, 22.5], [-4.25, 22.4], [-4.25, 0], [5.35, -0.2], [5.35, 17.8], [13, 17.8], [13.1, 21.2], [19.65, 21], [19.65, -1.6], [28.3, -1.8]], // prettier-ignore
   ...[[28.3, 17.2], [35.9, 17.1], [36, 20.5], [44, 20.3], [43.1, -25.1], [35.5, -25], [35.5, -21.6], [28.4, -21.4], [28.4, -10.4], [19.65, -10.2]], // prettier-ignore
@@ -159,7 +160,8 @@ export default {
                 high: 2.2,
                 leaves: 1,
                 name: 'main',
-                glazed: { wide: 5.4, high: 2.8, across: 5, up: [2.3, 0.5], frame: WHITE },
+                glazed: { wide: 5.4, high: 2.8, across: 5, up: [2.3, 0.5] },
+                look: { color: WHITE },
               },
             ],
             things: [
