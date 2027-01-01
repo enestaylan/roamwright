@@ -325,6 +325,12 @@ Between the two lies a house of which only the entrance hall is walked into: `ha
 
 **A closed house is opened** by `openShell(plan, floors, { style, lifts })` (`geometry/premises/residence-floor.js`): `floors` has the `rooms` and `stairs` of each floor by its number, 0 the ground floor, -1 the cellar. Its fronts stay as they were; painted leaves go where a door of its own stands now. A floor that is not told keeps its one empty room.
 
+### Stepped houses
+
+At the place level, `steppedHouses` repeats a shell with staggered windows and a number over each door. Give each house the local `out` coordinate of its street edge. The path runs from `way.from` to that z on either side of the house. A house can change individual fields of `sign`, `way` and `around`. Each list in `around` replaces the shared list, so `flights: []` leaves a level approach. Heights in `around` are relative to the house floor. Use `ramps` for a continuous slope.
+
+[Run the two-house example](catalogue/geometry-premises-s-z.md#a-row-of-houses-with-staggered-windows-and-stepped-approaches) with one level entrance and one raised three steps.
+
 ## A house where many live
 
 A student residence, a hostel or a boarding school is long corridors with alike rooms, each behind a window that the front already has. `linesBetween(middles, from, to)` sets the walls midway between the windows, and `bedroomsAlong` makes the rooms between them, each for as many as it has room for (`sleepersIn`), no two neighbours alike:
