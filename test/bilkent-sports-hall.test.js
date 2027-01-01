@@ -7,6 +7,8 @@ import { turnedAbout } from '../math/plane/turned.js';
 import { lampsOf } from '../rendering/towns/street-light-map.js';
 import plan, { around } from '../examples/bilkent/buildings/sports-hall.js';
 import { ANNEX, COURT_ROOF, UP, roofAt } from '../examples/bilkent/around/sports-hall.js';
+import { INDOORS_HERE } from '../examples/bilkent/life/indoors.js';
+import { peopleIndoors } from '../motion/towns/people-indoors.js';
 import { CENTRE, STAND } from '../examples/bilkent/data/sports-court.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
@@ -99,6 +101,21 @@ test('the stand climbs from its parapet to the upper passage, whose rail is open
   }
   assert.ok(isRailed(16) && isRailed(30.5));
   assert.ok(fitted.seats.filter(({ thing }) => thing === 'grandstand').length > 300);
+});
+
+test('all nine rows of seats remain in use and are reached from the gallery in the placed building', () => {
+  const placed = readBuilding(plan),
+    crowds = peopleIndoors(placed, INDOORS_HERE['sports-hall'], { seed: 7 }),
+    stand = crowds.filter(({ stays, heightAt }) => {
+      const levels = stays.flatMap(({ spots }) => spots.map(({ x, z }) => heightAt(x, z)));
+      return new Set(levels.map(y => y.toFixed(2))).size === court.told.hall.rows;
+    });
+  const seats = fitted.seats.filter(({ thing }) => thing === 'grandstand');
+  assert.equal(stand.flatMap(({ stays }) => stays.flatMap(({ spots }) => spots)).length, seats.length);
+  for (const { doors, heightAt, count } of stand) {
+    assert.ok(count > 0 && doors.length > 0);
+    for (const { x, z } of doors) assert.ok(Math.abs(heightAt(x, z) - placed.y - UP) < 0.01);
+  }
 });
 
 test('tables, lamps and whoever plays have room under the high end of the stand', () => {
