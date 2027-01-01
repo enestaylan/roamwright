@@ -211,12 +211,14 @@ export function bentTimber(builder, points, { wide, thick, across, ease = 0.01, 
  * @param {number} [shape.tone=1] How bright it is.
  * @param {number} [shape.round=0] 1 where its rim is one round edge and light runs smoothly along it, 0 where it has corners.
  * @param {number} [shape.dished=0] Metres its middle is sat or trodden down.
+ * @param {number[]} [shape.rim] Linear colour around the edge, as for the band between two panels of upholstery.
  * @param {boolean} [shape.easedUnder=true] Its lower edge is eased too; not so for a seat, whose underside nobody looks at.
  * @param {number[]} color Linear colour.
  */
-export function flatPiece(builder, outline, { low, high, ease = 0.004, tone = 1, round = 0, dished = 0, easedUnder = true }, color) {
+export function flatPiece(builder, outline, { low, high, ease = 0.004, tone = 1, round = 0, dished = 0, easedUnder = true, rim }, color) {
   const n = outline.length,
     soft = Math.min(ease, (high - low) * 0.3),
+    edge = rim ? rim.map(channel => channel * tone * 0.92) : tone * 0.92,
     corners = [],
     triangles = [],
     outward = outline.map(([x, z], i) => {
@@ -244,7 +246,7 @@ export function flatPiece(builder, outline, { low, high, ease = 0.004, tone = 1,
         nz = ownZ + (nearZ - ownZ) * 0.5 * round,
         long = Math.hypot(nx, nz) || 1;
       for (const y of [low + (easedUnder ? soft : 0), high - soft])
-        corners.push([outline[corner][0], y, outline[corner][1], nx / long, 0, nz / long, tone * 0.92]);
+        corners.push([outline[corner][0], y, outline[corner][1], nx / long, 0, nz / long, edge]);
     }
     triangles.push(at, at + 2, at + 3, at, at + 3, at + 1);
   }
