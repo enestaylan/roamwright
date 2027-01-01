@@ -26,7 +26,6 @@ import { addHouses } from '../../motion/solids/house-solids.js';
 import { createSpaces } from '../../motion/solids/spaces.js';
 import { createWalkAndFly } from '../../motion/visitor/walk-and-fly.js';
 import { partOf } from '../../runtime/kinds/check-options.js';
-import { createArrivalWait } from '../../runtime/loading/arrival-wait.js';
 import { watchContextLost } from '../../runtime/device/context-lost.js';
 import { readDevice } from '../../runtime/device/device.js';
 import { pictureLimit } from '../../runtime/device/picture-limits.js';
@@ -35,6 +34,7 @@ import { painted } from '../../runtime/frames/frame-yield.js';
 import { pageShare } from '../../runtime/frames/frame-share.js';
 import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { cardFinishes } from '../gpu/gpu-fence.js';
+import { createArrivalWait } from '../../runtime/loading/arrival-wait.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createNamedViews, viewInAddress } from '../../runtime/visitor/named-views.js';
@@ -296,21 +296,18 @@ export async function createWorld(options = {}) {
   }
   // Both rooms and the country beyond a lookout may need frames to finish. Keep drawing behind the title.
   let isArriving = false;
-  function firstArrival() {
-    const ready = arrivals.first();
+  async function firstArrival(ready) {
     if (!ready) return;
     isArriving = true;
     world.tellRaised({ [say.arrival]: 0 });
-    void ready.then(
-      () => {
-        isArriving = false;
-        world.tellRaised({ [say.arrival]: 1 });
-      },
-      error => {
-        arrivalError = error;
-        pictureCame();
-      },
-    );
+    try {
+      await ready;
+      isArriving = false;
+      world.tellRaised({ [say.arrival]: 1 });
+    } catch (error) {
+      arrivalError = error;
+      pictureCame();
+    }
   }
   host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES && !isArriving, draw: drawPicture });
   undo.push(() => delete host.ROAMWRIGHT);
@@ -721,7 +718,7 @@ export async function createWorld(options = {}) {
         tellPeople();
         if (!drawn) {
           canvas.dataset.drawn = ''; // a notice that the page opens can go
-          firstArrival();
+          void firstArrival(arrivals.first());
         }
         if (++drawn === FIRST_FRAMES && hasEntered) world.quality?.settle?.();
         if (hasCome || drawn < FIRST_FRAMES || progress.isRaising() || isArriving) return;
