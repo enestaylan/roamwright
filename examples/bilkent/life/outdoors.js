@@ -133,7 +133,7 @@ const PARTS = [
     rings: '-40,300 -36,306 -33.6,280 -8,281 14,280.6 26,298 -24,200.4 -29,240 47.6,322 14,331',
   },
   {
-    ...{ name: 'mayfest', within: [178, 74, 312, 148], count: 56 },
+    ...{ name: 'mayfest', within: [178, 74, 312, 148], count: 54 },
     lawns: [{ count: 56, area: '194,100 212,92 250,88 290,86 300,100 276,118 250,130 224,138 204,130' }],
     rings: '208,130 244,121 270,99 222,104 200,106 214,98 216,120 231,95 236,110 228,130 247,96 256,106 262,116 280,92 288,99 278,110 240,132',
     wears: [...HEADSCARVES, ...HEADSCARVES],
@@ -219,7 +219,8 @@ const nearOutline = (points, [x, z]) =>
     return Math.hypot(x - ax - dx * share, z - az - dz * share) < 4;
   });
 
-const SITS_OUT = [[8.5, 0], [10, 0.6], [12, 1], [17.5, 1], [19.6, 0.4], [20.6, 0]]; // prettier-ignore
+/** Daylight hours when the lawns and benches are in use. */
+export const SITS_OUT = [[8.5, 0], [10, 0.6], [12, 1], [17.5, 1], [19.6, 0.4], [20.6, 0]]; // prettier-ignore
 // Leave the centre of each table to the pole, and the aisle between them to people coming up from the square.
 const put = placesOf(law),
   TABLES = garden.parasols.flatMap(row =>
