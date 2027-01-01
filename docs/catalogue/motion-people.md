@@ -648,6 +648,10 @@ restPose(body, 'prone', now); // on the front, up on the elbows
 poseHands(body, 'prone', 'read', now);
 restPose(body, 'sit', now);
 poseHands(body, 'sit', 'ask', now); // hand up during a lesson
+
+const seated = { ...now, table: true, at: 'piano' }; // at keyboardPlaces().player, facing the instrument
+restPose(body, 'sit', seated);
+poseHands(body, 'sit', 'piano', seated);
 ```
 
 **Made of:**

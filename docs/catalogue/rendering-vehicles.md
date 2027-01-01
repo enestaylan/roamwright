@@ -64,7 +64,7 @@ const { plan, heightAt } = planQuarter({ seed: 7 }),
   traffic = createStreetTraffic({ net: streetLanes(plan), signals: createSignals(plan), count: 4, seed: 7 }),
   fleet = createVehicleFleet({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null) }),
   view = createStreetTrafficView({ fleet, traffic, standing: standingCars(plan, { heightAt, seed: 7 }), heightAt });
-const parked = carsInBays([{ x: 2, z: 3, yaw: 0, lot: 1 }], { heightAt, taken: [0.25, 0.5] });
+const parked = carsInBays([{ x: 2, z: 3, yaw: 0, lot: 1 }], { heightAt, taken: [0.25, 0.5], byLot: new Map([[1, [0.3, 0.4]]]) });
 const cab = carsInBays([{ x: 4, z: 8, yaw: 0, directed: true, vehicle: 'taxi', crew: 1 }], { heightAt, taken: 1 });
 view.update(camera, seconds, false); // each frame, after the traffic's own
 ```

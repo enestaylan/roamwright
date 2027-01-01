@@ -74,6 +74,14 @@ export function turnHead(head, down, aside, share) {
   rotation.set(lerp(rotation.x, down, share), lerp(rotation.y, aside, share), lerp(rotation.z, 0, share));
 }
 
+// Released wrists hover over the keys. A straight interpolation to the thighs would cross the key bed.
+function onKeys(arm, outer, time, pace, playing) {
+  const along = 0.5 + playing * (0.31 * Math.sin(time * pace) + 0.19 * Math.sin(time * pace * 2.61)),
+    lift = 0.5 + 0.5 * Math.cos(time * pace * 13);
+  setArm(arm, outer, along);
+  arm.hand.rotation.x -= lerp(0.29, 0.16 * lift, playing);
+}
+
 /**
  * By what is done: `(body, way, now, up)`, `way` the rows of the arms (`turns`: the hand gone over the page, to the shelf, to the next chord; `mouth`), `now` as for `poseHands`, `up` how far they look up from it just now.
  *
@@ -126,6 +134,16 @@ export const DOING = {
     right.upper.rotation.z += right.side * 0.024 * Math.sin(now * 1.6);
     head.rotation.z += 0.065 * (1 - rolling);
   },
+  piano({ head, chest, left, right }, { across }, { t, own, rest, share = 1 }, up) {
+    const time = t + 97 * own,
+      since = within(t, own, 16),
+      playing = share * sstep(1.1, 1.8, since) * sstep(0, 0.5, (0.75 + 0.5 * own) * 16 - since);
+    chest.rotation.set(chest.rotation.x - 0.02 * rest, 0, 0);
+    onKeys(left, across[0], time, 1.21, playing);
+    onKeys(right, across[1], time + 0.4, 1.73, playing);
+    head.rotation.x += 0.19 * up * share;
+    head.rotation.y *= 1 - 0.85 * share;
+  },
   type({ left, right }, _way, { t, own }, up) {
     const goes = (1 - up) * sstep(-0.5, 0.1, Math.sin(t * 0.8 + own * 40));
     left.hand.rotation.x += goes * 0.07 * Math.sin(t * 17 + own * 13);
@@ -143,11 +161,17 @@ export const DOING = {
     right.hand.rotation.x += goes * 0.12 * Math.sin(now * TUNE.strums * TAU - 0.7);
     head.rotation.x += 0.03 * goes * (1 - up) * Math.sin((now * TUNE.strums * TAU) / 2);
   },
-  sweep({ chest, hips }, _way, { t, own }) {
+  sweep({ chest, hips }, { lean }, { t, own }) {
     // from one side to the other, quicker on the way there than back
     const turned = t * SWEEP.turns * TAU + own * 40,
       swings = Math.sin(turned + 0.5 * Math.sin(turned));
-    chest.rotation.y += SWEEP.wide * swings;
+    // Turn about the vertical before bending over the shaft. The opposite order drives one end of the brush through the floor.
+    const turn = SWEEP.wide * swings,
+      s = Math.sin(turn),
+      c = Math.cos(turn),
+      down = Math.sin(lean),
+      ahead = Math.cos(lean);
+    chest.rotation.set(Math.atan2(down, c * ahead), Math.asin(s * ahead), Math.atan2(-s * down, c));
     if (hips) hips.rotation.y += 0.25 * SWEEP.wide * swings;
   },
   serve({ chest, right }, _way, { t, own }) {

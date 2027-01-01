@@ -4,10 +4,11 @@
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { deskStand, keyed, shapedCase } from 'roamwright/geometry/props/music-parts.js';
+ * import { deskStand, keyed, keyboardPlaces, shapedCase } from 'roamwright/geometry/props/music-parts.js';
  *
  * const into = new GeometryBuilder();
  * keyed(into, { long: 2.7, lid: 0.7 }); // for a concert
+ * const { stool, player, high } = keyboardPlaces({ long: 2.7 }); // the stool and player face -z
  * keyed(into, { form: 'upright', wide: 1.45, high: 1.2, color: 0x5a3320 }); // against the wall of a practice room
  * keyed(into, { form: 'crossed', keys: 61, wide: 1 }); // on crossed bars, for a band
  * deskStand(into, { high: 1.2, sheet: true });
@@ -347,6 +348,19 @@ const FORMS = { winged: buildWinged, upright: buildUpright, crossed: buildCrosse
   };
 
 /**
+ * Locate a stool and a seated player without building the instrument. Coordinates in metres along its +z axis. The player faces back towards the keys. The hips sit 17 cm forward of the pose origin.
+ * @param {object} [options] As for `keyed`.
+ * @param {string} [options.form='winged'] The shape of the instrument.
+ * @param {number} [options.long] Depth of its case, metres.
+ * @returns {{ edge: number, high: number, stool: number, player: number }} The front edge and height of the white keys, middle of the stool and origin for the seated pose.
+ */
+export function keyboardPlaces({ form = 'winged', long = USUAL[form].long } = {}) {
+  const edge = long / 2 - (form === 'crossed' ? 0.002 : 0.03),
+    player = edge + 0.51;
+  return { edge, high: KEY_HIGH, stool: player - 0.17, player };
+}
+
+/**
  * An instrument with keys, whoever plays it sitting before +z. `winged`: a grand piano from a baby's to a concert's by `long`, its lid open or shut; `upright`:
  * a piano along a wall, a harmonium by a few words; `crossed`: a flat case on crossed bars. Joints: `sits`, where the stool stands, looking at the keys;
  * `desk`, the foot of its notes; `top`, what one may put a vase or a metronome on (none on an open lid).
@@ -372,8 +386,9 @@ export const keyed = definePart(
     own.first ??= own.keys === 88 ? 9 : 0;
     const { at, top, half } = FORMS[own.form](into, own),
       front = own.long / 2,
+      places = keyboardPlaces(own),
       beside = { winged: 0.08, upright: 0.045, crossed: 0 }[own.form];
-    layKeys(into, own, { ...own, wide: own.wide - beside * 2, y: KEY_HIGH, front: front - (own.form === 'crossed' ? 0.002 : 0.03) });
+    layKeys(into, own, { ...own, wide: own.wide - beside * 2, y: places.high, front: places.edge });
     const desk = turnedAt(own, at, 'X', -0.28);
     if (own.form !== 'upright')
       within(into, 'iron', desk, builder =>
@@ -381,7 +396,7 @@ export const keyed = definePart(
       );
     if (own.sheet) laySheets(into, desk, 0.21, 0.29);
     return {
-      sits: standAt(own, [0, 0, front + 0.16], 0.8, 0.5, { turn: Math.PI }),
+      sits: standAt(own, [0, 0, places.stool], 0.8, 0.5, { turn: Math.PI }),
       desk: { at: desk.at, wide: Math.min(0.72, half * 1.4), deep: 0.03, bone: own.bone },
       ...(own.form === 'winged' && own.lid
         ? {}
