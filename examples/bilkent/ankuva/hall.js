@@ -15,7 +15,7 @@ import { EAST, entrances, WEST } from './shape.js';
 const BRIDGE = 98,
   PAINT = { surface: 'paint', colour: 0xe4e3df, wear: 0.06 },
   TILE = { surface: 'tile', colour: 0xd1ccc2, wear: 0.14, seed: tileSeed(0.5) },
-  SLATE = 0x5f6763,
+  SLATE = 0x444b47,
   BLACK = 0x232327,
   spots = { size: 0.18, every: 2.4, power: 0.82, rim: { out: 0.015, deep: 0.024, colour: 0xc6c3b9 }, colour: 0xfff3dc };
 
@@ -92,11 +92,11 @@ const lantern = {
   lining: { ...PAINT, colour: 0x90969d },
   beams: { ...PAINT, colour: 0xf2f1ec, broad: 0.19 },
   steel: { colour: 0xadb2b7 },
-  roof: { colour: 0xb6bec4 },
+  roof: { surface: 'seamed', colour: 0xaab5bd },
 };
 
-// Inside/121: two large squares across the street between successive piers, each a dark band, a pale ring and a dark heart,
-// with plain tile round them. The black crosses and the edge of every square follow the half-metre tile joints on the ground floor.
+// Inside/121 looks across the hall. Two motifs sit side by side along the shop front in each six-metre bay.
+// The black strips meet the piers. Each ring is one tile wide.
 const piers = Array.from({ length: 11 }, (_, i) => 35.25 + 6 * i),
   columns = every => ({
     at: piers.flatMap(x => [
@@ -107,18 +107,23 @@ const piers = Array.from({ length: 11 }, (_, i) => 35.25 + 6 * i),
     wide: 0.68,
     surface: 'metal',
     seed: GLOSS,
-    colour: 0xb4b7b9,
+    colour: 0x928f89,
     wear: 0.12,
     joints: { every, colour: 0x514a43, high: 0.018 },
   }),
   fascia = { every: 3, trim: 0xd1cabb, frame: 0xb1aca4, dark: 0x28282d },
-  squares = hallBays({ x: piers, z: [29, 35, 41], gap: [2, 2] }).bays,
+  squares = hallBays({
+    x: piers.flatMap((x, i) => (i ? [x - 3, x] : [x])),
+    z: [29.25, 32.25, 35.25, 38.25, 41.25],
+    gap: [0.5, 0.5],
+  }).bays,
+  courtTile = { ...TILE, colour: 0xb6b4aa },
   street = {
-    ...TILE,
+    ...courtTile,
     patches: squares.flatMap(({ x, z, wide }) =>
       [wide, wide - 1, wide - 2].map((side, i) => ({
-        ...TILE,
-        colour: i === 1 ? TILE.colour : SLATE,
+        ...courtTile,
+        colour: i === 1 ? courtTile.colour : SLATE,
         outline: rectangleCorners(x, z, side, side, 0),
       })),
     ),
@@ -141,9 +146,11 @@ const piers = Array.from({ length: 11 }, (_, i) => 35.25 + 6 * i),
       })),
     ],
   },
-  border = 0x817e76,
+  // Inside/120: a grey grid across the gallery, with smaller tiles than those below.
+  galleryTile = { ...TILE, seed: tileSeed(0.4), colour: 0xbcbab1 },
+  border = 0x777772,
   walk = {
-    ...TILE,
+    ...galleryTile,
     inlays: [
       ...[25.75, 28.25, 41.75, 44.25].map(z => ({
         colour: border,
@@ -289,7 +296,7 @@ const cornice = (name, things) => ({
   things,
   name,
   sides: { gallery: 'open' },
-  floor: TILE,
+  floor: galleryTile,
   ceiling: { ...PAINT, high: 3.55 },
   lamps: { ...spots, every: 1.35 },
 });
