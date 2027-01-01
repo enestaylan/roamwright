@@ -23,7 +23,7 @@ const THREES_OWN = Object3D.prototype.updateMatrixWorld,
 const isThrees = object => object.updateMatrixWorld === THREES_OWN && object.matrixAutoUpdate && object.matrixWorldAutoUpdate;
 
 function settle(object, isCarried) {
-  const { position: p, quaternion: q, scale: s, parent, children } = object;
+  const { position, quaternion, scale, parent, children } = object;
   let was = object[WAS],
     hasMoved = isCarried || object.matrixWorldNeedsUpdate || object[UNDER] !== parent;
   if (!was) {
@@ -32,20 +32,20 @@ function settle(object, isCarried) {
   }
   if (
     hasMoved ||
-    was[0] !== fround(p.x) ||
-    was[1] !== fround(p.y) ||
-    was[2] !== fround(p.z) ||
-    was[3] !== fround(q.x) ||
-    was[4] !== fround(q.y) ||
-    was[5] !== fround(q.z) ||
-    was[6] !== fround(q.w) ||
-    was[7] !== fround(s.x) ||
-    was[8] !== fround(s.y) ||
-    was[9] !== fround(s.z)
+    was[0] !== fround(position.x) ||
+    was[1] !== fround(position.y) ||
+    was[2] !== fround(position.z) ||
+    was[3] !== fround(quaternion.x) ||
+    was[4] !== fround(quaternion.y) ||
+    was[5] !== fround(quaternion.z) ||
+    was[6] !== fround(quaternion.w) ||
+    was[7] !== fround(scale.x) ||
+    was[8] !== fround(scale.y) ||
+    was[9] !== fround(scale.z)
   ) {
-    p.toArray(was);
-    q.toArray(was, 3);
-    s.toArray(was, 7);
+    position.toArray(was);
+    quaternion.toArray(was, 3);
+    scale.toArray(was, 7);
     object[UNDER] = parent;
     object.updateMatrix();
     if (parent) object.matrixWorld.multiplyMatrices(parent.matrixWorld, object.matrix);
