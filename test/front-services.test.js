@@ -103,6 +103,79 @@ test('an alarm sits on the face of the band behind it and stays against the wall
   assert.ok(Math.abs(alarmFront([0]) - 0.16) < 1e-5);
 });
 
+// Measure the built metal against the plane of the wall, in millimetres. Check the width too,
+// so a camera which only moves forward at a change of depth fails.
+function atDoor({ piers, high = 0.12, storeys, pieces, far = false, beside = [] } = {}) {
+  const front = { windows: null, bands: { low: -0.5, high, out: 0.2, storeys, pieces }, piers },
+    rooms = { name: 'hall', doors: [{ at: [9, far ? 14 : 0], wide: 2, high: 2.6 }] },
+    building = readBuilding(
+      plan({
+        front,
+        storeys: [
+          { height: 3.05, rooms },
+          { height: 3.4, rooms: { name: 'upper' } },
+        ],
+      }),
+    ),
+    faces = new CityFaces(),
+    lamp = [],
+    camera = [],
+    across = [],
+    heights = [],
+    bounds = values => [Math.min(...values), Math.max(...values)].map(n => Math.round(n * 1000));
+  houseServices(building, { pipes: 0, networks: false, lights: 0, aerials: 0, stairs: 0 }, beside).build(faces, new CityFaces());
+  for (let i = 0; i < faces.faces * 12; i += 3) {
+    const [x, y, z] = faces.position.slice(i, i + 3),
+      depth = far ? z - 14 : -z;
+    if (y > 2.7 && y < 2.92) lamp.push(depth);
+    if (y > 2.92 && y < 3.2) {
+      camera.push(depth);
+      across.push(x);
+      heights.push(y);
+    }
+  }
+  assert.ok(camera.length && lamp.length);
+  return { camera: bounds(camera), lamp: bounds(lamp), across: bounds(across), heights: bounds(heights) };
+}
+
+test('a camera reaches the face of a floor band and stands wholly to one side of a pier edge', () => {
+  const piers = { at: [32.4], width: 0.7, out: 0.24 },
+    band = atDoor(),
+    pier = atDoor({ piers });
+  assert.deepEqual(band.camera, [170, 470]);
+  assert.deepEqual(pier.camera, [210, 510]);
+  assert.ok(pier.across[0] > 7250, 'the dome crosses the end of the pier');
+  assert.deepEqual(band.lamp, [-30, 112], 'the door cuts through the band above the lintel');
+  assert.deepEqual(atDoor({ far: true }).camera, band.camera);
+  assert.deepEqual(atDoor({ storeys: [0] }).camera, [-30, 270]);
+});
+
+test('an inset band ends short of the sloping edge beside a pier', () => {
+  const piers = { at: [32.31], width: 0.6, out: 0.24 },
+    angled = atDoor({ piers, pieces: { gap: 0.02, slant: 0.12 } });
+  assert.deepEqual(angled.camera, [170, 470]);
+  assert.ok(angled.across[1] < 7250, 'the case overhangs the bevel');
+});
+
+test('a computed edge fits exactly but a real overhang moves the mounting down', () => {
+  // The head of the case is at 2.6 + 0.45 + 0.07 and the band ends at 3.05 + 0.07.
+  assert.deepEqual(atDoor({ high: 0.07 }).heights, [2978, 3120]);
+  const moved = atDoor({ high: 0.069 });
+  assert.deepEqual(moved.heights, [2967, 3109]);
+  assert.deepEqual(moved.camera, [170, 470]);
+});
+
+test('a camera moved off a seam still keeps clear of a sign beside the door', () => {
+  const piers = { at: [32.4], width: 0.7, out: 0.24 },
+    beside = [{ thing: 'wallName', x: 8.12, z: -0.25 }],
+    beyond = atDoor({ piers, beside });
+  assert.ok(beyond.across[1] < 7250);
+  assert.deepEqual(beyond.camera, [170, 470]);
+  // This one clears the place on the wall, but not the front of the band.
+  const forward = atDoor({ beside: [{ thing: 'wallName', x: 7.25, z: -1 }] });
+  assert.ok(forward.across[0] > 10000);
+});
+
 test('a fitting at roof height reserves the same space by row or by place', () => {
   const house = readBuilding(plan()),
     units = beside => of(houseServices(house, told, beside).things, 'roofUnit')[0].places,
