@@ -237,7 +237,7 @@ groves.update(seconds); // each frame
 
 ## A scene of thousands of things that stand still
 
-`settlePlaces` of `rendering/world/settled-places.js` ([A world](world.md)). Brings the places of a scene up to date where something has moved, and goes past what stands still. Three.js works the place of every object out anew for every picture, and with a mirror there are two pictures a frame, while of the thousands of things in a town a few dozen move. Nothing else changes: an object is moved, turned, sized and hung under another as ever. One whose place is given by hand (`matrixAutoUpdate = false`) or that has an `updateMatrixWorld` of its own is left to three.js, with all it holds. `createWorld` has it for its scene.
+`settlePlaces` of `rendering/world/settled-places.js` ([A world](world.md)). Brings the places of a scene up to date where something has moved, and goes past what stands still. Three.js works the place of every object out anew for every picture, and with a mirror there are two pictures a frame, while of the thousands of things in a town a few dozen move. Nothing else changes: an object is moved, turned, sized and hung under another as ever, or has its `matrix` written by hand (`matrixAutoUpdate = false`). One that has an `updateMatrixWorld` of its own is left to it, with all it holds. `createWorld` has it for its scene.
 
 ```js
 import { settlePlaces } from 'roamwright/rendering/world/settled-places.js';
@@ -245,7 +245,7 @@ import { settlePlaces } from 'roamwright/rendering/world/settled-places.js';
 settlePlaces(scene); // from now on, whenever it is drawn
 ```
 
-**Gives back:** Gives three.js's own back. **Costs:** ten numbers kept of each object and compared for each picture
+**Gives back:** Gives three.js's own back. **Costs:** ten or sixteen numbers kept of each object and compared for each picture
 
 ## A sky with its day and night, clouds, haze, wind and rain in one call
 
