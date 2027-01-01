@@ -25,12 +25,11 @@ const SHUT = 0.02, // radians, or shares of its way
  * @param {object} o.door Of `readBuilding`.
  * @param {ReturnType<import('../../geometry/premises/building-plan.js').readBuilding>} o.building
  * @param {Record<string, THREE.Material>} o.materials `inside` of `createWalkInKit`.
- * @param {ReturnType<import('./door-batches.js').createDoorBatches>} [o.batches] The building's opaque door materials.
- * @returns {{ group: THREE.Group, show: (visible: boolean) => void, door: object, motions: object[], plate?: object, isShut: () => boolean, isClosed: () => boolean, lightBy: (lights: (object | null)[]) => void, lightSoon: (lights: (object | null)[], how: { yieldFrame: () => Promise<void>, bakeWorker?: Function }) => Promise<void>, step: (dt: number, bodies: object[]) => void, dispose: () => void }}
- *   `show` sets visibility for the group and its batched parts together. `isShut` says whether nobody sees through it now, `isClosed` whether its leaves stand in their case; `lightBy` takes the light (`drawCell`) of the room on either side of it, a and b, null for one that is not there, and for
+ * @returns {{ group: THREE.Group, door: object, motions: object[], plate?: object, isShut: () => boolean, isClosed: () => boolean, lightBy: (lights: (object | null)[]) => void, lightSoon: (lights: (object | null)[], how: { yieldFrame: () => Promise<void>, bakeWorker?: Function }) => Promise<void>, step: (dt: number, bodies: object[]) => void, dispose: () => void }}
+ *   `isShut` says whether nobody sees through it now, `isClosed` whether its leaves stand in their case; `lightBy` takes the light (`drawCell`) of the room on either side of it, a and b, null for one that is not there, and for
  *   out of doors; `lightSoon` does the same over some frames, and until then it keeps the light it has; `plate` is what `hangDoor` says of a lift's.
  */
-export function drawDoor({ door, building, materials, batches }) {
+export function drawDoor({ door, building, materials }) {
   const { still, moving, kind, plate } = hangDoor(door, building),
     group = new THREE.Group(),
     meshes = [],
@@ -38,22 +37,12 @@ export function drawDoor({ door, building, materials, batches }) {
     make = (parts, parent) => {
       for (const [stuff, builder] of Object.entries(parts)) {
         if (!builder.count) continue;
-        const geometry = builder.build(),
-          material = materials[stuff],
-          lit = !UNLIT.includes(stuff),
-          joint = parent === group ? null : parent;
+        const mesh = new THREE.Mesh(builder.build(), materials[stuff]);
         builder.release();
-        if (lit && batches && material.isMeshStandardMaterial && !material.transparent && geometry.index) {
-          const { geometry: _source, ...corners } = cornersOf(geometry);
-          meshes.push({ joint, corners, part: batches.add(geometry, material) });
-          geometry.dispose();
-        } else {
-          const mesh = new THREE.Mesh(geometry, material);
-          mesh.castShadow = lit;
-          mesh.receiveShadow = true;
-          parent.add(mesh);
-          if (lit) meshes.push({ mesh, joint, corners: cornersOf(geometry) });
-        }
+        mesh.castShadow = !UNLIT.includes(stuff);
+        mesh.receiveShadow = true;
+        parent.add(mesh);
+        if (!UNLIT.includes(stuff)) meshes.push({ mesh, corners: cornersOf(mesh.geometry) });
       }
     };
   group.name = `door ${door.id}`;
@@ -82,20 +71,20 @@ export function drawDoor({ door, building, materials, batches }) {
         joint.position.x = x + Math.cos(yaw) * off;
         joint.position.z = z - Math.sin(yaw) * off;
       } else joint.rotation.y = yaw - moves.angle * hand;
-      joint.updateMatrix();
     }
-    for (const { joint, part } of meshes) if (part && joint) part.move(joint.matrix);
   }
   lay();
 
   // The corners of a mesh by the room they are lit from, a hand's breadth into it.
-  function cornersBySide({ joint: inGroup, corners }) {
+  function cornersBySide({ mesh, corners }) {
     const point = new THREE.Vector3(),
       way = new THREE.Vector3(),
       { x, z, nx, nz, wall } = door,
       out = (wall.thick ?? 0) / 2 + OUT,
       { position, normal, normalStride, normalScale, count } = corners,
+      inGroup = mesh.parent === group ? null : mesh.parent,
       sides = [0, 1].map(() => ({ at: [], position: [], normal: [] }));
+    inGroup?.updateMatrix();
     for (let i = 0; i < count; i++) {
       point.fromArray(position, i * 3);
       way.fromArray(normal, i * normalStride).multiplyScalar(normalScale);
@@ -112,7 +101,7 @@ export function drawDoor({ door, building, materials, batches }) {
     }
     return sides.map(({ at, position: p, normal: n }) => ({ at, position: new Float32Array(p), normal: new Float32Array(n) }));
   }
-  function layLight({ mesh, part }, count, sides, baked) {
+  function layLight(mesh, count, sides, baked) {
     const [sky, lamp] = [new Float32Array(count * 4), new Float32Array(count * 3)];
     sides.forEach(({ at }, k) => {
       if (!baked[k]) return;
@@ -126,10 +115,6 @@ export function drawDoor({ door, building, materials, batches }) {
       ['aInteriorSky', sky, 4],
       ['aInteriorLamp', lamp, 3],
     ]) {
-      if (part) {
-        part.light(name, values);
-        continue;
-      }
       const own = mesh.geometry.getAttribute(name);
       if (own) own.copyArray(values).needsUpdate = true;
       else mesh.geometry.setAttribute(name, new THREE.BufferAttribute(values, size));
@@ -144,13 +129,13 @@ export function drawDoor({ door, building, materials, batches }) {
           const { at, position, normal } = side;
           return lights[k] && at.length ? bakeInteriorLightBuffers({ ...lights[k], position, normal, vertexCount: at.length }) : null;
         });
-      layLight(each, each.corners.count, sides, baked);
+      layLight(each.mesh, each.corners.count, sides, baked);
     }
   }
   // The same, by workers or a little in each frame: until then it keeps the light it has.
   async function lightSoon(lights, { yieldFrame, bakeWorker }) {
     const own = ++lit;
-    for (const { mesh } of meshes) if (mesh && !mesh.geometry.getAttribute('aInteriorSky')) lightEvenly(mesh.geometry);
+    for (const { mesh } of meshes) if (!mesh.geometry.getAttribute('aInteriorSky')) lightEvenly(mesh.geometry);
     for (const each of meshes) {
       await yieldFrame();
       if (own !== lit) return;
@@ -161,7 +146,7 @@ export function drawDoor({ door, building, materials, batches }) {
           lights[k] && at.length ? await bakeInteriorLightAsync({ position, normal }, { ...lights[k], yieldFrame, bakeWorker }) : null,
         );
       if (own !== lit) return;
-      layLight(each, each.corners.count, sides, baked);
+      layLight(each.mesh, each.corners.count, sides, baked);
     }
   }
   const isClosed = () => door.barred || motions.every(({ angle }) => Math.abs(angle) < SHUT);
@@ -169,11 +154,6 @@ export function drawDoor({ door, building, materials, batches }) {
     ...{ group, door, motions, plate, lightBy, lightSoon },
     isShut: () => !isOpenToSight && isClosed(),
     isClosed,
-    show(visible) {
-      if (group.visible === visible) return;
-      group.visible = visible;
-      for (const { part } of meshes) part?.show(visible);
-    },
     step(dt, bodies) {
       let hasMoved = false;
       for (const each of motions) hasMoved = each.step(dt, bodies) || hasMoved;
