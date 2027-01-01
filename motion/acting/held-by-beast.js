@@ -49,7 +49,12 @@ export function createClawHold({ whom, palm, pose = 'suspended', waist = 0.8, cl
   };
 }
 
-/** Prepare a `jaw` coupling, with `duration` seconds to take hold. Zero begins already attached. */
+/**
+ * Prepare a jaw coupling.
+ *
+ * @param {object} link The cast link between the held subject and its carrier.
+ * @param {number} duration Seconds to take hold. Zero begins already attached.
+ */
 export function startJawHold(link, duration) {
   const { subject, host } = link;
   link.duration = Math.max(0, duration);
@@ -60,8 +65,14 @@ export function startJawHold(link, duration) {
 const mouthAt = new THREE.Vector3(),
   gripAt = new THREE.Vector3();
 
-/** Align the held actor's `carryPoint` with the host's `carrySocket` in three dimensions after both have posed. */
-export function placeJawHold({ subject, host, jaw, elapsed, duration }, dt) {
+/**
+ * Align the held actor's `carryPoint` with the host's `carrySocket` in three dimensions after both have posed.
+ *
+ * @param {object} link The active jaw coupling.
+ * @param {number} dt Seconds since the last pose.
+ */
+export function placeJawHold(link, dt) {
+  const { subject, host, jaw, elapsed, duration } = link;
   if (!subject.carryPoint || !host.carrySocket) return;
   const { group } = subject,
     yaw = host.yaw + jaw.yaw,
@@ -83,19 +94,38 @@ export function placeJawHold({ subject, host, jaw, elapsed, duration }, dt) {
   subject.turn = NaN;
 }
 
-/** Leave a released actor at the last held transform, with its velocity available to the immediately following move. */
-export function releaseJawHold({ subject, jaw }) {
+/**
+ * Leave a released actor at the last held transform, with its velocity available to the immediately following move.
+ *
+ * @param {object} link The jaw coupling being removed.
+ */
+export function releaseJawHold(link) {
+  const { subject, jaw } = link;
   if (jaw.last) subject.jawRelease = jaw.velocity;
 }
 
-/** Consume the last jaw velocity at the next move. Only an authored ride continues a release in the air. */
+/**
+ * Consume the last jaw velocity at the next move. Only an authored ride continues a release in the air.
+ *
+ * @param {object} actor The moving cast figure.
+ * @param {boolean} ride Whether the move is an authored ride.
+ * @returns {?THREE.Vector3} The carried velocity in metres per second, if any.
+ */
 export function takeJawRelease(actor, ride) {
   const velocity = actor.jawRelease;
   actor.jawRelease = null;
   return ride ? velocity : null;
 }
 
-/** A released ride starts with its held velocity and settles into the scene's authored landing. */
+/**
+ * Continue from the held velocity and settle into the scene's authored landing.
+ *
+ * @param {object} actor The released cast figure.
+ * @param {object} move The authored ride, including its inherited velocity.
+ * @param {number} eased The ride's eased progress, from 0 to 1.
+ * @param {number} progress The ride's elapsed fraction, from 0 to 1.
+ * @param {(x: number, z: number) => number} ground Ground height in metres at a world point.
+ */
 export function rideFromJaw(actor, move, eased, progress, ground) {
   const inherited = move.fromJaw,
     carry = inherited ? progress * (1 - progress) ** 2 * (move.dur - move.wait) : 0;
