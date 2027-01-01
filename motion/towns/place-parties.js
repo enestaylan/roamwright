@@ -146,7 +146,15 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
  * Start again when the visitor changes the hour.
  *
  * @param {object} o Parties, seats, queues and the callbacks for one place.
- * @returns {{reset: Function, putSome: (ms?: number) => boolean, readonly count: number}}
+ * @param {object[]} o.parties Groups to place in order.
+ * @param {object[]} o.stayPlaces Seats and other destinations whose reservations reset on a new hour.
+ * @param {object[]} o.queuePlaces Lines to empty when replacing the crowd.
+ * @param {object} o.about Shared state for rain, attendance and whether placement is under way.
+ * @param {() => number} o.allowed Number of parties expected out at the current hour.
+ * @param {() => boolean} o.isRaining Whether it rains at the start of each batch.
+ * @param {(party: object, index: number, wanted: number) => Generator} o.puttingDown Walk one party to its starting position.
+ * @param {(() => void) | null} [o.onPlaced] Refresh shared traffic when the last route finishes.
+ * @returns {{reset: () => void, putSome: (ms?: number) => boolean, readonly count: number}} Reset, advance by a budget in milliseconds and read the completed count.
  */
 export function createPartyPlacement({ parties, stayPlaces, queuePlaces, about, allowed, isRaining, puttingDown, onPlaced }) {
   let put = 0, // how many of the parties are set down
