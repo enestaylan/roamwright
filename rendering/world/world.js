@@ -46,6 +46,7 @@ import { createViewportSizer } from '../gpu/viewport.js';
 import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
 import { createNewcomers } from '../loading/newcomers.js';
 import { createSentAhead } from '../loading/sent-ahead.js';
+import { createBehindOthers } from '../picture/behind-others.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { sightRanges } from './world-places.js';
 import { freeBefore, offRoads, openGround, openingView } from './open-ground.js';
@@ -66,6 +67,7 @@ import { createWorldTitle } from './world-title.js';
 import { createWorldPage, layPageGround, newCanvas } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
 import { layWorldPeople, sendAheadForPeople } from './world-people.js';
+import { settlePlaces } from './settled-places.js';
 import { createWorldLevels } from './world-levels.js';
 import { createWorldPicture } from './world-picture.js';
 import { createWorldProgress } from './world-progress.js';
@@ -212,7 +214,12 @@ export async function createWorld(options = {}) {
     world = { name, seed, kinds, canvas, homes: [], ...makes.context({ canvas }) },
     { renderer, scene, camera, worldGroup, fxScene } = world,
     device = readDevice(host),
-    undo = [];
+    undo = [settlePlaces(scene)];
+  if (renderer.renderLists) {
+    const behind = (world.behindOthers = createBehindOthers({ renderer, scene }));
+    behind.watch(camera);
+    undo.push(behind.dispose);
+  }
   for (const each of Object.keys(WORLD_PARTS)) world[each] ??= null;
   world.addresses =
     given.addresses === false
@@ -348,6 +355,7 @@ export async function createWorld(options = {}) {
         whole: isWhole,
         breathe: world.breathe,
         isIdle: () => hasNothingElse,
+        ...{ renderer, camera },
       })),
       waterLevel = land.seaLevel ?? undefined,
       spaces = (world.spaces = createSpaces({

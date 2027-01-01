@@ -64,6 +64,24 @@ test('only who stands in a doorway is on the floor behind it', () => {
   assert.deepEqual([within.ground, along.ground], [0, 1.5]);
 });
 
+test('who is shut in looks for a way round twice a second, not in every step', () => {
+  const shut = [[-0.3, -9, -0.2, 9], [0.3, -9, 0.4, 9], [-0.3, -0.4, 0.4, -0.3], [-0.3, 0.3, 0.4, 0.4]], // prettier-ignore
+    cage = createPrismField(shut.map(([x0, z0, x1, z1]) => ({ points: [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], y0: 0, y1: 2 }))), // prettier-ignore
+    figure = { ax: 0, az: 0, ground: 0, out: 1, speed: 0, yaw: 0, ph: 1, n: 0 },
+    walker = { way, gone: 0, slowed: 1, dodge: 0, party: { members: [figure] } };
+  let asked = 0;
+  const obstacles = { ...cage, clear: (...at) => (asked++, cage.clear(...at)) },
+    steps = createFootSteps({ heightAt: () => 0, figures: [figure], obstacles });
+  let looks = 0;
+  for (let i = 0; i < 150; i++) {
+    const before = asked;
+    steps.begin();
+    steps.go(walker, figure, 1.2, 1 / 60);
+    if (asked - before > 12) looks++;
+  }
+  assert.ok(looks > 0 && looks < 6, `${looks} looks in two and a half seconds`);
+});
+
 test('a walker held by a counter goes round it, and their legs move as far as they do', () => {
   const figure = { ax: 0, az: 0, ground: 0, out: 1, speed: 0, yaw: 0, ph: 1, n: 0 },
     walker = { way, gone: 0, slowed: 1, dodge: 0, party: { members: [figure] } },

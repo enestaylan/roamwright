@@ -482,6 +482,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `stoneBody` of `geometry/stones/stone-body.js`: [its smallest example](geometry-stones.md#a-stone-broken-from-a-cliff-rolled-by-a-river-or-lying-in-a-field).
 
+## A surface wider than what one sees at once, with few triangles drawn for what lies out of sight
+
+`facesInSquares` of `geometry/builder/faces-in-squares.js`: [its smallest example](geometry-builder.md#a-surface-wider-than-what-one-sees-at-once-with-few-triangles-drawn-for-what-lies-out-of-sight).
+
 ## A table of whole numbers small enough to keep in a script
 
 `numbersAsText` of `geometry/meshes/number-text.js`: [its smallest example](geometry-meshes.md#a-table-of-whole-numbers-small-enough-to-keep-in-a-script).

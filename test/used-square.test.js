@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as THREE from 'three';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { roundOutline } from '../geometry/ground/basin.js';
 import { ironCover, slotDrain } from '../geometry/ground/drains.js';
@@ -103,9 +104,18 @@ test('weeds come up beside a line, none higher than told, and what lies along a 
   assert.equal(squares.reduce((sum, { index }) => sum + index.length, 0), things.index.length); // prettier-ignore
   for (const { position } of squares) for (let i = 0; i < position.length; i += 3) assert.ok(Math.abs(position[i]) < 25.5);
   const { group } = createStrewnPaving({ ...road, square: 50, seenTo: 90 });
-  assert.equal(group.children.length, squares.length);
-  assert.equal(group.children[0].getObjectForDistance(60).isMesh, true);
-  assert.equal(group.children[0].getObjectForDistance(120).isMesh, undefined);
+  const [held] = group.children,
+    camera = new THREE.PerspectiveCamera();
+  const seenFrom = x => {
+    camera.position.set(x, 2, 0);
+    camera.updateMatrixWorld();
+    held.update(camera);
+    return held.children.filter(({ visible }) => visible);
+  };
+  assert.equal(held.children.length, squares.length);
+  const near = seenFrom(0);
+  assert.ok(near.length && near.length < squares.length && near.every(({ position }) => position.x < 90));
+  assert.equal(seenFrom(600).length, 0);
 });
 
 test('drains and covers lie in the paving, each over what it is let into', () => {

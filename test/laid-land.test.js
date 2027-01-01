@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { quadIndices } from '../geometry/meshes/quad-parts.js';
+import { CityFaces } from '../geometry/builder/city-surface.js';
+import { facesInSquares } from '../geometry/builder/faces-in-squares.js';
 import { sharedCorners } from '../geometry/builder/shared-corners.js';
 import { beginLandTiles, landJobs, layCountry, takeLandTiles } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
@@ -663,4 +665,19 @@ test('workers begin with a land the page does not know yet, and only those who h
   const alone = await createLaidLand({ parent: new THREE.Group(), breathe: async () => {}, ...options });
   assert.equal(land.mesh.children.length, alone.mesh.children.length);
   for (const each of [land, alone]) each.dispose();
+});
+
+test('wide faces are taken apart by the squares they stand on, none lost and each within its own box', () => {
+  const faces = new CityFaces();
+  faces.use('asphalt', 0x888888);
+  for (let x = 0; x < 400; x += 40) faces.ground([[x, 0, 10], [x + 2, 0, 10], [x, 1, 8], [x + 2, 1, 8]], [[0, 0], [1, 0], [0, 1], [1, 1]]); // prettier-ignore
+  const parts = faces.parts(),
+    squares = facesInSquares(parts, 120),
+    places = ({ position }) => Array.from({ length: position.length / 3 }, (_, i) => position.subarray(i * 3, i * 3 + 3).join());
+  assert.ok(squares.length > 2);
+  assert.deepEqual(squares.flatMap(places).sort(), places(parts).sort());
+  for (const { position, box, normal } of squares) {
+    assert.equal(normal.length / 4, position.length / 3);
+    assert.ok(position.every((value, i) => value >= box[i % 3] && value <= box[(i % 3) + 3]));
+  }
 });

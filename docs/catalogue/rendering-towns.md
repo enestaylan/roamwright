@@ -841,6 +841,22 @@ trees.update(camera.position); // each frame
 
 **Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. `setReach`: they pass so many times as far off, never nearer, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`). **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
+## The walls and fences of a whole place, built at once, without drawing them where nobody looks
+
+`cityBatch` of `rendering/towns/city-batch.js` ([Groups and places](place.md)). Draws wide things of one stuff, all the walls, kerbs and fences of a campus, as one: in one draw, and of them only the squares that are in view. As a mesh they would be drawn whole for every picture, for the shadows and for a pool.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { cityBatch } from 'roamwright/rendering/towns/city-batch.js';
+import { createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+
+const walls = new CityFaces(),
+  fences = new CityFaces(); // … with all that the place has of them
+scene.add(cityBatch([walls, fences], createCityMaterial(uniforms), { renderer, camera }));
+```
+
+**Gives back:** It throws a shadow and takes one. Its `free()` gives the card its memory back. **Costs:** one draw, and the boxes of its squares looked through for each picture **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## The water of a fountain, still in its bowls and falling between them
 
 `createFountainWater` of `rendering/towns/fountain-water.js` ([Parts](part.md)). The water of a fountain of bowls: still in its basin and in each bowl, and let down between them in round sheets that foam where they land. It takes the joints of the engine's stonework as they are (`gardenBasin`, `fountainTiers`).
