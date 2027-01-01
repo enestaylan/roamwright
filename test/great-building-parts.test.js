@@ -1055,6 +1055,16 @@ test('a platform and a floor of flags carry a visitor where they are told to', (
   assert.equal(treads(into => masonry.flagFloor(into, { walked: true })).length, 1);
 });
 
+test('a squared timber used as a tread carries a foot at its drawn top', () => {
+  const timber = { wide: 0.33, deep: 1.1, high: 0.74, up: 0.62, turn: Math.PI / 4 };
+  const { joints, corners } = built(into => woods.post(into, { ...timber, walked: true }));
+  const [top] = standingGround(joints).treads;
+  near(top.y, span(corners, 1)[1], 'the visible top supports the foot');
+  near(top.turn, timber.turn, 'the tread turns with the timber');
+  assert.deepEqual([top.halfWide, top.halfDeep], [0.165, 0.55]);
+  assert.equal(standingGround(built(into => woods.post(into, timber)).joints).treads.length, 0);
+});
+
 test('a floor of flags keeps its size with a border round it', () => {
   const across = options => span(built(into => masonry.flagFloor(into, { wide: 8, deep: 6, ...options })).corners, 0);
   assert.ok(Math.abs(across({})[0] - across({ border: 1, others: 0x998877 })[0]) < 0.05);

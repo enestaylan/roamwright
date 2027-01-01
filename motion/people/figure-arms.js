@@ -51,7 +51,7 @@ function createFigureArms({ gestureOf, letGo = () => null, seat, blade, flier = 
     { carried, dropItem, gearGone, giveGear, ownGrip, takeGear, wornBlade } = createFigureOwnGear({ blade, dropInto, ground }),
     { closeHand, inHand, openHand } = createHandHold(ownGrip);
   const RECOIL_FADE = 1.6, // how fast a recoil passes, a second; how far it throws the trunk back and the arms up
-    RECOIL_RISE = 0.15, // seconds the arms and trunk take to gather the recoil
+    RECOIL_RISE = 0.2, // seconds the arms and trunk take to gather the recoil
     RECOIL_LEAN = 0.2,
     RECOIL_ARMS = 0.5;
   // Thrown back by one's own sorcery, arms flung up.
