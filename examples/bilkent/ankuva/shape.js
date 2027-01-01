@@ -58,6 +58,6 @@ export const shape = {
     { near: [WEST, SOUTH], storeys: [1], windows: { every: 3.6, width: 3.24, sill: 0.4, head: 3.6, panes: [2, 1], frame: STEEL } },
     { near: [WEST, SOUTH], storeys: [2], windows: { every: 4.4, width: 3.8, sill: 1.42, head: 2.48, panes: [3, 1], frame: STEEL } },
   ],
-  roof: { kind: 'flat', surface: 'metal', colour: 0xa4b1bd },
+  roof: { kind: 'flat', surface: 'seamed', seed: 60, colour: 0xa5b0b8 }, // around/58: pale trays along the house
   style: { dressing: null, door: { frame: STEEL }, rail: { glass: true, paired: true, tube: true, colour: 0x929799, hand: 0x737777 } },
 };

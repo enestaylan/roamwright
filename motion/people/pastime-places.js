@@ -6,6 +6,8 @@
  * @module
  */
 
+import { SHAFT_LEAN } from './pastime-grasps.js';
+
 /** How a hand is held, for the right one: the way its thumb points and the way its back looks. */
 export const HELD = {
   flat: [[-0.96, 0, -0.28], [0, 1, 0]], // on a table, on a page, on a key
@@ -27,6 +29,11 @@ export const HELD = {
 // Places are told `[out to the hand's own side, up, ahead]`: of the `trunk`, in an upright body of a person's size; of the `lap`, from the top of the thighs `onLap` metres
 // before the hips, as they slope; else over the spot itself. A hand with a `grasp` of a thing (pastime-grasps.js) needs no place: it goes to where the thing is.
 const same = one => ({ left: one, right: one }),
+  // The palms meet the keys at different depths. Give each its own reach at either end of its travel.
+  keysAt = x => ({
+    left: { place: [x, 0.774, 0.468], held: 'flat', grasp: 'keys' },
+    right: { place: [x, 0.763, 0.458], held: 'flat', grasp: 'keys' },
+  }),
   inLap = (out, up, along, held) => same({ lap: [out, up, along], held }),
   both = grasp => same({ grasp }),
   onPage = { place: [0.15, 0.775, 0.5], held: 'flat' },
@@ -94,6 +101,14 @@ export const HANDS = {
       left: { place: [0.12, 0.05, 1.0], held: 'flat' },
       ...{ right: { grasp: 'pen' }, pen: [0.05, 0.006, 0.02], also: 'pen' },
       ...{ looksAt: [0, 0.02, 1.08], thing: { kind: 'notes', place: [0, 0.012, 1.08], tilt: 0 } },
+    },
+  },
+  piano: {
+    table: {
+      ...keysAt(0.088),
+      across: keysAt(0.274),
+      lean: 0.13,
+      looksAt: [0, 0.72, 0.56],
     },
   },
   type: {
@@ -191,7 +206,7 @@ const withShaft = kind => ({
   lean: {
     left: { trunk: [0.053, 0.861, 0.459], held: 'lower', grasp: 'shaft' },
     right: { trunk: [0.072, 1.308, 0.225], held: 'upper', grasp: 'shaft' },
-    ...{ lean: 0.15, looks: [0.1, 0.7, 0.9], thing: { kind, trunk: [0, 1.05, 0.36], tilt: 0 } },
+    ...{ lean: SHAFT_LEAN, looks: [0.1, 0.7, 0.9], thing: { kind, trunk: [0, 1.05, 0.36], tilt: 0 } },
   },
 });
 HANDS.sweep = withShaft('broom');

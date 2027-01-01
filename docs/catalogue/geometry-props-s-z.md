@@ -1390,7 +1390,7 @@ const goods = Object.keys(MARKET_GOODS);
 
 ## Wooden slats on a wall, a screen or a fence of slats, a lining of battens
 
-`slatPanel` of `geometry/props/slat-parts.js` ([Parts](part.md)). Slats of wood or metal on a wall, before a window or by themselves to part a room: narrow or broad, upright or lying.
+`slatPanel` of `geometry/props/slat-parts.js` ([Parts](part.md)). Slats of wood or metal on a wall, before a window or by themselves to part a room: narrow or broad, upright or lying, whole or broken into bars of staggered lengths, as the metal strips across a shop front's cladding.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
@@ -1398,6 +1398,7 @@ import { slatPanel } from 'roamwright/geometry/props/slat-parts.js';
 
 slatPanel(new GeometryBuilder(), { wide: 4, high: 2.6, wood: 0xb07a45 }); // before a dark board, on the wall behind it
 slatPanel(new GeometryBuilder(), { wide: 2, high: 1, lying: true, metal: 0x8e9293 }); // ventilation louvres
+slatPanel(new GeometryBuilder(), { wide: 20, high: 2, lying: true, broad: 0.2, gap: 0.12, run: 4, pause: 1.5, metal: 0x585d65, board: 0xbcbdc1 }); // bars on cladding
 ```
 
 ## Inner parts that several share
