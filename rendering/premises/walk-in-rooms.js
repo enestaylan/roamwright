@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { isFitted } from '../../geometry/premises/room-fittings.js';
 import { createRoomSight } from '../../geometry/premises/room-sight.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
+import { pageShare } from '../../runtime/frames/frame-share.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { drawCell, shellInSteps } from './drawn-cell.js';
 import { drawDoor } from './drawn-door.js';
@@ -151,10 +152,12 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
   // Goes on with the walls of a room, a few milliseconds of this frame; whether they are done. Whoever sees it from out of doors sees its painted panes until its furniture stands too.
   function hasWalls(id) {
     begun ??= { id, steps: shellInSteps(building, cellOf(id)), shell: null };
-    const until = performance.now() + SLICE;
+    const began = performance.now(),
+      until = began + SLICE;
     let step;
     do step = begun.steps.next();
     while (!step.done && performance.now() < until);
+    pageShare.took(performance.now() - began); // work that can wait then leaves this frame alone
     if (step.done) begun.shell = step.value;
     return step.done;
   }

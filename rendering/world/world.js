@@ -250,7 +250,7 @@ export async function createWorld(options = {}) {
     comers: createWorldComers({ hurry: inHurry }),
   });
   keepWith(worldGroup, world.comers);
-  world.breathe = createBreather({ unseen: () => !drawn }); // while no frame shows anything, one given back is only waited for
+  world.breathe = createBreather({ unseen: () => !drawn, share: pageShare }); // while no frame shows anything, one given back is only waited for
   const before = []; // what the first picture is not drawn without
   world.opensWith = made => {
     before.push(made);
