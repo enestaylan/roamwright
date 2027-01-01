@@ -24,7 +24,7 @@ const TABLE = 0.745, // metres: the top the places are told for (pastime-places.
  */
 export function passTime(body, member, focus, now, handsFree) {
   const { at, table, doing } = member;
-  if (!handsFree || doing <= 0 || member.settled < 1) return null;
+  if (!handsFree || (doing <= 0 && at !== 'piano') || member.settled < 1) return null;
   if (at === 'chat') {
     talkResting(body, member, now.t, true, doing);
     return null;
