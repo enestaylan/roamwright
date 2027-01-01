@@ -2633,6 +2633,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [trees set down one by one, near and far](rendering-plants.md#trees-set-down-one-by-one-near-and-far): `standTrees`
 - [trees, boulders and ground cover meshed square by square](rendering-plants.md#trees-boulders-and-ground-cover-meshed-square-by-square): `meshBoulders`
 - [two armies of a film that march, form up and clash](rendering-people.md#two-armies-of-a-film-that-march-form-up-and-clash): `createTroopDirector`
+- [two people playing catch on a lawn or in a yard](motion-towns.md#two-people-playing-catch-on-a-lawn-or-in-a-yard): `createCatchGame`
 - [vines, vegetables and bushes that the parts of a town plant, drawn in a world](rendering-world.md#vines-vegetables-and-bushes-that-the-parts-of-a-town-plant-drawn-in-a-world): `createWorldGarden`
 - [volleys of arrows between two hosts](motion-troops.md#volleys-of-arrows-between-two-hosts): `createVolleyState`
 - [walled fields with cattle and sheep round a town](geometry-towns-m-r.md#walled-fields-with-cattle-and-sheep-round-a-town): `planPaddocks`
@@ -3041,7 +3042,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 55 components, 7 other modules
+- [motion/towns](motion-towns.md): 56 components, 7 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 13 components, 1 other module

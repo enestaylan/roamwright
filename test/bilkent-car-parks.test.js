@@ -15,7 +15,9 @@ import { layCountry } from '../geometry/ground/laid-country.js';
 import { LOWER_PARK, PARKING, RIDGE_ROWS, WORKS_PARK } from '../examples/bilkent/data/map.js';
 import { furniture } from '../examples/bilkent/furnished.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
-import { BAYS, FREE_BAYS, onRoads, PARKED_SHARE } from '../examples/bilkent/roads.js';
+import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
+import { GATE_PARK } from '../examples/bilkent/data/side-drives.js';
+import { BAYS, FREE_BAYS, GATE_BAYS, PARKED_BY_LOT, onRoads, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, polygonArea, stretchCrossing } from '../math/plane/polygon.js';
@@ -219,4 +221,19 @@ test('the bed of the roundabout is small and round, pale at its rim and earth wi
     ['setts', 'soil', 'setts'],
   );
   assert.ok(heightAt(x, z) - heightAt(x + 2.8, z) > 0.2, 'no dome');
+});
+
+test('the east gate has cars on both sides of the aisle but none across its entrance', () => {
+  const earlier = [...FREE_BAYS, ...coffeeGrounds.bays],
+    settings = { seed: 5, taken: PARKED_SHARE, heightAt },
+    cars = carsInBays([...earlier, ...GATE_BAYS], { ...settings, byLot: PARKED_BY_LOT }),
+    here = cars.filter(({ x, z }) => insidePolygon(GATE_PARK.points, x, z));
+  assert.equal(cars.length, carsInBays(earlier, settings).length);
+  assert.ok(here.some(c => c.x < 1375) && here.some(c => c.x > 1378));
+  for (const { points } of solidsOfCars(here)) {
+    for (const [x, z] of points) {
+      assert.ok(insidePolygon(GATE_PARK.points, x, z));
+      assert.ok(x > 1378 || (x < 1375 && z < 45.5));
+    }
+  }
 });

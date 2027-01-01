@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createCarsHome } from '../motion/towns/cars-home.js';
+import { createFootSteps } from '../motion/towns/foot-steps.js';
 import { createRoadWatch } from '../motion/towns/road-watch.js';
 
 const CAR = {
@@ -95,4 +96,29 @@ test('two that wait for each other do not wait for ever: it creeps past whoever 
     assert.ok(took < 60, `${took} s`);
     assert.ok(least > halfWide, `${least} m from its middle`);
   }
+});
+
+test('on the way to a parked car the driver waits for a passer-by, then resumes', () => {
+  const traffic = [],
+    heightAt = () => 0,
+    home = createCarsHome({ cars: [CAR], traffic, heightAt, manners: { minutes: [0.1, 0.1] } }),
+    [driver] = home.drivers.figures,
+    passer = { ax: 2.5, az: -14, out: 1, ground: 0 },
+    steps = createFootSteps({ figures: [passer], heightAt, traffic });
+  let waits = 0,
+    passed = false;
+  for (let i = 0; i < 120 * 30; i++) {
+    steps.begin();
+    home.update(1 / 30);
+    if (!driver.out) continue;
+    const off = Math.hypot(driver.ax - passer.ax, driver.az - passer.az);
+    if (passer.out) {
+      assert.ok(off >= 0.4);
+      if (off < 0.5 && driver.speed === 0 && ++waits > 30) passer.out = 0;
+    } else if (off < 0.2 && driver.speed > 0) {
+      passed = true;
+      break;
+    }
+  }
+  assert.ok(passed);
 });

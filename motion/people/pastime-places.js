@@ -293,6 +293,13 @@ HANDS.board = {
     looks: [0.08, 1.56, 0.6],
   },
 };
+// The other hand stays on the desk or the lap while a listener asks for the floor.
+const raised = { trunk: [0.24, 1.91, 0.14], held: 'facing' };
+HANDS.ask = {
+  lap: { ...HANDS.listen.lap, right: raised, looks: [0, 1.65, 4] },
+  table: { left: HANDS.listen.table.left, right: raised, looks: [0, 1.65, 4] },
+};
+HANDS.eat.lean = { ...HANDS.eat.lap };
 HANDS.read.lap.lean = HANDS.eat.lap.lean = 0.06;
 HANDS.eat.table = { ...HANDS.eat.lap, lean: 0.14 };
 // Before a shelf, behind a till, and on the way from one to the other: hands on a trolley's bar, or a basket or a bag in one of them.

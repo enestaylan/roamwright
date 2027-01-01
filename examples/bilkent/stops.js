@@ -18,7 +18,7 @@ import { ROUND_ROADS, campusRoute, roadSheet } from './outskirts.js';
 export const RING = campusRoute(road => road.ring);
 
 // Buses keep a little to the right of the ring. A road narrower than most of it is driven nearer to its middle: there the way lies so much to the left of the road's own line.
-const LEFT = { 5: -1.05, 6: -0.75 }; // metres, by the breadth of the road
+const LEFT = { 5: -0.85, 6: -0.25 }; // metres, by the breadth of the road
 // A southbound bus opens on the side of the glass shelter at 77. Turn onto its road
 // at the fork below 78 and return by the one-way arm of the roundabout below 69.
 const legs = ROADS.filter(({ dorms }) => dorms).sort((a, b) => a.dorms - b.dorms),

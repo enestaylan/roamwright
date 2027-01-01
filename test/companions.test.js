@@ -63,3 +63,66 @@ test('a final place inside a planter is refused even after waiting', () => {
     assert.ok(figure.isBarred, 'they can choose a different place');
   }
 });
+
+test('unrelated parties placed on the same path leave room between them', () => {
+  const figures = [standing(0), standing(0)],
+    steps = createFootSteps({ heightAt, figures });
+  for (const n of [0, 1]) steps.putPartyAlong([{ way, n }], 0.5, 0.7);
+  assert.ok(Math.abs(figures[0].ax - figures[1].ax) >= 0.4);
+});
+
+test('two companions taking one detour keep apart from the bend to the end', () => {
+  for (const hz of [30, 60]) {
+    const figures = [standing(0), standing(0.6)],
+      steps = createFootSteps({ heightAt, figures }),
+      members = figures.map((_, n) => ({ way, n, gone: 0, slowed: 1, dodge: 0 }));
+    for (const member of members) {
+      member.party = { members };
+      figures[member.n].goesRound = {
+        gone: 6,
+        points: [
+          [3, 0.5],
+          [6, 0],
+        ],
+      };
+    }
+    for (let i = 0; i < 7 * hz; i++) {
+      steps.begin();
+      for (const m of members) steps.go(m, figures[m.n], m.n ? 1.1 : 1.6, 1 / hz);
+      const [a, b] = figures;
+      assert.ok(Math.hypot(a.ax - b.ax, a.az - b.az) >= 0.4);
+    }
+    assert.ok(figures.every(f => f.ax > 6));
+  }
+});
+
+test('a detour occupied by somebody standing still is replanned before a queue forms', () => {
+  for (const hz of [30, 60]) {
+    const figures = [standing(0), standing(3)],
+      steps = createFootSteps({ heightAt, figures }),
+      walker = { way, gone: 0, slowed: 1, dodge: 0, party: { members: [{ n: 0 }] } },
+      [f] = figures;
+    f.goesRound = { gone: 6, points: [[6, 0]] };
+    let waited = 0;
+    for (let i = 0; i < 9 * hz; i++) {
+      steps.begin();
+      steps.go(walker, f, 1.3, 1 / hz);
+      assert.ok(Math.hypot(f.ax - 3, f.az) >= 0.4);
+      waited = f.speed < 0.1 ? waited + 1 : 0;
+      assert.ok(waited < 2 * hz, 'stopped for two seconds');
+    }
+    assert.ok(f.ax > 8);
+  }
+});
+
+test('the last steps to a chair wait for a crossing waiter', () => {
+  const figures = [standing(0), standing(0.62)],
+    steps = createFootSteps({ heightAt, figures });
+  for (let frame = 0; frame < 90; frame++) {
+    if (frame === 30) figures[1].out = 0;
+    steps.begin();
+    steps.creep(figures[0], 1, 0, 1 / 30);
+    if (figures[1].out) assert.ok(figures[1].ax - figures[0].ax >= 0.4);
+  }
+  assert.equal(figures[0].ax, 1);
+});
