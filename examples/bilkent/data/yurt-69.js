@@ -73,8 +73,8 @@ const ABOVE = {
 /** From the ground floor to the setback under the vault. */
 export const FLOORS = [ROOMS, ROOMS, ROOMS, ABOVE, ABOVE, ABOVE];
 
-/** Stairs at either gable, reached from the corridor next to the turn. */
+/** Stairs at either gable, with 1.225 m to turn between each top tread and the corridor wall. */
 export const STAIRS = [
-  { area: [-2.45,-11.7,2.9,-8.45], up: '-x', wide: 1.45, rise: 0.17, turns: 1, surface: 'granite', colour: 0xbeb7a8 },
-  { area: [49.1,-3.8,54.4,-0.5], up: '+x', wide: 1.45, rise: 0.17, turns: 1, surface: 'granite', colour: 0xbeb7a8 },
+  { area: [-2.45,-11.7,2.1,-8.45], up: '-x', wide: 1.45, rise: 0.17, turns: 1, surface: 'granite', colour: 0xbeb7a8 },
+  { area: [49.9,-3.8,54.4,-0.5], up: '+x', wide: 1.45, rise: 0.17, turns: 1, surface: 'granite', colour: 0xbeb7a8 },
 ]; // prettier-ignore
