@@ -194,6 +194,9 @@ export const hungLeaf = definePart(
       }
       const slats = grille ? [wide * 0.2, wide * 0.8, 0.14, 0.14 + grille] : null,
         eye = peep ? [(wide - peep[0]) / 2, (wide + peep[0]) / 2, peep[2] - peep[1] / 2, peep[2] + peep[1] / 2] : null;
+      // A pane crossing a leaf edge reverses a strip of timber into the glass.
+      if (eye && !(eye[0] > 0 && eye[0] < eye[1] && eye[2] > (slats?.[3] ?? 0) && eye[2] < eye[3] && eye[3] < high))
+        throw new RangeError('A small pane must fit inside the fitted leaf and above its grille');
       if (!slats && !eye) return void put(0, wide, 0, high, -z, z);
       // one sheet with openings in it: whole across between them, from the foot up, and beside each, with no edge and no other tone where two pieces meet
       const sheet = (x0, x1, y0, y1) => {
