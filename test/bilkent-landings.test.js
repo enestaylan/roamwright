@@ -36,12 +36,15 @@ function bothWays(route) {
   const actor = createPlayer(spaces, { eye: EYE, radius: 0.3, fly: 6 });
   actor.place(...route[0], 0);
   for (const [x, z, level] of [...route.slice(1), ...route.slice(0, -1).reverse()]) {
-    assert.ok(goTo(actor, [x, z]), `blocked going to ${x}, ${z}`);
+    assert.ok(goTo(actor, [x, z]), `blocked at ${actor.player.x}, ${actor.player.z} going to ${x}, ${z}`);
     if (level !== undefined) assert.ok(Math.abs(actor.player.y - EYE - level) < 0.12, `wrong floor at ${x}, ${z}`);
   }
 }
 
 test('Marmara’s west flight turns onto the plaza and the north flight reaches all four doors', () => {
+  // Leave the full turn clear of the hedge, even where a visitor can walk through the planting.
+  for (const x of [103.45, 103.9, 104.35])
+    for (let z = -140.4; z >= -144; z -= 0.2) assert.ok(['flags', 'granite'].includes(land.areaAt(x, z)?.surface), `${x}, ${z}`);
   for (const z of [-142.1, -141.25, -140.4])
     bothWays([
       [110.6, z],
