@@ -7,11 +7,12 @@ import { STUDENT_LOOKS, STUDENT_SECONDS } from 'roamwright/geometry/people/looks
 import { TODAY_LOOKS } from 'roamwright/geometry/people/looks-today.js';
 import { TODAY_CUTS } from 'roamwright/geometry/people/persons-today.js';
 import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
+import { createCatchGame } from 'roamwright/motion/towns/catch-game.js';
 import { spaceStays, spacePosts } from 'roamwright/motion/towns/standing-room.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
 import { EXTRA_POSTS } from '../extras/index.js';
 import { HOME_LOOKS, childrenAtPlay } from '../lojmans/people.js';
-import { HEADSCARVES, campusOutdoors } from './outdoors.js';
+import { HEADSCARVES, SITS_OUT, campusOutdoors } from './outdoors.js';
 import { ODEON_POSTS, odeonPeople } from '../odeon/life.js';
 import { pianist } from '../odeon/rehearsal.js';
 import { startRoads } from './roads.js';
@@ -85,8 +86,21 @@ export const campusLife = (hour, flights, standing, lamps) =>
       crowds: { ...CAMPUS_DRESS, lamps, clothes: CLOTHES },
       ...campusGatherings(flights, standing),
       games: (groundAt, at, free, traffic) => [
-        ...childrenAtPlay(groundAt, at),
+        ...childrenAtPlay(groundAt, at, traffic),
         campusTour({ hour: at, landAt: groundAt, flights, standing: standing().blocks, free, traffic }),
+        createCatchGame({
+          places: [
+            [234, 97],
+            [240.5, 97],
+          ],
+          // Leave the books and bags off the hands that receive the pass.
+          looks: SEASON === 'warm' ? ['plain tee', 'wide jeans'] : ['hooded', 'hooded girl'],
+          heightAt: groundAt,
+          hour: at,
+          hours: SITS_OUT,
+          traffic,
+          seed: 13,
+        }),
       ],
       houses: HOUSES_READ,
       beasts: BEASTS,

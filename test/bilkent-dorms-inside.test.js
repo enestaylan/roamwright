@@ -157,3 +157,35 @@ test('the cafe serves meals from its own kitchen and the cleaner takes clothes a
     }
   }
 });
+
+test('each yellow house opens through the numbered recess facing the street', () => {
+  for (const { file, building } of HOUSES.filter(({ file }) => /^yurt-7[1-4]$/.test(file))) {
+    const plan = BUILDINGS[file].default,
+      outer = building.doors.filter(door => door.isOuter),
+      [door] = outer;
+    assert.equal(outer.length, 1, file);
+    assert.equal(door.name, 'main');
+    assert.ok(!door.barred && door.nz < -0.99 && door.nx * Math.cos(plan.turn) + door.nz * Math.sin(plan.turn) > 0.98, file);
+    const z = door.z + (door.nz * door.wall.thick) / 2;
+    assert.ok(Math.abs(z + 13.7) < 0.001 && Math.abs(door.x - 11.4) < 0.001, file);
+    assert.equal(door.leaves, 2);
+    assert.equal(door.look.handle, 'pull');
+    assert.equal(door.glazed.across, 4);
+    assert.ok(!plan.around.things.some(t => t.thing === 'glazedEntrance'));
+    const number = plan.around.things.find(t => t.thing === 'wallName'),
+      [[x, face, yaw]] = number.places;
+    assert.equal(number.letters.text, file.slice(-2));
+    assert.ok(Math.abs(x - door.x) < 0.01 && Math.cos(yaw) < -0.99);
+    assert.ok(Math.abs(z - face - door.wall.front.words.piers.out) < 0.015);
+    assert.ok(number.y > door.high);
+    const side = building.fronts.find(f => f.from[0] === 7.6 && f.from[1] === -15),
+      window = side.holes.find(hole => hole.kind === 'window' && hole.v0 > 0 && hole.v0 < 1.2);
+    assert.deepEqual(window.panes, [3, 1], file);
+    assert.ok(window.u1 - window.u0 > 2 && window.u0 > 7.6 - 6.65, file);
+    const hall = building.storeys[1].rooms.find(room => room.name === 'hall'),
+      desk = hall.told.things.find(t => t.thing === 'receptionDesk'),
+      [[dx, dz]] = desk.places,
+      [[gx, gz]] = DORMS_STAFF[file][0].spots;
+    assert.ok(dz < -7.3 && gz < -7.3 && gx < dx && Math.abs(gz - dz) < desk.wide / 2, file);
+  }
+});

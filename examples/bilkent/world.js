@@ -87,7 +87,7 @@ import { FLOCKS } from './life/birds.js';
 import { VOICE_LEVELS, campusLife } from './life/people.js';
 import { HABITS, lights } from './life/roads.js';
 import { schoolSounds } from './lojmans/school.js';
-import { BY_ROADS, FREE_BAYS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
+import { BY_ROADS, FREE_BAYS, GATE_BAYS, PARKED_BY_LOT, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
 import { buildYards } from './staff-quarter.js';
 import { SEED, clearOfTrees, isGrown, standingHeights, standingPlaces } from './standing.js';
 import { founder } from './statue.js';
@@ -249,10 +249,11 @@ async function build(world) {
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
     parked = [
-      ...carsInBays([...FREE_BAYS, ...coffeeGrounds.bays], {
+      ...carsInBays([...FREE_BAYS, ...coffeeGrounds.bays, ...GATE_BAYS], {
         heightAt: land.groundAt,
         seed: 5,
         taken: PARKED_SHARE,
+        byLot: PARKED_BY_LOT,
       }),
       ...carsInBays(centerGrounds.bays, { heightAt: land.groundAt, seed: 5, taken: centerGrounds.taken }),
       ...carsInBays(mosqueBays, { heightAt: land.groundAt, seed: 5, taken: BY_MOSQUE }),

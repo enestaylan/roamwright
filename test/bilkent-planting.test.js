@@ -45,6 +45,7 @@ import {
 import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
 import { GUARD_RAIL } from '../examples/bilkent/data/dry-ground.js';
 import { FORECOURT_TREES } from '../examples/bilkent/data/ee-forecourt.js';
+import { SITE_COVER } from '../examples/bilkent/data/since-the-map.js';
 import { worldOf } from '../examples/bilkent/dorms/clear.js';
 import { isPlayedOn } from '../examples/bilkent/dorms/sports-ground.js';
 import { campusGround, isSoil, isSwept, thingsByHouses } from '../examples/bilkent/ground.js';
@@ -71,6 +72,14 @@ const ground = campusGround(laidPlans),
   ),
   lines = MAIN_WALK.map(({ line }) => readMapLine(line)),
   byWalk = stems.filter(({ x, z }) => Math.abs(x + 27) < 25 && z > 145 && z < 330);
+
+test('the complete campus planting leaves both building sites beyond the dorms clear of trees', () => {
+  for (const { points } of SITE_COVER)
+    assert.deepEqual(
+      stems.filter(({ x, z }) => insidePolygon(points, x, z)),
+      [],
+    );
+});
 
 test('the trees below Marmara clear both the terrace and its glass rail', () => {
   const [east, south] = marmara.at,
