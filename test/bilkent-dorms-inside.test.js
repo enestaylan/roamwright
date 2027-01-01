@@ -85,6 +85,15 @@ test('no washing dries in any room of theirs', () => {
       );
 });
 
+test('the outer windows of the residences sit within the wall', () => {
+  for (const { file, building } of HOUSES)
+    for (const { kind, thick, holes, a } of building.walls) {
+      if (kind !== 'outer') continue;
+      for (const hole of holes)
+        if (hole.kind === 'window') assert.ok((hole.sunk ?? 0.18) < thick, `${file} ${building.rooms[a].name}: pane behind the wall`);
+    }
+});
+
 test('the entrance of 69 and the passage in the café meet in the same place', () => {
   const across = (file, entrance) => {
     const { building } = HOUSES.find(house => house.file === file),
