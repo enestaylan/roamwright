@@ -39,6 +39,7 @@ import {
   STAIR_PARK,
   WORKS_PARK,
 } from './data/map.js';
+import { GATE_PARK } from './data/side-drives.js';
 import { STOPS } from './stops.js';
 import { BAYS_FIT } from './data/worked.js';
 import { LIBRARY_BAYS, ROUND_ROADS, roadSheet, campusRoute } from './outskirts.js';
@@ -265,6 +266,20 @@ const layLots = isAnew => {
     });
   });
 };
+// The gate lot opens from the west. Leave the mouth and the small lawn just south of it clear (road/97).
+const eastGate = carPark({
+  points: GATE_PARK.points,
+  lot: 'east gate',
+  aisles: [{ line: readMapLine('1376.4,16.7 1376.4,59.8'), width: 6 }],
+  isFree: (x, z) => x > 1375 || z < 45.5,
+  bay: [2.6, 4.9],
+  paint: 0,
+  arrows: 0,
+});
+/** The two rows south of the east gate. Append them after the earlier lots to preserve their draws. */
+export const GATE_BAYS = eastGate.bays;
+/** Some of the drivers who used the next large lot to the west now leave their cars here. */
+export const PARKED_BY_LOT = new Map([[47, [0.28, 0.345]]]);
 const lots = layLots(false);
 /** @returns {string} Which bays of each car park have room, worked out anew: for `worked.js`. */
 export const workBays = () =>
