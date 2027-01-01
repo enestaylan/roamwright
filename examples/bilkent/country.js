@@ -54,7 +54,7 @@ export const MOWN = { grass: 0x586046, straw: 0x94895c };
 /** @returns {object[]} The areas of the country round the campus's own land, as `round` of `createLaidLand` takes them. */
 export const countryAreas = () => [estateGround(), ...cityAreas()];
 
-/** The dry land in the cover of the campus's own ground and in that round it, so that nobody sees where one ends: rows of `areas` for `createNaturalCover`. */
+/** @returns {object[]} Dry areas shared by the campus and surrounding ground, in the order `createNaturalCover` lays them. */
 export const dryCover = () => [
   ...DRY.map(line => ({ points: readMapLine(line), soft: 22, strays: 17, dry: 0.95, damp: 0, worn: 0.42, tones: DRIED })),
   // The unwatered bank west of the fence runs into the pine litter. Its hidden edge is estimated from around/49 and 50.
