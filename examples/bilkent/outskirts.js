@@ -254,7 +254,6 @@ const ROOFS = {
     hall: { colours: [0xe2dfd6], window: [0.8, 0.6], bay: 4, storey: 4.8, isOffice: true },
     mall: { colours: [0xd9d4c8], window: [0.7, 0.3], bay: 6, storey: 5, isOffice: true },
   },
-  BRICK = /^(5\d|6[0-4])\. Yurt/, // the old dormitories behind the south gate are of red brick
   WHITE = /^(77|8[12])\. Yurt/;
 
 /**
@@ -277,14 +276,14 @@ export const plainPlans = groundAt => {
     staffs = new Map(staffHouses(groundAt).map(({ row, place }, i) => [row, lojmanPlan(row, place, known[i].flat())]));
   return PLAIN.filter(({ way }) => !RAISED.has(way)).map(row => {
     if (staffs.has(row)) return staffs.get(row);
-    const { way, name = '', storeys, kind, roof, points, isFar } = row,
+    const { way, name = '', storeys, kind, roof, points, isFar, colour: painted } = row,
       { colours, ...look } = LOOKS[kind],
       [x, z] = points.reduce((sum, point) => [sum[0] + point[0] / points.length, sum[1] + point[1] / points.length], [0, 0]);
     return {
       ...{ name, at: [x, z], cell: isFar ? 640 : 220 },
       plain: {
         ...{ ...look, points, storeys, y: groundAt(x, z), seed: way % 251 },
-        colour: BRICK.test(name) ? 0xa5624c : WHITE.test(name) ? 0xe2dfd6 : colours[way % colours.length],
+        colour: painted ?? (WHITE.test(name) ? 0xe2dfd6 : colours[way % colours.length]),
         roof: { ...ROOFS[roof], eave: isFar ? 0 : 0.6 },
         door: !isFar,
       },

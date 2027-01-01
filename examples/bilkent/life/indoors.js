@@ -337,7 +337,7 @@ export const STAFF_HERE = {
     { look: 'cook', spots: [[1.25, -26], [1.25, -28.4]] },
     { look: 'server', spots: [[0.9, -23.2], [0.9, -22.2]] },
   ].map(post => ({ ...post, storey: i + 1, yaw: Math.PI / 2, hours }))),
-  saygun: [{ look: 'barista', storey: 1, spots: [[15.3, 15.3], [14.2, 16]], yaw: Math.PI, hours: BREAKFAST_TO_CLOSE }],
+  saygun: [{ look: 'barista', storey: 1, spots: [[14.55, 15.3], [12.6, 16]], yaw: Math.PI, hours: BREAKFAST_TO_CLOSE }],
 }; // prettier-ignore
 
 // Teachers cover all lesson hours. Sellers staff the tills and counters by trade.

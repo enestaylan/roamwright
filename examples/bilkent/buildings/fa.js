@@ -11,7 +11,7 @@ import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
 import { GLAZED_STUDIOS } from '../dress.js';
 
-const CREAM = 0xe5e6dc,
+const CREAM = 0xe3e5d3,
   DOOR_FRAME = 0x0e0e0d,
   GLASS = 0x23322c,
   SPANDREL = { surface: 'metal', colour: 0x39383e },
