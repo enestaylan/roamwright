@@ -107,12 +107,12 @@ export function wallsRoundHall({ doors }, room, within, { at, begins }) {
 /**
  * Its floor as prisms to stand on, and to walk under where nothing fills it.
  *
- * @param {ReturnType<import('../rooms/tiered-hall.js').tieredHall>} hall Of it are read `heightAt`, `rowsAt` (the rows alone), `underAt` (how high it is open underneath) and `terraces`, the pieces of floor from the rows to the walls.
+ * @param {ReturnType<import('../rooms/tiered-hall.js').tieredHall>} hall Of it are read `heightAt`, `rowsAt` (the rows alone), `underAt` (how high it is open underneath) `terraces` from the rows to the walls and the rectangular `stage`.
  * @param {number[]} box Of {@link placeHall}; `at` likewise.
  * @param {{ x: number, y: number, z: number, yaw: number }} at
  * @returns {{ points: number[][], y0: number, y1: number, floor: boolean }[]} In the building's frame.
  */
-export function floorOfHall({ heightAt, rowsAt, underAt, terraces }, [x0, x1, z0, z1], at) {
+export function floorOfHall({ heightAt, rowsAt, underAt, terraces, stage }, [x0, x1, z0, z1], at) {
   const [along, across] = SPOT,
     [cos, sin] = [Math.cos(at.yaw), Math.sin(at.yaw)],
     prism = (points, low, high) => ({
@@ -160,8 +160,16 @@ export function floorOfHall({ heightAt, rowsAt, underAt, terraces }, [x0, x1, z0
     if (open && !isLevel(highAt(x1 - FRESH), open.high)) open.x1 = edgeOf(last, x1 - FRESH);
   }
   // (each lies a hair over its neighbours: no foot finds the seam)
-  return [
+  const floors = [
     ...found.map(each => prism([[each.x0, each.z0], [each.x0, each.z1], [each.x1, each.z1], [each.x1, each.z0]], each.low, each.high)), // prettier-ignore
     ...terraces.map(({ points, high }) => prism(points, 0, high)),
   ];
+  // A stage can meet a landing at either end. Sampling it like a curved row leaves a gap or a lip there.
+  if (stage) {
+    const { x, z, wide, deep, high } = stage,
+      left = x - wide / 2,
+      right = x + wide / 2;
+    floors.push(prism([[left, z], [left, z + deep], [right, z + deep], [right, z]], 0, high)); // prettier-ignore
+  }
+  return floors;
 }

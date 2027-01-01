@@ -24,7 +24,7 @@
  */
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { CityFaces } from '../builder/city-surface.js';
+import { CityFaces, shadeCityCorners } from '../builder/city-surface.js';
 import { chainRoads } from '../ground/smooth-roads.js';
 import { feetOnGround, groundBearing } from './feet-on-ground.js';
 import { boxesOf } from './fitting-room.js';
@@ -195,10 +195,11 @@ function bySquares(rows, { heightAt, square = 130 }) {
 }
 
 function* standEach(faces, list, heightAt, more) {
-  for (const { row, isOnGround } of list) {
+  for (const { row, isOnGround, open } of list) {
     const from = faces.faces;
     buildFitting(faces, { ...row, ...more });
     if (isOnGround) feetOnGround(faces, from, row, { heightAt });
+    if (open < 1) shadeCityCorners(faces, () => open, from * 4);
     yield;
   }
   return faces;
@@ -222,6 +223,11 @@ export function buildInSquares(rows, { heightAt, square = 130 }) {
   });
 }
 
+// The fine form outlives the canopy. Keep the page's tree index out of its closure.
+function detailedFittings(two, heightAt) {
+  return () => standEach(new CityFaces(), two, heightAt);
+}
+
 /**
  * The same, with those that have a plain form ({@link geometry/towns/street-fittings!PLAIN_KINDS}) in both: the faces hold first the plain ones, then what has one form, and those in full are built by `inFull`, a thing
  * at a time (`overFrames`), for whoever comes near (`nearFarMesh`, rendering/towns/near-far-mesh.js).
@@ -230,13 +236,20 @@ export function buildInSquares(rows, { heightAt, square = 130 }) {
  * @param {object} o
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
  * @param {number} [o.square=130] The side of one, metres.
+ * @param {Function} [o.skyAt] Open sky by point and normal, as returned by `shadeUnderTrees`. Both forms of small fittings share the reading at their feet.
  * @returns {{ inFull: () => Generator<void, CityFaces>, faces: CityFaces, plain: number, shared: number, fine: { x: number, y: number, z: number }[] }[]} How many of the faces are plain and how many of one form, and where what has two stands.
  */
-export function buildNearAndFar(rows, { heightAt, square = 130 }) {
+export function buildNearAndFar(rows, { heightAt, square = 130, skyAt }) {
   return bySquares(rows, { heightAt, square }).map(list => {
     const faces = new CityFaces(),
       hasTwo = ({ row: { kind, plain } }) => PLAIN_KINDS.has(kind) && !plain,
       two = list.filter(hasTwo);
+    // The fine form comes and goes. Keep just one number for it so the canopy can be released.
+    if (skyAt)
+      for (const item of two) {
+        const { x, y, z } = item.row;
+        item.open = skyAt(x, y, z, 0, 1, 0);
+      }
     standAll(faces, two, heightAt, { plain: true });
     const plain = faces.faces;
     standAll(
@@ -244,10 +257,11 @@ export function buildNearAndFar(rows, { heightAt, square = 130 }) {
       list.filter(one => !hasTwo(one)),
       heightAt,
     );
+    if (skyAt) shadeCityCorners(faces, skyAt, plain * 4);
     return {
       ...{ faces, plain, shared: faces.faces - plain },
       fine: two.map(({ row: { x, y, z } }) => ({ x, y, z })),
-      inFull: () => standEach(new CityFaces(), two, heightAt),
+      inFull: detailedFittings(two, heightAt),
     };
   });
 }

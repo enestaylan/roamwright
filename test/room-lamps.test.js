@@ -7,6 +7,7 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { lampPlaces } from '../geometry/premises/room-ceiling.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { bakeInteriorLightBuffers, lampsOnLevel } from '../math/light/interior-bake.js';
+import { drawCell } from '../rendering/premises/drawn-cell.js';
 
 const TABLE = 0.8; // metres over the floor
 
@@ -119,4 +120,61 @@ test('ceiling strips clear columns, neighbouring lights and the edges of a splay
   assert.throws(() => lampPlaces({ lamps: { every: 2, size: [1, 0] } }, room.parts), RangeError);
   const small = lampsOf({ ...ROOMS.foyer, lamps: { size: 0.18 } });
   assert.ok(Math.abs(meanAtTables(small) - meanAtTables(lampsOf(ROOMS.foyer))) < 1e-6);
+});
+
+test('a ceiling over rising rows lights the high desks without dimming the stage or the same room with a level floor', async () => {
+  const outline = [
+      [0, 0],
+      [0, 18],
+      [9, 18],
+      [9, 0],
+    ],
+    building = readBuilding({
+      name: 'Lecture theatre',
+      outline,
+      storeys: [
+        { height: 3.4, rooms: { name: 'rows', hall: { rows: 11, rise: 0.34 }, doors: [{ at: [4, 0] }] } },
+        { height: 3.4, rooms: { name: 'upper', over: 'rows' } },
+      ],
+    }),
+    cell = building.cells[0],
+    shell = buildCell(building, cell),
+    original = structuredClone(shell.lamps),
+    desk = { x: 4, y: 2, z: 13, power: 0.25, range: 2 },
+    draw = async rise => {
+      const solids = Array.from({ length: 11 }, (_, i) => {
+          const z = 4 + i;
+          return {
+            points: [
+              [0, z],
+              [9, z],
+              [9, z + 1],
+              [0, z + 1],
+            ],
+            floor: true,
+            y1: i * rise,
+          };
+        }),
+        { light, ready, dispose } = drawCell({
+          building,
+          cell,
+          shell: { ...shell, worn: [] },
+          materials: {},
+          furnisher: async () => ({ solids, lamps: [desk], meshes: [], goods: [], occluders: [] }),
+          yieldFrame: async () => {},
+        });
+      await ready;
+      dispose();
+      assert.deepEqual(light.lamps.pop(), desk);
+      return light.lamps;
+    },
+    mean = (lamps, z, y) => Array.from({ length: 7 }, (_, i) => lampsOnLevel(lamps, 1.5 + i, TABLE + y, z)).reduce((a, b) => a + b) / 7,
+    raised = await draw(0.34),
+    rear = mean(raised, 14.5, 3.4),
+    front = mean(raised, 3, 0);
+  assert.ok(rear > 0.65 && rear < 1.45, 'light at the back ' + rear);
+  assert.ok(front > 0.85 * mean(original, 3, 0), 'light at the stage ' + front);
+  assert.deepEqual(shell.lamps, original);
+  assert.deepEqual(await draw(0), original);
+  assert.deepEqual(await draw(0.08), original);
 });

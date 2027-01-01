@@ -69,8 +69,8 @@ export function hangBoards(room, { x, y, z }, boards = {}) {
  * @param {number} [told.seed=1]
  * @param {number} [told.detail]
  * @returns {{ heightAt: (x: number, z: number) => number, rowsAt: (x: number, z: number) => number, terraces: { points: number[][], high: number }[], underAt: (x: number, z: number) => number, seats: { x: number, y: number, z: number, yaw: number, tipped: boolean }[],
- *   speaker: { x: number, y: number, z: number, yaw: number }, wall: { x: number, y: number, z: number }, stage: object | null, back: number }} In the room's
- *   own metres: the floor's height, that of the rows and the stage alone, the pieces of floor from there to the walls, how high over the ground it is open underneath (0 where it is solid), the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
+ *   speaker: { x: number, y: number, z: number, yaw: number }, wall: { x: number, y: number, z: number }, stage: { x: number, z: number, wide: number, deep: number, high: number } | null, back: number }} In the room's
+ *   own metres: the floor's height, that of the rows alone, the pieces of floor from there to the walls, how high over the ground it is open underneath (0 where it is solid), the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage with its front edge at `z` and centre across at `x`, and `back`, how far behind the first row's front the last one ends.
  */
 export function tieredHall(
   room,
@@ -199,14 +199,14 @@ export function tieredHall(
   return {
     wall: { x, y: level, z: wall },
     heightAt: (px, pz) => (isOnStage(px, pz) ? high : (beyond ?? plan).heightAt(px - x, pz - z)),
-    rowsAt: (px, pz) => (isOnStage(px, pz) ? high : plan.heightAt(px - x, pz - z)),
+    rowsAt: (px, pz) => plan.heightAt(px - x, pz - z),
     terraces: (beyond?.terraces ?? []).map(({ points, high: top }) => ({ points: points.map(([px, pz]) => [px + x, pz + z]), high: top })),
     underAt: (px, pz) => under?.underAt(px - x, pz - z) ?? 0,
     seats: joints.seats
       ? [joints.seats].flat().flatMap(part => part.seats.map(seat => ({ ...placeOf(seat), tipped: seat.tipped })))
       : [joints.floor.rows].flat().flatMap(sitsOn),
     speaker: { x, y: level, z: from + stageDeep * 0.45, yaw: Math.PI },
-    stage: raised ? { wide: stageWide, deep: stageDeep, high, z: from } : null,
+    stage: raised ? { x, wide: stageWide, deep: stageDeep, high, z: from } : null,
     back: plan.deep * (shape.rows ?? 8),
   };
 }

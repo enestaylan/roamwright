@@ -172,8 +172,6 @@ async function build(world) {
   group.add(flying.mesh);
   lampsOfLights.update(0);
   group.add(lampsOfLights.mesh, createWireMesh([...quarter.panels, ...fences.flatMap(fence => fence.panels)], { uniforms: kit.uniforms }));
-  group.add(Object.assign(cityBatch([faces, yards, sports], kit.outside, world), { name: 'walls and fences' }));
-  await breathe();
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   const byLamps = material => putUnderLamps(material, kit.uniforms);
   for (const strewn of [strewnThere(), greenStrewn()])
@@ -213,9 +211,12 @@ async function build(world) {
   Object.assign(standing, await raised);
   await breathe(); // (and the people come)
   const { furnished } = standing,
-    trees = plantCampus(world, standing, kit.outside, grown, () => orderTrees(world.workers));
+    lots = [faces, yards, sports],
+    { skyAt, ...trees } = plantCampus(world, standing, kit.outside, grown, { more: () => orderTrees(world.workers), lots });
   await breathe();
-  for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt }))
+  group.add(Object.assign(cityBatch(lots, kit.outside, world), { name: 'walls and fences' }));
+  await breathe();
+  for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt, skyAt }))
     group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));
   await breathe();
   addHouses(

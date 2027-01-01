@@ -11,6 +11,9 @@
  * const [hall] = building.rooms,
  *   panels = ceilingParts(building, hall); // solid ceiling, clear of the stair and roof lights
  * lampPlaces(hall, panels);
+ * const { lamps, floors } = buildCell(building, building.cells[0]);
+ * lightAtTables(lamps, panels, hall.y);
+ * lampsOverRows(lamps, hall.y, fitRoom(building, hall, floors.get(hall.id)).solids);
  * // A square panel, a row of battens, or a little recessed light.
  * for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) lampPlaces({ lamps: { size, every: 2 } }, panels);
  * ```
@@ -20,11 +23,15 @@
  * @module
  */
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
-import { polygonArea } from '../../math/plane/polygon.js';
+import { boxOf } from '../../math/plane/shared-edges.js';
+import { nearestOnLine } from '../../math/plane/along-line.js';
+import { lampsOnLevel } from '../../math/light/interior-bake.js';
+import { insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { ceilingOver, columnsOf } from './building-solids.js';
 import { innerWalls } from './inner-walls.js';
 
-const LAMP = [1.26, 0.36], // metres across the casing of a flat lamp
+const WORKTOP = 0.8, // metres over the floor
+  LAMP = [1.26, 0.36], // metres across the casing of a flat lamp
   FREE = 0.12, // metres from the casing of a flat lamp to a wall
   farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
 
@@ -152,3 +159,72 @@ const convexHas = (part, x, z, size) =>
     const inset = size ? (Math.abs(bz - az) * size[0] + Math.abs(bx - ax) * size[1]) / 2 : 0;
     return (bz - az) * (x - ax) - (bx - ax) * (z - az) >= inset;
   });
+
+/**
+ * Mean direct light at desk height on a flat floor, for setting the power of a grid before the room is furnished.
+ * @param {object[]} lamps Ceiling lights of the room.
+ * @param {number[][][]} covered The parts below the ceiling, as for `lampPlaces`.
+ * @param {number} floor Height of the lowest floor under the grid, in metres.
+ * @returns {number}
+ */
+export function lightAtTables(lamps, covered, floor) {
+  const y = floor + WORKTOP;
+  let [sum, many] = [0, 0];
+  for (const part of covered) {
+    const [x, z] = polygonCentre(part);
+    for (const [ax, az] of part)
+      for (const share of [0.15, 0.45, 0.75]) {
+        sum += ((lampsOnLevel(lamps, x + (ax - x) * share, y, z + (az - z) * share) * polygonArea(part)) / part.length) * share;
+        many += (polygonArea(part) / part.length) * share;
+      }
+  }
+  return Math.max(1e-3, sum / (many || 1));
+}
+
+/**
+ * Balance the ceiling grid after fitting a tiered hall. A shallow rake leaves the light even enough. When a desk
+ * gains more than a stop, ease the grid towards its original light at each panel's foot. Measure the whole grid
+ * before changing any lamp so the result is independent of the order the panels were hung.
+ *
+ * @param {object[]} lamps The ceiling lights from `buildCell`, without lamps in the furniture.
+ * @param {number} floor Height of the hall's lowest floor, in metres.
+ * @param {object[]} solids The prisms of `fitRoom`. Only walkable floors count.
+ * @returns {object[]} Lights for the bake. The original grid stays available for the next furnishing.
+ */
+export function lampsOverRows(lamps, floor, solids) {
+  const steps = solids
+      .filter(solid => solid.floor && solid.y1 > floor)
+      .map(({ points, y1 }) => ({ ...boxOf(points), edge: [...points, points[0]], y: y1 + WORKTOP }))
+      .sort((a, b) => b.y - a.y),
+    gains = [],
+    base = floor + WORKTOP;
+  let peak = 1;
+  for (const { x, y, z } of lamps) {
+    // A panel beside an aisle can be closer to the desk across it than to the landing directly below.
+    let nearest = y - base,
+      top = base,
+      px = x,
+      pz = z;
+    for (const step of steps) {
+      if (y - step.y >= nearest) break;
+      if (step.y >= y) continue;
+      const dx = Math.max(step.x0 - x, x - step.x1, 0),
+        dz = Math.max(step.z0 - z, z - step.z1, 0);
+      if (dx * dx + dz * dz + (y - step.y) ** 2 >= nearest * nearest) continue;
+      const point = insidePolygon(step.edge, x, z) ? { x, z, away: 0 } : nearestOnLine(step.edge, x, z),
+        distance = Math.hypot(y - step.y, point.away);
+      if (distance >= nearest) continue;
+      nearest = distance;
+      top = step.y;
+      px = point.x;
+      pz = point.z;
+    }
+    const level = top > base ? lampsOnLevel(lamps, px, base, pz) : 0,
+      gain = level > 0 ? Math.max(1, lampsOnLevel(lamps, px, top, pz) / level) : 1;
+    gains.push(gain);
+    peak = Math.max(peak, gain);
+  }
+  const share = Math.min(1, (peak - 2) / 0.5); // ease in over half a unit of gain
+  if (share <= 0) return lamps;
+  return lamps.map((lamp, i) => (gains[i] === 1 ? lamp : { ...lamp, power: lamp.power * (1 - share + share / gains[i]) }));
+}
