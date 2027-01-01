@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { buildNearAndFar } from '../geometry/towns/furnished-ways.js';
+import { atOnce } from '../runtime/frames/in-steps.js';
 import { cityMesh } from '../rendering/towns/city-mesh.js';
 import { shadeUnderTrees } from '../rendering/towns/canopy-light.js';
 
@@ -79,4 +81,48 @@ test('a wall and a high place lose the sky that crowns before them hide, and a t
   shadeUnderTrees([mesh], { trees, crowns: [crown], heightAt: () => 37 });
   assert.equal(skyOf(0), 255, 'the trees stand far over it, and it looks level');
   assert.ok(skyOf(2) < MUCH);
+});
+
+test('one canopy reaches unbatched faces, late ground and both forms of furniture', () => {
+  const lot = new CityFaces(),
+    trees = [-2, 0, 0, 1, 0, 2, 0, 0, 1, 0],
+    land = { eachTile: visit => (land.arrive = visit) },
+    tile = pavement('flags');
+  lot.use(SURFACE.flags, [0.4, 0.4, 0.4]);
+  lot.ground(
+    [
+      [0, 0, 0],
+      [1, 0, 0],
+      [0, 0, 1],
+      [1, 0, 1],
+    ],
+    [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ],
+    0.5,
+  );
+  const skyAt = shadeUnderTrees(land, { trees, crowns: [crown], lots: [lot] });
+  land.arrive(tile);
+  const sky = tile.geometry.attributes.aKind.getW(0);
+  assert.ok(sky < 255 && Math.abs(lot.kind[3] - sky / 2) <= 1);
+  assert.equal(skyAt(50, 0, 0), 1);
+  assert.equal(shadeUnderTrees([], { trees, crowns: [undefined] })(0, 0, 0), 1);
+  const rows = ['hydrant', 'bench', 'lamp'].map(kind => ({ kind, x: 0, z: 0, ax: 1, az: 0, pick: 0.4 })),
+    build = light => buildNearAndFar(rows, { heightAt: () => 0, skyAt: light })[0],
+    open = build(),
+    shaded = build(skyAt);
+  function compare(a, b, start = 0, end = a.faces) {
+    let less = 0;
+    for (let i = start * 16 + 3; i < end * 16; i += 4) {
+      if (a.kind[i] > b.kind[i]) less++;
+      assert.ok(a.kind[i] >= b.kind[i]);
+    }
+    assert.ok(less > 0);
+  }
+  compare(open.faces, shaded.faces, 0, open.plain);
+  compare(open.faces, shaded.faces, open.plain);
+  compare(atOnce(open.inFull()), atOnce(shaded.inFull()));
 });

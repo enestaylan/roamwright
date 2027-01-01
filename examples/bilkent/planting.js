@@ -98,15 +98,6 @@ export function plantCampus(world, places, stuff, { leaves, kinds }, more) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
     { ready, sway } = plantLow(world, places),
     { material, update } = createTreeMaterial({ wind: sky.wind });
-  shadeUnderTrees(land, {
-    trees: places.trees,
-    heightAt: land.bareAt,
-    crowns: FORMS.map(({ name, index }) => {
-      const { park, tree } = KINDS[name],
-        kind = park ? PARK_TREES[park] : TREE_KINDS[tree];
-      return kind.forms[index].crown ?? kind.species.crown;
-    }),
-  });
   layPits(world, places.pits, stuff);
   const trees = standPlaceTrees(
     {
@@ -130,4 +121,24 @@ export function plantCampus(world, places, stuff, { leaves, kinds }, more) {
       sway(seconds);
     },
   };
+}
+
+/**
+ * Share one reading of the crowns between the land, the outdoor batches and the street furniture.
+ * @param {object} land The campus ground.
+ * @param {object} places Tree rows of the campus.
+ * @param {CityFaces[]} lots Walls, fences and sports grounds before batching.
+ * @returns {Function} The sky seen from the fittings put up next.
+ */
+export function shadeCampus(land, places, lots) {
+  return shadeUnderTrees(land, {
+    lots,
+    trees: places.trees,
+    heightAt: land.bareAt,
+    crowns: FORMS.map(({ name, index }) => {
+      const { park, tree } = KINDS[name],
+        kind = park ? PARK_TREES[park] : TREE_KINDS[tree];
+      return kind.forms[index].crown ?? kind.species.crown;
+    }),
+  });
 }

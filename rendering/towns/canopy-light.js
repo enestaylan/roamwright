@@ -14,7 +14,8 @@
  * faces.ground([[2,0,8], [4,0,8], [2,0,6], [4,0,6]], [[0,0], [2,0], [0,2], [2,2]]);
  * const tile = cityMesh(faces);
  * const trees = new Float32Array([3, 0, 7, 1, 0.5]); // one tree at 3,7
- * shadeUnderTrees([tile], { trees, crowns: [{ foot: 3, top: 10, reach: 4 }] });
+ * const skyAt = shadeUnderTrees([tile], { trees, crowns: [{ foot: 3, top: 10, reach: 4 }] });
+ * skyAt(3, 1, 7); // the share seen just over the paving
  * ```
  *
  * @level place
@@ -22,6 +23,7 @@
  * @need the difference between a paved walk under avenues of trees and a square under a single tree
  * @module
  */
+import { shadeCityCorners } from '../../geometry/builder/city-surface.js';
 import { TREE_NUMBERS } from '../../geometry/maps/map-woods.js';
 
 const CELL = 12, // metres of the squares the trees are filed in
@@ -34,8 +36,6 @@ const CELL = 12, // metres of the squares the trees are filed in
   LEVEL = 0.95, // a face that looks up at least so squarely is level
   LEAST = 0.04, // of a way a face looks, too little to count
   TREELESS = -Infinity, // the height of the ground where no tree reaches
-  SKY = 3, // which of a corner's numbers in `aKind` is its share of the sky
-  LONGEST = 127, // a unit's length in the bytes of its normals
   WAYS = [
     [0, 1, 0],
     [1, 0, 0],
@@ -66,6 +66,7 @@ function fileTrees(trees, crowns, heightAt) {
     edge.z0 = Math.min(edge.z0, z - far);
     edge.z1 = Math.max(edge.z1, z + far);
   }
+  if (!standing.length) return null;
   const across = Math.floor((edge.x1 - edge.x0) / CELL) + 1,
     column = x => Math.floor((x - edge.x0) / CELL),
     row = z => Math.floor((z - edge.z0) / CELL),
@@ -172,33 +173,33 @@ function shadeByGround({ edge, near }, opacity) {
  * @param {Array<{foot: number, top: number, reach: number, size?: number[]} | undefined>} options.crowns The crowns by the fifth number, as a tree's species tells them, metres at the size 1; none for a form without one.
  * @param {(x: number, z: number) => number} [options.heightAt] The ground the trees stand on, where their rows do not tell it.
  * @param {number} [options.opacity=0.85] How much of the sky behind them the leaves of a crown hide, 0 to 1.
+ * @param {import('../../geometry/builder/city-surface.js').CityFaces[]} [options.lots] Further faces in the same frame, before they are batched.
+ * @returns {(x: number, y: number, z: number, nx?: number, ny?: number, nz?: number) => number} The open share at a point, looking up unless given a unit normal. Pass it to `buildNearAndFar` while furnishing the place, then let it go.
  */
-export function shadeUnderTrees(meshes, { trees, crowns, heightAt, opacity = 0.85 }) {
-  if (!trees.length || !opacity) return;
-  const filed = fileTrees(trees, crowns, heightAt),
-    byGround = shadeByGround(filed, opacity);
+export function shadeUnderTrees(meshes, { trees, crowns, heightAt, opacity = 0.85, lots = [] }) {
+  const filed = opacity && trees.length && fileTrees(trees, crowns, heightAt);
+  if (!filed) return () => 1;
+  const byGround = shadeByGround(filed, opacity),
+    at = [0, 0, 0],
+    way = [0, 0, 0];
+  function skyAt(x, y, z, nx = 0, ny = 1, nz = 0) {
+    const floor = filed.floorAt(x, z);
+    if (floor === TREELESS) return 1;
+    if (Math.abs(y - floor) < LOW) return byGround(x, z, nx, ny, nz);
+    at[0] = x;
+    at[1] = y;
+    at[2] = z;
+    way[0] = nx;
+    way[1] = ny;
+    way[2] = nz;
+    return openAmong(filed.near(x, z), opacity, at, way, filed.footOf);
+  }
   function shade({ geometry }) {
     const { aKind: kind, position, normal } = geometry?.attributes ?? {};
-    if (!kind) return;
-    // the arrays themselves: asked corner by corner through their attributes, a whole country's ground takes far longer
-    const [seen, places, ways] = [kind.array, position.array, normal.array],
-      [ofKind, ofPlace, ofWay] = [kind.itemSize, position.itemSize, normal.itemSize];
-    for (let i = 0; i < kind.count; i++) {
-      const from = i * ofPlace,
-        x = places[from],
-        z = places[from + 2],
-        floor = filed.floorAt(x, z);
-      if (floor === TREELESS) continue;
-      const y = places[from + 1],
-        look = i * ofWay,
-        nx = ways[look] / LONGEST,
-        ny = ways[look + 1] / LONGEST,
-        nz = ways[look + 2] / LONGEST,
-        isLow = Math.abs(y - floor) < LOW,
-        open = isLow ? byGround(x, z, nx, ny, nz) : openAmong(filed.near(x, z), opacity, [x, y, z], [nx, ny, nz], filed.footOf);
-      seen[i * ofKind + SKY] = Math.round(seen[i * ofKind + SKY] * open);
-    }
+    if (kind) shadeCityCorners({ position: position.array, normal: normal.array, kind: kind.array }, skyAt, 0, kind.count);
   }
   if (meshes.eachTile) meshes.eachTile(shade);
   else for (const mesh of meshes) shade(mesh);
+  for (const lot of lots) shadeCityCorners(lot, skyAt);
+  return skyAt;
 }
