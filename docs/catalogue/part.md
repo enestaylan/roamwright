@@ -4050,6 +4050,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `personsOf` of `geometry/people/persons-today.js`: [its smallest example](geometry-people-m-r.md#people-in-the-same-clothes-who-are-not-each-others-doubles).
 
+## People indoors who come through no wall, over no rail and into no stair well
+
+`createStoreySolids` of `motion/towns/storey-solids.js`: [its smallest example](motion-towns.md#people-indoors-who-come-through-no-wall-over-no-rail-and-into-no-stair-well).
+
 ## People near a fight who flinch, and one who is hit and goes to his knees
 
 `createMeleeReactions` of `motion/fights/melee-reactions.js`: [its smallest example](motion-fights.md#people-near-a-fight-who-flinch-and-one-who-is-hit-and-goes-to-his-knees).
