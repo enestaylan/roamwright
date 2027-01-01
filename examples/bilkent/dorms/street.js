@@ -4,13 +4,15 @@
  * @module
  */
 import { STREET_DOOR } from '../data/stepped-rooms.js';
-import { GREEN, WHITE } from './finishes.js';
+/** Grey metal on the upper three approaches (dorms/92–95). */
+export const RAIL = 0x757e72;
+const WHITE = 0xd0cec7;
 
 const [DOOR_X] = STREET_DOOR.at,
-  MARBLE = { surface: 'granite', colour: 0xd3cec9, wear: 0.38 },
+  MARBLE = { surface: 'granite', colour: 0xb4aaa2, wear: 0.38 },
   PAVING = { surface: 'flags', colour: 0xb4afa7 },
   BED = { surface: 'soil', colour: 0x82755e, wear: 0.55, blend: 5 },
-  HAND = { colour: GREEN, thick: 0.05, bars: 1 },
+  HAND = { colour: RAIL, thick: 0.05, bars: 1 },
   CHEEK = { width: 0.18, rise: 0.12, colour: 0xc6b585 },
   DRAIN = { surface: 'drain', seed: 24, colour: 0x464848, y: 0.003 },
   TROUGH = {
@@ -152,9 +154,9 @@ export const STREET = [
         ...WEST,
         { ...BED, outline: [[0,0],[0,1],[5.65,1],[5.65,0]] },
         { ...BED, outline: [[22.8,1],[23.8,1],[23.8,-15.95],[16.2,-15.95],[16.2,-15],[19.3,-15],[19.3,-13.7],[22.8,-13.7]] },
-        // The two side rails stand level on the banks, over the sunken benches.
-        { ...BED, y: LAST.y0, outline: [[6.6,-17.7],[6.6,-20.15],[8.72,-20.15],[8.72,-17.7]] },
-        { ...BED, y: LAST.y0, outline: [[14.08,-17.7],[14.08,-20.15],[16.2,-20.15],[16.2,-17.7]] },
+        // Keep the standing space behind both rails paved so trees grow only outside it.
+        { ...PAVING, y: LAST.y0, outline: [[6.6,-17.7],[6.6,-20.15],[8.72,-20.15],[8.72,-17.7]] },
+        { ...PAVING, y: LAST.y0, outline: [[14.08,-17.7],[14.08,-20.15],[16.2,-20.15],[16.2,-17.7]] },
         { ...MARBLE, outline: [[6.6,-15],[6.6,-17.7],[16.2,-17.7],[16.2,-15]] },
         { ...MARBLE, y: LAST.y0, outline: [[7,-20.15],[7,-22.6],[15.8,-22.6],[15.8,-20.15]] },
         { ...PAVING, y: LAST.y0, meet: [DOOR_X,-22.6,DOOR_X,-30.9], outline: [[9.3,-22.6],[9.3,-31],[13.5,-31],[13.5,-22.6]] },

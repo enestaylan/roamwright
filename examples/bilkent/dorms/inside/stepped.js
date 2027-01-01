@@ -43,7 +43,7 @@ export const stepped = rowHouses.map((shell, i) => {
 
 /** Views from the doors, from the mezzanine and from one of the triple rooms. */
 export const steppedViews = [
-  { name: 'front', eye: [12, 2.1, -20.5], look: [11.4, 2.35, -13.7] },
+  { name: 'front', eye: [12.3, 2.8, -21.7], look: [11.4, 2.35, -13.7] },
   { name: 'hall', eye: [11.4, 1.65, -12.4], look: [10.5, 1.3, -6] },
   { name: 'kitchen', eye: [6, 4.95, -9.5], look: [1, 4.2, -13] },
   { name: 'room', eye: [5.4, 7.6, -8.95], look: [5.4, 7, -15] },

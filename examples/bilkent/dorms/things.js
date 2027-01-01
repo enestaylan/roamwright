@@ -3,7 +3,7 @@
  * @module
  */
 import { buildIronFence, IRON_FENCES } from 'roamwright/geometry/towns/iron-fence.js';
-import { OCHRE } from './street.js';
+import { OCHRE, RAIL } from './street.js';
 import { worldOf } from './clear.js';
 import { DORMITORIES } from './index.js';
 
@@ -89,8 +89,8 @@ const WALLED = { high: 1.35, post: 1.6, bar: 0.5, colour: GREEN, wall: { high: 0
   RAILED = { high: 0.95, post: 1.7, bar: 0.6, colour: GREEN };
 const FENCES = [
   ...[8.76,14.04].map(x => ({ house: '71. Yurt', ...IRON_FENCES.tube, colour: OCHRE, line: [[x,-13.97],[x,-15.68]] })),
-  { house: '73. Yurt', ...IRON_FENCES.tube, colour: GREEN, line: [[14,-18.1],[18.95,-18.1]] },
-  ...[[6.68,8.64],[16.12,14.16]].map(([end,x]) => ({ house: '74. Yurt', ...IRON_FENCES.tube, colour: GREEN, line: [[end,-17.78],[x,-17.78],[x,-20.15]] })),
+  { house: '73. Yurt', ...IRON_FENCES.tube, colour: RAIL, line: [[14,-18.1],[18.95,-18.1]] },
+  ...[[6.68,8.64],[16.12,14.16]].map(([end,x]) => ({ house: '74. Yurt', ...IRON_FENCES.tube, colour: RAIL, line: [[end,-17.78],[x,-17.78],[x,-20.15]] })),
   { house: '76. Yurt', ...WALLED, line: [[20.6, -44.7], [43.6, -44.7], [43.6, -30.4]] }, // the canteen's terrace over the lawn
   { house: '75. Yurt', ...RAILED, line: [[18.2, -31.4], [18.2, -34.7], [21.4, -34.7]] },
   { house: '77. Yurt', ...RAILED, line: [[2.7, -21.4], [2.7, -17.8]] },

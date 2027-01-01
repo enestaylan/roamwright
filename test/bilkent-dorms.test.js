@@ -106,6 +106,13 @@ test('the stepped row keeps each sign and approach with its own house', () => {
         assert.ok(Math.abs(ground.heightAt(...centre) - top) < 0.01, name);
       }
     }
+    if (name === '74. Yurt') {
+      for (const across of [7.65, 15.1]) {
+        const bank = worldOf(plan, [across, -18.9]).slice(0, 2);
+        assert.equal(ground.surfaceAt(...bank), 'flags', 'no trees among the students at the rails');
+        assert.ok(Math.abs(ground.heightAt(...bank) - approach.y0) < 0.01);
+      }
+    }
     // Stay to either side of the centre rail and allow the kerb at the street.
     for (const off of [-1.1, 1.1]) {
       const across = door.x + off,
