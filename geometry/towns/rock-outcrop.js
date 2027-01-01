@@ -1,12 +1,16 @@
 /**
- * Broken rock showing through a bank. Lay each seam in the same worker and distance cells as the walls of a quarter.
+ * Lay individual stones in an existing street mesh with `layStone`, or a seam of rock in the same distance cells as the walls of a quarter.
  *
  * ```js
- * import { buildRockOutcrop } from 'roamwright/geometry/towns/rock-outcrop.js';
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildRockOutcrop, layStone } from 'roamwright/geometry/towns/rock-outcrop.js';
  * const { walls, solids } = buildRockOutcrop({
  *   heightAt: x => x / 3,
  *   seams: [{ line: [[0, 0], [2, 5]], size: [0.3, 1.6], count: 24 }],
  * });
+ * const near = new CityFaces(), far = new CityFaces();
+ * const rock = layStone(near, { x: 3, z: 4, wide: 1.5, kind: 'field', heightAt: x => x / 3, far });
+ * if (rock) solids.push(rock);
  * ```
  *
  * @level part
@@ -16,7 +20,7 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { CityFaces, SURFACE } from '../builder/city-surface.js';
-import { C } from '../builder/primitives.js';
+import { C, colorOf } from '../builder/primitives.js';
 import { scatteredPlaces } from '../ground/scattered-places.js';
 import { STONE_KINDS, stoneBody } from '../stones/stone-body.js';
 
@@ -76,20 +80,49 @@ export function buildRockOutcrop({ seams, heightAt = () => 0, seed = 1, step = 0
       places = scatteredPlaces({ count, beside: { line, side: 0, to: spread, towards: 0.45 }, seed: own });
     if (!places.length) continue;
     for (const place of places) {
-      const { x, z, share, other } = place,
+      const { share, other } = place,
         wide = small + (large - small) * share ** 2,
-        foot = heightAt(x, z),
-        stone = { ...place, wide, y: foot - wide * 0.04 },
-        form = STONE_KINDS[kind],
-        tone = tint.map(value => value * (0.78 + 0.46 * other)),
-        { low, high } = lay(near, stone, wide < 0.45 ? { ...form, ...COARSE } : form, tone);
-      if (wide >= Math.min(0.68, large * 0.72) || (place === places.at(-1) && !far.faces)) lay(far, stone, { ...form, ...COARSE }, tone);
-      if (high - foot >= step)
-        solids.push({ points: FOOT.map(([dx, dz]) => [x + dx * wide * 0.43, z + dz * wide * 0.43]), y0: low, y1: high });
+        distant = wide >= Math.min(0.68, large * 0.72) || (place === places.at(-1) && !far.faces),
+        solid = layStone(near, {
+          ...place,
+          wide,
+          kind,
+          heightAt,
+          step,
+          far: distant ? far : undefined,
+          colour: tint.map(value => value * (0.78 + 0.46 * other)),
+        });
+      if (solid) solids.push(solid);
     }
     const a = line[0],
       b = line.at(-1);
     walls.push({ x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, near: near.parts(), far: far.parts() });
   }
   return { walls, solids };
+}
+
+/**
+ * Set one stone into finished ground. Its lower face stays buried and its fractures follow the same seed at both distances.
+ * @param {CityFaces} faces Street or garden to receive the stone.
+ * @param {object} options
+ * @param {number} options.x Centre in metres.
+ * @param {number} options.z Centre in metres.
+ * @param {number} [options.wide=1] Nominal width in metres before weathering.
+ * @param {number} [options.turn=0] Radians from +x towards +z.
+ * @param {keyof typeof STONE_KINDS} [options.kind='broken'] Shape and wear.
+ * @param {number | number[]} [options.colour=0x837d73] Packed sRGB or linear RGB channels.
+ * @param {number} [options.seed=1] Fractures and chips.
+ * @param {(x: number, z: number) => number} [options.heightAt] Finished ground in metres, level at zero by default.
+ * @param {number} [options.step=0.25] Minimum exposed height in metres that bars the way.
+ * @param {CityFaces} [options.far] Also lay a coarse stone here for distant views.
+ * @returns {{points: number[][], y0: number, y1: number} | null} Solid for the walk, or null for a stone low enough to step over.
+ */
+export function layStone(faces, { x, z, wide = 1, turn = 0, kind = 'broken', colour = 0x837d73, seed = 1, heightAt, step = 0.25, far }) {
+  const foot = heightAt ? heightAt(x, z) : 0,
+    stone = { x, z, wide, turn, seed, y: foot - wide * 0.04 },
+    form = STONE_KINDS[kind],
+    tint = colorOf(colour),
+    { low, high } = lay(faces, stone, wide < 0.45 ? { ...form, ...COARSE } : form, tint);
+  if (far) lay(far, stone, { ...form, ...COARSE }, tint);
+  return high - foot >= step ? { points: FOOT.map(([dx, dz]) => [x + dx * wide * 0.43, z + dz * wide * 0.43]), y0: low, y1: high } : null;
 }
