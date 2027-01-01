@@ -8,7 +8,7 @@ import { hallOutline, landings, northDoor, perimeter, westFronts, westPipes } fr
 import { BOARDS, LEAF, southGallery, southHall, southStair } from '../marmara-south.js';
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 
-const TRAVERTINE = 0x97958a,
+const TRAVERTINE = 0xb19e80,
   WALNUT = 0x80533a,
   BEECH = 0xb98d5e;
 

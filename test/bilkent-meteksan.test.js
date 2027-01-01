@@ -88,6 +88,12 @@ test('market doors align with the footpaths and the furnished walk from the exit
       actor.player.y = EYE;
       for (const point of rest) assert.ok(goTo(actor, point, { fly, seconds: 10 }), `to ${point} at ${actor.player.x}, ${actor.player.z}`);
     };
+    // Both ways through the glazed pair between the stockroom and the shop.
+    walk([
+      [-13.4, -10.6],
+      [-13.4, -8.2],
+      [-13.4, -10.6],
+    ]);
     // Round both ends of the pavement, outside the porch posts and the parasol bases.
     walk([
       [1.55, -18.5],
