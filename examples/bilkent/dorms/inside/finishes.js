@@ -52,3 +52,6 @@ export const WET = { floor: { surface: 'flags', colour: 0xb9b6ae, wear: 0.15, se
 
 /** The finish of a room by what it is for. */
 export const LOOKS = { sharedKitchen: KITCHEN, laundry: WET, washroom: { ...WET, sign: null }, showerRoom: { ...WET, sign: null } };
+
+/** What the bedrooms of every dormitory have alike: no washing dries in them, for their windows are seen from outside. */
+export const BEDROOMS = { dries: 0 };

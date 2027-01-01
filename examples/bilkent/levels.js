@@ -60,6 +60,8 @@ export const LEVELS = [
       straight: 9.5,
     }),
   },
+  // The lawn before B lies almost as high as the wall that holds it along the square (south-middle/23 and 66): it falls to the paving's own height behind the wall.
+  { name: 'lawn before B', y: 0.55, points: readMapLine('-60,20 -56,20 -56,51 -60,51'), blend: 2 },
   // Keep the four recesses for benches at the level of the water walk, out to the scalloped kerb.
   { name: 'walk', y: 2.36, points: readMapLine('-38.9,67.8 -40.2,95 -27,95 -26.3,67.8') },
   // Carry the upper landing under the tables to the next ground points. A separate slab leaves a lip across the square.
@@ -71,6 +73,8 @@ export const LEVELS = [
   { name: 'stairHead', y: -28.64, points: readMapLine('183,-331.9 192.3,-332.1 192.3,-325.4 183,-325.4'), first: true, blend: 1.4 },
   // The few bays by the foot of EE's east stair lie as low as the road, under the planted bank (north/89).
   { name: 'stairPark', y: -29.95, points: readMapLine('186.2,-341.6 192,-341.8 192,-333.6 186.2,-333.6'), blend: 1.6 },
+  // The bank behind the ivied fence rises at once, so that its shrubs are seen over it (north/89).
+  { name: 'stairBank', y: -28.75, points: readMapLine('181.4,-335.6 183.7,-335.6 183.7,-344.8 181.4,-344.8'), blend: 1.3 },
   // The wall of the raised lawn ends at the same setts as the lowest curved tread (south-middle 01, 58 and 137).
   // Carry that level to the grid points under the stair. Otherwise all three rings pull the open paving uphill.
   {

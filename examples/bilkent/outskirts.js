@@ -30,7 +30,7 @@ import {
 } from './data/mosque-way.js';
 import { CUT_SHORT, UNMAPPED } from './data/side-drives.js';
 import { PICKUP } from './extras/pickup.js';
-import { PARKING, ROADS, RING_MIDDLE } from './data/map.js';
+import { PARKING, ROADS, RING_MIDDLE, STAIR_PARK } from './data/map.js';
 import { WAYS_HERE as CENTER_WAYS } from './center/grounds.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { WAYS_HERE } from './coffee-house/grounds.js';
@@ -194,7 +194,11 @@ export const PAVED_LOTS = [
   readMapLine(MOSQUE_LOT.outline),
   readMapLine(MOSQUE_GREENS.yard),
 ];
+// the island in the mouth of EE's forecourt has close corners, and the first bay lies hard by the wall (north/88, 89)
+const isForecourt = lot => lot === PARKING.indexOf(STAIR_PARK);
 const SHEET = {
+  lotCorner: lot => (isForecourt(lot) ? 2.2 : 4),
+  lotRound: lot => (isForecourt(lot) ? 0.5 : 1.5),
   roads: ROUND_ROADS,
   lots: [...PAVED_LOTS, ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],
 };
@@ -230,7 +234,14 @@ export const PLAIN = [
   points: line,
 }));
 
-const RED = { form: 'hipped', colour: 0xa65b41 },
+// what a row's `roof` says, where it is not flat and grey
+const ROOFS = {
+    red: { form: 'hipped', colour: 0xa65b41 },
+    panels: { panels: true }, // to the sun
+    white: { colour: 0xdad6cb, plantColour: 0xc9c6bd },
+    maroon: { colour: 0x5d3f3d },
+    tan: { colour: 0xb9a98a },
+  },
   // how a house of each kind looks: its walls in turn, its windows as shares of bay and storey, how high a storey is
   LOOKS = {
     dormitory: { colours: [0xddd0b2, 0xe2dfd6, 0xd6c5a2], window: [0.42, 0.48], bay: 3.2 },
@@ -274,7 +285,7 @@ export const plainPlans = groundAt => {
       plain: {
         ...{ ...look, points, storeys, y: groundAt(x, z), seed: way % 251 },
         colour: BRICK.test(name) ? 0xa5624c : WHITE.test(name) ? 0xe2dfd6 : colours[way % colours.length],
-        roof: roof === 'red' ? { ...RED, eave: isFar ? 0 : 0.6 } : {},
+        roof: { ...ROOFS[roof], eave: isFar ? 0 : 0.6 },
         door: !isFar,
       },
     };

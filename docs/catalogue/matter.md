@@ -278,6 +278,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `bakeGroundMask` of `rendering/land/ground-maps.js`: [its smallest example](rendering-land.md#a-map-baked-over-a-stretch-of-ground-for-its-shader-to-read).
 
+## A marble floor that mirrors the lamps over it at next to no cost
+
+`gleamMaterial` of `rendering/premises/gleam-material.js`: [its smallest example](rendering-premises.md#a-marble-floor-that-mirrors-the-lamps-over-it-at-next-to-no-cost).
+
 ## A mark on the world's map that opens a map of its own, or takes the visitor there
 
 `linkCharts` of `runtime/maps/chart-links.js`: [its smallest example](runtime-maps.md#a-mark-on-the-worlds-map-that-opens-a-map-of-its-own-or-takes-the-visitor-there).
@@ -540,7 +544,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A wall of brick, granite, slate, setts, pantiles or any other stuff of a town
 
-`tileSeed` of `geometry/builder/city-surface.js`: [its smallest example](geometry-builder.md#a-wall-of-brick-granite-slate-setts-pantiles-or-any-other-stuff-of-a-town).
+`CityFaces` of `geometry/builder/city-surface.js`: [its smallest example](geometry-builder.md#a-wall-of-brick-granite-slate-setts-pantiles-or-any-other-stuff-of-a-town).
 
 ## A wall, a road or a row of boats that follows a shore
 
@@ -1150,6 +1154,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createGoodsStock` of `rendering/props/goods-stock.js`: [its smallest example](rendering-props.md#shelves-full-of-goods-in-a-supermarket-or-a-shop-at-sixty-frames-a-second).
 
+## Shelves of a library or a bookshop whose books are all different
+
+`shelveBooks` of `geometry/props/shelved-books.js`: [its smallest example](geometry-props-s-z.md#shelves-of-a-library-or-a-bookshop-whose-books-are-all-different).
+
 ## Sine and cosine for thousands of beasts or leaves each frame
 
 `sinTurn` of `math/numbers/turn.js`: [its smallest example](math-numbers.md#sine-and-cosine-for-thousands-of-beasts-or-leaves-each-frame).
@@ -1406,6 +1414,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `columnCells` of `geometry/stones/column-cells.js`: [its smallest example](geometry-stones.md#the-six-sided-pattern-of-basalt-or-dried-mud-on-the-ground).
 
+## The size of a floor's slabs, tiles or boards
+
+`slabSeed` of `geometry/builder/stuff-seeds.js`: [its smallest example](geometry-builder.md#the-size-of-a-floors-slabs-tiles-or-boards).
+
 ## The skin drawn over a creature's muscles and bones, ready to bend
 
 `skinFrom` of `geometry/animals/creature-skin.js`: [its smallest example](geometry-animals.md#the-skin-drawn-over-a-creatures-muscles-and-bones-ready-to-bend).
@@ -1449,6 +1461,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Things that each happen once, at their second: a bell, a line, a door
 
 `CueCursor` of `runtime/films/cue-cursor.js`: [its smallest example](runtime-films.md#things-that-each-happen-once-at-their-second-a-bell-a-line-a-door).
+
+## Things under an awning, a tent or a membrane roof that are not to look blue
+
+`throughCloth` of `rendering/materials/light-through-cloth.js`: [its smallest example](rendering-materials.md#things-under-an-awning-a-tent-or-a-membrane-roof-that-are-not-to-look-blue).
 
 ## Thousands of still things whose places are worked out once
 

@@ -392,14 +392,7 @@ const foodCourt = {
             parts: [
               {
                 name: 'kitchen',
-                use: [
-                  { thing: 'busyStove', against: 'back', along: 0.5 },
-                  { thing: 'stove', against: 'back', along: 0.2 },
-                  { thing: 'steelSink', against: 'left', along: 0.5 },
-                  { thing: 'steelTable', along: [0.5, 0.5], rows: [1, 5], aisle: 1.4 },
-                  { thing: 'refrigerator', against: 'right', along: 0.1 },
-                  { thing: 'wireShelves', against: 'left', along: 0.1 },
-                ],
+                use: 'kitchen',
                 floor: { surface: 'tile', colour: 0xc9c5bc },
                 wall: { surface: 'tile', colour: 0xe9e8e4, dado: null },
                 doors: [{ to: 'servery', wide: 1.2, leaves: 2 }],

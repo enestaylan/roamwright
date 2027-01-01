@@ -146,6 +146,12 @@ test('a row of letters stands on its line, as high as told, no longer than it ma
     near(low[0], -high[0], 0.03);
     if (out) near(high[2], out);
   }
+  // on its back it is as broad, its rows run away from who reads them, and it lies on the floor
+  const rows = { text: 'A\nB', high: 0.5, out: 0.02 },
+    [up, laid] = [false, true].map(lies => boundsOf(into => letterRow(into, { ...rows, lies })));
+  near(laid.high[0], up.high[0]);
+  near(-laid.low[2], up.high[1]);
+  near(laid.high[1], 0.02, 0.002);
   const { low, high } = boundsOf(into => letterRow(into, { text: 'LONGER THAN ITS PLATE', high: 0.5, fit: 1 }));
   assert.ok(high[0] - low[0] <= 1.001 && high[0] - low[0] > 0.9);
   assert.ok(strokesOf('Çİğş').strokes.length > strokesOf('CIGS').strokes.length, 'accents are strokes of their own');

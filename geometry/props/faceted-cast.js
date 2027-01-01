@@ -3,7 +3,6 @@
  * Each mass goes along a line, broad and thick as each of its places says, its corners set off by chance so that no two of its planes are alike.
  *
  * ```js
- * import * as THREE from 'three';
  * import { facetedCast } from 'roamwright/geometry/props/faceted-cast.js';
  * import { createStatue } from 'roamwright/rendering/people/statue.js';
  *
@@ -14,7 +13,7 @@
  *     { line: [[-2, 0.2, 0, 0.8, 0.6], [2, 0.2, 0, 0.8, 0.6]], sides: 4, rough: 0 }, // the block under it
  *   ],
  * });
- * const statue = createStatue({ figure: new THREE.Mesh(wave), tall: 3, base: null });
+ * const statue = createStatue({ figure: wave, tall: 3, base: null });
  * ```
  *
  * @level part

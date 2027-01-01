@@ -287,6 +287,9 @@ function edgeRails(building, stair, faces) {
   const { ring, first, last } = ringOf(stair),
     middle = [frame.along / 2, 0],
     pieces = [];
+  // a hand on the wall of that flight goes on past its edge by itself: the rail ends at it
+  const [below, long] = [faces(rooms[stair.room]), landing ? landing.at : frame.along],
+    isHandOn = v => isByWall(below, frame, [0, v], [long, v], v > 0 ? frame.left : frame.left.map(value => -value));
   // round from the hand of the flight one comes up by, where it has one
   const isLink = i => i === ring.length - 2 || (!landing && i === 0);
   const goes = next && frameOfFlight(frame, next);
@@ -329,8 +332,8 @@ function edgeRails(building, stair, faces) {
   return pieces.flatMap(piece => {
     let points = piece.map(([u, v]) => [u, v, y]);
     // on down the flight one comes up by, and on up the next one
-    if (isAt(piece[0], ring[0])) points = [[run, first, y], ...points];
-    if (isAt(piece.at(-1), ring.at(-1))) points = [...points, [run, last, y]];
+    if (isAt(piece[0], ring[0]) && !isHandOn(first)) points = [[run, first, y], ...points];
+    if (isAt(piece.at(-1), ring.at(-1))) points = isHandOn(last) ? points : [...points, [run, last, y]];
     else if (goes && Math.abs(piece.at(-1)[0] + TURN) < 0.02 && Math.abs(piece.at(-1)[1] - goes[2]) < 0.02) {
       const { y0, y1, steps } = next.flights[0];
       points = [...points.slice(0, -1), [-TURN, goes[2], y + ((y1 - y0) / steps) * 0.4], [0, goes[2], y + (y1 - y0) / steps]];

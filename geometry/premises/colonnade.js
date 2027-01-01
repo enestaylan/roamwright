@@ -17,7 +17,8 @@
  * @need a portico, a colonnade or a curved screen of columns
  * @module
  */
-import { OPEN_SKY, SURFACE, stuffSeed } from '../builder/city-surface.js';
+import { OPEN_SKY, SURFACE } from '../builder/city-surface.js';
+import { stuffSeed } from '../builder/stuff-seeds.js';
 import { C } from '../builder/primitives.js';
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
 import { wornSquare } from './level-decks.js';
@@ -26,6 +27,7 @@ import { WORN, buildBlock } from './level-faces.js';
 const COLUMN = Object.freeze({ kind: 'square', broad: 0.5 }),
   FLUTES = 16,
   ROOF = 0.2, // metres, how thick the roof is
+  COVER = 0.03, // metres of it that are its covering, if it has one
   JOIST_OVER = 0.06, // metres from the beam's underside up to a joist's
   KINDS = ['square', 'round', 'fluted', 'slant'];
 
@@ -102,6 +104,8 @@ function offsetOf(line, off) {
  * @param {{ high?: number, deep?: number, surface?: string, colour?: number, wear?: number } | null} [row.beam] Null for shafts alone. With its own stuff, if told, are the eave, the joists and the roof too.
  * @param {{ out: number, clear?: number }} [row.eave] A broad edge round the beam, reaching so many metres before the line. It ends at the gap, `clear` metres (0) farther to either side.
  * @param {{ every?: number, wide?: number, high?: number }} [row.joists] From the beam back to the wall, under the roof, which then lies on them.
+ * @param {{ surface?: string, colour?: number, wear?: number }} [row.roofing] What lies on that roof, if it is not the stuff of its underside.
+ * @param {{ wide?: number, high?: number }} [row.ties] Beams on to the wall from the back edge of a roof that ends before it, one behind every stand, with open sky between them.
  * @param {{ high?: number, surface?: string, colour?: number, wear?: number }} [row.dado] The columns' lower part, up to `high`, where it is painted or clad otherwise.
  * @param {'wall' | number | null} [row.roof=null] A flat roof on the beam: back to the wall, or so many metres that way.
  * @param {{ near: number[], wide?: number, columns?: { kind?: string, broad?: number, many?: number } }} [row.gap] Where other columns stand, evenly over its breadth: before a door.
@@ -127,6 +131,8 @@ export function layColonnade(row) {
       post = null,
       eave = null,
       joists = null,
+      ties = null,
+      roofing = null,
       wallAt = () => null,
     } = row,
     painted = foot + (dado?.high ?? 1.05),
@@ -197,6 +203,7 @@ export function layColonnade(row) {
       return cleanOutline([...part, ...offsetOf(part, eave.out * front).reverse()]);
     }), // prettier-ignore
     roofs = [],
+    tied = [],
     laths = [];
   let roofTop = top - 0.05;
   if (roof !== null) {
@@ -225,6 +232,16 @@ export function layColonnade(row) {
         laths.push(cleanOutline([[x - dz, z + dx], [x + dz, z - dx], [wall[0] + dz, wall[1] - dx], [wall[0] - dz, wall[1] + dx]])); // prettier-ignore
       }
     }
+    if (ties && roof !== 'wall')
+      for (const { x, z } of clusters) {
+        const [from, to] = [back([x, z]), wallAt([x, z])],
+          off = from && to ? farFrom(from, to) : 0;
+        if (off < 0.1) continue;
+        const [dx, dz] = [(to[0] - from[0]) / off, (to[1] - from[1]) / off],
+          half = (ties.wide ?? 0.3) / 2,
+          foot = [from[0] - dx * 0.05, from[1] - dz * 0.05]; // a little into the roof, that no gap shows between them
+        tied.push(cleanOutline([[foot[0] - dz * half, foot[1] + dx * half], [foot[0] + dz * half, foot[1] - dx * half], [to[0] + dz * half, to[1] - dx * half], [to[0] - dz * half, to[1] + dx * half]])); // prettier-ignore
+      }
   }
   const square = ({ x, z, ax, az }, wide, deep = wide) => cleanOutline(wornSquare(wide, deep).map(([u, v]) => [x + ax * u - az * v, z + az * u + ax * v])), // prettier-ignore
     base = foot + (plinth?.high ?? 0),
@@ -269,7 +286,13 @@ export function layColonnade(row) {
       for (const outline of blocks) buildBlock(faces, outline, [low, top], { worn: WORN });
       for (const outline of eaves) buildBlock(faces, outline, [low - 0.04, top + 0.04], { worn: WORN });
       for (const outline of laths) buildBlock(faces, outline, [low + JOIST_OVER, roofTop - ROOF + 0.02]);
-      for (const outline of roofs) if (outline.length > 2) buildBlock(faces, outline, [roofTop - ROOF, roofTop]);
+      for (const outline of roofs)
+        if (outline.length > 2) buildBlock(faces, outline, [roofTop - ROOF, roofing ? roofTop - COVER : roofTop]);
+      for (const outline of tied) buildBlock(faces, outline, [roofTop - 0.02 - (ties.high ?? 0.4), roofTop - 0.02], { worn: WORN });
+      if (roofing) {
+        use(faces, roofing);
+        for (const outline of roofs) if (outline.length > 2) buildBlock(faces, outline, [roofTop - COVER, roofTop]);
+      }
       faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
     },
   };

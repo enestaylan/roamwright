@@ -270,8 +270,9 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   }
 
   function goRound(walker, figure) {
-    const { ax: x, az: z, ground } = figure;
-    figure.goesRound = wayRound({ way: walker.way, gone: walker.gone, x, z, isClear: (px, pz) => obstacles.clear(px, pz, ground, HIP) });
+    // (each place at its own height: up a flight of steps their line goes on over what bars whoever stands beside it)
+    const isClear = (x, z) => obstacles.clear(x, z, heightAt(x, z), HIP);
+    figure.goesRound = wayRound({ way: walker.way, gone: walker.gone, x: figure.ax, z: figure.az, heightAt, isClear });
     if (figure.goesRound) figure.stoodFor = 0;
   }
 
@@ -361,6 +362,8 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
     footPlace(walker.way, walker.gone, spot);
     // (they are set down there, and do not walk to it from where they were)
     Object.assign(figure, { ax: spot.x, az: spot.z, stoodFor: 0, pushesOn: 0, isFreed: false, isBarred: false, goesRound: null });
+    // on the floor there before anything holds them: at the height they stood at elsewhere a flight of steps is a wall, and they are pushed out at its far end
+    figure.ground = heightAt(spot.x, spot.z);
     advance(figure, spot.x, spot.z);
     figure.ground = heightAt(figure.ax, figure.az);
     footPlace(walker.way, walker.gone + 0.5, spot);
