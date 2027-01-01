@@ -256,7 +256,7 @@ storeyRooms(FLOOR, { north: ['101', '102', ['deans', 'office']], hall: { things:
 
 ## The rails of a stair and of the floor's edge over it, in one piece round its turns
 
-`stairRails` of `geometry/premises/stair-rails.js` ([Parts](part.md)). The rails of a building's stairs: in one piece up the flights, round each turn and on to the next storey, round the edge of the floor over them, and a hand along the wall where a wall is beside them. On a stair with `rail: { parapet: { colour: 0xb7ac93, gap: 0.25 } }` only the floor opening gets a low wall, capped in the wood of the hand. The gap in metres is measured down from the hand to the cap. No side over a drop is left without one. Worker-safe.
+`stairRails` of `geometry/premises/stair-rails.js` ([Parts](part.md)). The rails of a building's stairs: in one piece up the flights, round each turn and on to the next storey, round the edge of the floor over them, and a hand along the wall where a wall is beside them. Only the hand turns round the landing. Each row of straight bars ends at its last post. On a stair with `rail: { parapet: { colour: 0xb7ac93, gap: 0.25 } }` only the floor opening gets a low wall, capped in the wood of the hand. The gap in metres is measured down from the hand to the cap. No side over a drop is left without one. Worker-safe.
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';

@@ -236,6 +236,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a statue, a tower or a gate that tips over](motion-physics.md#a-statue-a-tower-or-a-gate-that-tips-over): `createTopple`
 - [a step that leaves the ground and comes down without a jolt](motion-bodies.md#a-step-that-leaves-the-ground-and-comes-down-without-a-jolt): `footOnward`
 - [a stone broken from a cliff, rolled by a river or lying in a field](geometry-stones.md#a-stone-broken-from-a-cliff-rolled-by-a-river-or-lying-in-a-field): `stoneBody`
+- [a surface wider than what one sees at once, with few triangles drawn for what lies out of sight](geometry-builder.md#a-surface-wider-than-what-one-sees-at-once-with-few-triangles-drawn-for-what-lies-out-of-sight): `facesInSquares`
 - [a table of whole numbers small enough to keep in a script](geometry-meshes.md#a-table-of-whole-numbers-small-enough-to-keep-in-a-script): `numbersAsText`
 - [a table that every worker needs, worked out by one of them](runtime-workers.md#a-table-that-every-worker-needs-worked-out-by-one-of-them): `keptOnce`
 - [a texture from a few lines of arithmetic](rendering-gpu.md#a-texture-from-a-few-lines-of-arithmetic): `pixelTexture`
@@ -431,6 +432,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [tents, trees or people spaced so that none touches another](math-plane.md#tents-trees-or-people-spaced-so-that-none-touches-another): `circleClearances`
 - [textures painted on workers while the page starts](rendering-gpu.md#textures-painted-on-workers-while-the-page-starts): `createTextureFills`
 - [the air rushing past somebody who falls](runtime-sound.md#the-air-rushing-past-somebody-who-falls): `rushOfAir`
+- [the answers a place worked out beforehand kept in a data file](math-numbers.md#the-answers-a-place-worked-out-beforehand-kept-in-a-data-file): `createNotedAnswers`
 - [the bark of an oak, a birch, a pine or a palm on a trunk of my own](geometry-plants.md#the-bark-of-an-oak-a-birch-a-pine-or-a-palm-on-a-trunk-of-my-own): `BARKS`
 - [the box, cylinder, cone and stone that everything is put together from](geometry-builder.md#the-box-cylinder-cone-and-stone-that-everything-is-put-together-from): `createUnitShapes`
 - [the colour of the sky at the horizon, for water or haze](rendering-sky.md#the-colour-of-the-sky-at-the-horizon-for-water-or-haze): `sampleAtmosphereHorizon`
@@ -2604,6 +2606,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the traffic lights of a town, lit](rendering-light.md#the-traffic-lights-of-a-town-lit): `createSignalLamps`
 - [the trees along the pavements of a town of today, or a few unlike trees in its gardens](rendering-towns.md#the-trees-along-the-pavements-of-a-town-of-today-or-a-few-unlike-trees-in-its-gardens): `createStreetTrees`
 - [the trees of a real city, along its streets and in its parks](rendering-plants.md#the-trees-of-a-real-city-along-its-streets-and-in-its-parks): `standPlaceTrees`
+- [the walls and fences of a whole place, built at once, without drawing them where nobody looks](rendering-towns.md#the-walls-and-fences-of-a-whole-place-built-at-once-without-drawing-them-where-nobody-looks): `cityBatch`
 - [the water and the jets of a fountain, a basin or a pool of any outline](rendering-water.md#the-water-and-the-jets-of-a-fountain-a-basin-or-a-pool-of-any-outline): `createBasinWater`
 - [the white water of a fountain, a hydrant or a burst main, as drops that fly and fall back](rendering-water.md#the-white-water-of-a-fountain-a-hydrant-or-a-burst-main-as-drops-that-fly-and-fall-back): `createThrownDrops`
 - [the woods and planted slopes round a place, out to the horizon](geometry-plants.md#the-woods-and-planted-slopes-round-a-place-out-to-the-horizon): `planFarWoods`
@@ -2687,6 +2690,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a quarter of a town of today in a world of its own, by one call](rendering-towns.md#a-quarter-of-a-town-of-today-in-a-world-of-its-own-by-one-call): `standCityQuarter`
 - [a real country round a world, out to the horizon](rendering-towns.md#a-real-country-round-a-world-out-to-the-horizon): `createFarCountry`
 - [a reflection on misty water that stays sharp, and does not jump between two waters in a held shot](rendering-mirrors.md#a-reflection-on-misty-water-that-stays-sharp-and-does-not-jump-between-two-waters-in-a-held-shot): `withoutMist`
+- [a scene of thousands of things that stand still](rendering-world.md#a-scene-of-thousands-of-things-that-stand-still): `settlePlaces`
 - [a script's steps carried out: walk there, take the cup, turn round, say this](motion-films.md#a-scripts-steps-carried-out-walk-there-take-the-cup-turn-round-say-this): `createScenePerformer`
 - [a shot of a film that finds a clear view by itself when a wall stands in it](rendering-camera.md#a-shot-of-a-film-that-finds-a-clear-view-by-itself-when-a-wall-stands-in-it): `solveShotSight`
 - [a sky with clouds, a sun and far ridges](rendering-sky.md#a-sky-with-clouds-a-sun-and-far-ridges): `createSky`
@@ -2696,6 +2700,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a still that is not taken from inside a wall or a tree](rendering-camera.md#a-still-that-is-not-taken-from-inside-a-wall-or-a-tree): `createClearView`
 - [a sun's shadow drawn once for what stands, and each frame for what moves](rendering-shadows.md#a-suns-shadow-drawn-once-for-what-stands-and-each-frame-for-what-moves): `createStillSunShadow`
 - [a town of many buildings that stops walkers, hides what is behind it and is drawn a square at a time](rendering-world.md#a-town-of-many-buildings-that-stops-walkers-hides-what-is-behind-it-and-is-drawn-a-square-at-a-time): `createTownSite`
+- [a town or a campus where most of what lies in the view stands behind something else](rendering-picture.md#a-town-or-a-campus-where-most-of-what-lies-in-the-view-stands-behind-something-else): `createBehindOthers`
 - [a visitor who flies as a bird and sees a little of it](rendering-animals.md#a-visitor-who-flies-as-a-bird-and-sees-a-little-of-it): `createVisitorBird`
 - [a visitor who goes through a door into a room and comes back out](runtime-visitor.md#a-visitor-who-goes-through-a-door-into-a-room-and-comes-back-out): `createPassage`
 - [a visitor who is handed to a film and set down again after it](motion-films.md#a-visitor-who-is-handed-to-a-film-and-set-down-again-after-it): `createFilmVisitor`
@@ -2983,7 +2988,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 
 - [geometry/animals](geometry-animals.md): 83 components, 97 other modules
 - [geometry/bodies](geometry-bodies.md): 7 components, 0 other modules
-- [geometry/builder](geometry-builder.md): 29 components, 2 other modules
+- [geometry/builder](geometry-builder.md): 30 components, 2 other modules
 - [geometry/cloth](geometry-cloth.md): 5 components, 0 other modules
 - [geometry/ground](geometry-ground.md): 53 components, 2 other modules
 - [geometry/land, a-f](geometry-land-a-f.md): 31 components, 5 other modules
@@ -3017,7 +3022,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 8 components, 5 other modules
 - [math/light](math-light.md): 6 components, 2 other modules
-- [math/numbers](math-numbers.md): 11 components, 0 other modules
+- [math/numbers](math-numbers.md): 12 components, 0 other modules
 - [math/people](math-people.md): 3 components, 2 other modules
 - [math/plane](math-plane.md): 32 components, 1 other module
 - [math/textures](math-textures.md): 12 components, 1 other module
@@ -3058,7 +3063,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/mirrors](rendering-mirrors.md): 9 components, 3 other modules
 - [rendering/pages](rendering-pages.md): 10 components, 3 other modules
 - [rendering/people](rendering-people.md): 47 components, 18 other modules
-- [rendering/picture](rendering-picture.md): 14 components, 10 other modules
+- [rendering/picture](rendering-picture.md): 15 components, 10 other modules
 - [rendering/plants](rendering-plants.md): 20 components, 5 other modules
 - [rendering/premises](rendering-premises.md): 6 components, 9 other modules
 - [rendering/props](rendering-props.md): 31 components, 2 other modules
@@ -3066,10 +3071,10 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/shadows](rendering-shadows.md): 12 components, 0 other modules
 - [rendering/ships](rendering-ships.md): 7 components, 0 other modules
 - [rendering/sky](rendering-sky.md): 30 components, 3 other modules
-- [rendering/towns](rendering-towns.md): 54 components, 15 other modules
+- [rendering/towns](rendering-towns.md): 55 components, 15 other modules
 - [rendering/vehicles](rendering-vehicles.md): 12 components, 4 other modules
 - [rendering/water](rendering-water.md): 35 components, 5 other modules
-- [rendering/world](rendering-world.md): 46 components, 6 other modules
+- [rendering/world](rendering-world.md): 47 components, 6 other modules
 - [runtime/device](runtime-device.md): 11 components, 2 other modules
 - [runtime/films](runtime-films.md): 23 components, 1 other module
 - [runtime/frames](runtime-frames.md): 25 components, 0 other modules

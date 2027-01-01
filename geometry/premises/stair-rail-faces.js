@@ -1,5 +1,5 @@
 /**
- * A rail of a stair as faces: its round hand, the bars that run under it round every bend, and its posts; a closed sheet or panes in their place; or the hand alone, on
+ * A rail of a stair as faces: its round hand, the straight bars between posts under it, and its posts; a closed sheet or panes in their place; or the hand alone, on
  * brackets along a wall. Worker-safe.
  *
  * @level part
@@ -21,14 +21,13 @@ const HAND = 0.024, // half as thick as a hand is, metres
 /**
  * @param {import('../builder/city-surface.js').CityFaces} faces
  * @param {import('./stair-rails.js').StairRail} rail Whether it is a hand along a wall (`byWall`), how `high` it is, its colours and what fills it (`look`), the `line` of its hand
- *   with its bent ends, the `body` it guards, along which its bars or panes go, its `posts` and `brackets`.
+ *   with its bent ends, the `body` it guards, along which its panes go, its `posts` by straight run and its `brackets`.
  *   At a floor opening an optional `parapet` replaces the bars with a low wall and short posts above its timber cap.
  * @param {{ panes?: import('../builder/city-surface.js').CityFaces }} [o] Where its glass goes; with none, it has bars.
  */
 export function buildStairRail(faces, { byWall, high, look, body, line, posts, brackets, parapet }, { panes } = {}) {
   const { colour, hand, filled = false, glass = false, bars = BARS } = look,
-    level = { x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 },
-    lowered = by => body.map(([x, y, z]) => [x, y - by, z]);
+    level = { x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 };
   faces.place(level, OPEN_SKY);
   faces.use(SURFACE.wood, C(hand), 0.2, 0);
   layTube(faces, line, HAND, { sides: 10 });
@@ -60,7 +59,24 @@ export function buildStairRail(faces, { byWall, high, look, body, line, posts, b
     sheet(panes, body, [LOWEST - high, -0.09], 0);
     return;
   }
-  for (let k = 1; k <= bars; k++) layTube(faces, lowered(((high - LOWEST) * k) / bars), BAR, { sides: 5, closed: false });
+  // The hand can turn over a landing or into a wall, but a bar must have a post at both ends.
+  for (let first = 0; first < posts.length; ) {
+    let last = first;
+    while (last + 1 < posts.length && posts[last + 1].run === posts[first].run) last++;
+    if (last > first) {
+      const ends = [posts[first], posts[last]];
+      for (let k = 1; k <= bars; k++) {
+        const drop = ((high - LOWEST) * k) / bars;
+        layTube(
+          faces,
+          ends.map(({ at: [x, z], top }) => [x, top - drop, z]),
+          BAR,
+          { sides: 5, closed: false },
+        );
+      }
+    }
+    first = last + 1;
+  }
 }
 
 // An upright sheet under a line, `half` as thick to either side, its ends closed.

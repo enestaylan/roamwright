@@ -23,9 +23,6 @@ import { peopleIndoors, readIndoors } from '../motion/towns/people-indoors.js';
 import { restOfHouse } from '../motion/towns/rest-of-house.js';
 import { wrongIndoors } from './house-walls-check.js';
 
-// Places no way leads to yet, by the house and the part of a storey; may only fall. The stand of the sports hall is entered from the storey above.
-const UNREACHED = { 'sports-hall 0': 201 };
-
 test('whoever is told of in a house of Bilkent can walk to the seat: no room is left empty for want of a way', async () => {
   for (const [file, rows] of Object.entries(INDOORS_HERE)) {
     const { default: told } = await import(`../examples/bilkent/buildings/${file}.js`),
@@ -36,10 +33,7 @@ test('whoever is told of in a house of Bilkent can walk to the seat: no room is 
         { nearest } = createFootRoutes(net),
         islands = islandsOf(net),
         cut = stays.filter(({ spots, by }) => islands.of[nearest(...(by?.[0] ?? [spots[0].x, spots[0].z])).link] !== islands.most);
-      assert.ok(
-        cut.length <= (UNREACHED[`${file} ${i}`] ?? 0),
-        `${file}, storey part ${i}: ${cut.length} of ${stays.length} places cannot be reached`,
-      );
+      assert.ok(cut.length === 0, `${file}, storey part ${i}: ${cut.length} of ${stays.length} places cannot be reached`);
     });
   }
 });

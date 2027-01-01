@@ -249,3 +249,18 @@ test('a glazed front reads its tint design from the foot and keeps the doorway a
   assert.equal(seeded.length, 6);
   assert.deepEqual(panes(draw().tinted), seeded);
 });
+
+test('the small pane of a flush leaf leaves timber above, below and beside the glass after fitting', () => {
+  const { leaves } = doorCase(new GB(), { wide: 1.3, high: 2.1, leaves: 2 });
+  for (const fits of leaves) {
+    const make = (peep, grille = 0) => hungLeaf(new GB(), { at: fits.at, fits, peep, grille });
+    for (const peep of [
+      [0.3, 1.1, 1.6],
+      [0.62, 0.9, 1.4],
+      [0.3, 0.6, 0.2],
+    ])
+      assert.throws(() => make(peep), /pane.*leaf/);
+    assert.throws(() => make([0.3, 1.1, 0.9], 0.35), /pane.*leaf/);
+    assert.doesNotThrow(() => make([0.3, 1.1, 1.4], 0.35));
+  }
+});

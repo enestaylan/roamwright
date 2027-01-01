@@ -54,9 +54,9 @@ export const CREEPERS = Object.freeze({
     stems: 34,
     girth: 0.005,
     wood: 0x6b5a48,
-    leaf: Object.freeze([0.1, 0.064]),
+    leaf: Object.freeze([0.12, 0.077]),
     notch: 0.42,
-    gap: 0.036,
+    gap: 0.054,
     greens: Object.freeze([0x3f5a30, 0x4a6637, 0x365029, 0x56703b, 0x6a7a42]),
   }),
   /** Round a post some hand across that stands there already (`about`: its half-thickness). */

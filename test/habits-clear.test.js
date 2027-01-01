@@ -8,8 +8,8 @@ import { posedHand } from '../geometry/people/hand-form.js';
 import { HABIT, HABITS } from '../motion/people/crowd-idle.js';
 import { FOREARM, SHOULDERS, UPPER_ARM } from '../geometry/bodies/figure-bones.js';
 import { handOf, slackPose } from '../motion/people/figure-fingers.js';
-import { crowdBody, habitsClear } from '../motion/crowds/habits-clear.js';
-import { handGirth } from '../geometry/people/figure-limbs.js';
+import { crowdBody, habitsClear, measuredLook } from '../motion/crowds/habits-clear.js';
+import { handGirth, handSizeOf } from '../geometry/people/figure-limbs.js';
 import { LOOK, people, pipeline, play } from './figure-stage.js';
 
 const { buildBody } = createFigureBuilder({}),
@@ -188,4 +188,12 @@ test("a figure's arms lie as its habit has them, so that its hands meet as those
         assert.ok(is.palm.distanceTo(should.palm) < 0.02, `${told}: the palm is ${is.palm.distanceTo(should.palm).toFixed(3)} m from it`);
       }
     }
+});
+
+test('a look made on a worker brings its habits worked out, so that no frame does', () => {
+  const asked = { garb: 'tunic', skin: 0x8a5a40, w: 1.3 },
+    look = buildCrowdLook(buildBody, asked, 7),
+    sent = structuredClone(measuredLook(look, asked).habits);
+  assert.deepEqual(sent, [...habitsClear(HABITS, crowdBody(look.figures[0]), look.far.sx, handSizeOf(asked))]);
+  assert.ok(sent[HABIT.folded].every(row => row.every(Number.isFinite)));
 });

@@ -20,7 +20,8 @@ const CELL = 0.25, // metres a side of a cell of the grid
   FELT = 0.1, // metres between two places at which the floor is felt
   LANE = 0.9, // metres of clearance under which a way is counted narrow
   LEAST = 8, // cells of a place that counts
-  LEVEL = 0.1; // metres between two places of one row
+  LEVEL = 0.1, // metres between two places of one row
+  AWAY = 1e3; // how much farther a place counts for each LEVEL it lies above or below the row
 
 // The cells of a grid that join, side by side, to a place one can turn round in: no gap behind a cupboard.
 function wideCells(free, across) {
@@ -49,8 +50,8 @@ function wideCells(free, across) {
  * @param {(x: number, z: number) => boolean} [o.isTight] Whether somebody could squeeze by there: asked where there is no other way.
  * @param {(x: number, z: number) => boolean} [o.isShut] Whether a wall is there, which no way goes through, however thin.
  * @param {number} [o.most=0.35] The highest step a way takes, metres.
- * @returns {{ isOpen: (line: number[][]) => boolean, isWalled: (line: number[][]) => boolean, standAt: (place: number[]) => number[], between: (from: number[], to: number[]) => number[][] | null, upTo: (line: number[][], place: number[]) => number[][] | null }}
- *   `isOpen` says whether a line goes over no brink and through no wall, `isWalled` whether it goes through one; `standAt` gives a place back, or where a wall or a well is there the nearest one can come to it; `between` gives the points of the way from one place to another; `upTo` the points of the way from the nearest place of a line to where the row of
+ * @returns {{ isOpen: (line: number[][]) => boolean, isWalled: (line: number[][]) => boolean, standAt: (place: number[]) => number[], between: (from: number[], to: number[]) => number[][] | null, upTo: (lines: number[][][], place: number[]) => number[][] | null }}
+ *   `isOpen` says whether a line goes over no brink and through no wall, `isWalled` whether it goes through one; `standAt` gives a place back, or where a wall or a well is there the nearest one can come to it; `between` gives the points of the way from one place to another; `upTo` the points of the way from the nearest place of any of the lines to where the row of
  *   a seat begins, from where one goes along that row. Null where there is no way.
  */
 export function createBrinkWays({ within, heightAt, isFree = () => true, isTight = isFree, isShut = () => false, most = 0.35 }) {
@@ -122,24 +123,29 @@ export function createBrinkWays({ within, heightAt, isFree = () => true, isTight
       way = cells && [from, ...pull(cells).map(({ x, z }) => [x, z]), to];
     return way && isOpen(way) ? way : null;
   }
-  let known = null; // of the line last asked for: how far each cell is from it
-  function upTo(line, [x, z]) {
+  let known = null; // of the lines last asked for: how far each cell is from the nearest of them
+  function upTo(lines, [x, z]) {
     const { cellOf, cx, cz, field, down, pull, nearFree } = gridOf();
-    if (known?.line !== line) {
-      const cells = line.flatMap(([ax, az], i) => {
-        const [bx, bz] = line[i + 1] ?? [ax, az],
-          many = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / CELL));
-        return Array.from({ length: many }, (_, k) => nearFree(ax + ((bx - ax) * k) / many, az + ((bz - az) * k) / many));
-      });
-      known = { line, far: field([...new Set(cells)].filter(cell => cell >= 0)) };
+    if (known?.lines !== lines) {
+      const cells = lines.flatMap(line =>
+        line.flatMap(([ax, az], i) => {
+          const [bx, bz] = line[i + 1] ?? [ax, az],
+            many = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / CELL));
+          return Array.from({ length: many }, (_, k) => nearFree(ax + ((bx - ax) * k) / many, az + ((bz - az) * k) / many));
+        }),
+      );
+      known = { lines, far: field([...new Set(cells)].filter(cell => cell >= 0)) };
     }
     const height = heightAt(x, z),
       { far } = known;
+    // The nearest place come to at the row's own level; where there is none, as the lowest step of an aisle beside a parapet, the nearest one step from it.
     let [best, least] = [-1, Infinity];
     for (let cell = 0; cell < far.length; cell++) {
       if (far[cell] === Infinity) continue;
-      const off = Math.hypot(cx(cell) - x, cz(cell) - z);
-      if (off < least && Math.abs(heightAt(cx(cell), cz(cell)) - height) < LEVEL) [best, least] = [cell, off];
+      const off = Math.hypot(cx(cell) - x, cz(cell) - z),
+        apart = Math.abs(heightAt(cx(cell), cz(cell)) - height),
+        rank = apart < LEVEL ? off : apart <= most ? off + AWAY * Math.ceil(apart / LEVEL) : Infinity;
+      if (rank < least) [best, least] = [cell, rank];
     }
     const cells = best < 0 ? null : down(best, far);
     return cells && cellOf(x, z) >= 0 ? pull(cells.reverse()).map(point => [point.x, point.z]) : null;
