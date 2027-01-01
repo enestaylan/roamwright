@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
-import { countryPatches, countryTrees } from '../geometry/land/country-patches.js';
+import { countryBelt, countryPatches, countryTrees } from '../geometry/land/country-patches.js';
 import { buildFarFlats } from '../geometry/towns/far-flats.js';
 
 test('patches of a few kinds in turn, and trees on the planted ones, along the wide roads and alone', () => {
@@ -66,4 +66,16 @@ test('a planted plot runs along its slope on lines of one height, never square t
     thin = plant({ stray: 0.9, gaps: 40, kept: 0.5 });
   assert.ok(thin.length < 0.6 * dense.length);
   assert.deepEqual(dense, plant({ stray: 0.2, kept: 0.8, gaps: 0 }), 'the same each time');
+});
+
+test('a margin round worked land reaches out in tongues and bays, closes on itself, and lies even when told', () => {
+  const land = { x0: -500, x1: 500, z0: -800, z1: 800 },
+    out = edge => edge.map(([x, z]) => Math.max(land.x0 - x, x - land.x1, land.z0 - z, z - land.z1)),
+    ragged = out(countryBelt(land, 60)),
+    even = out(countryBelt(land, 60, { ragged: 0 }));
+  assert.ok(Math.max(...ragged) / Math.min(...ragged) > 2, 'tongues twice as long as the bays are deep');
+  assert.ok(Math.min(...ragged) > 0, 'never on the land itself');
+  assert.ok(Math.abs(ragged[0] - ragged.at(-1)) < 12, 'no step where it closes');
+  assert.ok(even.every(away => Math.abs(away - 60) < 1e-9));
+  assert.notDeepEqual(countryBelt(land, 60, { seed: 1 }), countryBelt(land, 60));
 });

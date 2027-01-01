@@ -78,7 +78,13 @@ const GREEN = 20, // metres from the middle of either way
     avenue.some(
       line => points.some(([x, z]) => nearestOnLine(line, x, z).away < GREEN) || line.some(([x, z]) => insidePolygon(points, x, z)),
     );
-const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER, grounds: GROUNDS }).filter(
+// the north-eastern corners of the hole, round the shops, the mosque and the east campus, lie past the first ring: a second, of open ground only, lays five patches there
+const CORNER = Math.hypot(hole.x1, hole.z0) / 1.15,
+  OPEN_GROUNDS = GROUNDS.filter(({ cover }) => cover !== DRY_COVERS.pines);
+const patches = [
+  ...countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER, grounds: GROUNDS }),
+  ...countryPatches({ seed: 62, count: 60, near: 1700, far: CORNER, grounds: OPEN_GROUNDS }),
+].filter(
   ({ points, cover }) => points.every(isHere) && ((cover !== DRY_COVERS.clay && cover !== DRY_COVERS.stones) || !isByAvenue(points)),
 );
 

@@ -29,7 +29,9 @@ const CORNERS = 22, // points of a patch's edge
   AGE_SPAN = 110, // metres across a planting whose trees came up in the same years
   CLUMPS = 0.5, // how much those that came up keep together, 0 to 1
   EDGE = 2, // times `apart`: how far in from its outline a plot is thinner
-  { vnoise } = createNoise(0),
+  { fbm, vnoise } = createNoise(0),
+  RAGGED = 0.7, // how far a margin's tongues and bays reach, as a share of its width
+  TONGUE = 220, // metres along its edge from one tongue to the next
   AVENUE = 17, // and along a road
   VERGE = 4; // metres from a road's edge to its trees
 
@@ -47,23 +49,41 @@ export const DRY_COVERS = Object.freeze({
 });
 
 /**
- * An uneven margin of grass, sand or scrub round a rectangle of worked land.
+ * An uneven margin of grass, sand or scrub round a rectangle of worked land: it bends every `every` metres and reaches out in long tongues and bays, as watered ground gives way to dry,
+ * so that from the air no straight side shows.
  * @param {{x0:number, x1:number, z0:number, z1:number}} land Its bounds, metres.
  * @param {number} out How many metres the margin extends on average.
  * @param {object} [o]
- * @param {number} [o.every=24] Metres between bends.
+ * @param {number} [o.every=16] Metres between bends.
  * @param {number[]} [o.sides] Four multipliers for that distance, from the edge at least z towards the one at greatest x.
+ * @param {number} [o.ragged=0.7] How far the tongues and bays reach, as a share of the distance, 0 for an even margin.
+ * @param {number} [o.tongue=220] Metres along the edge from one tongue to the next, on average.
+ * @param {number} [o.seed=0] Which tongues; two margins of one seed bend alike.
  * @returns {number[][]} The outer outline, for a ground area's `points`.
  */
-export function countryBelt({ x0, x1, z0, z1 }, out, { every = 24, sides = [1, 1, 1, 1] } = {}) {
+export function countryBelt(
+  { x0, x1, z0, z1 },
+  out,
+  { every = 16, sides = [1, 1, 1, 1], ragged = RAGGED, tongue = TONGUE, seed = 0 } = {},
+) {
   if (!(every > 0)) throw new RangeError('The distance between bends must be positive');
-  const edges = [[x0, z0, x1, z0, 0, -1], [x1, z0, x1, z1, 1, 0], [x1, z1, x0, z1, 0, 1], [x0, z1, x0, z0, -1, 0]]; // prettier-ignore
+  const edges = [[x0, z0, x1, z0, 0, -1], [x1, z0, x1, z1, 1, 0], [x1, z1, x0, z1, 0, 1], [x0, z1, x0, z0, -1, 0]], // prettier-ignore
+    round = 2 * (x1 - x0 + z1 - z0),
+    // the noise is read round a circle, so that the margin closes on itself without a step
+    reach = round / TAU / tongue,
+    bent = along => {
+      const a = (along / round) * TAU;
+      return 1 + ragged * 2 * (fbm(reach * Math.cos(a), reach * Math.sin(a), 3, seed) - 0.5);
+    };
+  let along = 0;
   return edges.flatMap(([ax, az, bx, bz, nx, nz], side) => {
-    const count = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / every));
+    const long = Math.hypot(bx - ax, bz - az),
+      count = Math.max(1, Math.round(long / every)),
+      from = along;
+    along += long;
     return Array.from({ length: count }, (_, i) => {
       const t = i / count,
-        wave = 1 + 0.3 * Math.sin(i * 0.9 + side) + 0.24 * Math.sin(i * 0.37 + side * 2 + out) + 0.12 * Math.sin(i * 2.3),
-        away = out * sides[side] * wave;
+        away = out * sides[side] * Math.max(0.15, bent(from + long * t));
       return [ax + (bx - ax) * t + nx * away, az + (bz - az) * t + nz * away];
     });
   });
