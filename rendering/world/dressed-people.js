@@ -68,6 +68,7 @@ function headMaterials() {
  *   none. Without workers nobody does.
  * @param {ReturnType<typeof import('../towns/city-material.js').cityUniforms>} [options.lamps] What the ground they walk on shares of its light (`createLaidLand`'s `uniforms`): by
  *   night its lamps, windows and doors shine on them too.
+ * @param {(material: THREE.MeshStandardMaterial) => THREE.MeshStandardMaterial} [options.light] Light bodies at both distances and their near heads, for example with `floodWash`.
  * @returns {(options: object) => ReturnType<typeof createCrowdSystem>} What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name,
  *   and `sendAhead(workers, kinds)` sends for the first of their bodies before there is a crowd.
  */
@@ -82,6 +83,7 @@ export function dressedPeople({
   cuts = ofToday(looks) ? undefined : null,
   nearHeads = {},
   lamps,
+  light = material => material,
 }) {
   const told = [...looks, ...characters].map(({ name, ...look }) => [name, look]);
   return Object.assign(createCrowds, { looks: told, sendAhead });
@@ -99,9 +101,10 @@ export function dressedPeople({
       paintPersonTexturesBy(what => workers.run(TODAY_JOBS.skin, what));
       workers.run(TODAY_JOBS.creases).then(creaseTile, () => {}); // the page paints what no worker could
     }
+    const heads = lamps ? streetHeadMaterials(lamps) : headMaterials;
     const crowd = createCrowdSystem({
-        createColourMaterial: () => (lamps ? createStreetPeopleMaterial(lamps) : clothMaterial()),
-        createFarMaterial: () => (lamps ? createStreetPeopleMaterial(lamps, { far: true }) : clothMaterial({ far: true })),
+        createColourMaterial: () => light(lamps ? createStreetPeopleMaterial(lamps) : clothMaterial()),
+        createFarMaterial: () => light(lamps ? createStreetPeopleMaterial(lamps, { far: true }) : clothMaterial({ far: true })),
         herdMaterial: createBeastMaterial,
         ...(seconds && { seconds }),
         ...options,
@@ -123,7 +126,10 @@ export function dressedPeople({
         ...(pooled &&
           nearHeads && {
             nearHeads: {
-              createMaterials: lamps ? streetHeadMaterials(lamps) : headMaterials,
+              createMaterials() {
+                const { flesh, hair } = heads();
+                return { flesh: light(flesh), hair: light(hair) };
+              },
               order: (look, seed) => runWithKit(workers, TODAY_JOBS.head, { look, seed }),
               prepare: () => personTexturesPainted(),
               ...nearHeads,

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { floodShader, floodsRound } from '../rendering/light/flood-light.js';
+import { MeshStandardMaterial, ShaderLib } from 'three';
+import { createPaneNet } from '../rendering/materials/pane-net.js';
+import { floodShader, floodsRound, floodWash } from '../rendering/light/flood-light.js';
 
 test('great things far off are lit as large as they are, from the ground round each', () => {
   const things = [{ x: 900, z: 400, size: 50, height: 40 }, { x: 0, z: 0, width: 12, height: 80 }], // prettier-ignore
@@ -12,4 +14,40 @@ test('great things far off are lit as large as they are, from the ground round e
   assert.ok(Math.abs(great.at[1] - great.at[0] / 100 - 0.3) < 1e-9);
   assert.ok(slim.reach > great.reach && slim.to[1] > great.to[1]);
   assert.match(floodShader(floods).declarations, /uFloodAt\[6\]/);
+});
+
+test('a wash follows the hour across moving bodies and thin glass without replacing the pane shader', () => {
+  const lamps = [{ at: [2, 5, 3], to: [2, 0, 3] }],
+    level = { value: 0 },
+    bounds = [
+      [-5, 0, -6],
+      [5, 8, 6],
+    ],
+    light = floodWash(lamps, { level, through: 0.6, bounds }),
+    pane = createPaneNet(),
+    plain = pane.customProgramCacheKey();
+  light(pane);
+  const key = pane.customProgramCacheKey();
+  assert.notEqual(key, plain);
+  const compile = material => {
+    const shader = { ...ShaderLib.standard, uniforms: {} };
+    material.onBeforeCompile(shader);
+    return shader;
+  };
+  const net = compile(pane),
+    body = compile(light(new MeshStandardMaterial()));
+  assert.match(net.fragmentShader, /inPane/);
+  assert.match(body.fragmentShader, /vViewPosition \* mat3\(viewMatrix\)/);
+  assert.match(body.fragmentShader, /-falls \* uFloodThrough/);
+  assert.equal(net.uniforms.uFloodThrough.value, 0.6);
+  assert.equal(net.uniforms.uFloodAt, body.uniforms.uFloodAt);
+  assert.deepEqual(net.uniforms.uFloodMax.value.toArray(), bounds[1]);
+  level.value = 0.8;
+  assert.equal(body.uniforms.uFloodLevel.value, 0.8);
+  assert.equal(net.uniforms.uFloodLevel, level);
+  assert.equal(key, pane.customProgramCacheKey());
+  const solid = floodWash(lamps)(createPaneNet());
+  assert.notEqual(key, solid.customProgramCacheKey());
+  assert.doesNotMatch(compile(solid).fragmentShader, /uFloodThrough|uFloodMin/);
+  assert.notEqual(solid.customProgramCacheKey(), floodWash([...lamps, ...lamps])(createPaneNet()).customProgramCacheKey());
 });

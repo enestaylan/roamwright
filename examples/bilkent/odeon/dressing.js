@@ -6,13 +6,14 @@
 import { OPEN_SKY, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 import { crescentPrint, raysBadge, sealPrint } from 'roamwright/geometry/towns/flag-prints.js';
 import { layPrint } from 'roamwright/geometry/towns/printed-face.js';
+import { FOOTLIGHTS } from './lights.js';
 import { AT, COURT, HOUSE, LEVELS } from './figures.js';
 
 const SIDES = [1, -1],
   EAST = Math.PI / 2,
   WEST = -EAST,
   BLACK = 0x1b1c1e,
-  { stage, plaza, court, loggia } = LEVELS;
+  { stage, plaza, court } = LEVELS;
 
 /** The conductor’s place, `[x, z]` in the local frame. */
 export const LEADS = [-7.6, 0];
@@ -97,11 +98,7 @@ export function dressOdeon(mason) {
   for (const [x0, z0, , z1] of COURT.planters)
     for (const share of [0.27, 0.73])
       stand({ kind: 'bench', x: x0 - 0.42, y: plaza, z: z0 + (z1 - z0) * share, yaw: EAST, room: [1.9, 0.56], high: 0.8 });
-  for (const side of SIDES) {
-    for (const z of [6.4, 14.1])
-      stand({ kind: 'floodlight', x: 23, y: plaza, z: z * side, yaw: WEST, wide: 0.42, room: [0.44, 0.3], high: 0.4 });
-    for (const [z, y] of [[18.6, plaza + 0.45], [24.1, plaza + 0.45], [29.8, loggia], [35.4, loggia]]) stand({ kind: 'floodlight', x: 15.45, y, z: z * side, yaw: EAST, wide: 0.2 }); // prettier-ignore
-  }
+  for (const { fitting } of FOOTLIGHTS) stand({ kind: 'floodlight', ...fitting });
 }
 
 /** The colours of the flags that fly on the campus, by their kind among the engine's flags. */
