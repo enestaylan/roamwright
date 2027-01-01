@@ -301,9 +301,12 @@ const plates = [...layPressureRidges(ice, { ground: () => 0, ridges: { count: 6 
 `ringLand` of `geometry/land/ring-land.js` ([Parts](part.md)). The net of a wide land seen from its middle: rings round a hole, close together at the hole and wider and wider apart, so that every square of it is about as large in the picture. The hole is an oblong, along whose very edge the first ring runs, and the last ring is a circle. Worker-safe.
 
 ```js
-import { ringLand } from 'roamwright/geometry/land/ring-land.js';
+import { farGroundOf, ringLand, sightRelief } from 'roamwright/geometry/land/ring-land.js';
 
-const { positions, normals, index } = ringLand({ hole: { x0: -400, z0: -400, x1: 400, z1: 400 }, reach: 9000, heightAt: (x, z) => Math.sin(x / 900) * 40 });
+const region = { hole: { x0: -400, z0: -400, x1: 400, z1: 400 }, reach: 9000, heightAt: (x, z) => Math.sin(x / 900) * 40 };
+const { positions, normals, index } = ringLand(region);
+const ground = farGroundOf(sightRelief(region));
+ground(800, 0);
 ```
 
 **Gives back:** `positions`, `normals`, `index`, `rings`, `spokes`.

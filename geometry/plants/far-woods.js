@@ -41,6 +41,7 @@ export const FAR_PLANTED = Object.freeze({
  * @param {Partial<typeof FAR_PLANTED> & {from?: number}} [o.planted=FAR_PLANTED] Rows may begin nearer than the woods. Both end within `to`.
  * @param {number} [o.near=0] How far from the middle one may come, metres.
  * @param {number} [o.fine=0.0155] The distance between two trees, as a share of how far off one sees them from there. @param {number} [o.least=7.5] And the least, metres.
+ * @param {(x: number, z: number) => boolean} [o.keep] Whether to keep a finished tree at its stored coordinates. Unlike `isFree`, this preserves all later trees when a nearer planting takes precedence.
  * @param {number} [o.seed=0]
  * @returns {{ file: string, places: Float32Array, looks: Uint8Array }[]} File by file, for each tree x, y, z and the breadth of its crown, metres; and its height as a share of 24 m, its shade and its turn, 0 to 255 each, and 0 for a conifer or 255 for a tree with leaves.
  */
@@ -51,6 +52,7 @@ export function planFarWoods({
   to,
   middle: [mx, mz] = [0, 0],
   isFree = () => true,
+  keep,
   fileOf = () => 'all',
   growth = FAR_GROWTH,
   planted = FAR_PLANTED,
@@ -63,10 +65,14 @@ export function planFarWoods({
     { vnoise } = createNoise(seed),
     files = new Map(),
     stand = (x, z, wide, high, isLeafy) => {
+      // Take the same draws even where a local trunk replaces this tree.
+      const shade = random() * 255,
+        turn = random() * 255;
+      if (keep && !keep(Math.fround(x), Math.fround(z))) return;
       const file = fileOf(x, z),
         { places, looks } = files.get(file) ?? files.set(file, { places: [], looks: [] }).get(file);
       places.push(x, heightAt(x, z) - 0.3, z, wide);
-      looks.push(Math.min(255, (high / 24) * 255), random() * 255, random() * 255, isLeafy ? 255 : 0);
+      looks.push(Math.min(255, (high / 24) * 255), shade, turn, isLeafy ? 255 : 0);
     };
   for (let far = from; far < to; ) {
     const apart = Math.max(least, (far - near) * fine),
