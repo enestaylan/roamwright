@@ -10,14 +10,16 @@ import { AT, BACKSTAGE, LEVELS, STONE } from '../odeon/figures.js';
 
 const { room, well, high, door, foyer } = BACKSTAGE,
   RISE = LEVELS.stage - LEVELS.foyer,
-  IN = 0.36, // metres from the line of a wall to its face within
+  WALL = 0.35,
+  IN = WALL + 0.01, // leave a centimetre behind standing furniture
   EAST = Math.PI / 2, // the ways a thing looks
   WEST = -Math.PI / 2,
   [NEAR, FAR] = [room[1] + IN, room[3] - IN], // the room's long walls, by how far they are from the axis
   [FORE, BACK] = [room[0] + IN, room[2] - IN], // and its short ones
   STAIR = [10.55, 15.7], // where the stair begins and ends
   // Keep the turn between the head of the stair and the furniture open on both sides.
-  CONSOLE = [[BACK - 0.46, 10.72, WEST]],
+  DESK_AT = 10.72,
+  CONSOLE = [[BACK - 0.46, DESK_AT, WEST]],
   DESK_HEIGHT = 0.74,
   OAK = 0x6b5239;
 
@@ -42,7 +44,7 @@ function backstage({ side, name, called, things, floor }) {
       lamps: { every: 2.6, colour: 0xf4e3c4, bounce: 2.8 },
       dressing: null,
     },
-    front: { wall: STONE, thick: 0.35, windows: null, crown: { kind: 'none' } },
+    front: { wall: STONE, thick: WALL, windows: null, crown: { kind: 'none' } },
     roof: { surface: 'felt', colour: 0x8a8375 },
     storeys: [
       {
@@ -110,12 +112,12 @@ export default [
       { thing: 'steelShelves', places: [[6.6, FAR - 0.25, Math.PI], [7.9, FAR - 0.25, Math.PI]] }, // prettier-ignore
       { thing: 'table', wide: 1.2, deep: 0.76, high: DESK_HEIGHT, places: CONSOLE },
       { thing: 'mixingDesk', y: DESK_HEIGHT, places: CONSOLE },
-      { thing: 'swivelChair', places: [[BACK - 1.4, 10.72, EAST]] },
+      { thing: 'swivelChair', places: [[BACK - 1.4, DESK_AT, EAST]] },
       { thing: 'foldingChair', places: along(9.6, 0.62, 5, FAR - 0.4, Math.PI) },
       { thing: 'noteStand', sheet: false, places: [[13.1, FAR - 0.5, 0.4], [13.6, FAR - 0.8, 1.2], [13.9, FAR - 0.4, 2]] }, // prettier-ignore
       { thing: 'crate', places: [[8.6, NEAR + 0.45, 0.05], [9.3, NEAR + 0.5, -0.08]] }, // prettier-ignore
       { thing: 'celloCase', places: [[FORE + 0.45, 11.5, EAST + 0.3], [FORE + 0.45, 10.8, EAST - 0.1]] }, // prettier-ignore
-      { thing: 'roundSpeaker', places: [[15, FAR - 0.5, Math.PI]] },
+      { thing: 'roundSpeaker', y: 2.1, places: [[room[2] - WALL, DESK_AT, WEST]] },
       { thing: 'ladder', places: [[BACK - 0.59, 11.68, WEST]] },
     ],
   }),
