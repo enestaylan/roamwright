@@ -322,10 +322,11 @@ const views = createNamedViews({
   setHour: hour => console.log(`it is ${hour}`), // `setHour` of a `createWorldSky`
 });
 views.open(); // the one `#view=` names, else the first
+views.hover(views.views[1]); // hold the lens here without drifting
 views.update(1 / 60); // each frame, before the picture
 ```
 
-**Gives back:** `standAt` tells where a view stands and what it looks at, in heights of the world; `open` goes to the view that `#view=` names, or sets off on the wing at the first (on foot if that says `fly: false`, and drifting where there is no visitor); `go` to one by its name or its number from 0, and says whether there is one; `now` is the view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether it has moved the camera. **Ends:** `dispose()`.
+**Gives back:** `standAt` tells where a view stands and what it looks at, in heights of the world; `open` goes to the view that `#view=` names, or sets off on the wing at the first (on foot if that says `fly: false`, and drifting where there is no visitor); `go` to one by its name or its number from 0, and says whether there is one; `now` is the view on show, null once the visitor moves; `hover` opens a view at a prepared destination in flight, keeping its lens until movement, without waiting again for the ground; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether it has moved the camera. **Ends:** `dispose()`.
 
 ## Walking and looking by keys, mouse or thumb
 

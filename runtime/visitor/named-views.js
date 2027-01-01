@@ -12,6 +12,7 @@
  *   setHour: hour => console.log(`it is ${hour}`), // `setHour` of a `createWorldSky`
  * });
  * views.open(); // the one `#view=` names, else the first
+ * views.hover(views.views[1]); // hold the lens here without drifting
  * views.update(1 / 60); // each frame, before the picture
  * ```
  *
@@ -48,6 +49,7 @@ export const VIEW_DRIFT = Object.freeze({ share: 0.035, most: 9, onFoot: 1.2, ne
 const OPENS_OVER = 0.1, // metres over the first view's own height, on the wing
   WALKS_UNDER = 3.4, // metres over the ground: from higher one sets off on the wing
   OFF_WALLS = 0.4, // metres the drifting eye keeps from what stands about it
+  WIDE = 16 / 9, // keep the width of a long-lens view composed for a wide screen
   ACROSS = 42, // degrees a picture shows from side to side at the least, so that a phone held upright shows the subject whole,
   TALLEST = 78, //   and from top to bottom at the most for it
   NAMED = /(?:^#|&)view=([^&]+)/,
@@ -106,10 +108,11 @@ export function viewInAddress(host = globalThis) {
  * @param {(at: { x: number, y: number, z: number, look: { x: number, y: number, z: number } }) => Promise<void> | null} [options.readyBefore] Has what is made only near the camera made round a view, and
  *   where it looks, before it is shown (`world.readyBefore`): the last one stays for that moment.
  * @param {object} [options.host=globalThis] The browser's window.
- * @returns {{ views: object[], now: () => object | null, standAt: (view: object) => { eye: number[], look: number[] }, open: () => void, go: (name: string | number) => boolean, take: () => void,
+ * @returns {{ views: object[], now: () => object | null, standAt: (view: object) => { eye: number[], look: number[] }, open: () => void, hover: (view: object) => void, go: (name: string | number) => boolean, take: () => void,
  *   leave: () => void, press: (event: KeyboardEvent) => boolean, update: (seconds: number) => boolean, dispose: () => void }} `standAt` tells where a view stands and
  *   what it looks at, in heights of the world; `open` goes to the view that `#view=` names, or sets off on the wing at the first (on foot if that says `fly: false`, and drifting where there is no visitor); `go` to one by its name or its number from 0, and says whether there is one; `now` is the
- *   view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether
+ *   view on show, null once the visitor moves; `hover` opens a view at a prepared destination in flight, keeping its lens until movement, without waiting again for the ground;
+ *   `take` gives the camera to the visitor, `leave` to nobody; `update` says whether
  *   it has moved the camera.
  */
 export function createNamedViews({
@@ -134,6 +137,7 @@ export function createNamedViews({
     from = { x: 0, y: 0, z: 0 },
     to = { x: 0, y: 0, z: 0 };
   let now = null,
+    hovering = false,
     next = null, // the view that waits for what is made round it
     isOpen = false, // at first all of it stands behind the loading
     clock = 0;
@@ -148,7 +152,8 @@ export function createNamedViews({
     camera.lookAt(to.x, to.y, to.z);
   }
   function setAngle(wanted) {
-    const across = Math.atan(Math.tan((ACROSS / 2) * RADIANS) / camera.aspect) / RADIANS,
+    const half = Math.min(Math.tan((ACROSS / 2) * RADIANS), WIDE * Math.tan((wanted / 2) * RADIANS)),
+      across = Math.atan(half / camera.aspect) / RADIANS,
       fov = now ? Math.max(wanted, Math.min(TALLEST, across * 2)) : wanted;
     if (Math.abs(camera.fov - fov) < 1e-4) return;
     camera.fov = fov;
@@ -168,19 +173,21 @@ export function createNamedViews({
     else show(view);
     return true;
   }
-  function show(view) {
+  function show(view, hover = false) {
     next = null;
-    visitor?.end();
+    hovering = hover;
+    if (!hover) visitor?.end();
     now = view;
     clock = 0;
     lay(view.eye, view.level, from);
     lay(view.look, view.level, to);
     setAngle(view.fov ?? usual);
-    stand(0, 0, 0);
+    if (hover && visitor) visitor.hover({ eye: [from.x, from.y, from.z], look: [to.x, to.y, to.z] });
+    else stand(0, 0, 0);
     if (view.hour !== undefined) setHour(view.hour);
     rainAs(view.rain);
     onView(view);
-    if (view.begins) take();
+    if (!hover && view.begins) take();
   }
   const standAt = ({ eye, look, level }) => {
     const heightOf = point => Object.values(lay(point, level, {}));
@@ -205,11 +212,13 @@ export function createNamedViews({
     next = null;
     if (!now) return;
     now = null;
+    hovering = false;
     setAngle(usual);
     rainAs();
   }
   function take() {
     if (!now || !visitor) return;
+    if (hovering) return leave();
     const isAloft = now.fly ?? now.eye[1] > WALKS_UNDER;
     leave();
     visitor.begin(isAloft);
@@ -235,12 +244,19 @@ export function createNamedViews({
     views,
     now: () => now,
     standAt,
+    hover: view => show(view, true),
     open,
     go,
     take,
     leave,
     press,
     update(seconds) {
+      if (hovering) {
+        // Touch controls can set off without a key. The visitor keeps the camera throughout.
+        if (camera.position.distanceToSquared(from) > 1e-6) leave();
+        else setAngle(now.fov ?? usual);
+        return false;
+      }
       if (now && visitor?.going()) leave(); // a map or a search has set them down elsewhere
       if (!now) return false;
       clock += seconds;

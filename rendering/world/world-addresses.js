@@ -95,7 +95,9 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
   // Sets the visitor down, by the engine's own visitor just over the ground, and by another as that arrives.
   function lead(place, stand = place ? standOf(place) : home()) {
     const { visitor } = world;
-    if (stand && visitor.hover) visitor.hover(stand);
+    const lookout = place?.sight && byPlace.get(place);
+    if (lookout) world.views.hover(lookout);
+    else if (stand && visitor.hover) visitor.hover(stand);
     else visitor.arrive?.(place ?? start);
   }
   // Where the land is laid finely and the things of a street are made only as somebody comes near, that is done before they stand there: they are where they were for that moment. Whoever asks again meanwhile goes there instead.

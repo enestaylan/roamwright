@@ -1,6 +1,8 @@
 /** The far places are seen from inside the border, by the same address on the map and on their own pages. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { PerspectiveCamera } from 'three';
+import { createNamedViews } from '../runtime/visitor/named-views.js';
 import { aroundCampus } from '../examples/bilkent/around/country.js';
 import { LOOKOUTS } from '../examples/bilkent/around/skyline.js';
 import { BORDER } from '../examples/bilkent/around/hold.js';
@@ -16,7 +18,7 @@ test('every skyline name has one view inside the border and the map leads to tha
     sights = places.filter(place => place.sight),
     { given } = worldData({ places, views, search: { entries: groups } }),
     stood = [],
-    world = { views: { standAt: view => view }, visitor: { hover: stand => stood.push(stand) } },
+    world = { views: { standAt: view => view, hover: view => stood.push(view) }, visitor: {} },
     { list, goTo } = createWorldAddresses(world, {
       given,
       name: 'Campus',
@@ -50,7 +52,7 @@ test('passing a lookout leaves the skyline address alone, travelling to it and r
     host = fakePage(),
     { given } = worldData({ places: [place], views: [view] }),
     visits = [],
-    world = { views: { standAt: row => row }, visitor: { where: () => place, hover: row => visits.push(row) } },
+    world = { views: { standAt: row => row, hover: row => visits.push(row) }, visitor: { where: () => place } },
     open = () => createWorldAddresses(world, { given, name: 'Campus', start: {}, isIn: () => true, host });
   host.history.replaceState(null, '', '/campus/');
   const first = open();
@@ -65,6 +67,71 @@ test('passing a lookout leaves the skyline address alone, travelling to it and r
   again.begin();
   assert.deepEqual(visits, [view, view]);
   again.dispose();
+});
+
+test('a lookout keeps its lens on arrival until the visitor flies on', async () => {
+  const host = fakePage(),
+    camera = new PerspectiveCamera(68, 16 / 9),
+    { given } = worldData({ places, views, search: { entries: groups } });
+  let hour,
+    flying = false,
+    finish;
+  const visitor = {
+    where: () => camera.position,
+    going: () => flying,
+    begin: fly => (flying = fly),
+    end: () => (flying = false),
+    hover({ eye, look }) {
+      flying = true;
+      camera.position.set(...eye);
+      camera.lookAt(...look);
+    },
+  };
+  const named = createNamedViews({ views, host, camera, visitor, groundAt: () => 0, setHour: value => (hour = value) }),
+    world = { views: named, visitor },
+    open = () => createWorldAddresses(world, { given, name: 'Campus', start: {}, isIn: () => true, host });
+  host.history.replaceState(null, '', '/campus/');
+  const addresses = open();
+  addresses.start();
+  host.tick();
+  for (const view of LOOKOUTS) {
+    const place = places.find(row => row.name === view.place);
+    for (const go of [
+      () => addresses.goTo(place),
+      () => addresses.goTo({ place }),
+      () => {
+        const page = open();
+        assert.equal(page.view(), view.name);
+        page.begin();
+        page.dispose();
+      },
+    ]) {
+      hour = 4;
+      go();
+      named.update(1 / 60);
+      assert.ok(flying);
+      assert.deepEqual(camera.position.toArray(), view.eye);
+      assert.equal(camera.fov, view.fov, view.name);
+      assert.equal(hour, view.hour);
+      named.press({ code: 'KeyW' });
+      assert.equal(camera.fov, 68);
+      assert.equal(named.now(), null);
+    }
+  }
+  const [first, last] = places.filter(row => row.sight);
+  world.comeTo = () => new Promise(resolve => (finish = resolve));
+  addresses.goTo(first);
+  world.comeTo = () => null;
+  addresses.goTo(last);
+  finish();
+  await Promise.resolve();
+  assert.equal(named.now().place, last.name);
+  camera.position.y += 0.1; // a touch control can lift the visitor without a key
+  named.update(1 / 60);
+  assert.equal(camera.fov, 68);
+  assert.equal(named.now(), null);
+  named.dispose();
+  addresses.dispose();
 });
 
 test('the skyline views clear the intervening ridges down to the lower roofs', () => {
