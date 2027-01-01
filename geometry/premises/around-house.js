@@ -37,6 +37,8 @@ import { houseServices } from './front-services.js';
 import { nearestSide } from './level-faces.js';
 import { layRibbedEave } from './ribbed-eave.js';
 
+const FOUNDATION_COLOUR = 0x928c83;
+
 // A name on every side of the hems of open parasols, as rows of `wallName`.
 function namesOnHems({ says, places, y, reach = 1.5, sides = 8, height = 2.35, hem = 0.16, open = 1 }) {
   if (!says || open <= 0.5 || !hem) return [];
@@ -326,7 +328,7 @@ export function groundAround(plan, around) {
   );
   // A solid terrace displaces earth. Cut just below the paving, leaving a retaining face wherever the bank stands higher.
   const holes = decks.flatMap(({ foundation, y: top = 0, thick = 0.3 }, i) =>
-    foundation ? [{ points: slabs[i], y: y + top - Math.min(0.05, thick / 2), surface: 'concrete', colour: 0x928c83 }] : [],
+    foundation ? [{ points: slabs[i], y: y + top - Math.min(0.05, thick / 2), surface: 'concrete', colour: FOUNDATION_COLOUR }] : [],
   );
   return { areas, flights: laid, grades, holes, sunk, brinks };
 }
