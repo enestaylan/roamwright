@@ -581,6 +581,13 @@ test('Marmara’s two flights keep every tread and both cheeks clear of the pavi
 test('a stone bed flanks each end of the seven grey steps at the red corner of AB', () => {
   const { flight, point } = approachAt(-182.86, 129.72);
   assert.equal(flight.steps, 7);
+  // The landing doubles back behind the south bed. Check the whole turn, right up to the red screen.
+  for (const south of [6.45, 7.15, 7.77, 8])
+    for (const east of [0.4, 1.4, 2.5, 3.75, 4.99]) {
+      const corner = point(-south / flight.width, -east);
+      assert.equal(land.areaAt(...corner)?.surface, 'granite', told(corner));
+      assert.ok(Math.abs(land.heightAt(...corner) - flight.y1) < 0.005, told(corner));
+    }
   for (const side of [-1, 1]) {
     const bed = land.areaAt(...point(side * 0.92, -1.2));
     assert.equal(bed.surface, 'soil');
