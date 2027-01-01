@@ -33,6 +33,19 @@ test('the terrace paving meets the lit garden doorway at the foot of the half ro
     }
   const glow = glowsOutside(plan).find(({ to }) => to);
   assert.ok(glow && glow.out[0] * nx + glow.out[1] * nz > 0.99);
+  // The glass room stands out beyond the house's old face: no lawn may rise through its floor.
+  const put = placesOf(plan),
+    garden = readBuilding(plan).rooms.find(room => room.name === 'winterGarden'),
+    polygons = garden.parts.map(part => part.map(([px, pz]) => put(px, pz))),
+    [xs, zs] = [0, 1].map(axis => polygons.flat().map(point => point[axis]));
+  let seen = 0;
+  for (let px = Math.min(...xs); px <= Math.max(...xs); px += 0.5)
+    for (let pz = Math.min(...zs); pz <= Math.max(...zs); pz += 0.5) {
+      if (!polygons.some(polygon => insidePolygon(polygon, px, pz))) continue;
+      seen++;
+      assert.ok(campus.heightAt(px, pz) < y - 0.02, `land at ${px}, ${pz} stands over the garden's floor`);
+    }
+  assert.ok(seen > 50);
 });
 
 test('from between the parasols through both moving leaves, up to the café and back out again', () => {
