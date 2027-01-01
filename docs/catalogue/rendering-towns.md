@@ -221,12 +221,12 @@ const jobs = farCountryJobs(() => ({ hole: { x0: -600, z0: -600, x1: 600, z1: 60
   workers = { run: async (job, input) => jobs[job](input) },
   uniforms = { uNight: { value: 0 }, uAwake: { value: new THREE.Vector2(0.6, 0.2) } },
   country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256, localTrees: new Float32Array([3, 0, 5, 1, 0.4]), treeRoom: 2 });
-world.farLand = country; // for `createWorld`: names of what lies out there wait until it stands
+world.farLand = country; // for `createWorld`: a lookout and the names beyond it wait until the country stands
 country.setLevel({ reach: 0.7 }); // `world.followLevel({ houses: true }, country.setLevel)`
 country.update(1 / 60); // every frame
 ```
 
-**Gives back:** `ready` is kept when all of it is there. `setLevel`: at a `reach` under 1 the small houses past the last of the country's `tiers` go, under 0.6 the trees there, the lamps and the traffic too. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `ready` is kept when all of it is there. `beforeView()` waits until the country has faded in, null when already clear. With `true` the title still covers the view and the next frame can show the country in full. `setLevel`: at a `reach` under 1 the small houses past the last of the country's `tiers` go, under 0.6 the trees there, the lamps and the traffic too. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## A town of today on a hill lit by its street lamps
 

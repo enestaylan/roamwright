@@ -9,7 +9,7 @@
  *   workers = { run: async (job, input) => jobs[job](input) },
  *   uniforms = { uNight: { value: 0 }, uAwake: { value: new THREE.Vector2(0.6, 0.2) } },
  *   country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256, localTrees: new Float32Array([3, 0, 5, 1, 0.4]), treeRoom: 2 });
- * world.farLand = country; // for `createWorld`: names of what lies out there wait until it stands
+ * world.farLand = country; // for `createWorld`: a lookout and the names beyond it wait until the country stands
  * country.setLevel({ reach: 0.7 }); // `world.followLevel({ houses: true }, country.setLevel)`
  * country.update(1 / 60); // every frame
  * ```
@@ -47,7 +47,8 @@ const LAMP = 0xffb877, // sodium lamps and warm LEDs, seen together
  * @param {number} [o.shares=4] In how many parts the workers paint it.
  * @param {Promise<unknown> | null} [o.after=null] What the workers are to finish first: the place itself, which nobody shall wait for longer.
  * @param {number} [o.fade=2.5] Seconds in which it comes out of the haze.
- * @returns {{ group: THREE.Group, ready: Promise<void>, setLevel: (level: { reach?: number }) => void, update: (seconds: number) => void, stands: () => boolean, dispose: () => void }} `ready` is kept when all of it is there. `setLevel`: at a `reach` under 1
+ * @returns {{ group: THREE.Group, ready: Promise<void>, setLevel: (level: { reach?: number }) => void, update: (seconds: number) => void, stands: () => boolean, beforeView: (opening?: boolean) => Promise<void> | null, dispose: () => void }} `ready` is kept when all of it is there.
+ *   `beforeView()` waits until the country has faded in, null when already clear. With `true` the title still covers the view and the next frame can show the country in full. `setLevel`: at a `reach` under 1
  *   the small houses past the last of the country's `tiers` go, under 0.6 the trees there, the lamps and the traffic too.
  */
 export function createFarCountry({
@@ -76,6 +77,8 @@ export function createFarCountry({
   let reach = 1,
     lamps = null,
     traffic = null,
+    finishFade = null,
+    fadeDone = null,
     stands = false,
     gone = false;
   group.name = 'far country';
@@ -212,8 +215,21 @@ export function createFarCountry({
       drop();
     },
     stands: () => uShown.value > PLAIN,
+    beforeView(opening = false) {
+      if (uShown.value === 1) return null;
+      // Only behind the title can we skip the transition. In flight the old view stays in sight during travel.
+      if (opening)
+        return ready.then(() => {
+          uShown.value = 1;
+        });
+      return (fadeDone ??= ready.then(() => (uShown.value === 1 ? undefined : new Promise(resolve => (finishFade = resolve)))));
+    },
     update(seconds) {
       if (stands && uShown.value < 1) uShown.value = Math.min(1, uShown.value + seconds / fade);
+      if (finishFade && uShown.value === 1) {
+        finishFade();
+        finishFade = null;
+      }
       uGlow.value = uNight.value * uShown.value;
       if (lamps) lamps.visible = uGlow.value > 0.01 && reach >= 0.6;
       pointScale.value = perspectivePointScale(renderer.domElement.height, camera.fov);

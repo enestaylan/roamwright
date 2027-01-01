@@ -167,6 +167,85 @@ test('a world that goes on raising houses by its frames keeps its title until th
   world.dispose();
 });
 
+test('only a skyline arrival needs the distant country, with the loop running behind the title', async () => {
+  const sight = [0, 15, -2800],
+    hill = { name: 'Hill', x: 5, z: 2, sight },
+    well = { name: 'Well', x: 30, z: 6 },
+    town = {
+      ...small,
+      title: {},
+      places: [hill, well],
+      views: [
+        { name: 'street', eye: [0, 2, 14], look: [0, 0, 0] },
+        { name: 'hill', place: hill.name, eye: [5, 20, 2], look: sight, level: 0 },
+        { name: 'well', place: well.name, eye: [30, 2, 14], look: [30, 1, 6] },
+      ],
+    };
+  function country() {
+    let finish,
+      visible = false;
+    const ready = new Promise(resolve => (finish = resolve));
+    return {
+      build(world) {
+        world.farLand = { stands: () => visible, beforeView: () => (visible ? null : ready) };
+      },
+      show() {
+        visible = true;
+        finish();
+      },
+    };
+  }
+  history.replaceState(null, '', '/town/location/hill/');
+  const first = country(),
+    world = await createWorld({ ...town, build: first.build });
+  run(9);
+  await settled();
+  assert.ok(drawn > 0);
+  assert.equal(world.title.isOpen(), true);
+  first.show();
+  await settled();
+  assert.equal(world.title.isOpen(), true, 'the card has not drawn the country yet');
+  run(9);
+  await settled();
+  assert.equal(world.title.isOpen(), false);
+  world.dispose();
+
+  const alone = await createWorld(town);
+  run(9);
+  await settled();
+  assert.equal(alone.title.isOpen(), false, 'a world without a separate country has nothing to wait for');
+  alone.dispose();
+
+  history.replaceState(null, '', '/town/');
+  const second = country(),
+    visit = await createWorld({ ...town, build: second.build });
+  run(9);
+  await settled();
+  assert.equal(visit.title.isOpen(), false, 'the ordinary start is not held');
+  visit.views.go('hill');
+  assert.notEqual(visit.views.now()?.place, hill.name);
+  visit.addresses.goTo(well);
+  second.show();
+  await settled();
+  assert.equal(Math.round(visit.camera.position.x), 30, 'the new destination won');
+  visit.addresses.goTo(hill);
+  assert.equal(visit.views.now().place, hill.name);
+  visit.dispose();
+
+  history.replaceState(null, '', '/town/');
+  const third = country(),
+    reverse = await createWorld({ ...town, build: third.build });
+  run(9);
+  await settled();
+  reverse.addresses.goTo(hill);
+  assert.notEqual(reverse.views.now()?.place, hill.name);
+  reverse.views.go('well');
+  third.show();
+  await settled();
+  assert.equal(reverse.views.now().place, well.name, 'a key supersedes the map too');
+  reverse.dispose();
+});
+
 test('a page that opens within a house keeps its title until the rooms stand that are seen from there', async () => {
   let come;
   const made = new Promise(resolve => (come = resolve)),

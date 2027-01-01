@@ -102,13 +102,13 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
   }
   // Where the land is laid finely and the things of a street are made only as somebody comes near, that is done before they stand there: they are where they were for that moment. Whoever asks again meanwhile goes there instead.
   let onWay = null;
-  function whenLaid({ x, y, z, look }, go) {
+  function whenLaid({ x, y, z, look, place }, go) {
     const way = (onWay = {}),
-      ready = (world.comeTo ?? world.readyBefore)?.({ x, y, z, look });
-    function arrive() {
+      ready = (world.comeTo ?? world.readyBefore)?.({ x, y, z, look, place });
+    function arrive(current) {
       if (onWay !== way || isOver) return;
       onWay = null;
-      go();
+      if (current !== false) go();
     }
     if (ready) void ready.then(arrive);
     else arrive();
@@ -117,7 +117,7 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
     const stand = place ? standOf(place) : home(),
       [x, y, z] = stand?.eye ?? [(place ?? start).x, undefined, (place ?? start).z],
       look = stand?.look && { x: stand.look[0], y: stand.look[1], z: stand.look[2] };
-    whenLaid({ x, y, z, look }, () => {
+    whenLaid({ x, y, z, look, place: place?.name }, () => {
       lead(place, stand);
       then();
     });

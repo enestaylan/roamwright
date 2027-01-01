@@ -222,6 +222,44 @@ test('reserving local trees leaves every other distant position, size, shade and
   assert.deepEqual(now, left);
 });
 
+test('a covered lookout opens in full while travel waits for the visible fade', async () => {
+  const { Group, Vector2 } = await import('three'),
+    { createFarCountry } = await import('../rendering/towns/far-country.js');
+  for (const opening of [false, true]) {
+    const jobs = farCountryJobs(() => ({ hole: HOLE, reach: 1200, heightAt: hill })),
+      country = createFarCountry({
+        parent: new Group(),
+        workers: { run: async (name, input) => jobs[name](input) },
+        uniforms: { uNight: { value: 0 }, uAwake: { value: new Vector2() } },
+        size: 32,
+        fade: 1,
+        renderer: { domElement: { height: 720 }, initTexture() {}, properties: { get: () => ({}) } },
+        camera: { fov: 58 },
+      });
+    try {
+      let seen = false;
+      const arrival = country.beforeView(opening).then(() => (seen = true));
+      country.update(0.1);
+      assert.equal(country.group.visible, false);
+      await country.ready;
+      await Promise.resolve();
+      country.update(0.1);
+      assert.equal(country.group.visible, true);
+      assert.equal(country.stands(), opening);
+      if (!opening) {
+        country.update(0.7);
+        assert.equal(country.stands(), true, 'names can already show');
+        assert.equal(seen, false);
+        country.update(0.3);
+      }
+      await arrival;
+      assert.equal(country.beforeView(), null);
+    } finally {
+      country.dispose();
+    }
+  }
+});
+
 test('only the woods worker gets local positions, after the near land, without detaching the live planting', async () => {
   const { Group, Vector2 } = await import('three'),
     { createFarCountry } = await import('../rendering/towns/far-country.js'),
