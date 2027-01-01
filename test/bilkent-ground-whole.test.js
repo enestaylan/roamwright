@@ -574,6 +574,21 @@ test('Marmara’s two flights keep every tread and both cheeks clear of the pavi
   }
 });
 
+test('a stone bed flanks each end of the seven grey steps at the red corner of AB', () => {
+  const { flight, point } = approachAt(-182.86, 129.72);
+  assert.equal(flight.steps, 7);
+  for (const side of [-1, 1]) {
+    const bed = land.areaAt(...point(side * 0.92, -1.2));
+    assert.equal(bed.surface, 'soil');
+    assert.deepEqual(bed.edge.cap, flight.cheeks.cap);
+    assert.ok(bed.edge.rise >= 0.4);
+    for (const q of [0.46, 0]) {
+      const [x, z] = point(side * q, 0.5);
+      assert.ok(Math.abs(land.heightAt(x, z) - flight.y0) < 0.01);
+    }
+  }
+});
+
 test('the west stair above the car park has level turns clear of both roads', () => {
   const west = ground.flights.filter(({ from: [x, z], isRamp }) => !isRamp && x < -94 && x > -120 && z > 230 && z < 254);
   assert.ok(west.length >= 5);
