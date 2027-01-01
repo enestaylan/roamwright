@@ -99,7 +99,7 @@ import { steppedHouses } from 'roamwright/geometry/premises/stepped-houses.js';
 const row = steppedHouses({outline:[[0,0],[0,6],[10,6],[10,0]],levels:[3,3],window:{width:0.8},piers:{out:0.1},doors:[[5,6]],sign:{place:[5,6,0],y:2.6,high:0.25},way:{from:[5,6],width:2,surface:'flags'},around:{things:[{thing:'doormat',places:[[5,6.5,0]]}]}},[{name:'House',number:1,at:[0,0],turn:0,y:2,out:12}]);
 ```
 
-**Gives back:** Closed houses in row order. **Shown by:** [bilkent/dorms/row.js](../../examples/bilkent/dorms/row.js).
+**Gives back:** Closed houses in row order. **Shown by:** [bilkent/dorms/pairs.js](../../examples/bilkent/dorms/pairs.js), [bilkent/dorms/row.js](../../examples/bilkent/dorms/row.js).
 
 ## A shopping mall, an arcade, a station with a row of shops, out of a list of names
 
@@ -156,6 +156,24 @@ const faces = new CityFaces();
 faces.use(SURFACE.paint, [0.8, 0.8, 0.76], 0.2, 0);
 layBead(faces, { at: [4, 2], looks: [[0, 1], [1, 0]], up: [0, 3] }); // of two walls that look along z and along x
 ```
+
+## Houses in two halves half a storey apart, as a slope takes them
+
+`splitHouses` of `geometry/premises/split-houses.js` ([Groups and places](place.md)). Houses on a slope whose two halves stand half a storey apart, a stair between them: each half has its own windows, all at one height over its floors, and the lower half bears the number.
+
+```js
+import { splitHouses } from 'roamwright/geometry/premises/split-houses.js';
+const halves = [
+  { outline: [[0, 0], [0, 6], [8, 6], [8, 0]], door: [6.5, 6], windows: [{ near: [3, 6], at: [3], width: 2, panes: [2, 1] }] },
+  { outline: [[7.9, 0], [7.9, 5.9], [16, 5.9], [16, 0]], door: [9, 5.9], windows: [{ near: [16, 3], at: [3] }] },
+]; // prettier-ignore
+const row = splitHouses(
+  { halves, up: 1.4, levels: [2.9, 2.8, 2.8], window: { sill: 0.95, head: 2.1, width: 1.6 }, entry: { wide: 1.5, high: 2.2 } },
+  [{ name: 'House 4', number: 4, at: [0, 0], turn: 0, y: 2 }],
+);
+```
+
+**Gives back:** Closed houses, two for each row, the lower half first. **Shown by:** [bilkent/dorms/pairs.js](../../examples/bilkent/dorms/pairs.js).
 
 ## Pictures that climb with a stair, something on the wall of a landing
 
@@ -238,7 +256,7 @@ storeyRooms(FLOOR, { north: ['101', '102', ['deans', 'office']], hall: { things:
 
 ## The rails of a stair and of the floor's edge over it, in one piece round its turns
 
-`stairRails` of `geometry/premises/stair-rails.js` ([Parts](part.md)). The rails of a building's stairs: in one piece up the flights, round each turn and on to the next storey, round the edge of the floor over them, and a hand along the wall where a wall is beside them. On a stair with `rail: { parapet: { colour: 0xb7ac93, gap: 0.25 } }` only the floor opening gets a low wall, capped in the wood of the hand. The gap in metres is measured down from the hand to the cap. No side over a drop is left without one. Worker-safe.
+`stairRails` of `geometry/premises/stair-rails.js` ([Parts](part.md)). The rails of a building's stairs: in one piece up the flights, round each turn and on to the next storey, round the edge of the floor over them, and a hand along the wall where a wall is beside them. Only the hand turns round the landing. Each row of straight bars ends at its last post. On a stair with `rail: { parapet: { colour: 0xb7ac93, gap: 0.25 } }` only the floor opening gets a low wall, capped in the wood of the hand. The gap in metres is measured down from the hand to the cap. No side over a drop is left without one. Worker-safe.
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';

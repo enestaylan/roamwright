@@ -151,6 +151,7 @@ export function createFarTraffic({ parent, ways, count, cars, looks, uniforms: {
     group.add(drawn);
   }
   day.renderOrder = 2;
+  day.userData.eyeOnly = true; // far beyond any water, and no larger there than a dot: a mirror shows their lamps alone
   parent.add(group);
   return {
     group,

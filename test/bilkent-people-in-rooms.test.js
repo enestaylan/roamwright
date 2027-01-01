@@ -1,36 +1,55 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { BUILDINGS } from '../examples/bilkent/buildings.js';
 import ankuva from '../examples/bilkent/buildings/ankuva.js';
 import center from '../examples/bilkent/buildings/center.js';
 import { kiosk } from '../examples/bilkent/ankuva/dining.js';
 import market, { around } from '../examples/bilkent/buildings/meteksan.js';
 import { HOUSES_WITH_PEOPLE, INDOORS_HERE } from '../examples/bilkent/life/indoors.js';
 import { CAMPUS_DRESS } from '../examples/bilkent/life/people.js';
+import { HOUSES_READ } from '../examples/bilkent/life/staff.js';
 import { createCrowdDresser } from '../geometry/people/crowd-dresser.js';
 import { todaysCrowd } from '../geometry/people/crowd-today.js';
 import { solidsAround } from '../geometry/premises/around-house.js';
 import { rectangleCorners, rectanglesOverlap } from '../math/plane/rectangles.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { createFootRoutes, footNet, islandsOf } from '../motion/towns/foot-net.js';
+import { createFootRoutes, footNet, islandsOf, waysOnFoot } from '../motion/towns/foot-net.js';
 import { createPosts } from '../motion/towns/at-posts.js';
 import { bowlingSize } from '../geometry/props/bowling-lanes.js';
 import { houseGames } from '../motion/towns/house-movers.js';
 import { createHousePeople, houseJobs, housePosts, standHousePeople } from '../motion/towns/house-people.js';
 import { doorsOut } from '../geometry/premises/doors-out.js';
-import { peopleIndoors } from '../motion/towns/people-indoors.js';
+import { peopleIndoors, readIndoors } from '../motion/towns/people-indoors.js';
+import { restOfHouse } from '../motion/towns/rest-of-house.js';
+import { wrongIndoors } from './house-walls-check.js';
 
 test('whoever is told of in a house of Bilkent can walk to the seat: no room is left empty for want of a way', async () => {
   for (const [file, rows] of Object.entries(INDOORS_HERE)) {
     const { default: told } = await import(`../examples/bilkent/buildings/${file}.js`),
       plans = [told].flat(), // a file may hold two houses, and then its rows are a list for each
       parts = plans.flatMap((plan, i) => peopleIndoors(readBuilding(plan), Array.isArray(told) ? rows[i] : rows, { seed: 7 }));
-    parts.forEach(({ ways, stays }, i) => {
-      const net = footNet(ways),
+    parts.forEach(({ ways, stays, heightAt }, i) => {
+      const net = footNet(waysOnFoot(ways, heightAt)), // as those who walk them have them
         { nearest } = createFootRoutes(net),
         islands = islandsOf(net),
         cut = stays.filter(({ spots, by }) => islands.of[nearest(...(by?.[0] ?? [spots[0].x, spots[0].z])).link] !== islands.most);
-      assert.equal(cut.length, 0, `${file}, storey part ${i}: ${cut.length} of ${stays.length} places cannot be reached`);
+      assert.ok(cut.length === 0, `${file}, storey part ${i}: ${cut.length} of ${stays.length} places cannot be reached`);
     });
+  }
+});
+
+test('nobody in a house of Bilkent comes through a wall, over a rail or to where the floor of their storey is open', () => {
+  const read = new Set(HOUSES_READ.map(({ name }) => name)),
+    others = Object.entries(INDOORS_HERE)
+      .filter(([file]) => !read.has(file))
+      .flatMap(([file, rows]) => {
+        const { default: told } = BUILDINGS[file];
+        return [told].flat().map((plan, i) => ({ name: file, plan, rows: Array.isArray(told) ? rows[i] : rows }));
+      });
+  for (const { name, plan, rows, usual } of [...HOUSES_READ, ...others]) {
+    const building = readBuilding(plan),
+      all = usual ? [...rows, ...restOfHouse(building, rows, usual, 7)] : rows;
+    assert.deepEqual(wrongIndoors(building, readIndoors(building, all, { seed: 7 })), [], name);
   }
 });
 

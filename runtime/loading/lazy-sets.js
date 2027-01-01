@@ -54,6 +54,7 @@ const FRESH_MS = 0.25;
  * @param {() => boolean} [options.behindBar] Whether no world is drawn yet.
  * @param {() => boolean} [options.unseen] Whether the frames given back draw nothing (a closed curtain).
  * @param {() => Promise<void>} [options.yieldFrame] Waits for the next frame.
+ * @param {{ took: (ms: number) => void, turn: () => Promise<void> } | null} [options.share] What all long work of the page shares a frame by (`pageShare`): it is told what was built, and waited for in the place of `yieldFrame`.
  * @param {() => number} [options.clock] Milliseconds.
  * @returns {(() => Promise<void>) & { step: <T>(kind: string, run: () => T) => Promise<T>, uploaded: () => Promise<void> }}
  */
@@ -62,13 +63,15 @@ export function createBreather({
   device = null,
   behindBar = () => false,
   unseen = () => false,
-  yieldFrame = nextFrame,
+  share = null,
+  yieldFrame = share?.turn ?? nextFrame,
   clock = () => performance.now(),
 } = {}) {
   const shownMs = budgetMs ?? raiseSliceMs(device),
     took = new Map(); // kind -> milliseconds its last step took
   let since = clock();
   const giveFrame = async () => {
+    share?.took(clock() - since);
     await yieldFrame();
     since = clock();
   };

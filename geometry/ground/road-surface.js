@@ -77,15 +77,16 @@ function stretchesOf(chains, roads, lots, lotCorner) {
       });
     }
   });
-  lots.forEach((points, lot) =>
+  lots.forEach((points, lot) => {
+    const corner = ofLot(lotCorner, lot);
     points.forEach((from, i) => {
       const to = points[(i + 1) % points.length],
         long = Math.hypot(to[0] - from[0], to[1] - from[1]);
       if (long < 1e-6) return;
       const [dx, dz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long];
-      stretches.push({ ax: from[0], az: from[1], dx, dz, long, lot, corner: lotCorner });
-    }),
-  );
+      stretches.push({ ax: from[0], az: from[1], dx, dz, long, lot, corner });
+    });
+  });
   return stretches;
 }
 
@@ -368,10 +369,14 @@ function edgesOf(field, rays) {
  * @property {number} [corner] The radius where it meets another (`cornerOf`). @property {boolean} [isOneWay]
  */
 
+// a radius told for all yards, or for each by its number
+const ofLot = (radius, lot) => (typeof radius === 'function' ? radius(lot) : radius);
+
 const lotsRound = (told, lotRound) =>
-    told.map(points => {
-      const outline = polygonArea(points) > 0 ? points : [...points].reverse();
-      return lotRound ? roundCorners(outline, { radius: () => lotRound, closed: true }).points : outline;
+    told.map((points, lot) => {
+      const own = ofLot(lotRound, lot),
+        outline = polygonArea(points) > 0 ? points : [...points].reverse();
+      return own ? roundCorners(outline, { radius: () => own, closed: true }).points : outline;
     }),
   areasOf = (roads, lots) => [
     ...lots.map((points, lot) => ({ points, lot })),
@@ -381,7 +386,7 @@ const lotsRound = (told, lotRound) =>
 /**
  * The `areas` of {@link roadSurface} alone, for a place that has its kerbs written down: these cost next to nothing.
  *
- * @param {{ roads: SurfaceRoad[], lots?: number[][][], lotRound?: number }} o As `roadSurface` takes them.
+ * @param {{ roads: SurfaceRoad[], lots?: number[][][], lotRound?: number | ((lot: number) => number) }} o As `roadSurface` takes them.
  * @returns {object[]}
  */
 export const roadAreas = ({ roads, lots = [], lotRound = 1.5 }) => areasOf(roads, lotsRound(lots, lotRound));
@@ -390,7 +395,7 @@ export const roadAreas = ({ roads, lots = [], lotRound = 1.5 }) => areasOf(roads
  * @param {object} o
  * @param {SurfaceRoad[]} o.roads
  * @param {number[][][]} [o.lots=[]] Yards and car parks, as outlines.
- * @param {number} [o.lotCorner=4] The radius of the corner between a yard and a road, metres. @param {number} [o.lotRound=1.5] That of a yard's own corners.
+ * @param {number | ((lot: number) => number)} [o.lotCorner=4] The radius of the corner between a yard and a road, metres, or a function that says it for each yard by its number. @param {number | ((lot: number) => number)} [o.lotRound=1.5] That of a yard's own corners, told alike.
  * @param {(x: number, z: number) => boolean} [o.isFine] Where its kerbs are looked at closely: elsewhere their bends are cut in fewer pieces. Everywhere unless given.
  * @returns {{ areas: object[], kerbs: number[][][] }} `areas`: `{ points, lot }` of a yard and `{ line, width, road }` of a road, the number of its row; they reach out under the kerb, to be
  *   held within `kerbs` (`layGround` does so), which are closed lines with what is covered to their left, and give what fills the corners.

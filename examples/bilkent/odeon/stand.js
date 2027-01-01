@@ -13,7 +13,8 @@ import { standRounds } from 'roamwright/rendering/batches/copies-in-rounds.js';
 import { createPaneNet } from 'roamwright/rendering/materials/pane-net.js';
 import { createPiercedSheet } from 'roamwright/rendering/materials/pierced-sheet.js';
 import { sheetGeometry, sheetMesh } from 'roamwright/rendering/materials/sheet-mesh.js';
-import { createSailclothMaterial } from 'roamwright/rendering/ships/sailcloth-material.js';
+import { sailclothWork } from 'roamwright/rendering/ships/sailcloth-material.js';
+import { inBreaths } from 'roamwright/runtime/frames/in-steps.js';
 import { createCityMaterial, settUniforms, travertineUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
@@ -46,9 +47,9 @@ const ON_BANKS = [
 ];
 // Over the stairs behind the rows, on both sides, bushes lean over the wall of the bank and ivy hangs down it (22).
 const alongBrink = (edgeOf, { seed, ...how }) => [1, -1].flatMap(mirror => hangingRows(edgeOf(mirror), { ...how, seed: seed + mirror }));
-function plantJunipers(group, { wind, time }) {
+function plantJunipers(group, { wind, time, isSoon }) {
   const { shrubBatchMaterial: material, castMaterial: casts } = createSmallPlants({ seed: 21, uTime: time, ...wind });
-  createPlantBeds({ material, casts, seed: 21 }).standRows(group, [
+  return createPlantBeds({ material, casts, seed: 21 })[isSoon ? 'standSoon' : 'standRows'](group, [
     ...planted().flatMap(({ points, y }, i) => plantBed(points, { layers: JUNIPER, heightAt: () => y, seed: 21 + i })),
     ...banks().flatMap(({ points, heightAt }, i) => plantBed(points, { layers: ON_BANKS, heightAt, seed: 61 + i })),
     { names: ['hangingIvy', 'hangingIvy'], rows: alongBrink(overhang, { every: 0.5, share: 0.85, size: [0.3, 0.8], seed: 3 }) },
@@ -108,7 +109,7 @@ const isInFoyer = ({ x, y, z }) =>
  * @returns {{ first: Promise<unknown> | null, ready: Promise<void>, update: (seconds: number) => void }} `first` is waited for as the world opens: by who begins beside it.
  */
 export function standOdeon(world, { kit, after }) {
-  const { worldGroup, camera, workers, spaces, sky } = world,
+  const { worldGroup, camera, workers, spaces, sky, breathe } = world,
     group = new THREE.Group(),
     time = { value: 0 },
     eye = new THREE.Vector3(),
@@ -135,21 +136,26 @@ export function standOdeon(world, { kit, after }) {
       group.add(mesh);
     }
     panes.castShadow = slender.castShadow = false;
-    const [cloth, hung] = [null, AMONG_CLOTHS].map(over =>
-      createSailclothMaterial({ seed: 9, wind: sky?.wind?.uniforms ?? null, time, cloth: over }),
-    );
+    await breathe();
+    const clothed = over => inBreaths(sailclothWork({ seed: 9, wind: sky?.wind?.uniforms ?? null, time, cloth: over }), breathe),
+      cloth = await clothed(null),
+      hung = await clothed(AMONG_CLOTHS);
     sheets = sheetMesh(roof.sheets, hung);
     const glass = sheetMesh(roof.net, createPaneNet({ glass: 0xa3aaa4, solid: 0.42 }), { shadows: false });
     glass.renderOrder = 2;
     group.add(sheetMesh(roof.skin, cloth), sheets);
     group.add(glass);
+    await breathe();
     show = standChairs(body.seats, chair, group, outside);
     group.updateMatrixWorld(true);
     const field = createPrismField(body.solids);
     spaces.addOverhead(field);
     spaces.solids.add(field);
-    if (sky?.wind) plantJunipers(worldGroup, { wind: sky.wind.uniforms, time });
+    await breathe();
+    if (sky?.wind) await plantJunipers(worldGroup, { wind: sky.wind.uniforms, time, isSoon: !isBeside });
+    await breathe();
     worldGroup.add(createFlowerBeds(flowerBoxes()).mesh);
+    await breathe();
     stirs = stir({ group: worldGroup, camera, kit });
     water = createBasinWater({ parent: worldGroup, basins: body.basins, time, around: 0.25, foam: 0.6 });
   }

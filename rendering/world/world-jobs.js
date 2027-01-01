@@ -14,6 +14,7 @@
  * @need a world's workers do work of its own besides
  * @module
  */
+import { wornParts } from '../../geometry/meshes/worn-parts.js';
 import { partsArrays } from '../../geometry/plants/foliage.js';
 import { plantPixels } from '../../geometry/plants/plant-pixels.js';
 import { growKind } from '../../geometry/plants/plant-trees.js';
@@ -23,6 +24,9 @@ import { bakeInteriorLightBuffers } from '../../math/light/interior-bake.js';
 import { buildingTextureFills } from '../../math/textures/building-textures.js';
 import { cloudTextureFills } from '../../math/textures/cloud-textures.js';
 import { fillPixels } from '../../math/textures/surface-textures.js';
+import { letGo } from '../../math/numbers/array-room.js';
+import { atOnce } from '../../runtime/frames/in-steps.js';
+import { treeSheetWork } from '../batches/tree-impostor-atlas.js';
 import { bakeTreeImpostorRow, jobs as treePictures } from '../batches/tree-impostor-row.js';
 
 // A tree of `growKind` with its picture for the distance: the longest step of a wood, and no page need take it.
@@ -60,7 +64,13 @@ export const worldJobs = () => ({
   ...houseJobs(),
   'tree picture': tree => bakeTreeImpostorRow(tree),
   ...treePictures,
+  'tree sheet'({ rows, options }) {
+    const sheet = atOnce(treeSheetWork(rows, options));
+    letGo(...rows.map(({ rgba }) => rgba));
+    return sheet;
+  },
   'grown tree': grownTree,
   'plant texture': plantPixels,
+  'worn parts': wornParts,
   'skin texture': async what => (await import('../../math/people/skin-textures.js')).skinPixels(what),
 });

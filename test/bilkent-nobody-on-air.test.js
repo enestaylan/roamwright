@@ -132,7 +132,7 @@ test('at the Odeon chairs, steps, stage and floors bear whoever comes, and all w
   drawn.add(faces, 'the Odeon', put);
   // The first footfall outside each double door is on raised stone. Measure from the outer face of the wall.
   const foyer = BUILDINGS.odeon.default,
-    doors = doorsOut(foyer),
+    doors = doorsOut(foyer).filter(({ wide }) => wide > 1), // (the narrow ones lead to the stairs of the rooms behind its stage)
     out = foyer.front.thick / 2 + 0.3;
   assert.equal(doors.length, 3);
   for (const { x, z, y, nx, nz, wide } of doors)

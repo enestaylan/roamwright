@@ -1,18 +1,23 @@
-/** The insides of 76 and 78: every room whole, every one reached from the front door, no wall before a window, and people only where there are rooms and seats. */
+/** The insides of the dormitories: every room whole, every one reached from the front door, no wall before a window, and people only where there are rooms and seats. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DORMS_INDOORS, DORMS_STAFF } from '../examples/bilkent/dorms/life-inside.js';
-import { yurt76 } from '../examples/bilkent/dorms/inside/yurt-76.js';
-import { yurt78 } from '../examples/bilkent/dorms/inside/yurt-78.js';
+import { BUILDINGS } from '../examples/bilkent/buildings.js';
+import { DORMS_INDOORS, DORMS_MOST, DORMS_STAFF } from '../examples/bilkent/dorms/life-inside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 
-const HOUSES = Object.entries({ 'yurt-76': yurt76, 'yurt-78': yurt78 }).map(([file, plan]) => ({
-  file,
-  plan,
-  building: readBuilding(plan),
-}));
+const HOUSES = Object.entries(BUILDINGS)
+  .filter(([file]) => file.startsWith('yurt-'))
+  .map(([file, plan]) => ({ file, building: readBuilding(plan.default) }));
+
+test('all open dormitories share the original 49 indoor places, including the four guards', () => {
+  assert.deepEqual(HOUSES.map(({ file }) => file).sort(), Object.keys(DORMS_MOST).sort());
+  assert.equal(
+    Object.values(DORMS_MOST).reduce((sum, count) => sum + count, 0),
+    49,
+  );
+});
 
 test('every room of theirs has what it is for', () => {
   for (const { file, building } of HOUSES)

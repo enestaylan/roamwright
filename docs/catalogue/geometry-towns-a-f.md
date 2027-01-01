@@ -758,7 +758,7 @@ const jobs = farCountryJobs(() => ({
 jobs['far country']({ part: 'houses' }).copies; // one file with one house
 ```
 
-**Gives back:** The job `far country` for `attachWorker`. Its parts: `land`, the rows `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Gives back:** The job `far country` for `attachWorker`. Its parts: `land`, the rows `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/own-jobs.js](../../examples/bilkent/own-jobs.js).
 
 ## A round city wall with its towers, whole or breached by a siege
 

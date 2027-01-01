@@ -267,7 +267,7 @@ path.into(2, 2); // from the path to a seat
 const ways = finish();
 ```
 
-**Gives back:** Call `linesFor` once per room, with its `boxesOfRoom`. It returns lines and approaches in plan metres. A passage uses the middle, a hall with `praying` the back of the rows (yaw in radians). `along` gives the lines outright, wider for a shop. Call `finish` once to connect the aisles and return the ways in world metres.
+**Gives back:** Call `linesFor` once per room, with its `boxesOfRoom`. It returns lines and approaches in plan metres. A passage uses the middle, a hall with `praying` the back of the rows (yaw in radians). `along` gives the lines outright, wider for a shop. `heads`, `[[x, z], [nx, nz]]` in plan metres, are where one comes on to the rows of a room with brinks from elsewhere, a gate in a gallery's rail, and the way in, into the room: a short way leads on from each, and whoever sits higher up than the floor's own way reaches comes from there. Call `finish` once to connect the aisles and return the ways in world metres, joined (`joinWays`).
 
 ## Nobody who walks or stands before the eye as a world opens
 
@@ -346,6 +346,28 @@ const storeys = peopleIndoors(building, [...told, ...restOfHouse(building, told,
 
 **Gives back:** More rows.
 
+## People indoors who come through no wall, over no rail and into no stair well
+
+`createStoreySolids` of `motion/towns/storey-solids.js` ([Parts](part.md)). What holds whoever is on one storey of a house: its walls, columns and rails, the holes its stairs climb through, the shafts and high halls it has no floor over, and where one steps onto a stair and off it.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
+import { createStoreySolids } from 'roamwright/motion/towns/storey-solids.js';
+
+const rooms = { name: 'hall', doors: [{ at: [6, 8] }] },
+  storeys = [
+    { height: 3, rooms, stairs: [{ area: [1, 1, 3, 6], up: '+z' }] },
+    { height: 3, rooms: { name: 'attic' } },
+  ],
+  building = readBuilding({ name: 'House', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys }); // prettier-ignore
+const { solidsOf, comesBy } = createStoreySolids(building, { put: (x, z) => [x, z] });
+createPrismField(solidsOf(1)); // upstairs: the walls of the attic, the rails round the stair and its hole
+comesBy(building.stairs[0], 0); // the place before its lowest step
+```
+
+**Gives back:** `solidsOf` gives the prisms of a storey in the world, for `createPrismField`; `comesBy` where one stands who comes by a stair of the building, `[x, z]` in plan metres: before its first step on the storey it begins on, past its last on the one it leads to. `gatesTo` finds the gates that open onto the top of a stand within one step of the gallery. Give it the solids of each room and the distance in metres to probe into the aisle.
+
 ## People meeting outside the doors of a school, theatre or office
 
 `doorGroups` of `motion/towns/door-groups.js` ([Groups and places](place.md)). Small groups beside entrances. They come through their own door, leave the approach clear while they wait, talk or sit and go back in. Each door has its own hours and its own crowd, so distant ones need no steps. Give the doors of neighbouring houses together to keep groups clear of one another.
@@ -384,7 +406,7 @@ const people = createPlacePeople({
 people.update(1 / 60, 12.5); // each frame, at half past twelve
 ```
 
-**Gives back:** `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js), [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js).
+**Gives back:** `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. Told where the `eye` is, `update` moves those far from it in every other frame, two frames' way at once. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js), [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js).
 
 **Made of:**
 
@@ -480,6 +502,21 @@ const stays = atChairs([{ places: [[0, 0, 0], [0, 1.5, Math.PI]] }], { table: 0.
 ```
 
 **Gives back:** The outdoor crowd's `stays`, in the world. **Shown by:** [bilkent/library.js](../../examples/bilkent/library.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
+## People who come to their seats in a raked hall by its aisles, not over a rail or a brink
+
+`createBrinkWays` of `motion/towns/round-brinks.js` ([Parts](part.md)). Ways through a room whose floor has brinks, raised rows, a stage, a sunken court, or whose walls stand between two places of it. A straight way that would go over a brink or through a wall goes round it instead, by the steps, aisles and doors there are.
+
+```js
+import { createBrinkWays } from 'roamwright/motion/towns/round-brinks.js';
+
+const heightAt = (x, z) => (x > 2 && z > 1 ? 1 : x > 2 ? Math.max(0, z + 1) / 2 : 0); // a platform with a ramp up to it
+const floor = createBrinkWays({ within: [[[0, -4], [0, 4], [6, 4], [6, -4]]], heightAt });
+floor.isOpen([[1, 3], [5, 3]]); // false: there is a brink between
+floor.between([1, 3], [5, 3]); // by the ramp
+```
+
+**Gives back:** `isOpen` says whether a line goes over no brink and through no wall, `isWalled` whether it goes through one; `standAt` gives a place back, or where a wall or a well is there the nearest one can come to it; `between` gives the points of the way from one place to another; `upTo` the points of the way from the nearest place of any of the lines to where the row of a seat begins, from where one goes along that row. Null where there is no way.
 
 ## People who go round posts, walls, rails and benches
 

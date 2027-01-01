@@ -2,11 +2,20 @@
  * Where the side drives come out on İhsan Doğramacı Bulvarı: their asphalt, the kerbs before what stays a strip on the land, and the gates, posts and fences at their mouths.
  * @module
  */
-import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
+import { besideLine, stretchesAlike } from 'roamwright/geometry/ground/kerb-side.js';
 import { mouthFinishes, mouthKerbs } from 'roamwright/geometry/ground/road-mouths.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { roomAround, standWithSolids } from 'roamwright/geometry/towns/drive-things.js';
-import { DRIVE_STUFF, DRIVE_THINGS, GARDEN_WALK, GARDEN_WIRE, LAID_WITH, STRIP_STUFF, WALK_STUFF } from '../data/side-drives.js';
+import {
+  DRIVE_STUFF,
+  DRIVE_THINGS,
+  GARDEN_WALK,
+  GARDEN_WIRE,
+  LAID_WITH,
+  STRIP_STUFF,
+  WALK_STUFF,
+  stuffByGate,
+} from '../data/side-drives.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 
 const drives = ROUND_ROADS.filter(({ isDrive, isOfMosque }) => isDrive && !isOfMosque), // (the mosque's: mosque/way.js)
@@ -21,7 +30,14 @@ export const sideDriveAreas = asphalt => [
     between: { ...asphalt, ...DRIVE_STUFF.worn },
     stuffOf: ({ way, name }) => ({ ...asphalt, ...DRIVE_STUFF[LAID_WITH.get(way) ?? (name ? 'fresh' : 'worn')] }),
   }),
-  ...legs.map(({ line, width }) => ({ ...asphalt, line: besideLine(line, -width / 2 - 3), width: 6.4 })),
+  ...legs.flatMap(({ line, width }) =>
+    stretchesAlike(besideLine(line, -width / 2 - 3), (_, z) => stuffByGate(z) ?? asphalt).map(({ line, kind }) => ({
+      ...asphalt,
+      ...kind,
+      line,
+      width: 6.4,
+    })),
+  ),
 ];
 
 /**

@@ -138,6 +138,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `offBrink` of `geometry/ground/off-brink.js`: [its smallest example](geometry-ground.md#a-bench-at-the-edge-of-a-terrace-with-its-feet-and-yours-on-the-ground).
 
+## A bicycle rack of loops on one rail
+
+`LOOP_RACKS` of `geometry/towns/loop-rack.js`: [its smallest example](geometry-towns-g-l.md#a-bicycle-rack-of-loops-on-one-rail).
+
 ## A bicycle, or a thin wheel with spokes for a light vehicle
 
 `spokedWheel` of `geometry/vehicles/bicycle.js`: [its smallest example](geometry-vehicles.md#a-bicycle-or-a-thin-wheel-with-spokes-for-a-light-vehicle).
@@ -813,6 +817,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A feather flag or a beach flag before a shop, at a fair, by a club's table
 
 `featherFlag` of `geometry/props/feather-flag.js`: [its smallest example](geometry-props-a-f.md#a-feather-flag-or-a-beach-flag-before-a-shop-at-a-fair-by-a-clubs-table).
+
+## A fence or a low railing grown over by ivy or Virginia creeper
+
+`coverFence` of `geometry/plants/covered-fence.js`: [its smallest example](geometry-plants.md#a-fence-or-a-low-railing-grown-over-by-ivy-or-virginia-creeper).
 
 ## A few boulders and outcrops to copy all over a land
 
@@ -3106,9 +3114,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `arm` of `geometry/people/arm-part.js`: [its smallest example](geometry-people-a-f.md#an-arm-with-a-hand-on-it).
 
-## An arrow on a road, a speed hump's paint, a disabled parking bay, yellow hatching
+## An arrow on a road, a speed hump's paint, a disabled parking bay, bays for charging electric cars, yellow hatching
 
-`roadArrow` of `geometry/ground/road-symbols.js`: [its smallest example](geometry-ground.md#an-arrow-on-a-road-a-speed-humps-paint-a-disabled-parking-bay-yellow-hatching).
+`roadArrow` of `geometry/ground/road-symbols.js`: [its smallest example](geometry-ground.md#an-arrow-on-a-road-a-speed-humps-paint-a-disabled-parking-bay-bays-for-charging-electric-cars-yellow-hatching).
 
 ## An awning over a shop or a window
 
@@ -4042,6 +4050,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `personsOf` of `geometry/people/persons-today.js`: [its smallest example](geometry-people-m-r.md#people-in-the-same-clothes-who-are-not-each-others-doubles).
 
+## People indoors who come through no wall, over no rail and into no stair well
+
+`createStoreySolids` of `motion/towns/storey-solids.js`: [its smallest example](motion-towns.md#people-indoors-who-come-through-no-wall-over-no-rail-and-into-no-stair-well).
+
 ## People near a fight who flinch, and one who is hit and goes to his knees
 
 `createMeleeReactions` of `motion/fights/melee-reactions.js`: [its smallest example](motion-fights.md#people-near-a-fight-who-flinch-and-one-who-is-hit-and-goes-to-his-knees).
@@ -4081,6 +4093,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## People round a fire who talk with one another, without a crowd or a film
 
 `settleToTalk` of `motion/people/fireside-talk.js`: [its smallest example](motion-people.md#people-round-a-fire-who-talk-with-one-another-without-a-crowd-or-a-film).
+
+## People who come to their seats in a raked hall by its aisles, not over a rail or a brink
+
+`createBrinkWays` of `motion/towns/round-brinks.js`: [its smallest example](motion-towns.md#people-who-come-to-their-seats-in-a-raked-hall-by-its-aisles-not-over-a-rail-or-a-brink).
 
 ## People who float where nothing has weight
 
@@ -4201,6 +4217,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Raised bands of stone, clay or metal over a door or along a wall
 
 `buildRelief` of `geometry/premises/front-relief.js`: [its smallest example](geometry-premises-a-f.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall).
+
+## Raised rows set into a room, with floor up to its walls and a free way from each door
+
+`placeHall` of `geometry/premises/hall-in-room.js`: [its smallest example](geometry-premises-g-l.md#raised-rows-set-into-a-room-with-floor-up-to-its-walls-and-a-free-way-from-each-door).
 
 ## Recycling bins in several colours, a wooden hut and bowls for street cats and dogs
 
@@ -4753,6 +4773,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The first picture comes sooner, for the card makes its largest shaders while the page is still building
 
 `drawAhead` of `rendering/loading/draw-ahead.js`: [its smallest example](rendering-loading.md#the-first-picture-comes-sooner-for-the-card-makes-its-largest-shaders-while-the-page-is-still-building).
+
+## The floor beside and behind raised rows, up to the walls of any room, with a rail where a way stays open below
+
+`rowsToWalls` of `geometry/props/rows-to-walls.js`: [its smallest example](geometry-props-m-r.md#the-floor-beside-and-behind-raised-rows-up-to-the-walls-of-any-room-with-a-rail-where-a-way-stays-open-below).
 
 ## The floor plan of the storey one stands on, for a map
 

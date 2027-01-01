@@ -69,6 +69,7 @@ export const WORLD_PARTS = Object.freeze({
     'crowds',
     'createCrowds',
     'movers',
+    'moversInSteps',
     'beasts',
     'bring',
   ),

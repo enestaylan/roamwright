@@ -11,6 +11,7 @@
 export const CAMPUS_HOUSES = [
   {
     way: 194699967,
+    file: 'yurt-75',
     name: '75. Yurt',
     storeys: 5,
     kind: 'dormitory',
@@ -29,6 +30,7 @@ export const CAMPUS_HOUSES = [
   {
     way: 194700265,
     name: '64. Yurt / Yurtlar Müdürlüğü',
+    colour: 0xd6a758, // dorms/28
     storeys: 4,
     kind: 'dormitory',
     roof: 'red',
@@ -82,6 +84,7 @@ export const CAMPUS_HOUSES = [
   {
     way: 195665809,
     name: '52. Yurt',
+    colour: 0xb57f6b, // as from Bilkent 8. Cadde
     storeys: 4,
     kind: 'dormitory',
     roof: 'red',
@@ -826,6 +829,7 @@ export const CAMPUS_HOUSES = [
   },
   {
     way: 423426342,
+    file: 'yurt-77',
     name: '77. Yurt',
     storeys: 6,
     kind: 'dormitory',

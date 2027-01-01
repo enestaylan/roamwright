@@ -215,6 +215,7 @@ export { ROOF_THINGS, buildRoofThing } from './city-roof-things.js';
 export { buildEmbankment, buildQuay, postHeads } from './city-embankment.js';
 export { kerbBags, placesBeside, strewBeside } from './beside-line.js';
 export { SCOOTERS, layScooter } from './scooter.js';
+export { LOOP_RACKS } from './loop-rack.js';
 export { BICYCLES, PARKED_CYCLES, atCycleLock, bicycleStands, layBicycle, layCycleLock, layKickScooter } from './parked-cycles.js';
 export { boxesOf, roundPlacesOf } from './fitting-room.js';
 export { feetOnGround, groundBearing, standFitting } from './feet-on-ground.js';
