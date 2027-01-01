@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import plan, { around, TERRACE_TABLES } from '../examples/bilkent/buildings/marmara.js';
+import { dining, diningFittings } from '../examples/bilkent/marmara-dining.js';
+import { ROOM_USES } from '../geometry/rooms/room-uses.js';
 import { terracePeople } from '../examples/bilkent/green/life.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { stepPrisms } from '../geometry/premises/entrance-steps.js';
@@ -39,8 +41,20 @@ test('two people can eat across each Marmara table without either tray crossing 
   }
 });
 
+test('Marmara keeps the refectory settings and moves only the tray returns to the glazing', () => {
+  const [table, ...others] = ROOM_USES.refectory,
+    [steel, ...fittings] = dining.use;
+  assert.equal(steel.thing, 'tubeTable');
+  assert.deepEqual(steel.bears, table.bears);
+  assert.deepEqual(
+    fittings,
+    others.filter(row => row.thing !== 'trayTrolley'),
+  );
+  assert.equal(diningFittings.filter(row => row.thing === 'trayTrolley').flatMap(row => row.places).length, 4);
+});
+
 test('Marmara south entrance reaches both furnished dining rooms on foot and leads back outside', () => {
-  const { actor, building } = visit(plan, around),
+  const { actor, building, field } = visit(plan, around),
     { player } = actor,
     door = building.doors.find(d => d.name === 'main'),
     { off } = door.ways[1],
@@ -62,6 +76,11 @@ test('Marmara south entrance reaches both furnished dining rooms on foot and lea
   for (const point of hall) reach(point);
   reach([9.1, 0]);
   reach([6.15, 0]);
+  // The place beside the entrance at campus (122, −137) lies on the last treads of the first flight.
+  const x = 122 - plan.at[0],
+    z = -137 - plan.at[1],
+    tread = field.ground(x, z, 2.1);
+  assert.ok(tread > 1.5 && tread <= 2 && field.clear(x, z, tread, 0.3), `lower flight blocked at ${x}, ${tread}, ${z}`);
   reach(stairs[0]);
   reach(stairs[1]);
   assert.ok(Math.abs(player.y - EYE - 2) < 0.1);
@@ -106,4 +125,26 @@ test('both west courts have four clear doorways and the north steps lead into di
     assert.ok(goTo(actor, point), `toward ${point} stopped at ${player.x}, ${player.y}, ${player.z}`);
     assert.ok(Math.abs(player.y - EYE) < 0.1);
   }
+});
+
+test('the clean-tray landing keeps a route between the kitchen stair, serving line and upper tables', () => {
+  const { actor, field } = visit(plan, around),
+    route = [
+      [4.35, -32.55],
+      [4.35, -36.95],
+      [2.65, -36.95],
+      [2.65, -32.55],
+      [6.7, -32.55],
+      [6.7, -31.05],
+      [6.7, -34.75],
+      [8.75, -34.75],
+    ];
+  actor.place(...route[0], 0);
+  actor.player.y = EYE;
+  for (const point of route.slice(1)) assert.ok(goTo(actor, point), `blocked on the way to ${point}`);
+  assert.ok(Math.abs(actor.player.y - EYE - 4) < 0.1);
+  for (const point of route.reverse().slice(1)) assert.ok(goTo(actor, point), `blocked returning to ${point}`);
+  assert.ok(Math.abs(actor.player.y - EYE) < 0.1);
+  // The trolley operators in the lower hall stand in front of the two ends of the bank.
+  for (const z of [4.15, 6.01]) assert.ok(field.clear(19.95, z, 0, 0.3), `no space at the tray return at ${z}`);
 });
