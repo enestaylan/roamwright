@@ -10,6 +10,7 @@ import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { boomSolids } from 'roamwright/geometry/towns/parking-boom.js';
 import { buildBankFacing } from 'roamwright/geometry/towns/bank-facing.js';
 import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
+import { layStone } from 'roamwright/geometry/towns/rock-outcrop.js';
 import { buildRoofs, carportRoof, hallOnOutline } from 'roamwright/geometry/towns/roof-plans.js';
 import { buildStorageTanks } from 'roamwright/geometry/towns/storage-tanks.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
@@ -41,6 +42,7 @@ import { buildGates } from './gates.js';
 import { buildStops } from './stops.js';
 import { BIN_SCALE } from './bins.js';
 import { FORECOURT_RACK } from './ee-forecourt.js';
+import { ISLAND_STONES } from './data/ee-forecourt.js';
 import { buildWayRails } from './way-rails.js';
 import { sunRoofed } from './bodies.js';
 
@@ -255,6 +257,10 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
   solids.push(...dorms.solids);
   for (const bench of SQUARE_BENCHES) stand({ ...byBench(bench), pick: 0.4 });
   lamps.push(...buildGreenThings(faces, groundAt));
+  for (const stone of ISLAND_STONES) {
+    const solid = layStone(faces, { ...stone, heightAt: groundAt });
+    if (solid) solids.push(solid);
+  }
   return { lamps, junctions, solids };
 }
 

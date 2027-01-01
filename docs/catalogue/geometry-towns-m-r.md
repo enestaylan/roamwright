@@ -925,17 +925,21 @@ const lanterns = planPoleLanterns({ line: [[0, 0], [80, 0]], every: 20, back: 2,
 
 ## Ledges of exposed stone or a spill of scree beside a street
 
-`buildRockOutcrop` of `geometry/towns/rock-outcrop.js` ([Parts](part.md)). Broken rock showing through a bank. Lay each seam in the same worker and distance cells as the walls of a quarter.
+`buildRockOutcrop` of `geometry/towns/rock-outcrop.js` ([Parts](part.md)). Lay individual stones in an existing street mesh with `layStone`, or a seam of rock in the same distance cells as the walls of a quarter.
 
 ```js
-import { buildRockOutcrop } from 'roamwright/geometry/towns/rock-outcrop.js';
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildRockOutcrop, layStone } from 'roamwright/geometry/towns/rock-outcrop.js';
 const { walls, solids } = buildRockOutcrop({
   heightAt: x => x / 3,
   seams: [{ line: [[0, 0], [2, 5]], size: [0.3, 1.6], count: 24 }],
 });
+const near = new CityFaces(), far = new CityFaces();
+const rock = layStone(near, { x: 3, z: 4, wide: 1.5, kind: 'field', heightAt: x => x / 3, far });
+if (rock) solids.push(rock);
 ```
 
-**Gives back:** Near and distant parts for buildQuarterGrounds and the stones that bar the way. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js).
+**Gives back:** Near and distant parts for buildQuarterGrounds and the stones that bar the way. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## Old graves in the open: leaning headstones, sunken mounds, cairns
 

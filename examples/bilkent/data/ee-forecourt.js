@@ -23,6 +23,13 @@ export const FORECOURT_EARTH = [
 
 const one = (kind, size, at) => ({ at, kind, reach: 0, count: 1, size: [size * 0.92, size * 1.08] });
 
+/** Pale stone at the edge of the pine, with two smaller pieces towards the sign (north/88, 89). */
+export const ISLAND_STONES = [
+  { x: 199.25, z: -343.18, wide: 0.5, turn: -0.38, kind: 'field', seed: 18, colour: 0xd9d4ce },
+  { x: 199.66, z: -343.04, wide: 0.24, turn: 0.32, kind: 'boulder', seed: 23, colour: 0xbcb5a7 },
+  { x: 199.33, z: -342.81, wide: 0.19, turn: 0.26, kind: 'field', seed: 4, colour: 0xdcd6c9 },
+];
+
 /** What is planted on both, one by one. */
 export const FORECOURT_SHRUBS = [
   // the island from the mouth inwards: a light shrub that arches out, yucca and slim thujas at the right, low evergreens under the plum (north/88)
