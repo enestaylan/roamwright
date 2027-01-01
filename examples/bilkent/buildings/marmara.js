@@ -433,7 +433,7 @@ export default {
                 'framedPicture',
                 1.3,
                 [
-                  [8.14, -37.4, EAST],
+                  [8.14, -36.9, EAST],
                   [8.14, -39, EAST],
                   [8.14, -40.6, EAST],
                   [8.14, -52, EAST],
@@ -535,7 +535,7 @@ export default {
                     [8.7, -7, 1],
                   ]),
                   hung('extinguisher', 0.85, [[8.14, -36.2, EAST]]),
-                  hung('noticeBoard', 1.1, [[8.14, -38.6, EAST]], { wide: 1.8 }),
+                  hung('noticeBoard', 1.1, [[8.14, -39, EAST]], { wide: 1.8 }),
                   hung(
                     'framedPicture',
                     1.3,

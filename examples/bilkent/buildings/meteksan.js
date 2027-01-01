@@ -10,6 +10,29 @@ import { aprons, street, shopDoors, porch, signs } from '../meteksan-front.js';
 import { yardDoor, yardFittings, yardFronts } from '../meteksan-yard.js';
 import { GOODS as G, TICKETS as tickets } from '../data/groceries.js';
 
+// Inside-north/62–64. The deck is open to the steel trusses. The long lights run between them.
+const DECK = 4.25,
+  HALL_FINISH = {
+    ceiling: {
+      high: DECK,
+      surface: 'metal',
+      colour: 0x5e5e5f,
+      beams: [-7.4, -2.6, 2.2, 7, 11.8, 15.6].map(z => ({
+        line: [
+          [-15.3, z],
+          [-0.3, z],
+        ],
+        colour: 0x404246,
+        wide: 0.14,
+        deep: 0.59,
+        lattice: { chords: 2, bay: 1, chord: 0.045, lace: 0.022 },
+      })),
+    },
+    lamps: { every: [3, 2.2], size: [2.2, 0.09], colour: 0xfff9e9, power: 0.86 },
+    floor: { surface: 'flags', colour: 0x9a938b, wear: 0.31, seed: 60 },
+  },
+  PRODUCE = { stand: { wood: 0xe0b23b, frame: 0x272629, crateColor: 0x253b28 } };
+
 const SHEET = 0x464952,
   DARK = 0x2b2d30,
   EAST = Math.PI / 2, // looks east, to the street
@@ -20,7 +43,7 @@ const SHEET = 0x464952,
 const gondola = (z, goods) => ({ thing: 'longShelves', wide: 6.6, places: [[-9.7, z, SOUTH]], shelves: { goods }, tickets }),
   // what stands at the end of a row, towards the tills
   end = (z, goods) => ({ thing: 'displayShelves', wide: 0.86, high: 1.55, deep: 0.34, places: [[-6.32, z, EAST]], shelves: { shelves: 4, goods }, tickets }), // prettier-ignore
-  aisle = (z, text) => ({ thing: 'aisleBoard', y: 3.5, drop: 0.55, wide: 1.5, places: [[-6.9, z, EAST]], board: { color: 0x3c6a4a }, words: { text, high: 0.14 } }), // prettier-ignore
+  aisle = (z, text) => ({ thing: 'aisleBoard', y: DECK, drop: DECK - 2.95, wide: 1.5, places: [[-6.9, z, EAST]], board: { color: 0x3c6a4a }, words: { text, high: 0.14 } }), // prettier-ignore
   name = (text, x, z, yaw) => ({ thing: 'wallName', text, high: 0.26, color: 0x3c6a4a, y: 2.55, places: [[x, z, yaw]] });
 
 const HALL = [
@@ -69,8 +92,8 @@ const HALL = [
   { thing: 'breadStand', wide: 2.4, places: [[-7.4, 15.72, NORTH]], goods: { goods: [G.loaves] } },
   { thing: 'breadStand', wide: 1.2, places: [[-5.4, 15.72, NORTH]], goods: { goods: [G.rolls] } },
   // fruit where one comes in
-  { thing: 'fruitStand', wide: 4.4, rows: 3, places: [[-2.95, -8.15, SOUTH]], goods: { goods: [...G.greens, ...G.fruit] } },
-  { thing: 'fruitStand', wide: 2.6, rows: 2, places: [[-1.15, -4.7, WEST]], goods: { goods: G.fruit } },
+  { thing: 'fruitStand', ...PRODUCE, wide: 4.4, rows: 3, places: [[-2.95, -8.15, SOUTH]], goods: { goods: [...G.greens, ...G.fruit] } },
+  { thing: 'fruitStand', ...PRODUCE, wide: 2.6, rows: 2, places: [[-1.15, -4.7, WEST]], goods: { goods: G.fruit } },
   { thing: 'palletPile', places: [[-4.5, -4.9, 0.05]], wide: 1, deep: 0.7, goods: { goods: { ...G.waters, run: 12, layers: 2 } } },
   // the tills
   ...[4.1, 6.2, 8.3].map((z, i) => ({
@@ -162,7 +185,7 @@ export default {
             ],
           },
           {
-            ...{ name: 'hall', serves: 'shop', things: HALL, lamps: { every: 2.6, power: 1.1, colour: 0xfff6e6 } },
+            ...{ name: 'hall', serves: 'shop', things: HALL, ...HALL_FINISH },
             doors: shopDoors,
           },
           {

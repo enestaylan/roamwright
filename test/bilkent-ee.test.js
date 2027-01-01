@@ -7,6 +7,8 @@ import ee from '../examples/bilkent/buildings/ee.js';
 import { EASTERN_NAME } from '../examples/bilkent/ee-east.js';
 import { balconyBays, balconyPlaces } from '../geometry/premises/front-balconies.js';
 import { signsOf } from '../geometry/premises/room-dressing.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { infillsOf } from '../geometry/premises/front-lights.js';
 
@@ -108,4 +110,24 @@ test('the three court lifts start at street level and name the floors separately
     const labels = rooms.map(room => signs.get(room.id)).filter(Boolean);
     assert.ok(labels.some(label => label.startsWith(index ? 'EE-' + index : 'EE-0')));
   }
+});
+
+test('the north teaching rooms have swivel chairs behind long desks above the electronics benches', () => {
+  const building = readBuilding(ee);
+  for (const storey of [0, 4])
+    for (const name of ['northA', 'northB']) {
+      const room = building.rooms.find(r => r.name === name && r.storey === storey),
+        cell = building.cells.find(c => c.rooms.includes(room)),
+        within = buildCell(building, cell).floors.get(room.id),
+        { seats, fits } = fitRoom(building, room, within, { detail: 2, isMarked: true }),
+        names = fits.flatMap(({ marks }) => marks.map(({ name }) => name));
+      if (storey === 0) {
+        for (const item of ['oscilloscope', 'powerSupply', 'tryingBoard', 'solderStation']) assert.ok(names.includes(item), item);
+      } else {
+        const chairs = seats.filter(({ thing }) => thing === 'swivelChair').length;
+        assert.ok(chairs >= 45, `${name} has ${chairs} chairs`);
+        assert.ok(chairs >= 4 * names.filter(item => item === 'tubeTable').length);
+        for (const item of ['whiteboard', 'hungProjector']) assert.ok(names.includes(item), item);
+      }
+    }
 });
