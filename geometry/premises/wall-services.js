@@ -78,13 +78,14 @@ function meters(faces, u, v) {
   }
 }
 
-// Each with the room it takes of a wall round its place, metres: to either side, below and above.
+// Metres either side, below and above. Reserve extra room by openings and other fittings.
+// The camera's dome is wider than its plate, and the aerial and red beacon need clear wall too.
 const SERVICES = {
-  camera: { lay: camera, wide: 0.16, below: 0.1, above: 0.12 },
-  doorLamp: { lay: doorLamp, wide: 0.2, below: 0.1, above: 0.1 },
-  network: { lay: network, wide: 0.15, below: 0.14, above: 0.3 },
-  alarm: { lay: alarm, wide: 0.18, below: 0.24, above: 0.2 },
-  meters: { lay: meters, wide: 0.56, below: 0.42, above: 0.64 },
+  camera: { lay: camera, caseSize: [0.07, 0.072, 0.07], reserved: [0.16, 0.1, 0.12] },
+  doorLamp: { lay: doorLamp, caseSize: [0.16, 0.075, 0.075], reserved: [0.2, 0.1, 0.1] },
+  network: { lay: network, caseSize: [0.11, 0.11, 0.28], reserved: [0.15, 0.14, 0.3] },
+  alarm: { lay: alarm, caseSize: [0.13, 0.21, 0.16], reserved: [0.18, 0.24, 0.2] },
+  meters: { lay: meters, caseSize: [0.522, 0.4, 0.596], reserved: [0.56, 0.42, 0.64] },
 };
 
 /** The names of what {@link layWallService} can lay. */
@@ -100,10 +101,12 @@ const serviceOf = name => {
  *
  * @param {string} name One of {@link WALL_SERVICES}.
  * @param {number[]} at `[u, v]` of its middle, or of the foot of the meters: metres along the wall and up it.
+ * @param {boolean} [tight=false] Use the dimensions of the part itself, without the space kept free round it.
  * @returns {{ u0: number, u1: number, v0: number, v1: number }} As the holes of a front are told.
  */
-export function wallServiceRoom(name, [u, v]) {
-  const { wide, below, above } = serviceOf(name);
+export function wallServiceRoom(name, [u, v], tight = false) {
+  const { caseSize, reserved } = serviceOf(name),
+    [wide, below, above] = tight ? caseSize : reserved;
   return { u0: u - wide, u1: u + wide, v0: v - below, v1: v + above };
 }
 

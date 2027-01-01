@@ -348,8 +348,8 @@ export function* furnishingSteps(room, use, options) {
       areas.every(
         area => (isBeyond || within(area)) && !taken.some(other => other !== but && !(closes && other.isOpen) && meet(area, other)),
       ),
-    stand = (thing, place, more) => {
-      const joints = furnish(room, thing, { seed: seed + stood++ * 131, ...styled(thing, style, list), ...place, ...more }, list);
+    stand = (thing, place, more, own = seed + stood++ * 131) => {
+      const joints = furnish(room, thing, { seed: own, ...styled(thing, style, list, own), ...place, ...more }, list);
       placed.push({ thing, x: place.x, z: place.z, yaw: place.yaw ?? 0, joints });
       return joints;
     };

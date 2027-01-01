@@ -76,7 +76,7 @@ export function gabledWing({ name, number, side, at, turn, y, fall = 0, z, x, bu
  * @param {number} o.length Length of the main block in metres. @param {number} o.depth Its depth in metres.
  * @param {number} [o.deep] Depth of the extension in metres. @param {boolean} [o.buried] Blank the ground floor behind.
  * @param {number} o.ink Sign colour. @param {number} o.frame Frame colour. @param {number} o.matColour Doormat colour.
- * @param {object} o.recess Porch width, depth, clearance under the canopy and rise in metres.
+ * @param {object} o.recess Porch width, depth, clearance under the canopy and rise in metres. The first apron’s finish continues to the door.
  * @param {object} o.door Entrance dimensions. @param {object} o.parapet Coping dimensions.
  * @param {object[]} o.houses Housings above the roof. @param {object} o.services Spacing and finish of pipes and vents.
  * @param {number[][]} o.nose Points from the eastern side to the front of the porch.
@@ -129,7 +129,11 @@ export function entranceWing({
     [left, right] = [doorX + half, doorX - half],
     end = isLong && stairGable([endX, 0], [endX, -deep], style),
     upstairs = end ? bayedOutline(upper, baysOf(2, [end.bay])).outline : upper,
-    own = more({ doorX, z, right });
+    own = more({ doorX, z, right }),
+    { surface, colour, wear } = own.aprons?.[0] ?? {},
+    // The outer paving can end just shy of the porch. Lap the wall thickness so no soil shows in the joint.
+    lip = z - 0.15,
+    threshold = [[right, lip], [right, z + recess.depth], [left, z + recess.depth], [left, lip]]; // prettier-ignore
   return shellPlan({
     name,
     at,
@@ -171,6 +175,7 @@ export function entranceWing({
     around: {
       services: { ...services, seed: number },
       ...own,
+      aprons: [...(own.aprons ?? []), { outline: threshold, surface, colour, wear }],
       porches: [{ outline: [[right, z], [right, z + recess.depth], [left, z + recess.depth], [left, z]], under: recess.under, thick: first + recess.rise - recess.under, piers: { places: [] }, ...wing.wall }, ...(own.porches ?? [])], // prettier-ignore
       things: [
         leavesAt([doorX, z + recess.depth + 0.1, Math.PI], { ...door, color: frame, side: 1 }),

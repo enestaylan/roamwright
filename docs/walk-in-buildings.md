@@ -351,7 +351,10 @@ export const floor = {
 ```
 
 - One needs 2.7 x 3.2 m, two 2.7 x 4.85 m or 3.3 x 4.3 m, three 4.25 x 4.6 m, between the walls. `most` lets fewer live there.
-- A whole house is a table: `residenceHouse(shell, { floors, stairs, bedrooms, looks })` (`geometry/premises/residence-plan.js`). In its cuts `{ row: 'x', lines: { wall, from, to }, … }` is a row of bedrooms that finds its walls between the shell's own windows, `uses: ['studyHall', 'sharedKitchen']` changes from floor to floor, `opens` names the rooms a passage has no wall to, `ground` and `above` tell the two apart, and `looks` is the finish of a room by its use. `examples/bilkent/data/yurt-78.js` is such a table of 439 rooms.
+- A whole house is a table: `residenceHouse(shell, { floors, stairs, bedrooms, looks, seed: 4 })` (`geometry/premises/residence-plan.js`). In its cuts `{ row: 'x', lines: { wall, from, to }, … }` is a row of bedrooms that finds its walls between the shell's own windows, `uses: ['studyHall', 'sharedKitchen']` changes from floor to floor, `opens` names the rooms a passage has no wall to, `ground` and `above` tell the two apart, and `looks` is the finish of a room by its use. `examples/bilkent/data/yurt-78.js` is such a table of 439 rooms.
+- In a recessed entrance made with `entranceWing`, put the landing first in `more().aprons`. Its surface, colour and wear continue under the porch to the threshold.
+- Give houses with the same plan different seeds. A residence passes its `seed` on as `style.furnishingSeed` for every floor. In any building this varies table settings, chairs and wall dressings. Zero keeps the arrangement by room number.
+- To mix finishes on furniture of one size use `style: { things: { paddedChair: [{ cloth: 0x633528 }, { cloth: 0x314565 }] } }`. A room furnished by its use chooses for each chair, keeping the seat and back alike. Repeat a finish in the list to make it more common.
 - `sharedKitchen`, `eatingRoom`, `laundry`, `showerRoom`, `studyHall` and `televisionRoom` are what a floor shares (`geometry/rooms/dwelling-uses.js`). `bedroom({ sleepers, isMirrored, covers, left })` is one room by itself; `left: 0` is a room nobody has moved into.
 - `residenceDressing({ curtain, notices })` (`geometry/premises/residence-dressing.js`) hangs curtains and radiators at the windows, for `style.dressing`.
   Windows that stand close together share one pair of curtains (`joins: 0.7` in a dressing's row): each half is pushed to its end of the rod and falls in close folds to the sill. The thing `curtain` takes `drawn` (how far) and `tied: 0.6` for one caught in with a band.
@@ -920,6 +923,26 @@ What stands outside a house and belongs to it is `around`, told to `createWalkIn
 | `eaves`      | a long sloping eave on ribs: `{ line: [[x, z], ...], closed, y, out, back, fall, thick, surface, colour, seams, ribs: { every, broad, deep, surface, colour }, under: { surface, colour }, glow: { colour, bright, wide, offset } }`. It stands out to the right of `line`: round a court, over a platform, before a veranda. `fall` is metres down for each metre outward. `seams: 0.6` raises a fold every 60 cm. Set the light strip out by `offset` metres to clear the wall. It lights the ground on the projecting side                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `towers`     | a slim tower of today: `{ at: [x, z], turn, wide, cut, stages: [{ to, wide, step, slots: [{ from, to, wide }] }], balconies: [{ up, wide, out, high }], cap: { high, tip, surface, colour, ends: 'crescent', 'cross', 'ball' or 'none' }, wall }`. `cap: null` for a flat top. A cap with `tip: 0.45` ends in a flat of radius 45 cm. A minaret, a bell tower, a stair tower. The old ones of many sides are `slenderTower`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `walls`      | a wall that stands free: the screen before a front, round a garden or a yard: `{ line: [[x, z], ...], closed, y, sunk, high, thick, openings: [{ at or every, wide, from, to, splay, frame: { broad, deep, high, surface, colour } }], cap: { high, out, surface, colour } or null, surface, colour, wear }`. An opening stands at the place nearest to `at`, or in a row, one `every` so many metres; `frame` is a gate's, as `deep` as a porch if told so. The stones of its `cap` run with the wall                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+
+Wall fittings sit on the exposed face of a pier, fin or floor band. A door interrupts the band even above its lintel. At a step in the wall, `houseServices` moves the fitting onto a flat face nearby and checks the clearance again. For a fitting of your own, use `frontBounds` and `frontTrim` to find the same cut lengths as the wall builder. `wallServiceRoom('camera', [2, 3])` includes space around the camera. Pass `true` as its third argument for the dimensions of the camera alone.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { frontBounds } from 'roamwright/geometry/premises/building-outside.js';
+import { frontTrim } from 'roamwright/geometry/premises/front-faces.js';
+import { houseServices } from 'roamwright/geometry/premises/front-services.js';
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+
+const house = readBuilding({
+  name: 'Workshop',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  front: { bands: { low: -0.5, high: 0.12, out: 0.2 } },
+  storeys: [{ height: 3.05, rooms: { name: 'hall', doors: [{ at: [6, 8], high: 2.6 }] } }],
+});
+const wall = house.fronts.find(front => front.holes.some(hole => hole.kind === 'door'));
+const { bands } = frontTrim(wall, { ...frontBounds(house, wall), fronts: house.fronts });
+houseServices(house).build(new CityFaces(), new CityFaces());
+```
 
 For a flared gate, try `walls: [{ line: [[-6, 0], [6, 0]], high: 5, thick: 0.9, openings: [{ at: [0, 0], wide: 3, to: 3, splay: 0.7 }] }]`. On the right of the line (+z here), each jamb opens out 0.7 m and the head rises by as much. Leave room on that face and omit the frame. Flight clearance uses the lower head.
 

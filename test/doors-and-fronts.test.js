@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4, Vector3 } from 'three';
 import { GB } from '../geometry/builder/builder.js';
+import { createPlaneFinder } from '../geometry/meshes/one-plane.js';
+import { bodiesOfBuilder } from '../tools/one-plane.mjs';
 import { glazedFront, planGlazedFront } from '../geometry/props/glazed-front.js';
 import { doorCase, hungLeaf } from '../geometry/props/hung-doors.js';
 import { letterBulbs, signBoard, signLamp } from '../geometry/props/sign-board-parts.js';
@@ -45,6 +47,42 @@ test('a leaf turns about its hinge towards +z, whichever hand it is', () => {
     // and whoever swings it by its joint has the same
     const swung = hungLeaf(new GB(), { at: new Matrix4().makeRotationY((-Math.PI / 2) * hand), wide: 0.9, hand });
     assert.ok(placeOf(swung.latch).distanceTo(b) < 1e-6);
+  }
+});
+
+test('the worn kick plate and lever turn with either hand without overlapping metal faces', () => {
+  for (const hand of [1, -1])
+    for (const open of [0, 0.7])
+      for (const detail of [0, 1, 2]) {
+        const metal = new GB(),
+          finder = createPlaneFinder({ reach: 35 }),
+          leaf = { hand, open, detail, wide: 0.772, panes: [1, 1], kick: 0.26, seed: 3557 };
+        hungLeaf({ metal, wood: new GB(), clear: new GB() }, leaf);
+        for (const body of bodiesOfBuilder(metal, 'door', 'metal')) finder.add(body);
+        assert.deepEqual(finder.find(), []);
+      }
+});
+
+test('only the exposed plate backs remain against the leaf, including over narrow stiles', () => {
+  for (const stile of [0.09, 0.025]) {
+    const metal = new GB(),
+      kick = 0.26;
+    hungLeaf({ metal, wood: new GB(), clear: new GB() }, { panes: [1, 1], kick, stile, seed: 3557 });
+    const { position, index } = metal.parts(false);
+    for (const face of [-1, 1]) {
+      const heights = [];
+      for (let i = 0; i < index.length; i += 3) {
+        const corners = index.subarray(i, i + 3);
+        if (corners.every(j => Math.abs(position[j * 3 + 2] - face * 0.021) < 1e-6))
+          for (const j of corners) heights.push(position[j * 3 + 1]);
+      }
+      // The kick plate extends above the rail. Only the narrow stile leaves the lever plate visible from behind.
+      assert.ok(heights.some(y => y > 0.18 && y <= kick));
+      assert.equal(
+        heights.some(y => y > kick),
+        stile < 0.04,
+      );
+    }
   }
 });
 
