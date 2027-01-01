@@ -4,19 +4,18 @@
  * @module
  */
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
-import { junctionKerbs, trafficIslands } from 'roamwright/geometry/ground/junction-kerbs.js';
+import { junctionKerbs } from 'roamwright/geometry/ground/junction-kerbs.js';
 import { acrossRoad } from 'roamwright/geometry/ground/road-marks.js';
+import { polygonArea } from 'roamwright/math/plane/polygon.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
+import { roadSheet } from '../outskirts.js';
 import { APPROACHES, AT_LIGHTS, MIDDLES } from '../data/avenue.js';
 
-const PAVED = { surface: 'asphalt', colour: 0xa09d9a, wear: 0.24, group: 'paving' },
+const PAVED = { surface: 'asphalt', colour: 0x8b8985, wear: 0.24, group: 'paving' },
   LIGHTS = [
-    { x0: 675, z0: -1510, size: 150 },
+    { x0: 650, z0: -1510, size: 165 },
     { x0: 935, z0: -1765, size: 165 },
   ],
-  // The wedge on the way in from Ankuva extends west beyond the lights.
-  // Trace the entire loop for its paving, keeping the turns of the road as mapped.
-  ISLAND_BOXES = [...LIGHTS, { x0: 650, z0: -1500, size: 65 }],
   BREAKS = [
     { x0: 440, z0: -1335, size: 90 },
     { x0: 1150, z0: -1350, size: 75 },
@@ -24,8 +23,15 @@ const PAVED = { surface: 'asphalt', colour: 0xa09d9a, wear: 0.24, group: 'paving
     { x0: 1335, z0: -45, size: 95 },
     { x0: 615, z0: -1625, size: 85 },
     { x0: 610, z0: -1770, size: 80 },
-  ],
-  ISLAND = 9; // metres from kerb to middle: a deeper piece of land is a lawn
+  ];
+
+/** The paved splitters at the lights, including the long wedge towards Ankuva. The planted medians run on beyond the junctions. */
+export const splitterKerbs = () =>
+  roadSheet().kerbs.filter(
+    line =>
+      LIGHTS.some(({ x0, z0, size }) => line.every(([x, z]) => x >= x0 && x <= x0 + size && z >= z0 && z <= z0 + size)) &&
+      polygonArea(line) < 0,
+  );
 
 const pair = (a, b, green) => ({
   ends: [
@@ -78,17 +84,20 @@ export const linesAtLights = roads =>
 export function junctionAreas(roads, asphalt) {
   const all = [...roads, ...MIDDLES],
     sweeps = [...LIGHTS, ...BREAKS].flatMap(box => junctionKerbs(all, box, { corner: 8, nose: 0.7, open: 10 })),
+    kerbs = splitterKerbs(),
     // two arms go on as one road: the square ends are covered
     joints = roads.flatMap(({ leg, line, width }) => (leg ? [] : [line[0], line.at(-1)].map(([x, z]) => roundOutline(x, z, width / 2))));
   return {
     sweeps,
-    islands: ISLAND_BOXES.flatMap(box => trafficIslands(all, box))
-      .filter(({ depth }) => depth < ISLAND)
-      .map(({ points }) => ({ ...PAVED, points })),
+    islands: kerbs.map(points => ({ ...PAVED, points })),
     corners: [
-      ...sweeps.map(({ points }) => points),
-      ...joints,
-      ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2)),
-    ].map(points => ({ ...asphalt, points })),
+      // The drawn verge can extend beyond the road mask. Only fill the shoulder next to the closed kerb.
+      ...kerbs.map(line => ({ ...asphalt, line: [...line, line[0]], width: 1.4 })),
+      ...[
+        ...sweeps.map(({ points }) => points),
+        ...joints,
+        ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2)),
+      ].map(points => ({ ...asphalt, points })),
+    ],
   };
 }
