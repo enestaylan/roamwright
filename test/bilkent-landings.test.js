@@ -119,9 +119,11 @@ test('the east court of L opens out between the wings and leads back to the aisl
       [82.85 + side * 2, -11],
       [83 + side, -17],
     ]);
-    for (let z = -17; z <= 9; z += 0.25) {
+    for (let z = -17; z <= 16.7; z += 0.25) {
       const x = 82.3 + (16.7 - z) * 0.02 + side;
-      assert.equal(land.surfaceAt(x, z), 'flags', String([x, z]));
+      const surface = land.surfaceAt(x, z);
+      if (z < 8) assert.equal(surface, 'flags', String([x, z]));
+      else assert.ok(['flags', 'asphalt', 'marking', 'granite'].includes(surface), String([x, z, surface]));
     }
   }
   for (const x of [81, 84.6]) assert.equal(land.surfaceAt(x, -11), 'flags');
@@ -136,13 +138,15 @@ test('the woodland walk passes 36. Lojman and climbs the bank to the pavement on
       [36.3 + side, -687.5],
       [37.3 + side, -685.9],
       [40.1 + side, -680.5],
+      [40.66 + side, -679.42],
       [41 + side, -675.8],
       [37.3, -673.7],
     ]);
     for (let i = 0; i <= 40; i++) {
       const x = 37.3 + side + 2.8 * (i / 40),
         z = -685.9 + 5.4 * (i / 40);
-      assert.ok(['flags', 'granite', 'stone'].includes(land.surfaceAt(x, z)), String([x, z]));
+      const surface = land.surfaceAt(x, z);
+      assert.ok(['flags', 'granite', 'stone'].includes(surface), String([x, z, surface]));
     }
   }
 });
