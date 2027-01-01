@@ -3,7 +3,7 @@ import test from 'node:test';
 import { defineAct } from '../motion/people/define-act.js';
 import { ACT_PARTS, HAS_RIGHT, momentParts } from '../motion/people/figure-act-moments.js';
 import { FIGURE_ACTS, actOf, startAct } from '../motion/people/figure-acts.js';
-import { FR, NOD, RA, RY, TWIST } from '../motion/people/gesture-parts.js';
+import { FR, NOD, RA, TWIST } from '../motion/people/gesture-parts.js';
 
 const ACTS = {
   hold: defineAct(4, 'right', [
@@ -53,13 +53,13 @@ test('an act on its own is as it was: nothing is carried over from one that has 
   assert.equal(actor.act.was, null);
 });
 
-test('the sword draw and shield drive gather the arm and torso turn over successive frames', () => {
+test('drawing over the shoulder and driving a shield gather the arm and torso turn over successive frames', () => {
   const parts = new Float32Array(ACT_PARTS);
   for (const hz of [30, 60]) {
     const dt = 1 / hz;
     for (const [name, angle, limit] of [
-      ['draw', frame => frame[RY] * frame[HAS_RIGHT], 65],
-      ['shieldDrive', frame => frame[TWIST], 105],
+      ['drawBack', frame => frame[FR] * frame[HAS_RIGHT], 66],
+      ['shieldDrive', frame => frame[TWIST], 65],
     ]) {
       const act = FIGURE_ACTS[name];
       let previousAngle = 0,
