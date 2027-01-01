@@ -1,27 +1,16 @@
 /**
- * The offices along the corridors of the rectorate and engineering buildings.
- * The teaching rooms with long pale desks and blue seats are visible in inside-north/43 and 60.
- * The mix of staff, shelves, visitors' chairs and drawer finishes is estimated.
- *
+ * EE, EB and the rectorate, the teaching rooms along the hall and the office doors off the side corridors.
  * @module
  */
-import { ROOM_USES } from 'roamwright/geometry/rooms/room-uses.js';
+import { ENGINEERING_DESKS, OFFICE_FINISHES, WRITING_CHAIRS } from './data/engineering-rooms.js';
 import { STAFF, USES } from './house-uses.js';
 
-const OAK = 0xb59772,
-  BIRCH = 0xd9c7a5,
-  IVORY = 0xe5e1d7;
+// Keep bookcases, guests and plants in each office. In a narrow bay a second desk would close the aisle.
+const work = ({ use }, style) => ({ use, serves: 'office', style });
 
-// Keep bookcases, guests and plants in the plan of each office. In a narrow bay a second desk would close the aisle.
-const work = ({ use }, top, shell) => ({
-  use,
-  serves: 'office',
-  style: { officeDesk: { color: top }, shellChair: { shell } },
-});
-
-const SINGLE = work(STAFF.office, BIRCH, 0x35445d),
-  SHARED = work(STAFF.sharedOffice, IVORY, 0x596264),
-  WOOD = work(STAFF.office, OAK, 0x734644);
+const SINGLE = work(STAFF.office, OFFICE_FINISHES.single),
+  SHARED = work(STAFF.sharedOffice, OFFICE_FINISHES.shared),
+  WOOD = work(STAFF.office, OFFICE_FINISHES.wood);
 
 /**
  * Some of the broad bays in the administration have a second desk.
@@ -86,7 +75,7 @@ export const eeRoom = (name, use, to, number, more) => {
   return {
     name,
     ...words,
-    ...(use === 'classroom' && desks),
+    ...(use === 'classroom' && ENGINEERING_DESKS),
     ...more,
     doors: [{ to, along, sign: `EE-${number}` }],
   };
@@ -113,7 +102,7 @@ export const northPair = (use, numbers) => ({
  */
 export const lectureRoom = i => ({
   use: 'classroom',
-  style: { tabletChair: { shell: [0x31425a, 0x39405a, 0x354964][i % 3] } },
+  style: { tabletChair: { shell: WRITING_CHAIRS[i % WRITING_CHAIRS.length] } },
 });
 
 /**
