@@ -6,6 +6,8 @@
  * @module
  */
 
+import { SHAFT_LEAN } from './pastime-grasps.js';
+
 /** How a hand is held, for the right one: the way its thumb points and the way its back looks. */
 export const HELD = {
   flat: [[-0.96, 0, -0.28], [0, 1, 0]], // on a table, on a page, on a key
@@ -200,8 +202,6 @@ export const HANDS = {
   },
 };
 // What is done on one's feet with a shaft in both hands, the end of it on the ground before one, and at a counter.
-/** Forward bend in radians with both hands on a long handle. Its head lies flat when the chest bends this far. */
-export const SHAFT_LEAN = 0.15;
 const withShaft = kind => ({
   lean: {
     left: { trunk: [0.053, 0.861, 0.459], held: 'lower', grasp: 'shaft' },

@@ -14,8 +14,7 @@
 import { BufferAttribute, BufferGeometry, Color } from 'three';
 import { cross } from '../../math/numbers/vectors.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { SHAFT_LEAN } from '../../motion/people/pastime-places.js';
-import { HELD_OPEN } from '../../motion/people/pastime-grasps.js';
+import { HELD_OPEN, SHAFT_LEAN } from '../../motion/people/pastime-grasps.js';
 
 /** What their other parts are made of, whatever a thing's own colours, sRGB hex. */
 export const THING_PARTS = Object.freeze({

@@ -501,7 +501,7 @@ deskStand(into, { high: 1.2, sheet: true });
 shapedCase(into, { long: 1.35, wide: 0.48, waist: 0.72, neck: 0.36, leans: 0.12 }); // a violoncello's
 ```
 
-**Gives back:** The front edge and height of the white keys, middle of the stool and origin for the seated pose.
+**Gives back:** The front edge and height of the white keys, middle of the stool and origin for the seated pose. **Shown by:** [bilkent/odeon/rehearsal.js](../../examples/bilkent/odeon/rehearsal.js).
 
 ## A plait, a garland or a braided chain, and a band wound round a post or a tree
 
