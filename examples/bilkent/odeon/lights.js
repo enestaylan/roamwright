@@ -16,7 +16,7 @@ const { plaza, loggia } = LEVELS,
 
 /** Downlights, a beam from the lip of the canopy into the recess and a warm reflection from the boards. */
 export const STAGE = [
-  { at: [-5.9, 10.7, 0], to: [-5, LEVELS.stage, 0], colour: SPOT, reach: 18, spread: 1.04, strength: 5.2 },
+  { at: [HOUSE.stage.apron, 11.2, 0], to: [HOUSE.stage.apron, LEVELS.stage, 0], colour: SPOT, reach: 18, spread: 0.69, strength: 11.8 },
   { at: [3.8, 8.1, 0], to: [4, LEVELS.stage, 0], colour: SPOT, reach: 14, spread: 1, strength: 4.8 },
   { at: [-8.5, 11.2, 0], to: [HOUSE.recess.back, 4, 0], colour: IVORY, reach: 22, spread: 0.53, strength: 8.6 },
   { at: [-2, LEVELS.stage, 0], to: [1, 10, 0], colour: HONEY, reach: 16, spread: 1.12, strength: 3.1 },

@@ -19,7 +19,10 @@ import { pastimeThing } from '../../geometry/people/pastime-things.js';
 const FIRST = 16, // of one form, before room is made for more
   BAG = { aside: 0.36, ahead: 0.14 }; // metres from the spot somebody rests on to the bag they set down
 
-/** The shared finish of a crowd's belongings. Apply the same local lighting as on their owners. */
+/**
+ * The shared finish of a crowd's belongings. Apply the same local lighting as on their owners.
+ * @returns {MeshStandardMaterial} One material for all forms, coloured by their vertices.
+ */
 export function createThingMaterial() {
   return new MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
 }
