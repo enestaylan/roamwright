@@ -20,6 +20,10 @@ test('they run about on their own ground and catch one another', () => {
     for (const [n, { ax, az, ground, speed }] of game.figures.entries()) {
       const step = Math.hypot(ax - before[n][0], az - before[n][1]);
       went[n] += step;
+      for (let j = 0; j < n; j++) {
+        const other = game.figures[j];
+        assert.ok(Math.hypot(ax - other.ax, az - other.az) >= 0.4, 'they tag at arm’s length');
+      }
       assert.ok(insidePolygon(AREA, ax, az) && Math.hypot(ax - TREE.x, az - TREE.z) > TREE.r, `${n} at ${ax} ${az}`);
       assert.ok(Math.abs(ground - ax * 0.1) < 1e-9 && speed <= TAG_GAME.pace);
       assert.ok(step < 0.12, `a step of ${step} m in a sixtieth`);

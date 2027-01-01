@@ -7,7 +7,7 @@
  *   traffic = createStreetTraffic({ net: streetLanes(plan), signals: createSignals(plan), count: 4, seed: 7 }),
  *   fleet = createVehicleFleet({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null) }),
  *   view = createStreetTrafficView({ fleet, traffic, standing: standingCars(plan, { heightAt, seed: 7 }), heightAt });
- * const parked = carsInBays([{ x: 2, z: 3, yaw: 0, lot: 1 }], { heightAt, taken: [0.25, 0.5] });
+ * const parked = carsInBays([{ x: 2, z: 3, yaw: 0, lot: 1 }], { heightAt, taken: [0.25, 0.5], byLot: new Map([[1, [0.3, 0.4]]]) });
  * const cab = carsInBays([{ x: 4, z: 8, yaw: 0, directed: true, vehicle: 'taxi', crew: 1 }], { heightAt, taken: 1 });
  * view.update(camera, seconds, false); // each frame, after the traffic's own
  * ```
@@ -85,8 +85,11 @@ const bankAt = (x, z, ax, az, heightAt, out = ASIDE) =>
   slopeOf((heightAt(x + az * out, z - ax * out) - heightAt(x - az * out, z + ax * out)) / (2 * out));
 // Draw the number first, then sample without replacement. Even the last few bays in a small lot have the same chance as the first.
 // `isOpen` tells which bays a car can stand in: of a lot with some that are too steep the count is still its own, as far as it has room.
-function sharesOf(bays, [low, high], seed, isOpen) {
-  if (!(0 <= low && low <= high && high <= 1)) throw new RangeError('Parking shares must be ordered between zero and one');
+function sharesOf(bays, [low, high], seed, isOpen, byLot) {
+  const check = (low, high) => {
+    if (!(0 <= low && low <= high && high <= 1)) throw new RangeError('Parking shares must be ordered between zero and one');
+  };
+  check(low, high);
   const lots = new Map(),
     random = mulberry32(seed + 2739);
   bays.forEach(({ lot }, i) => {
@@ -95,9 +98,11 @@ function sharesOf(bays, [low, high], seed, isOpen) {
     row.all++;
     if (isOpen[i]) row.left++;
   });
-  for (const row of lots.values()) {
-    const least = Math.ceil(row.all * low),
-      most = Math.max(least, Math.floor(row.all * high));
+  for (const [lot, row] of lots) {
+    const [from, to] = byLot?.get(lot) ?? [low, high];
+    if (byLot) check(from, to);
+    const least = Math.ceil(row.all * from),
+      most = Math.max(least, Math.floor(row.all * to));
     row.cars = Math.min(row.left, least + Math.floor(random() * (most - least + 1)));
   }
   return ({ lot }, draw) => {
@@ -151,17 +156,18 @@ function openBays(bays, heightAt, steepest) {
  * @param {number} [options.seed=0] The same seed fills the same bays.
  * @param {number | number[] | ((bay: object) => number)} [options.taken=0.7] The chance for each bay, fixed or by location, or a pair of
  *   fractions bounding the number taken in each `lot` (all unlabelled bays form one lot). Where no whole count fits, round the lower bound up.
+ * @param {Map<number | string, number[]>} [options.byLot] With a pair of shares in `taken`, override the range for each lot named here. Other lots keep the same draws.
  * @param {number} [options.backed=0.18] The share that backed in. A directed bay always keeps its heading.
  * @param {number} [options.steepest=0.25] The slope of the ground, metres in a metre, over which nobody parks; of a `lot` that is steeper all over the flattest bay stays open.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
  * @returns {Array<{ name: string, x: number, y: number, z: number, yaw: number, pitch: number, bank: number, look: object }>} The cars, tilted to the ground under their tyres (pitch uphill, bank up on the left, radians), `standing` for `createLineRoad` or `createStreetTrafficView`.
  */
-export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.18, steepest = 0.25, list }) {
+export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, byLot, backed = 0.18, steepest = 0.25, list }) {
   const parked = drivenKinds(list).filter(({ parks }) => parks),
     footprints = new Map(),
     random = mulberry32(seed + 71993),
     isOpen = openBays(bays, heightAt, steepest),
-    chosen = Array.isArray(taken) ? sharesOf(bays, taken, seed, isOpen) : null;
+    chosen = Array.isArray(taken) ? sharesOf(bays, taken, seed, isOpen, byLot) : null;
   return bays.flatMap((bay, i) => {
     const [here, which, shade, slip, skew, own, turned, way] = Array.from({ length: 8 }, random);
     if (!isOpen[i]) return [];

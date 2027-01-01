@@ -7,6 +7,7 @@ import { HOUSES_READ } from '../examples/bilkent/life/staff.js';
 import { TEACHERS } from '../geometry/people/looks-staff.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
+import { rectangleCorners, rectanglesOverlap } from '../math/plane/rectangles.js';
 import { houseJobs } from '../motion/towns/house-people.js';
 import { restOfHouse } from '../motion/towns/rest-of-house.js';
 
@@ -15,11 +16,23 @@ const campus = layCountry(campusGround(laidPlans)),
 
 test('some cars and a bus of the ring are always under way, on the west road too, and none stands for good', () => {
   const { traffic, buses, update } = startRoads(campus.heightAt),
-    stood = [...traffic.vehicles, ...buses].map(() => 0);
+    stood = [...traffic.vehicles, ...buses].map(() => 0),
+    bodies = [...traffic.bodies, ...buses],
+    outline = ({ x, z, width, length, yaw }) => rectangleCorners(x, z, width, length, yaw);
   let [fewest, most, bus, west, homes, carsByDorms, shuttleByDorms] = [Infinity, 0, 0, 0, 0, 0, 0];
   const minutes = 12;
   for (let i = 0; i < (minutes * 60) / STEP; i++) {
     update(STEP);
+    // The lengths of the vehicles matter at a bend, even when their centre lines are apart.
+    if (!(i % 2)) {
+      for (let j = 1; j < bodies.length; j++)
+        for (let k = 0; k < j; k++) {
+          const a = bodies[j],
+            b = bodies[k];
+          if (Math.abs(a.x - b.x) > 14 || Math.abs(a.z - b.z) > 14 || Math.abs(a.y - b.y) > 1.5) continue;
+          assert.ok(!rectanglesOverlap(outline(a), outline(b)), `bodies ${j} and ${k} overlap at ${a.x},${a.z} after ${i * STEP}s`);
+        }
+    }
     fewest = Math.min(fewest, traffic.vehicles.filter(({ v }) => v > 0.5).length);
     // (the car that comes home stands before its house as long as it likes)
     [...traffic.vehicles, ...buses].forEach(({ v, state }, n) => {
