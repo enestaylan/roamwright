@@ -255,8 +255,9 @@ export const INDOORS_HERE = {
   b: [
     ...WINTER_GARDEN,
     { storey: 0, room: 'lawBooks', ...STUDYING },
+    { storey: 0, room: 'amphitheatre', ...lesson(0.15, 0) }, // a small class in the great hall: as many as its two rooms above had
     passes(5),
-    ...taughtIn(['Z01', 'Z02', 'Z03', 'Z04', 'Z06', 'Z07'], 1),
+    ...taughtIn(['Z03', 'Z04', 'Z06', 'Z07'], 1),
     { storey: 1, room: 'cafe', does: 'eat', share: 0.55, hours: COFFEE },
     { storey: 1, room: 'freeLab', ...STUDYING, share: 0.6 },
     ...offices(['studentAffairs'], 1),

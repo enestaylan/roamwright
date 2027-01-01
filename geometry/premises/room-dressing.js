@@ -418,18 +418,32 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
     // How high a climbing floor is before a wall, `u` metres along it.
     const floorBefore = ({ frame, offset }, u) =>
       floorAt(frame.x + frame.ax * u + frame.nx * (offset + STEP), frame.z + frame.az * u + frame.nz * (offset + STEP));
-    // How high it hangs where the floor has climbed: as far over it as elsewhere, or lower, just under the ceiling, while its foot stays over one's hand.
-    const underLid = (x, z, y, climbs, words) => {
-      const { high } = sizeOf(words),
-        [below, above] = joint === 'top' ? [high, 0] : joint === 'middle' ? [high / 2, high / 2] : [0, high],
-        most = lidAt(x, z) - above - HAIR;
+    // How far it reaches under and over its joint.
+    const reachOf = words => {
+      const { high } = sizeOf(words);
+      return joint === 'top' ? [high, 0] : joint === 'middle' ? [high / 2, high / 2] : [0, high];
+    };
+    // How high it hangs where the floor has climbed: as far over it as elsewhere, or lower, just under the ceiling `top`, while its foot stays over one's hand.
+    const underLid = (y, climbs, words, top) => {
+      const [below, above] = reachOf(words),
+        most = top - above - HAIR;
       return y + climbs > most && most - below >= climbs + Math.min(y - below, FOOT_LEAST) ? most : y + climbs;
     };
     // Its joint in the face of a wall, `u` metres along it.
-    const onWall = ({ frame, offset }, u, y, words, { out = 0, ...tests } = {}) => {
-      const [x, z] = [frame.x + frame.ax * u + frame.nx * (offset + out), frame.z + frame.az * u + frame.nz * (offset + out)],
+    const onWall = (stretch, u, y, words, { out = 0, ...tests } = {}) => {
+      const { frame, offset } = stretch,
+        [x, z] = [frame.x + frame.ax * u + frame.nx * (offset + out), frame.z + frame.az * u + frame.nz * (offset + out)],
+        yaw = Math.atan2(frame.nx, frame.nz),
         climbs = at === 'wall' && rule.below === undefined ? floorBefore({ frame, offset: offset + out }, u) : 0;
-      return put(x, z, Math.atan2(frame.nx, frame.nz), climbs ? underLid(x, z, y, climbs, words) : y, words, tests);
+      if (!climbs) return put(x, z, yaw, y, words, tests);
+      // A hall whose floor climbs may be the foot of a cell storeys high: what climbs with it hangs under the highest ceiling there,
+      // and where it reaches past its own storey, on the wall of the room above.
+      const upper = roomOver(building, room, x, z),
+        top = ceilingAt(building, room, x, z) - room.y,
+        hangs = underLid(y, climbs, words, top);
+      if (hangs + reachOf(words)[1] > lid && !(upper && hasWall([wallOver(building, upper.id, stretch)], u, sizeOf(words).wide / 2)))
+        return false;
+      return put(x, z, yaw, hangs, words, { ceiling: top, ...tests });
     };
     const height = rule.below === undefined ? (rule.up ?? 0) : lid - rule.below;
 
@@ -563,6 +577,17 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
 }
 
 // The same wall in the room over it, with what of it is wall told along the lower one's frame; none where it does not go on.
+// The room over another of its cell at a place of the plan, if any.
+const roomOver = (building, room, x, z) =>
+  building.rooms.find(each => each.under === room && each.parts.some(part => insidePolygon(part, x, z)));
+
+// How high the ceiling of a room's cell is at a place of the plan, over all the storeys it spans there.
+function ceilingAt(building, room, x, z) {
+  const upper = roomOver(building, room, x, z);
+  if (upper) return ceilingAt(building, upper, x, z);
+  return room.lid ? room.lid.at(x, z) : room.y + ceilingOf(room);
+}
+
 function wallOver(building, id, { frame, offset }) {
   const over = stretchesOf(building, building.rooms[id]).find(
     each => each.isSolid && Math.abs(each.frame.nx - frame.nx) + Math.abs(each.frame.nz - frame.nz) < 0.02 && Math.abs((each.frame.x - frame.x) * frame.nx + (each.frame.z - frame.z) * frame.nz + each.offset - offset) < 0.04, // prettier-ignore

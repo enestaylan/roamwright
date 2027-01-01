@@ -611,7 +611,7 @@ const style = {
 
 A projector aimed at a wall, `{ thing: 'hungProjector', at: 'ceiling', before: 'back', beside: 2.8 }`, hangs from the ceiling over that spot. Under a gallery it hangs low. Beyond the gallery it reaches the upper storey. A lamp, roof light or open sky leaves no fixing there. To find the solid pieces of one ceiling, use `ceilingParts(building, room)` from `geometry/premises/room-faces.js`.
 
-What people leave behind is told the same way: `{ thing: 'coatOver', at: 'seat', of: ['shellChair'], over: true, chance: 0.12 }` hangs a jacket over one chair in eight, `oneOf: { text: [...] }` gives each notice or poster one of a list of texts, and `joint: 'top'` hangs a thing by its top instead of standing it on its foot. In a hall that rises in rows (`hall`) what hangs `at: 'wall'` climbs with them.
+What people leave behind is told the same way: `{ thing: 'coatOver', at: 'seat', of: ['shellChair'], over: true, chance: 0.12 }` hangs a jacket over one chair in eight, `oneOf: { text: [...] }` gives each notice or poster one of a list of texts, and `joint: 'top'` hangs a thing by its top instead of standing it on its foot. In a hall that rises in rows (`hall`) what hangs `at: 'wall'` climbs with them; where the hall goes up through the storey above (a room `over` it), it climbs on past its own storey, on the wall of the room above and never over a window there.
 
 A department shows what it does: `{ thing: 'showcase', at: 'wall', in: 'ways', every: 14, most: 2, lies: true, told: { wide: 1.3, deep: 0.42, holds: ['globe', 'microscope', 'wonCup'] } }` fills the shelves of a case (or of a rack) with things by chance, none higher than its shelf.
 

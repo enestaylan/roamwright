@@ -174,6 +174,36 @@ const ROOMS = { ...USES, classroom: { ...USES.classroom, use: LECTURE, serves: '
   floor = (told, texts = LAW) => storeyRooms(FLOOR, { ...dress(texts), ...told }, { uses: ROOMS, use: 'classroom' });
 const OPEN_WELL = { well: { over: 'well' } };
 
+// The steep hall, two storeys high in the two west rooms of the north side: its stage at the east end before the boards, its eleven rows of long cream
+// desks climbing west to a landing at the door from the ground floor's corridor. Ochre panels hang along its walls, square and far apart.
+const STYLE = dressedAs(LAW, ['book', 'openBook', 'wonCup', 'books', 'scroll']),
+  HALL_OUTLINE = [...roadFront(-28.94, -45.6), [-45.5, -27.7], [-49.1, -27.6], [-49.1, -25], [-28.94, -25]],
+  AMPHITHEATRE = {
+    name: 'amphitheatre',
+    outline: HALL_OUTLINE,
+    serves: 'lectureRoom',
+    ...{ floor: { surface: 'granite', colour: 0xbab2a5, wear: 0.2 }, wall: { surface: 'paint', colour: 0xeae4d6, wear: 0.1 } },
+    hall: {
+      ...{ foot: [-30.5, -29.72], yaw: Math.PI / 2, gap: 2.2, stage: { deep: 2.4, high: 0.15, wood: 0xb3a58c } },
+      ...{ rows: 11, deep: 0.92, rise: 0.34, wide: 8.8, aisles: [[-1, 1.2], [0.1, 1]] }, // the top row as high as the storey, 3.4 m
+      desks: { wood: 0xd8d2bc, paint: 0x1e1e20 },
+      seats: { wood: 0x2a2a2c, metal: 0x2a2a2c },
+    },
+    dressing: STYLE.dressing.map(rule =>
+      rule.thing === 'paddedPanel' ? { ...rule, every: 3.6, up: 1.1, told: { wide: 2, high: 2.2, thick: 0.04, round: 0.01, soft: 0.004, cloth: 0x9a6a2a } } : rule, // prettier-ignore
+    ),
+    // on the stage the teacher's white desk with its computer, at the left as one looks down, and the black case of the sound at the right
+    things: [
+      { thing: 'computerPlace', places: [[-30.9, -32.6, -Math.PI / 2]], y: 0.15, wide: 1.6, color: 0xe6e2d8 },
+      { thing: 'equipmentRack', places: [[-29.7, -25.75, -Math.PI / 2]], y: 0.15 },
+    ],
+    doors: [{ to: 'corridorWest', at: [-32.25, -25], wide: 1, sign: 'B10' }],
+  },
+  AMPHITHEATRE_ABOVE = { name: 'amphitheatreAbove', over: 'amphitheatre', outline: HALL_OUTLINE, doors: [{ to: 'corridorWest', at: [-47.3, -25], wide: 1.1 }] }; // prettier-ignore
+// The two low floors, whose north side has the hall in place of its two west rooms.
+const LOW_FLOOR = FLOOR.map(part => (part.slot === 'north' ? { ...part, outlines: [HALL_OUTLINE, ...GROUND.north.slice(2)] } : part)),
+  lowFloor = (told, texts = LAW) => storeyRooms(LOW_FLOOR, { ...dress(texts), ...told }, { uses: ROOMS, use: 'classroom' });
+
 const outlineWith = roundEnd => [
   ...[[-26.5, 0], [5.5, 0], [16.7, 0], [16.7, -9.7], [8, -9.7], [8, -12.5], [9.9, -12.5]], // prettier-ignore
   ...roundEnd,
@@ -374,7 +404,7 @@ export default {
   cellars: 1,
   outline: outlineWith([...corners(BROAD, 0, PARTED), ...GARDEN_FACE, ...corners(BROAD, GLASS_ENDS)]),
   style: {
-    ...dressedAs(LAW, ['book', 'openBook', 'wonCup', 'books', 'scroll']),
+    ...STYLE,
     wall: {
       surface: 'paint',
       colour: CREAM,
@@ -417,8 +447,8 @@ export default {
         stairs: [...STAIRS, CAFE_STAIR],
         front: { wall: SMOOTH, windows: { group: 2, sill: 1.6, head: 2.6, panes: [1, 1] } },
       },
-      rooms: floor({
-        north: ['B10', 'B11', ['archive', 'store'], ['plant', 'plant']],
+      rooms: lowFloor({
+        north: [AMPHITHEATRE, ['archive', 'store'], ['plant', 'plant']],
         south: [['women', 'washroom'], ['men', 'washroom'], ['storeC', 'store']], // prettier-ignore
         arm: [['storeD', 'store'], ['boilers', 'plant']], // prettier-ignore
         armEast: [['storeF', 'store', 0.87]],
@@ -442,8 +472,8 @@ export default {
     {
       outline: outlineWith(corners(BROAD)),
       ...{ height: 3.6, stairs: STAIRS, front: { wall: SMOOTH, windows: { group: 2, sill: 0.9, head: 2.4, panes: [1, 1] } } },
-      rooms: floor({
-        north: ['Z01', 'Z02', 'Z03', 'Z04'],
+      rooms: lowFloor({
+        north: [AMPHITHEATRE_ABOVE, 'Z03', 'Z04'],
         south: ['Z05', 'Z06', 'Z07'],
         arm: ['Z08', ['studentAffairs', 'office']],
         armEast: [['porter', 'office', 0.87]],
@@ -557,9 +587,7 @@ export const around = {
 
 // The rooms where law is taught.
 const TAUGHT = [
-  'B10',
-  'B11',
-  ...Array.from({ length: 8 }, (_, i) => `Z0${i + 1}`),
+  ...Array.from({ length: 6 }, (_, i) => `Z0${i + 3}`),
   ...Array.from({ length: 9 }, (_, i) => `10${i + 1}`),
   ...Array.from({ length: 7 }, (_, i) => `20${i + 1}`),
   ...Array.from({ length: 6 }, (_, i) => `30${i + 2}`),
@@ -592,7 +620,8 @@ export const views = [
   { name: 'hall', eye: [-3.7, 1.7, -0.9], look: [3, 1.5, -9], fov: 68 },
   { name: 'well', eye: [-2.6, 5.3, -14.3], look: [-9, 4, -21.5], fov: 68 },
   { name: 'corridor', eye: [-13.2, 1.7, -23.6], look: [-40, 1.4, -23.5] },
-  { name: 'classroom', eye: [-29.7, 1.7, -25.6], look: [-36, 1.2, -33], fov: 68 },
+  { name: 'amphitheatre', eye: [-44.2, 1.6, -26.1], look: [-31, -2.4, -31.5], fov: 68 },
+  { name: 'classroom', eye: [-21.5, 1.7, -25.6], look: [-27.8, 1.2, -33], fov: 68 },
   { name: 'cafe', eye: [0.8, 1.7, -21.2], look: [6, 1.1, -14], fov: 68 },
   { name: 'court', eye: [4.2, 5.3, -25.5], look: [-9, 4.6, -29], fov: 68 },
   { name: 'books', eye: [-2.2, -1.7, -25.7], look: [-9, -2.3, -29.5], fov: 68 },
