@@ -64,7 +64,7 @@ const QUARTER = [22, -662, 262, -352], // x and z it lies between
 
 // along the pavements before the gardens
 const FENCES = [
-    '109.5,-484.5 120.2,-465.7 126,-456.9 136,-444.6 148.9,-434.9',
+    '109.5,-484.5 120.2,-465.7 126,-456.9 136,-444.6 139.8,-441.7',
     '200.6,-459.6 195.2,-447.4 184.1,-422.4',
     '118,-557.2 92.9,-520.8 97.5,-508.5 105,-495.8',
     '142,-559.8 198.3,-559.3',
@@ -169,6 +169,14 @@ export const staffAreas = () => [
     ...{ ...PAVED, seed: 3, follows: true, colour: 0x96938c, edge: null },
     ...{ line, width, surface: tarred ? 'asphalt' : 'setts' },
   })),
+  // The setts turn in between the pines beyond the last fence post (north/80).
+  {
+    ...PAVED,
+    surface: 'setts',
+    colour: 0xa09c93,
+    line: readMapLine('145,-434 147.2,-439 145.5,-445 144.6,-450 143,-454 129,-454 126,-457'),
+    width: 2.15,
+  },
   ...WAYS.map(line => ({ ...PAVED, line, width: 1.5 })),
   { ...PAVED, surface: 'concrete', colour: 0xbdb7aa, line: BLOCK_WALK, width: 1.7 },
   // before the western door of the younger long house: small grey slabs in a pale edge, the broad way in and a place beside a bed (lojmans/07)

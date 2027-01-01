@@ -6,7 +6,7 @@ import { campusGround } from '../examples/bilkent/ground.js';
 import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { WALKS } from '../examples/bilkent/walks.js';
-import { LANDING_LINES, RAIL_LINES, RAIL_WIRES, YARD_OUTLINE, buildWayRails } from '../examples/bilkent/way-rails.js';
+import { BOUNDARY, LANDING_LINES, RAIL_LINES, RAIL_WIRES, YARD_OUTLINE, buildWayRails } from '../examples/bilkent/way-rails.js';
 import { LANDING_RAILS, LOT_STEPS, YARD } from '../examples/bilkent/data/way-rails.js';
 import { SHRUBS } from '../geometry/plants/shrub-kinds.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
@@ -44,7 +44,7 @@ test('rails stand clear of roads and houses, on the verge or at the edge of a pa
 });
 
 test('no path of the campus runs into one', () => {
-  const lines = [...RAIL_LINES, ...LANDING_LINES].flatMap(pieces);
+  const lines = [...BOUNDARY.map(row => row.line), ...RAIL_LINES, ...LANDING_LINES].flatMap(pieces);
   for (const { line } of WALKS)
     for (const way of pieces(readMapLine(line)))
       for (const rail of lines) assert.ok(!crosses(way, rail), `${JSON.stringify(way)} is barred by ${JSON.stringify(rail)}`);
@@ -162,4 +162,39 @@ test('what bars the way is as high as it looks', () => {
     if (landing >= 0) assert.ok(Math.abs(rise - (LANDING_RAILS[landing].wall?.high ?? 0) - 1) < 0.005, `${rise} at ${x} ${z}`);
     else assert.ok(rise > 0.55 && rise < 1.45, `${rise} at ${x} ${z}`);
   }
+});
+
+test('western wire follows both grass shoulders and clears the trunks in the woods', () => {
+  assert.equal(BOUNDARY.length, 2);
+  for (const { line, strands } of BOUNDARY) {
+    assert.equal(strands.count, 3);
+    for (const { x, z } of placesAlong(line, 0.3)) {
+      const surface = land.surfaceAt(x, z);
+      assert.ok(!isOnRoad(x, z) && !builtAt(x, z) && SOFT.includes(surface), `${surface} at ${x} ${z}`);
+    }
+    for (let i = 0; i < trees.length; i += 5)
+      assert.ok(lineDistance(line, trees[i], trees[i + 2]) > 0.39, `trunk at ${trees[i]} ${trees[i + 2]}`);
+  }
+});
+
+test('north drives have their bins, lamps and signs off the carriageway and facing the approach', () => {
+  function nextTo(kind, x, z, radius = 0.6) {
+    const item = furnished.find(row => row.kind === kind && Math.hypot(row.x - x, row.z - z) < radius);
+    assert.ok(item, `missing ${kind} near ${x} ${z}`);
+    assert.ok(!isOnRoad(item.x, item.z) && !builtAt(item.x, item.z), JSON.stringify(item));
+    assert.ok(
+      furnished.every(other => other === item || Math.hypot(other.x - item.x, other.z - item.z) > 0.6),
+      JSON.stringify(item),
+    );
+    return item;
+  }
+  assert.equal(nextTo('globe', 102.2, -319.8).globes, 3);
+  assert.equal(nextTo('roadLamp', 108, -308.4).concrete, true);
+  nextTo('boxBin', 108, -310.4);
+  nextTo('boxBin', 148, -435.8);
+  const speed = nextTo('roadSign', 154.65, -432.15, 1.6),
+    parking = nextTo('roadSign', 104.1, -306.5, 1.6);
+  assert.equal(speed.plate, 'HIZ KASİSİ');
+  assert.equal(parking.face, 'parking');
+  assert.ok(speed.az > 0.9 && parking.az < -0.75);
 });

@@ -3,6 +3,7 @@
  * in `data/planting.js`; the engine's rule (`plantWays`) sets it out. It asks the ground at every step, which takes a second: `standing.js` has it done by a worker.
  * @module
  */
+import { BOUNDARY } from './way-rails.js';
 import { greenTrees } from './green/planting.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
@@ -193,8 +194,8 @@ const pineBend = readMapLine(PINE_BEND),
     ...WORKS_ENTRIES.map(entry => entry.points),
     ...SITE_COVER.map(site => site.points),
   ]),
-  front = { line: WORKS_FRONT, box: pathBox(WORKS_FRONT) },
-  isTreeless = (x, z) => nearestPathPoint(front, x, z, 0.4, near) || treeless(x, z);
+  wireFronts = [WORKS_FRONT, ...BOUNDARY.map(row => row.line)].map(line => ({ line, box: pathBox(line) })),
+  isTreeless = (x, z) => wireFronts.some(front => nearestPathPoint(front, x, z, 0.4, near)) || treeless(x, z);
 
 const onCut = (x, z) => insidePolygon(CLEARING, x, z) || insidePolygon(WEST_CUT, x, z);
 

@@ -68,6 +68,8 @@ const KNOWN = [
       { text: 'METEKSAN MARKET', arrow: 'left', colour: 0x2f6f5a },
     ],
   },
+  { at: [104.1, -306.5], from: [115, -312], kind: 'roadSign', face: 'parking', scale: 0.72, up: 2.65 }, // north/120
+  { at: [154.65, -432.15], from: [148, -431], kind: 'roadSign', face: 'hump', plate: 'HIZ KASİSİ', colour: 0x343435, up: 1.88 }, // north/81
   { at: [-34, -492], from: [-28, -505], kind: 'roadSign', face: 'hump' },
   { at: [-38.5, -482], from: [-31, -500], kind: 'roadSign', face: 'sideRoad' },
   { at: [94.5, -541], from: [92, -532], kind: 'wayBoard', wide: 1.7, each: 0.17, foot: 0.45, colour: LIGHT, rows: [{ text: 'Lojmanlar' }, { text: 'Lojmanlar (6-11 Bloklar)', arrow: 'left' }] },

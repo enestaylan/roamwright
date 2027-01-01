@@ -21,7 +21,7 @@ import { PRECINCT } from './levels.js';
 import { TERRACE_FITTINGS } from './data/food-terrace.js';
 import { COURT_FITTINGS } from './data/sports-garden.js';
 import { STREET_THINGS } from './lojmans/street-things.js';
-import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, RESEARCH_FURNITURE, SHELTER } from './data/furniture.js';
+import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, NORTH_DRIVES, RESEARCH_FURNITURE, SHELTER } from './data/furniture.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
 import { classOf, isOfStaff } from './road-looks.js';
 import { LOT_LAMPS } from './roads.js';
@@ -93,6 +93,7 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
         ...STREET_THINGS,
         ...COURT_FITTINGS,
         ...TERRACE_FITTINGS,
+        ...NORTH_DRIVES,
         ...RESEARCH_FURNITURE,
       ]),
     ],

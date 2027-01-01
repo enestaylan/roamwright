@@ -85,3 +85,56 @@ export const LOT_STEPS = {
   colour: 0xc7b3a6,
   rail: 0x645c55,
 };
+
+// The small type in around/49 cannot be read. Keep the white field, red frame and badge.
+const red = 0xb33632,
+  warning = {
+    at: 48.6,
+    foot: 0.93,
+    wide: 0.46,
+    high: 0.65,
+    print: {
+      ground: 0xe6e5de,
+      bands: [
+        { from: 0, to: 0.035, colour: red },
+        { from: 0.965, to: 1, colour: red },
+      ],
+      shapes: [
+        ...[0, 0.95].map(x => ({
+          points: [
+            [x, 0.035],
+            [x + 0.05, 0.035],
+            [x + 0.05, 0.965],
+            [x, 0.965],
+          ],
+          colour: red,
+        })),
+        {
+          points: [
+            [0.26, 0.58],
+            [0.74, 0.58],
+            [0.74, 0.82],
+            [0.26, 0.82],
+          ],
+          colour: red,
+        },
+      ],
+      lines: [{ from: 0.14, to: 0.47, count: 4 }],
+    },
+  };
+
+/** Both sides of the western bend (around/49–50). The posts lean in towards the road. */
+export const WEST_WIRE = [
+  { line: '-503.8,-421 -495.4,-455 -476.75,-510 -463.5,-535 -454,-555', notices: [warning] },
+  { line: '-439.8,-555 -452.25,-530 -456.4,-510 -468,-469' },
+].map(row => ({
+  ...row,
+  post: 3.1,
+  high: 1.7,
+  half: 0.062,
+  rail: 0.009,
+  stays: true,
+  colour: 0x868684,
+  postStuff: ['concrete', 0xb5b2ae, 0.59],
+  strands: { rise: 0.34, reach: 0.24, count: 3, half: 0.005 },
+}));

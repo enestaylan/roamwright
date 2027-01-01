@@ -4,6 +4,14 @@
  */
 import { BIN_SCALE } from '../bins.js';
 
+/** At the mouth of the EE side road (north/120) and the path to the first staff houses (north/80). */
+export const NORTH_DRIVES = [
+  { kind: 'globe', globes: 3, round: 0.18, up: 3.15, colour: 0x989b90, x: 102.2, z: -319.8, ax: 0, az: -1 },
+  { kind: 'roadLamp', concrete: true, arm: 1.65, bend: 'straight', up: 8.2, colour: 0x969489, x: 108, z: -308.4, ax: 0.29, az: -0.957 },
+  { kind: 'boxBin', scale: BIN_SCALE, colour: 0x38534a, x: 108, z: -310.4, ax: 0, az: -1 },
+  { kind: 'boxBin', scale: BIN_SCALE, colour: 0x38534a, x: 148, z: -435.8, ax: 0.88, az: 0.475 },
+];
+
 /** Black louvred lamps at both edges of the forecourt and along the garden bends. */
 export const RESEARCH_FURNITURE = [
   ...[
