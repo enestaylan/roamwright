@@ -67,33 +67,37 @@ export const MEZZANINE = {
 }; // prettier-ignore
 
 // A bedroom looks out across the street or into the garden. A gable can be a party wall.
-const CROSS = [-8.48, -6.52],
-  BACK = { row: 'x', window: -15, walk: CROSS[0] },
-  FRONT = { row: 'x', window: 0, walk: CROSS[1] },
-  WEST_BAY = [3.25, SIDE[0]],
-  EAST_BAY = [SIDE[1], 19.5];
+const BACK = { row: 'x', window: -15, walk: -8.48 },
+  FRONT = { row: 'x', window: 0, walk: -6.52 },
+  WEST_HALL = { name: 'west', opens: ['hall'] },
+  EAST_HALL = { name: 'east', opens: ['hall'] };
 
-/** Four bedrooms in pairs across a passage, each pair beside its own bathroom. */
+/** The garden bays are set in from the ends, opposite the two bedroom windows on the street. */
 export const BED_FLOOR = {
-  cut: 'x', at: [WEST_BAY[0], ...SIDE, EAST_BAY[1]],
+  cut: 'z', at: [BACK.walk],
   parts: [
-    { ...CORNER, doors: ['west'] },
-    { cut: 'z', at: CROSS, parts: [
-      { ...BACK, lines: WEST_BAY, first: 1, to: 'west' },
-      { name: 'west', opens: ['hall'] },
-      { ...FRONT, lines: WEST_BAY, first: 2, to: 'west' },
+    { cut: 'x', at: [3.6,7,15.8,19.3], parts: [
+      { ...CORNER, doors: ['west'] },
+      { ...BACK, lines: [3.6,7], first: 1, to: 'west' },
+      { name: 'reading', uses: ['studyHall','televisionRoom'], doors: [{ to: 'hall', at: [14.95, BACK.walk] }] },
+      { ...BACK, lines: [15.8,19.3], first: 3, to: 'east' },
+      { name: 'showers', use: 'showerRoom', doors: ['east'] },
     ] },
-    { cut: 'z', at: [-9.9,-2.1], parts: [
-      {name:'study', uses:['studyHall','televisionRoom'],doors:['hall']},
-      HALL,
-      {name:'lounge', uses:['televisionRoom','studyHall'], doors:['hall']},
+    { cut: 'x', at: SIDE, parts: [
+      { cut: 'z', at: [FRONT.walk], parts: [WEST_HALL,
+        { cut: 'x', at: [3.25], parts: [
+          { name: 'study', use:'studyHall', doors:['west'] },
+          { ...FRONT, lines: [3.25, SIDE[0]], first: 2, to: 'west' },
+        ] },
+      ] },
+      { cut: 'z', at: [-2.1], parts: [HALL, {name:'lounge', uses:['televisionRoom','studyHall'], doors:['hall']}] },
+      { cut: 'z', at: [FRONT.walk], parts: [EAST_HALL,
+        { cut: 'x', at: [19.5], parts: [
+          { ...FRONT, lines: [SIDE[1],19.5], first: 4, to: 'east' },
+          { name: 'linen', use:'store', doors:['east'] },
+        ] },
+      ] },
     ] },
-    { cut: 'z', at: CROSS, parts: [
-      { ...BACK, lines: EAST_BAY, first: 3, to: 'east' },
-      { name: 'east', opens: ['hall'] },
-      { ...FRONT, lines: EAST_BAY, first: 4, to: 'east' },
-    ] },
-    {name:'showers',use:'showerRoom',doors:['east']},
   ],
 }; // prettier-ignore
 

@@ -33,5 +33,5 @@ export const steppedViews = [
   { name: 'front', eye: [11.375, 1.65, 14.5], look: [11.375, 3, 3.8] },
   { name: 'hall', eye: [11.375, 1.65, 2.7], look: [10.5, 1.15, -6] },
   { name: 'kitchen', eye: [6, 4.95, -9.5], look: [1, 4.2, -13] },
-  { name: 'room', eye: [5, 7.6, -8.95], look: [5, 7, -15] },
+  { name: 'room', eye: [5.4, 7.6, -8.95], look: [5.4, 7, -15] },
 ];
