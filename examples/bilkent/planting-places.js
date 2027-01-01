@@ -265,6 +265,9 @@ function firstPlaces(isOpen, seed, clear) {
     for (const [x, z] of readMapLine(line)) stand(name, x, z, size);
   for (const [x, z] of readMapLine(MAYFEST_ROW)) stand('blueSpruce', x, z, 0.54 + 0.19 * pick());
   for (const [x, z] of readMapLine(MESCIT_ROW)) stand(pick() < 0.7 ? 'ash' : 'maple', x, z, 0.76 + 0.19 * pick());
+  // High broad crowns beside the cabin leave its view of the barrier clear (road/45, around/03).
+  stand('ash', 490.85, -1291.95, 1.09);
+  stand('plane', 487.3, -1290.9, 1.02);
   for (const { kind, x, z, size } of standWoods(GATE_WOODS, { isOpen, seed: 41 })) stand(kind, x, z, size);
   return first;
 }
