@@ -30,7 +30,7 @@ export const cityDeclarations = /* glsl */ `
 uniform sampler2D uDetail, uLampMap, uBeamMap, uMirror;
 uniform mat4 uMirrorAt;
 uniform vec4 uLampRect;
-uniform vec3 uLampColour, uBeamRect, uSkylight, uCovered;
+uniform vec3 uLampColour, uBeamRect, uSkylight, uCovered, uGroundLoss;
 uniform mat3 uGlowColours;
 uniform float uWet, uNight, uGleam, uMirrorOn, uPolish, uPlain, uDamp, uIndoors, uSkyDark;
 uniform vec4 uSettFans[24];
