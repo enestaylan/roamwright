@@ -11,7 +11,7 @@
  *   here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
  * buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out over the road
  * buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
- * buildFitting(faces, { ...here, kind: 'roadLamp', x: 14, arms: 3, bend: 'straight' }); // on a roundabout
+ * buildFitting(faces, { ...here, kind: 'roadLamp', x: 14, arms: 3, bend: 'straight', concrete: true }); // on a roundabout
  * buildFitting(faces, { ...here, kind: 'bollardLamp', up: 0.85, colour: 0x2e3236, x: 17 });
  * buildFitting(faces, { ...here, kind: 'dishLamp', x: 20, twin: true, arm: 0.65 });
  * buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });
@@ -99,15 +99,40 @@ function head(faces, { up, from, colour }) {
 
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const ROAD_LAMPS = Object.freeze({
-  /** A mast with `arms` evenly spaced heads `up` metres over the ground, `arm` metres out; `bend` 'neck' for an arm bent over from the mast, 'straight' for one that rises a little. */
+  /** A mast with `arms` evenly spaced heads `up` metres over the ground, `arm` metres out; `bend` 'neck' for an arm bent over from the mast, 'straight' for one that rises a little. Set `concrete` to stand them on a tapered cast shaft with a steel collar. */
   roadLamp(faces, item) {
-    const { up, arm, arms, bend, colour, headColour } = { ...ROAD_LAMP, ...item },
+    const { up, arm, arms, bend, colour, headColour, concrete } = { ...ROAD_LAMP, ...item },
       isNeck = bend === 'neck',
       top = isNeck ? up - Math.min(1.1, arm * 0.62) : up - 0.12;
-    faces.use(SURFACE.paint, C(colour), 0.5);
-    faces.slab([-0.17, 0.17], [0, 0.025], [-0.17, 0.17], SIDE.all - SIDE.bottom);
-    faces.turned([0, 0, 0], [[0.105, 0.02], [0.1, 1.15], [0.082, 1.22], [0.05, top]], { sides: 10 }); // prettier-ignore
-    faces.slab([0.09, 0.106], [0.5, 0.85], [-0.05, 0.05], SIDE.all); // the little door to its wires
+    if (concrete) {
+      faces.use(SURFACE.concrete, C(colour), 0.55);
+      faces.turned(
+        [0, 0, 0],
+        [
+          [0.157, 0],
+          [0.095, top - 0.12],
+          [0.091, top],
+        ],
+        { sides: 14 },
+      );
+      faces.use(SURFACE.metal, C(headColour), 0.4);
+      faces.turned(
+        [0, top - 0.13, 0],
+        [
+          [0.097, 0],
+          [0.098, 0.025],
+          [0.098, 0.17],
+          [0.094, 0.18],
+          [0, 0.18],
+        ],
+        { sides: 14 },
+      );
+    } else {
+      faces.use(SURFACE.paint, C(colour), 0.5);
+      faces.slab([-0.17, 0.17], [0, 0.025], [-0.17, 0.17], SIDE.all - SIDE.bottom);
+      faces.turned([0, 0, 0], [[0.105, 0.02], [0.1, 1.15], [0.082, 1.22], [0.05, top]], { sides: 10 }); // prettier-ignore
+      faces.slab([0.09, 0.106], [0.5, 0.85], [-0.05, 0.05], SIDE.all); // the little door to its wires
+    }
     const { frame, view } = faces;
     for (const { ax, az } of directions(frame, arms)) {
       faces.place({ ...frame, ax, az, nx: -az, nz: ax }, view);

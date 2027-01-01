@@ -101,6 +101,32 @@ test('a road lamp is as high as it says, and its light hangs over the road', () 
   assert.equal(roadLampLights({ ...HERE, kind: 'dishLamp', up: 4 })[0].y, 4);
 });
 
+test('the hump sign has a smooth crest and both ends touch its baseline', () => {
+  const [base, curve] = SIGN_FACES.hump.layers[1].pieces,
+    edge = Math.max(...base.map(([, y]) => y));
+  assert.ok(curve.length >= 9);
+  for (const point of [curve[0], curve.at(-1)]) assert.ok(Math.abs(edge - point[1]) < 1e-8);
+  assert.ok(curve.slice(1, -1).every(([, y]) => y > edge));
+  assert.ok(curve.slice(1).every(([x], i) => x < curve[i][0]));
+});
+
+test('the cast shaft tapers to its collar and carries the same lights', () => {
+  const row = { ...HERE, kind: 'roadLamp', up: 8, arms: 2, arm: 2, concrete: true },
+    shaft = built(row),
+    width = (low, high) => {
+      let radius = 0;
+      for (let i = 0; i < shaft.faces * 12; i += 3) {
+        const y = shaft.position[i + 1];
+        if (y >= low && y <= high) radius = Math.max(radius, Math.hypot(shaft.position[i], shaft.position[i + 2]));
+      }
+      return radius;
+    };
+  assert.ok(width(0, 0.01) > 0.15 && width(0, 0.01) < 0.16);
+  assert.ok(width(6.74, 6.81) > 0.09 && width(6.74, 6.81) < 0.1);
+  assert.deepEqual(roadLampLights(row), roadLampLights({ ...row, concrete: false }));
+  assert.ok(Math.abs(boxOf(shaft)[3] - 8) < 0.2);
+});
+
 test('a path light shines between its rings, below the cap even on raised ground', () => {
   for (const up of [0.8, 1.05]) {
     const item = { ...HERE, kind: 'bollardLamp', up, y: 2.4, colour: 0x30312e },
