@@ -4,7 +4,7 @@
  *
  * @module
  */
-const WHITE = { surface: 'paint', colour: 0xe9eae5, wear: 0.12 }, // the frames round the bays, the slabs and the wall behind them
+const WHITE = { surface: 'paint', colour: 0xe9eae5, wear: 0.12 }, // the slabs and the wall behind them
   STEEL = 0xb4bdc2,
   FRAME = 0xe0e4e4,
   PANEL = { surface: 'paint', colour: 0xaac9d8, sunk: true }; // blue-grey, in the plane of the glass
@@ -28,7 +28,7 @@ const BALCONIES = {
     { from: 15.35, wides: [2.8, 3.7, 2.8], doors: [LEAF_RIGHT, MIDDLE_LEFT, LEAF_LEFT] },
     { from: 30.2, wides: [3.2, 4.1, 3.2], doors: [LEAF_RIGHT, BROAD_LEFT, LEAF_LEFT] },
   ],
-  ...{ depth: 1.3, from: -1, kinds: 'tubes', ...WHITE, iron: STEEL, back: WHITE, surround: { thick: 0.26 } },
+  ...{ depth: 1.3, from: -1, kinds: 'tubes', ...WHITE, iron: STEEL, back: WHITE, surround: { thick: 0.26, colour: 0xfcffff, wear: 0.05 } },
   dividers: { every: 0.16, colour: 0xb4b8bb },
   downlight: { colour: 0xb9bab4, wide: 0.22 },
   door: { high: 2.6, frame: FRAME, bar: 0.05, sunk: 0.14, post: true },
