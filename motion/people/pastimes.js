@@ -12,6 +12,9 @@
  *   now = { t: 12, own: 0.4, rest: 0, shift: 0 };
  * restPose(body, 'prone', now); // on the front, up on the elbows
  * poseHands(body, 'prone', 'read', now);
+ * const seated = { ...now, table: true, at: 'piano' }; // at keyboardPlaces().player, facing the instrument
+ * restPose(body, 'sit', seated);
+ * poseHands(body, 'sit', 'piano', seated);
  * ```
  *
  * @level part
@@ -48,6 +51,7 @@ export const PASTIMES = Object.freeze([
   'point',
   'write',
   'type',
+  'piano',
   'unlock', // bent over a dial lock
   'phone',
   'eat',
@@ -77,7 +81,7 @@ const SEATS = new Set(['sit', 'ground', 'cross', 'heels', 'stretch']),
   isSeat = name => SEATS.has(name),
   wayFor = (at, rest, atTable) => {
     const ways = HANDS[at];
-    if (!ways) return null;
+    if (!ways || (at === 'piano' && rest !== 'sit')) return null;
     return (atTable && ways.table) || (isSeat(rest) ? ways.lap : ways[REST_WAYS[rest] ? rest : 'lean']) || null;
   };
 
@@ -165,10 +169,19 @@ function jointAt([x, y, z], [turnX, turnY, turnZ], long) {
   return [x - bone[0] * long, y - bone[1] * long, z - bone[2] * long];
 }
 
+// The key bed stays fixed while the distance from the fingertips to the grip point scales with the hand.
+function atKeyboard([x, y, z], stature) {
+  const inverse = 100 / stature,
+    palm = 0.09;
+  return [x * inverse, (y - palm) * inverse + palm, z * inverse];
+}
+
 // The rows of the arms, the head and the thing of one who rests in the way `n` and is at something.
 function rowsOf(body, rest, n, at, now) {
   const known = madeOf(body, `${at} ${rest}`),
-    key = keyOf(n, now);
+    // A keyboard stays at the same height and distance for every player. Cache reaches by centimetres per metre of stature.
+    stature = at === 'piano' ? clamp(Math.round((now.scale ?? 1) * 100), 70, 130) : 100,
+    key = keyOf(n, now) * 64 + stature - 100;
   if (known.has(key)) return known.get(key);
   const way = wayFor(at, rest, now.table),
     resting = REST_WAYS[rest]?.[n] ?? null;
@@ -196,7 +209,9 @@ function rowsOf(body, rest, n, at, now) {
           const goal = how.lies ? handAt(how, by ? { ...thing.in, at: by } : thing.in) : handAtPen(how, penOn(by ? { ...thing.in, at: by } : thing.in, way.pen)); // prettier-ignore
           return reachTo({ side, breadth, at: mirrored(goal.at), along: mirrored(goal.along), out: mirrored(goal.out), wrist }, from);
         }
-        const spot = within ? mirrored(within) : trunk.point(mirrored(onLap ? laid(onLap) : place)),
+        const spot = within
+            ? mirrored(within)
+            : trunk.point(mirrored(onLap ? laid(onLap) : stature === 100 ? place : atKeyboard(place, stature))),
           slopes = ([x, y, z]) => (onLap ? [x, y * cos + z * sin, z * cos - y * sin] : [x, y, z]),
           [along, out] = HELD[held].map(each => (within ? mirrored(each) : trunk.way(slopes(mirrored(each)))));
         return reachTo({ side, breadth, at: spot, along, out, thick: how?.round, wrist }, from);
@@ -215,6 +230,7 @@ function rowsOf(body, rest, n, at, now) {
     rows = {
       rows: [way.left && arm(way.left, false, from), way.right && arm(way.right, true, from)],
       turns: turnsOf(way, thing, arm, from),
+      across: way.across ? [arm(way.across.left, false, from), arm(way.across.right, true, from)] : null,
       mouth: way.bites ? [way.left?.grasp === 'bread' ? arm(way.left, false, from, MOUTH.bread) : null, arm(toMouth(way), true, from, MOUTH[way.right.grasp])] : null, // prettier-ignore
       lean: way.lean ?? 0,
       head: looks ? lookingAt(looks) : null,
@@ -361,7 +377,7 @@ const handsOf = (body, rest, at, now) => rowsOf(body, rest, REST_WAYS[rest] ? wa
  * @param {import('../../geometry/bodies/skeleton.js').Body} body Its arms (`left`, `right`), `head` and `chest` are turned; a body of a person's own lengths.
  * @param {string} rest How it rests.
  * @param {string} at One of `PASTIMES` but `chat`; what is not done so (nobody types leaning at a wall) leaves the body as it is.
- * @param {{ t: number, own: number, rest: number, shift: number, table?: boolean, perch?: number, skirt?: boolean, share?: number }} now As for `restPose`; `table`: whether they sit at one,
+ * @param {{ t: number, own: number, rest: number, shift: number, scale?: number, table?: boolean, perch?: number, skirt?: boolean, share?: number }} now As for `restPose`; `scale`: size of the drawn player relative to the rig (default 1); `table`: whether they sit at one,
  *   0.75 m high; `share`: how far they are into it, 0 (the hands as they rest) to 1.
  * @returns {boolean} Whether it was done.
  */
@@ -370,18 +386,19 @@ export function poseHands(body, rest, at, now) {
   if (!way) return false;
   const { t, own, rest: breath, shift, share = 1 } = now,
     { chest, head, left, right } = body,
-    sway = 0.012 * breath,
+    sway = way.across ? 0 : 0.012 * breath,
     looksUp = within(t, own, GLANCES.every),
     up = STARES.has(at) ? 0 : sstep(0, 0.5, looksUp) * sstep(GLANCES.stays, GLANCES.stays - 0.6, looksUp);
-  chest.rotation.x += way.lean * share;
-  if (way.rows[0]) setArm(left, way.rows[0], share, sway);
-  if (way.rows[1]) setArm(right, way.rows[1], share, sway);
+  const reach = way.across ? 1 : share;
+  chest.rotation.x += way.lean * reach;
+  if (way.rows[0]) setArm(left, way.rows[0], reach, sway);
+  if (way.rows[1]) setArm(right, way.rows[1], reach, sway);
   if (way.head !== null) {
     const down = way.head + 0.03 * breath,
       aside = 0.7 * (drawOf(Math.floor((t + own * 97) / GLANCES.every), own) - 0.5);
     turnHead(head, lerp(down, 0.02, up), lerp(0.05 * shift, aside, up), share);
   }
-  if (share >= 1) DOING[at]?.(body, way, now, up);
+  if (reach >= 1) DOING[at]?.(body, way, now, up);
   return true;
 }
 
