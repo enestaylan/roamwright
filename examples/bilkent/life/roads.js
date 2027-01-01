@@ -21,35 +21,34 @@ const SEEN = [-560, -1990, 1412, 730], // to the far ends of the avenue and its 
   // how often each is met: small cars and saloons most, a yellow taxi, the minibus of a department, now and then a delivery or a bus of the city
   MET = { hatch: 9, saloon: 8, estate: 1.5, tall: 5, taxi: 2, van: 1.6, lorry: 0.25, bus: 0.6 };
 
-// A mapped pair of carriageways touches at a point. Take the bend on the asphalt in a single lane.
-function drivenLines({ way, line, dorms }) {
-  if (way === 975620598)
-    return [[...line.filter(([, z]) => z > -512), ...readMapLine('-460.3,-516 -460.4,-518 -461.6,-519.7 -463.6,-520.3')]];
-  if (way === 975620599)
-    return [
-      [
-        ...readMapLine('-463.6,-520.3 -465.7,-519.8 -467.1,-518.3'),
-        ...line.filter(([, z]) => z > -516 && z < -388),
-        ...readMapLine('-505.4,-384.2 -505.1,-382.1 -503.7,-380.6 -501.9,-380.2'),
-      ],
-    ];
-  if (way === 1181199101) return [[...readMapLine('-501.9,-380.2 -500,-380.8 -498.5,-382.5'), ...line.filter(([, z]) => z < -384)]];
-  // At the dormitories the southbound road crosses the other half of the street before going on to the houses.
-  // Mark the junction as an end so that both ways through it have to yield.
-  if (dorms === 2) {
-    const across = line.findIndex(([, z]) => z > 392);
-    return [line.slice(0, across + 1), line.slice(across)];
-  }
-  return [line];
-}
+// The two carriageways touch at each tip of Şehit Mustafa Tayyarcan Caddesi.
+// Keep the surveyed stretch between these northings and begin each single-lane turn on the asphalt.
+const WEST_BENDS = {
+  975620598: { southOf: -512, end: '-460.3,-516 -460.4,-518 -461.6,-519.7 -463.6,-520.3' },
+  975620599: {
+    start: '-463.6,-520.3 -465.7,-519.8 -467.1,-518.3',
+    southOf: -516,
+    northOf: -388,
+    end: '-505.4,-384.2 -505.1,-382.1 -503.7,-380.6 -501.9,-380.2',
+  },
+  1181199101: { start: '-501.9,-380.2 -500,-380.8 -498.5,-382.5', northOf: -384 },
+};
 
 /** The roads as they are driven: the campus's own, and the avenue past its two gates to the lights. */
 export const driven = planRoads({
   roads: ROUND_ROADS.filter(({ isLane, isDrive }) => !isLane && !isDrive).flatMap(road => {
-    const { way, name = '', width, isOneWay, isAvenue: isPast, arm, aside, lanes } = road,
+    const { way, line, dorms, name = '', width, isOneWay, isAvenue: isPast, arm, aside, lanes } = road,
       isAvenue = isPast || AVENUE.test(name),
-      single = way === 975620598 || way === 975620599 || way === 1181199101 || (isOneWay && width <= (isPast ? 6 : 6.9));
-    return drivenLines(road).map(line => ({
+      bend = WEST_BENDS[way],
+      single = bend || (isOneWay && width <= (isPast ? 6 : 6.9)),
+      { start, southOf = -Infinity, northOf = Infinity, end } = bend ?? {},
+      path = bend
+        ? [...(start ? readMapLine(start) : []), ...line.filter(([, z]) => z > southOf && z < northOf), ...(end ? readMapLine(end) : [])]
+        : line,
+      // The southbound way of 1607 crosses its other half at this junction. Both must yield.
+      across = dorms === 2 ? path.findIndex(([, z]) => z > 392) : -1,
+      routes = across < 0 ? [path] : [path.slice(0, across + 1), path.slice(across)];
+    return routes.map(line => ({
       line,
       width,
       isOneWay,
