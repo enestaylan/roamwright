@@ -508,7 +508,10 @@ test('the promenade keeps every lamp clear of the coping and the side paths open
   }
   assert.equal(land.surfaceAt(-33.3, 92.4), 'drain');
   const walk = STEPS.filter(row => row.promenade).map(row => readMapLine(row.line)),
-    flights = ground.flights.filter(({ from: [x, z] }) => walk.some(line => lineDistance(line, x, z) < 0.2));
+    // Grading can move either end up to four metres away from the road.
+    flights = ground.flights.filter(
+      ({ cheeks, from, to }) => cheeks?.cap && walk.some(line => Math.min(lineDistance(line, ...from), lineDistance(line, ...to)) <= 4),
+    );
   assert.equal(flights.length, 12);
   for (const { cheeks, treadColour, colour, rail } of flights) {
     assert.ok(cheeks.cap.high < cheeks.rise && cheeks.cap.out > 0);
