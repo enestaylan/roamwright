@@ -193,7 +193,7 @@ test('north drives have their bins, lamps and signs off the carriageway and faci
   nextTo('boxBin', 108, -310.4);
   nextTo('boxBin', 148, -435.8);
   const speed = nextTo('roadSign', 154.65, -432.15, 1.6),
-    parking = nextTo('roadSign', 104.1, -306.5, 1.6);
+    parking = nextTo('roadSign', 104.4, -308.1, 1.6);
   assert.equal(speed.plate, 'HIZ KASİSİ');
   assert.equal(parking.face, 'parking');
   assert.ok(speed.az > 0.9 && parking.az < -0.75);
