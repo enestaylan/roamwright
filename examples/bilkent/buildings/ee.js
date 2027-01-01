@@ -10,7 +10,8 @@ import { atDoor, coffeeHouse, lounge, porterDesk, studyTables } from 'roamwright
 import { DRESSED, board, hose, picture, posters, pots, seats, standing } from '../dress.js';
 import { EASTERN_FRONT, EASTERN_NAME, EAST_STAIR } from '../ee-east.js';
 import { COURT, COURT_LIFTS, TOWER, WINDOW_SEATS } from '../ee-court.js';
-import { USES, forUse } from '../house-uses.js';
+import { officeAt, offices, eeRoom, eePair } from '../north-rooms.js';
+import { forUse } from '../house-uses.js';
 import { ENGINEERING, STUDIES } from '../notices.js';
 
 const TRAVERTINE = 0xd1ccbf,
@@ -165,16 +166,6 @@ const ROUND = {
     },
   ],
 };
-const room = (name, use, to, number, more) => {
-  const { along = 0.2, sign: _, ...words } = USES[use] ?? { use };
-  return { name, ...words, ...more, doors: [{ to, along, sign: `EE-${number}` }] };
-};
-const pair = (use, numbers) => ({
-  cut: 'x',
-  at: [23],
-  parts: ['northA', 'northB'].map((name, i) => room(name, use, 'corridorNorth', `{floor}${numbers[i]}`)),
-});
-
 // The rooms of who teaches and searches, in the east: four along the stair, a way, and five more, a laboratory and a room to meet in about a spine.
 const BESIDE_STAIR = {
     cut: 'x',
@@ -182,8 +173,8 @@ const BESIDE_STAIR = {
     parts: [
       { name: 'service', ...forUse('plant'), doors: ['way'] },
       { name: 'washroom', ...forUse('washroom'), doors: ['way'] },
-      { name: 'officeA', use: 'office', doors: [{ to: 'way', sign: 'EE-{floor}21' }] },
-      { name: 'officeB', use: 'office', doors: [{ to: 'way', sign: 'EE-{floor}22' }] },
+      { name: 'officeA', ...officeAt(0), doors: [{ to: 'way', sign: 'EE-{floor}21' }] },
+      { name: 'officeB', ...officeAt(1), doors: [{ to: 'way', sign: 'EE-{floor}22' }] },
     ],
   },
   UPPER_EAST = {
@@ -205,7 +196,7 @@ const BESIDE_STAIR = {
             ],
           },
           { name: 'spine', ...way, things: SPINE },
-          { cut: 'z', into: 5, part: { name: 'office', use: 'office', doors: ['spine'] } },
+          offices('office', 'spine', 5),
         ],
       },
     ],
@@ -249,11 +240,11 @@ const loftIn = colour => ({
 });
 
 // The large room to the south, of another use on every storey.
-const southIn = use => ({ south: room('southRoom', use, 'corridorSouth', '{floor}17') });
+const southIn = use => ({ south: eeRoom('southRoom', use, 'corridorSouth', '{floor}17') });
 
 // What every storey over the ground has, but for its west.
 const UPPER = {
-  north: pair('classroom', [12, 14]),
+  north: eePair('classroom', [12, 14]),
   ...southIn('seminarRoom'),
   east: UPPER_EAST,
   court: { name: 'court', sky: true, over: 'court', sides: { corridorNorth: 'open', corridorSouth: 'open' } },
@@ -347,9 +338,9 @@ export default {
               },
             ],
           },
-          north: pair('electronicsLab', ['03', '04']),
+          north: eePair('electronicsLab', ['03', '04']),
           // robots, on low tables one can walk round
-          south: room(
+          south: eeRoom(
             'robots',
             [
               {
@@ -481,7 +472,7 @@ export default {
             at: [-20.4, -8.4],
             parts: [
               { name: 'lab', use: 'electronicsLab', doors: [{ to: 'computers', wide: 1.2, leaves: 2 }] },
-              room('computers', 'computerRoom', 'corridorWest', '105'),
+              eeRoom('computers', 'computerRoom', 'corridorWest', '105'),
               {
                 name: 'studyHall',
                 use: [
@@ -504,7 +495,7 @@ export default {
               },
             ],
           },
-          north: pair('classroom', ['01', '02']),
+          north: eePair('classroom', ['01', '02']),
           south: {
             name: 'cafe',
             sides: { corridorSouth: 'glass' },
@@ -562,7 +553,7 @@ export default {
               {
                 cut: 'x',
                 at: [36.3, 40.2, 44.1],
-                parts: ['23', '24', '25', '26'].map(number => ({ name: `office${number}`, use: 'office', doors: [{ to: 'way', sign: `EE-1${number}` }] })), // prettier-ignore
+                parts: ['23', '24', '25', '26'].map((number, i) => ({ name: `office${number}`, ...officeAt(i), doors: [{ to: 'way', sign: `EE-1${number}` }] })), // prettier-ignore
               },
               { name: 'conferenceAbove', over: 'conference', wall: { surface: 'wood', colour: 0x8f6540, wear: 0.06 } },
             ],
@@ -604,8 +595,8 @@ export default {
                 use: OPEN_OFFICE,
                 ...{ serves: 'office', doors: [{ to: 'computers', along: 0.3, wide: 1.2, leaves: 2, sign: 'EE-209' }] },
               },
-              room('computers', 'computerRoom', 'corridorWest', '211'),
-              room('control', 'electronicsLab', 'corridorSouth', '215'),
+              eeRoom('computers', 'computerRoom', 'corridorWest', '211'),
+              eeRoom('control', 'electronicsLab', 'corridorSouth', '215'),
             ],
           },
         },
@@ -631,7 +622,7 @@ export default {
                 cut: 'x',
                 at: [11],
                 parts: [
-                  { cut: 'z', into: 3, part: { name: 'west', use: 'office', doors: ['passage'] } },
+                  offices('west', 'passage', 3),
                   {
                     ...{ name: 'passage', ...way, sides: { entrance: 'open' } },
                     things: [
