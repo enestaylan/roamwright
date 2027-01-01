@@ -6,18 +6,20 @@
 import { AT, HOUSE, LEVELS } from './figures.js';
 
 const { plaza, loggia } = LEVELS,
-  COOL = 0xc7e2ff,
+  COOL = 0xe0ebff,
   BLUE = 0x8bcaff,
   IVORY = 0xffd69d,
-  PEARL = 0xffece6,
+  PEARL = 0xffdfd2,
   AMBER = 0xffb85f,
+  HONEY = 0xffc14f,
   SPOT = 0xfff9ee;
 
-/** The centres of the two banks of downlights under the canopy, and the light reflected from the boards. */
+/** Downlights, a beam from the lip of the canopy into the recess and a warm reflection from the boards. */
 export const STAGE = [
-  { at: [-5.9, 10.7, 0], to: [-4, LEVELS.stage, 0], colour: SPOT, reach: 18, spread: 0.85, strength: 6.8 },
-  { at: [3.8, 8.1, 0], to: [1, LEVELS.stage, 0], colour: IVORY, reach: 14, spread: 0.92, strength: 3.8 },
-  { at: [-2, LEVELS.stage, 0], to: [1, 10, 0], colour: AMBER, reach: 16, spread: 1.12, strength: 2.4 },
+  { at: [-5.9, 10.7, 0], to: [-4, LEVELS.stage, 0], colour: SPOT, reach: 18, spread: 0.85, strength: 9 },
+  { at: [3.8, 8.1, 0], to: [1, LEVELS.stage, 0], colour: SPOT, reach: 14, spread: 0.92, strength: 6.3 },
+  { at: [-8.5, 11.2, 0], to: [HOUSE.recess.back, 4, 0], colour: IVORY, reach: 22, spread: 0.64, strength: 6 },
+  { at: [-2, LEVELS.stage, 0], to: [1, 10, 0], colour: HONEY, reach: 16, spread: 1.12, strength: 3.1 },
 ];
 
 /** Each lamp on the court and the beam it throws, in the same frame as the walls. */
@@ -30,7 +32,7 @@ export const FOOTLIGHTS = [-1, 1].flatMap(side => [
         at: [23, plaza + 0.28, z * side],
         to: [HOUSE.tower.x1, plaza + (tower ? 1.9 : 5), (tower ? 12.4 : 7.6) * side],
         colour: tower ? (side > 0 ? BLUE : COOL) : IVORY,
-        strength: tower ? 13 : 3,
+        strength: tower ? 17 : 1.2,
         spread: tower ? 0.76 : 0.46,
         reach: tower ? 4.6 : 6,
       },
@@ -47,7 +49,7 @@ export const FOOTLIGHTS = [-1, 1].flatMap(side => [
       at: [15.45, y + 0.15, z * side],
       to: [16.2, HOUSE.loggia.low, z * side],
       colour: PEARL,
-      strength: 2.5,
+      strength: 3.4,
       spread: 0.55,
       reach: 16,
     },
@@ -74,3 +76,6 @@ export const REFLECTED = [-1, 1].map(side =>
     reach: 32,
   }),
 );
+
+// Several layers of fabric intercept the light that reaches the outer sheet.
+export const FILTERED = REFLECTED.map(beam => ({ ...beam, strength: beam.strength * 0.4 }));

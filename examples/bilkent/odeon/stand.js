@@ -24,7 +24,7 @@ import { isInReach } from 'roamwright/math/numbers/kept-in-reach.js';
 import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { SWALLOWS, flags } from './dressing.js';
-import { FOOTLIGHTS, STAGE, REFLECTED } from './lights.js';
+import { FOOTLIGHTS, STAGE, REFLECTED, FILTERED } from './lights.js';
 import { banks } from './ends.js';
 import { brink, overhang } from './behind.js';
 import { AMONG_CLOTHS, AT, CHAIR, FOYER, HOUSE, LEVELS, UNDER_CLOTH, VEINED } from './figures.js';
@@ -139,12 +139,14 @@ export function standOdeon(world, { kit, after }) {
     }
     panes.castShadow = slender.castShadow = false;
     await breathe();
-    const lit = floodWash(REFLECTED, { level: kit.uniforms.uNight, through: 0.8 }),
+    const wash = { level: kit.uniforms.uNight, through: 0.8 },
+      lit = floodWash(FILTERED, wash),
+      glint = floodWash(REFLECTED, wash),
       clothed = over => inBreaths(sailclothWork({ seed: 9, wind: sky?.wind?.uniforms ?? null, time, cloth: over }), breathe),
       cloth = await clothed(null),
       hung = await clothed(AMONG_CLOTHS);
     sheets = sheetMesh(roof.sheets, lit(hung));
-    const glass = sheetMesh(roof.net, lit(createPaneNet({ glass: 0xa3aaa4, solid: 0.42 })), { shadows: false });
+    const glass = sheetMesh(roof.net, glint(createPaneNet({ glass: 0xa3aaa4, solid: 0.42 })), { shadows: false });
     glass.renderOrder = 2;
     group.add(sheetMesh(roof.skin, lit(cloth)), sheets);
     group.add(glass);
