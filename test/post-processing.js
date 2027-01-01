@@ -114,11 +114,43 @@ function checkContactResponse(renderer, camera, scene, pipeline, render, setStre
   water.material.dispose();
   scene.remove(floor);
   floor.geometry.dispose();
+  // Look squarely at a slab. Moving the same thin rails off it should remove the streaks between them.
+  camera.position.set(10, 0, 5);
+  camera.lookAt(10, 0, 0);
+  const slab = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), material),
+    blade = new THREE.BoxGeometry(0.065, 5, 0.07),
+    rails = new THREE.Group();
+  slab.position.x = rails.position.x = 10;
+  for (const x of [-0.9, 0, 0.9]) {
+    const bar = new THREE.Mesh(blade, material);
+    bar.position.x = x;
+    rails.add(bar);
+  }
+  scene.add(slab);
+  const bare = sample(1.5).pixels;
+  scene.add(rails);
+  function streak(height) {
+    rails.position.z = height;
+    const shaded = sample(1.5).pixels;
+    let most = 0;
+    for (let y = 8; y < target.height - 8; y++)
+      for (const x of [3, 4, 5, 6, 7]) {
+        const i = (y * target.width + target.width / 2 + x) * 4;
+        most = Math.max(most, bare[i] - shaded[i]);
+      }
+    return most;
+  }
+  const joined = streak(0.035),
+    suspended = streak(0.4);
+  check(joined > 5 && suspended <= 2, `Shade beside rails out of 255, joined ${joined}, suspended ${suspended}`);
+  scene.remove(rails, slab);
+  slab.geometry.dispose();
+  blade.dispose();
   material.dispose();
   quad.geometry.dispose();
   copyMaterial.dispose();
   target.dispose();
-  return darkened;
+  return { darkened, joined, suspended };
 }
 
 // How far a patch's pixels stray from their neighbours along the way in which its shade should not change ([1, 0] along a row,
@@ -450,13 +482,11 @@ export function run(canvas) {
       check(hidden[0] > hidden[1] + 50, name + ': overlay drew through scene depth');
       marker.position.z = 1.2;
     }
-    results.push(
-      'Local ambient occlusion changed ' +
-        checkContactResponse(renderer, camera, scene, pipeline, render, value => {
-          contactStrength = value;
-        }) +
-        ' depth samples without adding a draw',
-    );
+    const { darkened, joined, suspended } = checkContactResponse(renderer, camera, scene, pipeline, render, value => {
+      contactStrength = value;
+    });
+    results.push(`Local ambient occlusion changed ${darkened} depth samples without adding a draw`);
+    results.push(`Shade beside rails out of 255, joined ${joined}, suspended ${suspended}`);
     checkMaterialResponse(renderer, camera);
     results.push('Dim light and reflected textile light passed');
     results.push('Thin wires stay in a still picture (' + checkThinLines(renderer) + ')');
