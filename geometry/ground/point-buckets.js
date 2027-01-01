@@ -7,6 +7,8 @@
  * near.some(2, 1, 1, () => true); // whether one stands within a metre
  * const built = insideFootprints([[[0, 0], [3, 0], [1, 3]]]);
  * built(1, 1); // inside a house
+ * const driven = onWays([{ line: [[0, 9], [80, 9]], width: 6 }], 2);
+ * driven(40, 13.5); // on the road or less than two metres past its edge
  * ```
  *
  * @level matter
@@ -15,7 +17,10 @@
  */
 
 import { cellKey } from '../../math/plane/cell-key.js';
-import { insidePolygon, polygonCentre } from '../../math/plane/polygon.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
+import { segmentDistance } from './path-field.js';
+
+const FILED = 4096; // squares one outline is filed in at most
 
 /** Index points of an append-only list. Filed x, z and radius are immutable. */
 export class PointBuckets {
@@ -82,6 +87,38 @@ export class PointBuckets {
   }
 }
 
+// Files things in every square their box touches, so that a question asks its own square alone however large one of them is.
+function fileBoxes(things, cell) {
+  const cells = new Map(),
+    vast = []; // those of more squares than are worth filing
+  for (const thing of things) {
+    const [c0, r0, c1, r1] = thing.box.map(at => Math.floor(at / cell));
+    if (!((c1 - c0 + 1) * (r1 - r0 + 1) <= FILED)) vast.push(thing);
+    else
+      for (let column = c0; column <= c1; column++)
+        for (let row = r0; row <= r1; row++) {
+          const key = cellKey(column, row),
+            held = cells.get(key);
+          if (held) held.push(thing);
+          else cells.set(key, [thing]);
+        }
+  }
+  return (x, z, test) => {
+    const isIt = thing => x >= thing.box[0] && z >= thing.box[1] && x <= thing.box[2] && z <= thing.box[3] && test(thing);
+    return (cells.get(cellKey(Math.floor(x / cell), Math.floor(z / cell)))?.some(isIt) ?? false) || vast.some(isIt);
+  };
+}
+function boxAround(points, beyond = 0) {
+  const box = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, z] of points) {
+    box[0] = Math.min(box[0], x - beyond);
+    box[1] = Math.min(box[1], z - beyond);
+    box[2] = Math.max(box[2], x + beyond);
+    box[3] = Math.max(box[3], z + beyond);
+  }
+  return box;
+}
+
 /**
  * Test the union of many footprints, including those that overlap. A footprint can cover a whole cell with no corner in it.
  *
@@ -90,14 +127,22 @@ export class PointBuckets {
  * @returns {(x:number, z:number) => boolean} Whether the place lies inside any outline.
  */
 export function insideFootprints(outlines, cell = 32) {
-  const houses = outlines
-      .filter(points => points.length)
-      .map(points => {
-        const [x, z] = polygonCentre(points),
-          radius = points.reduce((r, [u, v]) => Math.max(r, (u - x) ** 2 + (v - z) ** 2), 0);
-        return { x, z, points, radius: Math.sqrt(radius) };
-      }),
-    near = new PointBuckets(houses, cell, house => house.radius);
-  return (x, z) =>
-    near.some(x, z, 0, house => (x - house.x) ** 2 + (z - house.z) ** 2 <= house.radius ** 2 && insidePolygon(house.points, x, z), true);
+  const ask = fileBoxes(outlines.filter(points => points.length).map(points => ({ points, box: boxAround(points) })), cell); // prettier-ignore
+  return (x, z) => ask(x, z, ({ points }) => insidePolygon(points, x, z));
+}
+
+/**
+ * Tests whether a place lies on any of many ways, or near its edge.
+ *
+ * @param {{ line: number[][], width?: number }[]} ways Lines of at least two `[x, z]` points, and how broad each is, metres.
+ * @param {number} [most=0] The farthest past an edge anybody will ask about, metres.
+ * @param {number} [cell=16] Metres to a side of a cell.
+ * @returns {(x: number, z: number, beyond?: number) => boolean} Whether the place lies less than `beyond` metres past the edge of one, `most` unless told.
+ */
+export function onWays(ways, most = 0, cell = 16) {
+  const pieces = ways.flatMap(({ line, width = 6 }) =>
+      line.slice(1).map((to, i) => ({ from: line[i], to, half: width / 2, box: boxAround([line[i], to], width / 2 + most) })),
+    ),
+    ask = fileBoxes(pieces, cell);
+  return (x, z, beyond = most) => ask(x, z, ({ from, to, half }) => segmentDistance(x, z, from, to) < half + beyond);
 }

@@ -325,13 +325,13 @@ buildFerryHall(faces, glass, { ...quay, x: 110, up: 1.5 }, FERRY_HALLS.stop); //
 
 **In `FERRY_HALLS`:** `hall`, `pavilion`, `stop`.
 
-## A flag with a crescent and a star, a university's banner with its seal, a star on a cloth
+## A flag with a crescent and a star, a university's banner with its seal, a star on a cloth, a badge of rays over waves
 
 `crescentPrint` of `geometry/towns/flag-prints.js` ([Parts](part.md)). What is printed on flags and long banners, as `layPrint` (printed-face.js) takes it: a star of five points, a crescent with its star, a seal on two halves. Colours are the caller's. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { crescentPrint, sealPrint } from 'roamwright/geometry/towns/flag-prints.js';
+import { crescentPrint, raysBadge, sealPrint } from 'roamwright/geometry/towns/flag-prints.js';
 import { layPrint } from 'roamwright/geometry/towns/printed-face.js';
 
 const faces = new CityFaces(),
@@ -606,7 +606,7 @@ import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
 const near = LEVEL.near; // one of three, each with fewer parts
 ```
 
-**Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js), [bilkent/odeon/wings.js](../../examples/bilkent/odeon/wings.js).
+**Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js), [bilkent/odeon/towers.js](../../examples/bilkent/odeon/towers.js).
 
 **In `LEVEL`:** `near`, `middle`, `far`.
 
@@ -758,7 +758,7 @@ const jobs = farCountryJobs(() => ({
 jobs['far country']({ part: 'houses' }).copies; // one file with one house
 ```
 
-**Gives back:** The job `far country` for `attachWorker`. Its parts: `land`, the rows `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Gives back:** The job `far country` for `attachWorker`. Its parts: `land`, the rows `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/own-jobs.js](../../examples/bilkent/own-jobs.js).
 
 ## A round city wall with its towers, whole or breached by a siege
 

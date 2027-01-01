@@ -13,7 +13,8 @@
 
 import * as THREE from 'three';
 import { onCardOnly } from '../gpu/textures.js';
-import { buildCoveragePreservingMipmaps } from '../gpu/alpha-mips.js';
+import { atOnce } from '../../runtime/frames/in-steps.js';
+import { coverageMipmapWork } from '../gpu/alpha-mips.js';
 import { atlasOptions, bakeTreeImpostorRow } from './tree-impostor-row.js';
 
 /** Default maximum width or height of one impostor atlas texture in texels (WebGL 2 minimum guarantee). */
@@ -70,7 +71,46 @@ export function buildImpostorSpeciesTexture(speciesList) {
  * @param {object} [options] - `headings`, `tileSize`, `referenceThreshold`, `dilatePasses`, and optional `maxTextureSide`.
  * @returns {object} Baked impostor atlas `{ texture, speciesTexture, mipmaps, width, height, tileSize, headings, columns, rowsPerColumn, species, dispose }`.
  */
-export function treeImpostorAtlasOfRows(rows, options = {}) {
+export const treeImpostorAtlasOfRows = (rows, options) => atOnce(treeImpostorAtlasWork(rows, options));
+
+/**
+ * The same as work in steps (runtime/frames/in-steps.js), for woods that come while the world is being walked.
+ *
+ * @param {Array<{rgba: Uint8Array, species: object}>} rows A row to a tree, all baked with the same options.
+ * @param {object} [options] As `treeImpostorAtlasOfRows`.
+ * @returns {Generator<unknown, object>} For `overFrames`; returns the atlas.
+ */
+export function* treeImpostorAtlasWork(rows, options = {}) {
+  return atlasOf(rows, yield* treeSheetWork(rows, options));
+}
+
+/**
+ * The same with its pixels from a worker (`worldJobs`): a quarter of a second for twenty trees, which no page need take. Where no worker can, they are made here, step by step.
+ *
+ * @param {{ pooled: () => boolean, run: (job: string, input: object) => Promise<object> } | null} workers The world's.
+ * @param {Array<{rgba: Uint8Array, species: object}>} rows A row to a tree, all baked with the same options.
+ * @param {object} [options] As `treeImpostorAtlasOfRows`.
+ * @returns {Generator<unknown, object>} For `overFrames`, which waits for the worker; returns the atlas. Without workers `atOnce` can go through it too.
+ */
+export function* treeImpostorAtlasOn(workers, rows, options = {}) {
+  const sheet = workers?.pooled() && (yield sheetBy(workers, rows, options));
+  return sheet ? atlasOf(rows, sheet) : yield* treeImpostorAtlasWork(rows, options);
+}
+
+// (the worker gets pixels of its own, which it can let go of at once)
+function sheetBy(workers, rows, options) {
+  const own = rows.map(({ rgba }) => ({ rgba: rgba.slice() })),
+    moved = own.map(({ rgba }) => rgba.buffer);
+  return workers.run('tree sheet', { rows: own, options }, moved).catch(() => null);
+}
+
+/**
+ * The pixels of an atlas, for a worker.
+ *
+ * @param {Array<{rgba: Uint8Array}>} rows As `treeImpostorAtlasWork` takes them. @param {object} [options] Likewise.
+ * @returns {Generator<unknown, object>} Returns its `mipmaps` and how the rows lie in it.
+ */
+export function* treeSheetWork(rows, options = {}) {
   if (!Array.isArray(rows) || !rows.length) {
     throw new RangeError('createTreeImpostorAtlas requires at least one prototype');
   }
@@ -105,14 +145,19 @@ export function treeImpostorAtlasOfRows(rows, options = {}) {
     }
   }
 
-  const mipmaps = buildCoveragePreservingMipmaps(atlasRgba, atlasWidth, atlasHeight, {
+  yield;
+  const mipmaps = yield* coverageMipmapWork(atlasRgba, atlasWidth, atlasHeight, {
     referenceThreshold,
     dilatePasses,
     tileWidth: tileSize,
     tileHeight: tileSize,
   });
+  return { mipmaps, width: atlasWidth, height: atlasHeight, tileSize, headings, columns, rowsPerColumn };
+}
 
-  const texture = new THREE.DataTexture(mipmaps[0].data, atlasWidth, atlasHeight, THREE.RGBAFormat, THREE.UnsignedByteType);
+function atlasOf(rows, sheet) {
+  const { mipmaps, width, height } = sheet,
+    texture = new THREE.DataTexture(mipmaps[0].data, width, height, THREE.RGBAFormat, THREE.UnsignedByteType);
   texture.mipmaps = mipmaps;
   texture.generateMipmaps = false;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -134,13 +179,7 @@ export function treeImpostorAtlasOfRows(rows, options = {}) {
   return {
     texture,
     speciesTexture,
-    mipmaps,
-    width: atlasWidth,
-    height: atlasHeight,
-    tileSize,
-    headings,
-    columns,
-    rowsPerColumn,
+    ...sheet,
     species,
     dispose() {
       texture.dispose();

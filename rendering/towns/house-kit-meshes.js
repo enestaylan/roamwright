@@ -33,6 +33,7 @@ import { INDEX_BYTES } from '../batches/piece-batch-pack.js';
 
 // The kinds a kit's arrays may hold, in their order.
 const MESH_KEYS = Object.freeze([...KIT_KEYS, ...EXTRA_KEYS]);
+const FEW = 2000; // corners the page wears itself, sooner than it could hand them over
 const SHEET = Object.freeze({ roughness: 0.55, metalness: 0.4 }); // of old lead or copper
 const SYNC_HAND_OVER = createHandOver({ painted: () => Promise.resolve(), frameShare: () => Infinity });
 
@@ -85,8 +86,9 @@ export function createHouseKitMaterials({ keys = KIT_KEYS, doubleSide = false, r
  * @param {boolean} [options.padded=false] Pad three-byte compact normal and colour arrays of static kit meshes and cells to four bytes per
  *   vertex, as settlement-quarter blocks are, so the card reads them at four-byte strides (a padded colour draws through the same
  *   program as a three-byte one: `paddedColour` of geometry-view.js).
+ * @param {object | null} [options.workers=null] The world's pool (`createWorldWorkers`), which works out the worn edges of what `kitStaticPaced` and `kitMeshesPaced` make.
  * @param {(mesh: THREE.InstancedMesh) => void} [options.tinted] Called with each instanced mesh whose instances have a colour each.
- * @returns {object} `materials` (the resolved material map), `kitStatic(kit, parent, materialOf, pad)`, `kitMeshes(parts, parent,
+ * @returns {object} `materials` (the resolved material map), `kitStatic(kit, parent, materialOf, pad)`, `kitStaticWork`, the same as work for `overFrames`, `kitMeshes(parts, parent,
  *   materialOf, pad)`, `kitMeshesPaced(parts, parent, breathe, materialOf, pad)`, `instancedOf(meshes, n, group)`,
  *   `kitInstanced(kit, n, group)`, `cellPieces(cellsOfKinds, parent, far, detail, materialOf)`, `pieceSwitch(batch, id)`, and
  *   `toCard(steps, signal)`.
@@ -98,18 +100,25 @@ export function createHouseKitMeshes({
   worldDrawn = () => true,
   handOver = SYNC_HAND_OVER,
   padded = false,
+  workers = null,
   tinted = false,
 } = {}) {
   const { drain, heldBytes, paced } = handOver,
     ownMaterial = k => materials[k];
 
+  // The same as `wornPartsWork`, by a worker where there is one and enough to do: work for `inBreaths`.
+  function* wornAway(arrays) {
+    const run = arrays.position.length > FEW * 3 && workers?.pooled() ? workers.run : null;
+    return (run && (yield run('worn parts', arrays).catch(() => null))) || (yield* wornPartsWork(arrays));
+  }
+
   // One kind's arrays as meshes under `parent`: one, and another for stones among what is built (loose-stones.js); none if it has none.
   // `isOwn`: the arrays were made for this alone, and give their memory back as soon as others stand in their place.
-  function* kindMesh(k, part, parent, materialOf, pad, { weld = false, isOwn = false } = {}) {
+  function* kindMesh(k, part, parent, materialOf, pad, { weld = false, isOwn = false, wear = wornPartsWork } = {}) {
     if (!part?.position.length) return [];
     const mesh = yield* meshWithStonesWork(part, materialOf(k) ?? ownMaterial(k), function* (arrays, material) {
       const { sphere } = arrays,
-        held = weld ? indexParts(arrays) : material?.userData?.wornMarks === 'normal' ? yield* wornPartsWork(arrays) : arrays,
+        held = weld ? indexParts(arrays) : material?.userData?.wornMarks === 'normal' ? yield* wear(arrays) : arrays,
         drawn = pad ? padParts(held) : held,
         one = new THREE.Mesh(geometryOf(drawn, sphere, { isOwn: isOwn || held !== arrays }), material);
       if (held !== arrays) letGoAllBut(held, drawn);
@@ -133,19 +142,20 @@ export function createHouseKitMeshes({
     for (const k of MESH_KEYS) kit[k]?.release();
     return MESH_KEYS.flatMap((k, kind) => atOnce(kindMesh(k, parts[kind], parent, materialOf, pad, { weld, isOwn: true })));
   }
-  // Same meshes as kitStatic, yielding within large kinds as well as between them so large sets do not hold a live frame.
-  async function kitStaticPaced(kit, parent, breathe = async () => {}, materialOf = ownMaterial, pad = padded) {
+  // Same meshes as kitStatic, as work for `overFrames` or `inBreaths`: the page only puts together what the workers wear.
+  function* kitStaticWork(kit, parent, materialOf = ownMaterial, pad = padded) {
     const out = [];
     for (const k of MESH_KEYS.filter(key => KIT_KEYS.includes(key) || kit[key]?.count)) {
       const part = kit[k].parts(true, pad);
       kit[k].release();
-      const meshes = await inBreaths(kindMesh(k, part, parent, materialOf, pad, { isOwn: true }), breathe);
-      if (!meshes.length) continue;
-      out.push(...meshes);
-      await breathe();
+      out.push(...(yield* kindMesh(k, part, parent, materialOf, pad, { isOwn: true, wear: wornAway })));
+      yield;
     }
     return out;
   }
+  // Same meshes as kitStatic, yielding within large kinds as well as between them so large sets do not hold a live frame.
+  const kitStaticPaced = (kit, parent, breathe = async () => {}, materialOf = ownMaterial, pad = padded) =>
+    inBreaths(kitStaticWork(kit, parent, materialOf, pad), breathe);
   // A kit's arrays (GB.parts, a kind to each of KIT_KEYS, then what there is of EXTRA_KEYS) as meshes, one to a kind that has any.
   const kitMeshes = (parts, parent, materialOf = ownMaterial, pad = padded) =>
     MESH_KEYS.flatMap((k, kind) => atOnce(kindMesh(k, parts[kind], parent, materialOf, pad)));
@@ -153,7 +163,7 @@ export function createHouseKitMeshes({
   async function kitMeshesPaced(parts, parent, breathe = async () => {}, materialOf = ownMaterial, pad = padded) {
     const out = [];
     for (let kind = 0; kind < MESH_KEYS.length; kind++) {
-      const meshes = await inBreaths(kindMesh(MESH_KEYS[kind], parts[kind], parent, materialOf, pad), breathe);
+      const meshes = await inBreaths(kindMesh(MESH_KEYS[kind], parts[kind], parent, materialOf, pad, { wear: wornAway }), breathe);
       if (!meshes.length) continue;
       out.push(...meshes);
       await breathe();
@@ -252,5 +262,17 @@ export function createHouseKitMeshes({
     };
   }
 
-  return { cellPieces, instancedOf, kitInstanced, kitMeshes, kitMeshesPaced, kitStatic, kitStaticPaced, materials, pieceSwitch, toCard };
+  return {
+    cellPieces,
+    instancedOf,
+    kitInstanced,
+    kitMeshes,
+    kitMeshesPaced,
+    kitStatic,
+    kitStaticPaced,
+    kitStaticWork,
+    materials,
+    pieceSwitch,
+    toCard,
+  };
 }

@@ -581,7 +581,7 @@ import { CREEPERS } from 'roamwright/geometry/plants/creeper-kinds.js';
 const kinds = Object.keys(CREEPERS);
 ```
 
-**In `CREEPERS`:** `ivy`, `trailer`, `bindweed`, `bean`, `grapevine`.
+**In `CREEPERS`:** `ivy`, `trailer`, `hangingIvy`, `bindweed`, `bean`, `grapevine`.
 
 ## Leaves and bark painted on a worker
 

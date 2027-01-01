@@ -29,6 +29,7 @@ import * as mescit from './buildings/mescit.js';
 import * as meteksan from './buildings/meteksan.js';
 import * as mosque from './buildings/mosque.js';
 import * as odeon from './buildings/odeon.js';
+import * as odeonBackstage from './buildings/odeon-backstage.js';
 import * as rectorate from './buildings/rectorate-ea.js';
 import * as sa from './buildings/sa.js';
 import * as saygun from './buildings/saygun.js';
@@ -66,6 +67,7 @@ export const BUILDINGS = {
   meteksan,
   mosque,
   odeon,
+  'odeon-backstage': odeonBackstage,
   'rectorate-ea': rectorate,
   sa,
   saygun,

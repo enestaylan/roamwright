@@ -94,6 +94,19 @@ change.now({ post: true }, { name: 'medium' }); // cancel the change and draw im
 
 **Gives back:** `to` changes when all is ready, and a newer change takes the place of one that waits; `now` changes at once, whatever it costs.
 
+## A town or a campus where most of what lies in the view stands behind something else
+
+`createBehindOthers` of `rendering/picture/behind-others.js` ([A world](world.md)). Leaves out of a picture what stands wholly behind other things: a house behind a wood, the rooms of a library seen from its yard. The card itself is asked, by the box of each thing against the depth of the picture just drawn, and answers a frame or two later; so a thing is drawn until it has been hidden for a whole second, and its box is taken larger by what the next steps of the viewer may uncover. Somebody who flies or is set down elsewhere has everything drawn, and what goes about, people and cars, always is. Shadows are not touched: what is behind a wall still casts its own. `createWorld` does this for its camera and its mirrors.
+
+```js
+import { createBehindOthers } from 'roamwright/rendering/picture/behind-others.js';
+
+const behind = createBehindOthers({ renderer, scene });
+behind.watch(camera); // from now on, whenever the scene is drawn through it
+```
+
+**Gives back:** `leftOut`: what was left out of the last picture drawn through it. **Ends:** `dispose()`. **Costs:** a box of twelve triangles for each hidden thing every second frame, without colour
+
 ## An even rate of frames at any level of quality
 
 `createLevelPace` of `rendering/picture/level-pace.js` ([A page](page.md)). Holds an even rate on a phone that is a little short of sixty frames at its level: the world is drawn smaller inside the picture, down to the least its level allows, and where even that is uneven every other refresh is drawn.

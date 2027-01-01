@@ -89,3 +89,18 @@ test('fences, bars, cabins and posts at the mouths stand on the ground and clear
     assert.ok(drives.some(({ line }) => nearestOnLine(line, x + (ax * long) / 2, z + (az * long) / 2).away < 1.2));
   }
 });
+
+test('at the eastern gate the two carriageways meet on open asphalt, and one drives up into the car park south of it', () => {
+  for (let z = -16; z <= -2; z += 1) for (let x = 1397; x <= 1413; x += 1) assert.ok(isOnRoad(x, z), `an island at ${x},${z}`);
+  const way = [[1355.5, 48.4], [1370, 48.4], [1377, 46], [1377, 20]], // prettier-ignore
+    along = way.slice(1).flatMap(([x, z], i) => {
+      const [fromX, fromZ] = way[i],
+        long = Math.hypot(x - fromX, z - fromZ);
+      return Array.from({ length: Math.ceil(long) }, (_, k) => [fromX + ((x - fromX) * k) / long, fromZ + ((z - fromZ) * k) / long]);
+    });
+  for (const [x, z] of along) assert.ok(isOnRoad(x, z), `no asphalt at ${x.toFixed(1)},${z.toFixed(1)}`);
+  for (let i = 1; i < along.length; i++) {
+    const climb = Math.abs(land.heightAt(...along[i]) - land.heightAt(...along[i - 1]));
+    assert.ok(climb < 0.12, `${climb.toFixed(2)} m in a metre at ${along[i].map(v => v.toFixed(1))}`);
+  }
+});
