@@ -151,6 +151,24 @@ test('who jumps into a house stands in a furnished room, on whatever floor and h
   premises.dispose();
 });
 
+test('an opening upstairs starts the light during loading and uses it again in the first frame', async t => {
+  const world = worldOf(t);
+  world.camera.position.set(3, 5.1, 10);
+  world.camera.lookAt(0, 5.1, 10);
+  const premises = standWorldPremises(world, { plans: [SMALL_HOUSE, { ...SMALL_HOUSE, at: [300, 0] }] }),
+    [house, other] = premises.buildings,
+    jobs = () => world.asked.filter(job => job === 'room light').length;
+  t.after(() => premises.dispose());
+  await premises.ready;
+  await house.settle();
+  const first = jobs();
+  assert.ok(first > 0, 'the room starts before the first draw');
+  assert.ok(!('walls' in other.building), 'a distant house stays closed');
+  await world.comers.readyBefore({ x: 3, y: 5.1, z: 10, look: { x: 0, y: 5.1, z: 10 } });
+  await house.settle();
+  assert.equal(jobs(), first, 'the same view needs no further bake');
+});
+
 test('the first view waits for its own light, even without seats, and never for its neighbour or an earlier visit', async t => {
   const { workers, camera, worldGroup } = worldOf(t),
     plan = {

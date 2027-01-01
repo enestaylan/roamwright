@@ -122,7 +122,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
       ...more,
     }),
     fronts = createHouseFronts(plans, { buildingOf: plan => buildings[plans.indexOf(plan)].building ?? undefined }),
-    buildings = withNeighbours(plans).map(plan => createWalkInBuilding({ plan, kit, parent, spaces, list, reach })),
+    buildings = withNeighbours(plans).map(plan => createWalkInBuilding({ plan, kit, parent, spaces, list, reach, opening: camera })),
     out = createWayOut(
       buildings.map((house, i) => ({
         plan: plans[i],

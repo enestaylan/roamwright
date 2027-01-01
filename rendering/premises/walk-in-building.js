@@ -60,6 +60,7 @@ export const WALK_IN = Object.freeze({
  * @param {ReturnType<import('./walk-in-kit.js').createWalkInKit>} o.kit What all buildings share.
  * @param {THREE.Object3D} o.parent
  * @param {ReturnType<import('../../motion/solids/spaces.js').createSpaces>} [o.spaces] The walker's, to be told its floors and walls.
+ * @param {THREE.Camera} [o.opening] Where the world opens. If inside, start lighting the rooms in view while the rest of the world loads.
  * @param {object} [o.list] The world's own kinds of things.
  * @param {Partial<typeof WALK_IN>} [o.reach] Of {@link WALK_IN}, what is otherwise.
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, while a room is built; else all rooms of a kit share one budget of each frame.
@@ -71,7 +72,7 @@ export const WALK_IN = Object.freeze({
  *   those whose walls had to be built in the frame that showed them, whether the eye is in one of them and whether the first rooms seen on this approach have been furnished.
  *   An arrival waits for the furniture and baked light of the rooms in sight. From outside, painted panes cover unfinished rooms. From inside, the view out stays clear.
  */
-export function createWalkInBuilding({ plan, around = plan.around, kit, parent, spaces = null, list, reach = {}, yieldFrame }) {
+export function createWalkInBuilding({ plan, around = plan.around, kit, parent, spaces = null, list, reach = {}, yieldFrame, opening }) {
   const { at = [0, 0], y = 0, turn = 0 } = plan,
     far = { ...WALK_IN, ...reach },
     group = new THREE.Group(), // in the world, as the materials of a town's outside take it
@@ -167,8 +168,14 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     });
     seats?.changed();
   }
-  const readSlowly = isAwaited =>
-    readInTurns(plan, kit, { isAwaited, isOver: () => isGone || !!whole }).then(building => building ?? whole);
+  let reading;
+  function readSlowly(isAwaited) {
+    if (whole) return whole;
+    reading ??= readInTurns(plan, kit, { isAwaited, isOver: () => isGone || !!whole })
+      .then(building => building ?? whole)
+      .finally(() => (reading = null));
+    return reading;
+  }
   const isRead = !yieldFrame && !!comers; // by the keeper, who has it there before one can be at the door, and before one is set down here
   if (isRead)
     takeAway.push(
@@ -215,8 +222,20 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     next.updateMatrixWorld();
     return rooms.readyFor(next, [ex, up - y, ez]);
   }
+  // The first update comes only after shader warmup. A room can use that time,
+  // and the arrival still checks the actual view once the lens is moving.
+  async function startInside() {
+    if (isGone || !contains(opening.position)) return;
+    const building = await readSlowly(true);
+    if (isGone || !contains(opening.position)) return;
+    openUp(building);
+    opening.updateWorldMatrix(true, false);
+    const { x, y: up, z } = opening.position,
+      [ex, ez] = toPlan([x, z]);
+    rooms.readyFor(opening, [ex, up - y, ez]);
+  }
   let isNear = false,
-    lens = null, // the camera of the frame before
+    lens = opening, // the camera of the frame before
     round = null; // the things round it being made, where no keeper does it
   function update(dt, { camera, bodies = [], visitor = null, soon = [], lightDir = null }) {
     if (!shell) return;
@@ -236,8 +255,14 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     if (!rooms && (isRead && !whole ? away < AT_THE_DOOR : isNear || coming)) openUp(readNow());
     rooms?.update(dt, { camera, bodies, visitor, lightDir }, { eye: [ex, ey, ez], away, isNear, coming, hasLeapt });
   }
+  // An eye on the outer wall has no room to prepare. Leave the other houses asleep.
+  function startsWithin() {
+    const [x, z] = toPlan([opening.position.x, opening.position.z]);
+    return x > x0 && x < x1 && z > z0 && z < z1;
+  }
+  const prepared = opening && startsWithin() ? ready.then(startInside) : ready;
   return {
-    ...{ group, update, told, ready },
+    ...{ group, update, told, ready: prepared },
     whole: readNow,
     get building() {
       return whole ?? shell?.told ?? null;
@@ -252,7 +277,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       return rooms?.lifts() ?? [];
     },
     async settle() {
-      await ready;
+      await prepared;
       await round;
       await rooms?.settle();
     },
