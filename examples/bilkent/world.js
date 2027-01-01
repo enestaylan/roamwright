@@ -391,7 +391,7 @@ window.world = await createWorld({
   },
   map: drawMap,
   search: { entries: groups },
-  addresses: { plans, isFree: (x, z, room) => (isClear ??= clearOfTrees(standing.trees))(x, z, room) },
+  addresses: { plans, isFree: (x, z, room, gone) => (isClear ??= clearOfTrees(standing.trees))(x, z, room, gone) },
   grass: { clearAt: isGrown },
   // (an hour of its day is four minutes of ours: who sits down in a lesson has time to write something)
   sky: { hour: views[0].hour, dayMinutes: 96, sees: COUNTRY.sees, ...NIGHT, fill: 3 },

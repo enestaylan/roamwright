@@ -2334,6 +2334,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a troop told by a film to march, fight, fall or cheer](motion-troops.md#a-troop-told-by-a-film-to-march-fight-fall-or-cheer): `applyTroopCue`
 - [a valley, an island or a land of your own height function, with its roads](rendering-world.md#a-valley-an-island-or-a-land-of-your-own-height-function-with-its-roads): `createWorldLand`
 - [a very large hall in a building one walks into: a supermarket, a factory floor, an exhibition hall](geometry-premises-m-r.md#a-very-large-hall-in-a-building-one-walks-into-a-supermarket-a-factory-floor-an-exhibition-hall): `openHall`
+- [a view clear of low branches when arriving in a wood](geometry-maps.md#a-view-clear-of-low-branches-when-arriving-in-a-wood): `treeStems`
 - [a village or a fort built on a worker as one piece of work](runtime-workers.md#a-village-or-a-fort-built-on-a-worker-as-one-piece-of-work): `createRegionPass`
 - [a village strung along its road, with yards, carts and shade trees](geometry-towns-s-z.md#a-village-strung-along-its-road-with-yards-carts-and-shade-trees): `layVillage`
 - [a village's houses along its roads, each with its front to the road](geometry-towns-g-l.md#a-villages-houses-along-its-roads-each-with-its-front-to-the-road): `standHousesAlong`
@@ -2502,7 +2503,6 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [people, souls or spirits shut up in a jewel, a sphere, a bubble or a phial](rendering-people.md#people-souls-or-spirits-shut-up-in-a-jewel-a-sphere-a-bubble-or-a-phial): `crowdedOrb`
 - [piers along a city's river](geometry-towns-a-f.md#piers-along-a-citys-river): `fingerPiers`
 - [pigeons in a square that fly up when somebody walks through them](rendering-animals.md#pigeons-in-a-square-that-fly-up-when-somebody-walks-through-them): `createStandingFlocks`
-- [plant rows of trees and shrubs along a road through existing woods](geometry-maps.md#plant-rows-of-trees-and-shrubs-along-a-road-through-existing-woods): `treeStems`
 - [pools of light on the street under its lamps and windows](rendering-light.md#pools-of-light-on-the-street-under-its-lamps-and-windows): `createLampLightMap`
 - [poolside loungers in pairs under parasols](geometry-towns-m-r.md#poolside-loungers-in-pairs-under-parasols): `terracePlaces`
 - [porters who carry goods from the harbour, and travellers through a town's gates](motion-crowds.md#porters-who-carry-goods-from-the-harbour-and-travellers-through-a-towns-gates): `giveSettlementErrands`

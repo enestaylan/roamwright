@@ -857,6 +857,8 @@ import { PointBuckets, insideFootprints, onWays } from 'roamwright/geometry/grou
 const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
   near = new PointBuckets(trees, 4, tree => tree.r); // cells of four metres
 near.some(2, 1, 1, () => true); // whether one stands within a metre
+const packed = PointBuckets.fromPositions([1, 0, 3, 8, 0, 9], 4);
+packed.find(1, 3, 1, offset => offset === 0); // first triple, offset 0
 const built = insideFootprints([[[0, 0], [3, 0], [1, 3]]]);
 built(1, 1); // inside a house
 const driven = onWays([{ line: [[0, 9], [80, 9]], width: 6 }], 2);

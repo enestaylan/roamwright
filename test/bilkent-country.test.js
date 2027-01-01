@@ -6,7 +6,8 @@ import { treeStems } from '../geometry/maps/map-woods.js';
 import { TREE_ROOM } from '../examples/bilkent/around/fields.js';
 import { laidPlans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
-import { standingPlaces } from '../examples/bilkent/standing.js';
+import { clearOfTrees, standingPlaces } from '../examples/bilkent/standing.js';
+import { FORMS } from '../examples/bilkent/planting-places.js';
 import { farCountryJobs } from '../geometry/towns/far-country.js';
 import { insideFootprints, onWays, PointBuckets } from '../geometry/ground/point-buckets.js';
 import { aroundCampus } from '../examples/bilkent/around/country.js';
@@ -60,4 +61,14 @@ test('the distant woods leave the close rows and their gaps open', () => {
   const { inside } = aroundCampus().woods;
   for (const tree of [...rows(260, 410, 550, 680), ...rows(1270, -1160, 1410, -880)])
     assert.ok(!inside(tree.x, tree.z, 'green'), `double planting at ${tree.x}, ${tree.z}`);
+});
+
+test('a pine on the way to the staff houses leaves room for the eye and the first three metres of sight', () => {
+  const form = FORMS.findIndex(({ name }) => name === 'blackPine');
+  assert.ok(form >= 0);
+  const isFree = clearOfTrees(new Float32Array([84.268, 0, -343.273, 0.667, (form + 0.5) / FORMS.length]));
+  assert.equal(isFree(83, -341, 2.6, 0), false);
+  assert.equal(isFree(83, -341, 0.7, 3), false);
+  assert.equal(isFree(83, -341, 0.7, 3.01), true);
+  assert.equal(isFree(84.3, -343, 0.7, 4), false);
 });

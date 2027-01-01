@@ -45,7 +45,7 @@ export const ADDRESS_OPTIONS = Object.freeze(['isFree', 'plans', 'words']);
  * @param {string} options.name The world's.
  * @param {{ x: number, z: number, look: number[] }} options.start Where the visit begins in a world without views.
  * @param {() => boolean} options.isIn Whether the visitor has entered.
- * @param {(x: number, z: number, room: number) => boolean} [options.isFree] As `createPlaceStands` takes it: the author's word on trees that are no solids.
+ * @param {(x: number, z: number, room: number, gone: number) => boolean} [options.isFree] As `createPlaceStands` takes it: the author's word on trees that are no solids.
  * @param {object[]} [options.plans] The houses one walks into, as `standWorldPremises` takes them: with them a door is known before its house stands.
  * @param {object} [options.words] Over `ADDRESS_WORDS`.
  * @param {object} options.host The browser's window.
