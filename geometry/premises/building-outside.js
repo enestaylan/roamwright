@@ -71,7 +71,7 @@ function shownBy(told, rooms) {
  *   or in the open side of a gallery and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
  */
 export function buildOutside(building, { closed = false } = {}) {
-  const { fronts, storeys, walls, rooms, roof, base, grounded, beside } = building,
+  const { fronts, storeys, walls, rooms, roof, beside } = building,
     faces = new CityFaces(),
     painted = new CityFaces({ panes: true }),
     panes = [],
@@ -89,21 +89,11 @@ export function buildOutside(building, { closed = false } = {}) {
   for (const front of fronts) {
     const begins = faces.faces,
       paneBegins = painted.faces,
-      first = front.storeys[0],
       { frame } = wallFrame(front.from, front.to, 0),
       own = walls.filter(wall => wall.front === front),
       isTop = front.storeys.includes(last),
-      raised = raisedWalls(roof, front),
-      isUnder =
-        (isTop && !roof.parapet && (hasPitches || isSloped) && !(roof.kind === 'pitched' && standsOverRoof(front))) || raised.length > 0;
-    buildFront(faces, front, {
-      fronts,
-      closed,
-      foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
-      crowned: !isUnder,
-      pierTop: isUnder && hasPitches ? storeys[last].y + storeys[last].height - roof.eave * (roof.kind === 'pitched' ? roof.slope : 0.5) - EDGE : undefined, // prettier-ignore
-      painted,
-    });
+      { raised, ...bounds } = frontBounds(building, front);
+    buildFront(faces, front, { fronts, closed, ...bounds, painted });
     for (let first = paneBegins; first < painted.faces; first++) panes.push({ cells: [], isDoor: false, first }); // of balconies glazed in
     const ways = leans.get(front);
     if (ways) {
@@ -255,4 +245,32 @@ export function buildOutside(building, { closed = false } = {}) {
   });
   if (roof.houses?.length) layRoofHouses(faces, roof.houses, { top: building.top, wall: fronts[0]?.words.wall ?? {} });
   return { faces, painted, panes, lids };
+}
+
+/**
+ * The limits of a front between its footing and the roof, shared by the wall and its fittings.
+ *
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building The house.
+ * @param {object} front One of its fronts.
+ * @returns {object} `foot`, `pierTop` and `crowned` for buildFront, with the lengths raised to meet a slope.
+ */
+export function frontBounds({ storeys, roof, base, grounded }, front) {
+  const first = front.storeys[0],
+    last = storeys.length - 1,
+    raised = raisedWalls(roof, front),
+    isUnder =
+      (front.storeys.includes(last) &&
+        !roof.parapet &&
+        (roof.hasPitches || roof.kind === 'sloped') &&
+        !(roof.kind === 'pitched' && standsOverRoof(front))) ||
+      raised.length > 0;
+  return {
+    raised,
+    foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
+    crowned: !isUnder,
+    pierTop:
+      isUnder && roof.hasPitches
+        ? storeys[last].y + storeys[last].height - roof.eave * (roof.kind === 'pitched' ? roof.slope : 0.5) - EDGE
+        : undefined,
+  };
 }

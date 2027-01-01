@@ -662,10 +662,11 @@ const front = glazedFront(into, {
   blind: [0],
   doors: [{ column: 4, columns: 2, high: 2.3, leaves: 2 }],
 });
-for (const fits of front.leaves) hungLeaf(into, { at: fits.at, fits, of: 'iron', color: 0x232528, coat: 0x375361, panes: [1, 1], stile: 0.07, handle: 'pull', open: 0.7 });
+for (const fits of front.leaves) hungLeaf(into, { at: fits.at, fits, of: 'iron', color: 0x232528, coat: 0x375361, panes: [1, 1], stile: 0.07, kick: 0.26, handle: 'pull', open: 0.7 });
 letterRow(into, { at: front.top.at, text: 'WINTER GARDEN', high: 0.35, out: 0.04, of: 'iron' });
 ```
 
+- On a moving leaf, `kick: 0.26` fits steel plates up to 26 cm from the bottom on both sides. A plate taller than the bottom rail (`foot`) shows its back through the glass. Its scuffs stay on the outer face as the door swings.
 - A panelled leaf takes a lattice on both faces. Try `hungLeaf(into, { panes: [1, 1], fill: 'panel', fret: { pattern: 'star', each: 0.28, broad: 0.014, wood: 0xbc8e56 }, straps: 0.8 })`. The `frettedScreen` pattern fits each panel. The two metal hinge straps reach this share of the way across the leaf.
 - For a flush leaf, `peep: [0.3, 1.1, 1.4]` cuts a pane 30 cm wide and 1.1 m high, centred 1.4 m above the bottom of the leaf. Keep timber on all four sides and between the pane and any `grille`. Check against the fitted width and height from `doorCase` after allowing for the jambs, threshold and play. A pane that touches or crosses those limits raises a `RangeError`.
 - A leaf is flush, with a small pane (`peep`) or slats (`grille`) in it, or framed: `panes: [2, 3]` with `fill: 'glass'` or `'panel'`. Its `handle` is a `'lever'`, a `'pull'`, a `'push'` bar or a `'knob'`, on both faces.
