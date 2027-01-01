@@ -1,6 +1,6 @@
 /**
  * All that is built of a real country round a place, in parts that several workers make at once: its relief, the picture of its ground, its quarters, its woods, the lamps along its roads and
- * the hills on its horizon. The page only ever asks for a part by its name (`createFarCountry`, rendering/towns/far-country.js), so what is told of the country stays with the workers. Worker-safe.
+ * the hills on its horizon. The workers share the description of the country. Only the woods need the positions of local trees from the page. Worker-safe.
  *
  * ```js
  * import { farCountryJobs } from 'roamwright/geometry/towns/far-country.js';
@@ -16,6 +16,7 @@
  * }));
  * // in the worker's script they stand among its jobs: `attachWorker({ port: self, jobs: { ...worldJobs(), ...jobs } })`
  * jobs['far country']({ part: 'houses' }).copies; // one file with one house
+ * jobs['far country']({ part: 'woods', trunks: new Float32Array([905, 18]), treeRoom: 2 }).files;
  * ```
  *
  * @level place
@@ -25,6 +26,7 @@
 import { heldWhileAsked } from '../../runtime/workers/held-while.js';
 import { midwardSheet } from '../../math/land/drawn-in-picture.js';
 import { planFarWoods } from '../plants/far-woods.js';
+import { clearGround } from './clear-ground.js';
 import { buildFarHouses } from './far-houses.js';
 import { planFarTraffic } from './far-traffic.js';
 import { landCoverPicture } from '../land/land-cover-picture.js';
@@ -117,8 +119,8 @@ function lampsAlong({ roads = [], heightAt, isFree }) {
 
 /**
  * @param {() => FarCountry} told Read in each worker that is asked for a part, and let go of some seconds after the last.
- * @returns {Record<string, (input: { part: string, size?: number, from?: number, to?: number }) => object>} The job `far country` for `attachWorker`. Its parts: `land`, the rows
- *   `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`.
+ * @returns {Record<string, (input: { part: string, size?: number, from?: number, to?: number, trunks?: Float32Array, treeRoom?: number }) => object>} The job `far country` for `attachWorker`. Its parts: `land`, the rows
+ *   `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`. For `woods`, `trunks` holds local x,z pairs and `treeRoom` the clearance in metres (default 2).
  */
 export function farCountryJobs(told) {
   // what one part needs of another, or a stretch of the picture of the last: held while the parts are asked for, as nobody asks again once the land stands
@@ -154,17 +156,35 @@ export function farCountryJobs(told) {
         kept().houses = { stands }; // the rest leaves this worker
         return { copies, walls };
       },
-      woods() {
-        const { heightAt, hole, reach, woods: { inside = () => false, ...woods } = {}, isFree, seed = 0 } = read(),
+      woods({ trunks, treeRoom = 2 }) {
+        const { heightAt, hole, reach, woods: { inside = () => false, keep, ...woods } = {}, isFree, seed = 0 } = read(),
           isWithin = (x, z) => x >= hole.x0 && x <= hole.x1 && z >= hole.z0 && z <= hole.z1,
           { kindAt } = pictureOf(DRAWN),
           middle = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2],
           // a viewer comes to the edge of the hole
           from = Math.min(hole.x1 - hole.x0, hole.z1 - hole.z0) / 2;
+        const clear =
+          trunks?.length &&
+          clearGround({
+            points: Array.from({ length: trunks.length / 2 }, (_, i) => ({ x: trunks[2 * i], z: trunks[2 * i + 1] })),
+            pointRoom: treeRoom,
+          });
         return {
-          files: planFarWoods({ kindAt, heightAt, from, near: from, to: Math.min(reach, 8000), middle, isFree: (x, z, kind) => (isWithin(x, z) ? inside(x, z, kind) : isFree(x, z)), fileOf: farFiles(read()), seed, ...woods }),
+          files: planFarWoods({
+            kindAt,
+            heightAt,
+            from,
+            near: from,
+            to: Math.min(reach, 8000),
+            middle,
+            isFree: (x, z, kind) => (isWithin(x, z) ? inside(x, z, kind) : isFree(x, z)),
+            fileOf: farFiles(read()),
+            seed,
+            ...woods,
+            keep: clear ? (x, z) => clear(x, z) && (!keep || keep(x, z)) : keep,
+          }),
         };
-      }, // prettier-ignore
+      },
       lamps: () => ({ positions: lampsAlong(read()) }),
       traffic() {
         const { roads = [], heightAt, hole, seed } = read();

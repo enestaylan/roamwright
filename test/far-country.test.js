@@ -195,3 +195,67 @@ test('the air of a basin reaches every part together without moving any ridge', 
     country.dispose();
   }
 });
+
+test('reserving local trees leaves every other distant position, size, shade and turn unchanged', () => {
+  const woods = farCountryJobs(() => ({
+      hole: HOLE,
+      reach: 520,
+      heightAt: x => 0.1 * x,
+      woods: { planted: { from: 0, share: 1 }, inside: () => true, keep: x => x < 0 },
+    }))['far country'],
+    read = more =>
+      woods({ part: 'woods', ...more }).files.flatMap(({ file, places, looks }) =>
+        Array.from({ length: places.length / 4 }, (_, i) => [
+          file,
+          ...places.subarray(i * 4, i * 4 + 4),
+          ...looks.subarray(i * 4, i * 4 + 4),
+        ]),
+      ),
+    original = read(),
+    [, x, , z] = original[0],
+    [, a, , b] = original.at(-1),
+    trunks = new Float32Array([x, z, a, b]),
+    left = original.filter(([, u, , v]) => Math.hypot(u - x, v - z) >= 2 && Math.hypot(u - a, v - b) >= 2),
+    now = read({ trunks, treeRoom: 2 });
+  assert.ok(left.length && left.length < original.length);
+  assert.equal(now.length, left.length);
+  assert.deepEqual(now, left);
+});
+
+test('only the woods worker gets local positions, after the near land, without detaching the live planting', async () => {
+  const { Group, Vector2 } = await import('three'),
+    { createFarCountry } = await import('../rendering/towns/far-country.js'),
+    jobs = farCountryJobs(() => ({ hole: HOLE, reach: 500, heightAt: hill })),
+    localTrees = new Float32Array([12, 1, 14, 1, 0.4, -20, 2, 31, 2, 0.5]),
+    { promise: after, resolve } = Promise.withResolvers(),
+    received = [],
+    country = createFarCountry({
+      parent: new Group(),
+      workers: {
+        pooled: () => true,
+        run: async (name, input, transfer) => {
+          const sent = structuredClone(input, { transfer });
+          if (transfer) assert.equal(input.trunks.byteLength, 0);
+          if (sent.trunks) received.push(sent);
+          return jobs[name](sent);
+        },
+      },
+      localTrees,
+      treeRoom: 3,
+      after,
+      uniforms: { uNight: { value: 0 }, uAwake: { value: new Vector2() } },
+      size: 32,
+      renderer: { domElement: { height: 720 }, initTexture() {}, properties: { get: () => ({}) } },
+      camera: { fov: 58 },
+    });
+  try {
+    await Promise.resolve();
+    assert.deepEqual(received, []);
+    resolve();
+    await country.ready;
+    assert.deepEqual(received, [{ part: 'woods', trunks: new Float32Array([12, 14, -20, 31]), treeRoom: 3 }]);
+    assert.equal(localTrees.byteLength, 40);
+  } finally {
+    country.dispose();
+  }
+});

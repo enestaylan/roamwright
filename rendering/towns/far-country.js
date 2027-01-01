@@ -8,7 +8,7 @@
  * const jobs = farCountryJobs(() => ({ hole: { x0: -600, z0: -600, x1: 600, z1: 600 }, reach: 5000, heightAt: x => Math.sin(x / 900) * 40 })),
  *   workers = { run: async (job, input) => jobs[job](input) },
  *   uniforms = { uNight: { value: 0 }, uAwake: { value: new THREE.Vector2(0.6, 0.2) } },
- *   country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256 });
+ *   country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256, localTrees: new Float32Array([3, 0, 5, 1, 0.4]), treeRoom: 2 });
  * world.farLand = country; // for `createWorld`: names of what lies out there wait until it stands
  * country.setLevel({ reach: 0.7 }); // `world.followLevel({ houses: true }, country.setLevel)`
  * country.update(1 / 60); // every frame
@@ -19,6 +19,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { TREE_NUMBERS } from '../../geometry/maps/map-woods.js';
 import { letGo } from '../../math/numbers/array-room.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { perspectivePointScale } from '../gpu/viewport.js';
@@ -35,11 +36,13 @@ const LAMP = 0xffb877, // sodium lamps and warm LEDs, seen together
 /**
  * @param {object} o
  * @param {THREE.Object3D} o.parent
- * @param {{ run: (job: string, input: object) => Promise<object> }} o.workers The world's, whose script has `farCountryJobs` among its jobs.
+ * @param {{ run: (job: string, input: object, transfer?: ArrayBuffer[]) => Promise<object>, pooled?: () => boolean }} o.workers The world's, whose script has `farCountryJobs` among its jobs.
  * @param {{ uNight: { value: number }, uAwake: { value: THREE.Vector2 } }} o.uniforms Shared with whoever turns the hours: 0 by day to 1 at night, and the share of the homes and of the works whose lamps burn.
  * @param {THREE.WebGLRenderer} o.renderer @param {THREE.PerspectiveCamera} o.camera How large a lamp is drawn follows from them.
  * @param {{ conifers: string[], leafy: string[], tint?: number[] } | null} [o.trees=null] Kinds of trees (`growKind`), as often in the list as they are common: of those within the first of the country's `tiers` the
  *   workers then take pictures, which hold from nearer than plain crowns. Their script needs `worldJobs` for it.
+ * @param {Float32Array} [o.localTrees] The five numbers per tree from `mapTrees`. Only trunk positions travel to the woods worker, after the near land is ready.
+ * @param {number} [o.treeRoom=2] Minimum separation from a local trunk, metres. Trees farther away keep their positions and appearance.
  * @param {number} [o.size=2048] Dots of the side of the ground's picture; 1024 for a phone.
  * @param {number} [o.shares=4] In how many parts the workers paint it.
  * @param {Promise<unknown> | null} [o.after=null] What the workers are to finish first: the place itself, which nobody shall wait for longer.
@@ -54,6 +57,8 @@ export function createFarCountry({
   renderer,
   camera,
   trees = null,
+  localTrees,
+  treeRoom = 2,
   size = 2048,
   shares = 4,
   fade = 2.5,
@@ -136,10 +141,30 @@ export function createFarCountry({
     await overFrames(painted.sending(renderer));
   }
 
+  async function distantTrees() {
+    await after;
+    if (!localTrees?.length) return workers.run('far country', { part: 'woods' });
+    // The visitor still needs the original trees for arrivals. Send only their footprint.
+    const trunks = new Float32Array((2 * localTrees.length) / TREE_NUMBERS);
+    for (let i = 0, j = 0; i < localTrees.length; i += TREE_NUMBERS) {
+      trunks[j++] = localTrees[i];
+      trunks[j++] = localTrees[i + 2];
+    }
+    const input = { part: 'woods', trunks, treeRoom };
+    if (!workers.pooled?.()) return workers.run('far country', input);
+    try {
+      return await workers.run('far country', input, [trunks.buffer]);
+    } catch (error) {
+      // A broken pool can run the job on the page, but its transferred input is detached.
+      if (workers.pooled()) throw error;
+      return distantTrees();
+    }
+  }
+
   async function woods() {
     const names = trees ? [...new Set([...trees.conifers, ...trees.leafy])] : [],
       [{ files }, ...grown] = await Promise.all([
-        ask('woods'),
+        distantTrees(),
         ...names.map(name => Promise.resolve(after).then(() => workers.run('grown tree', { name }))),
       ]);
     for (const { near, far } of grown) letGo(...Object.values(near), ...Object.values(far)); // only their pictures are drawn

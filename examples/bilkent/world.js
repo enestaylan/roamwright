@@ -58,6 +58,7 @@ import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js
 import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, laidPlans, plans } from './buildings.js';
+import { TREE_ROOM } from './around/fields.js';
 import { AROUND_TREES, BORDER, COUNTRY } from './around/hold.js';
 import { outlines } from './country.js';
 import { LABELS } from './data/groceries.js';
@@ -279,7 +280,7 @@ async function build(world) {
   let stands = false,
     drawn = 0;
   const near = Promise.all([campusStands, odeon.first]).then(() => (stands = true)),
-    country = createFarCountry({ parent: group, workers, after: near, trees: AROUND_TREES, uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake }, renderer, camera }); // prettier-ignore
+    country = createFarCountry({ parent: group, workers, after: near, trees: AROUND_TREES, localTrees: standing.trees, treeRoom: TREE_ROOM, uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake }, renderer, camera }); // prettier-ignore
   world.farLand = country;
   void country.ready.then(async () => {
     for (const { stains: _laid, ...each } of byRoads(line => !isAhead(line))) layByRoads(await overFrames(strewPavingWork(each)));
