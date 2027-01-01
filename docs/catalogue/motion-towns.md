@@ -420,7 +420,7 @@ const people = createPlacePeople({
 people.update(1 / 60, 12.5); // each frame, at half past twelve
 ```
 
-**Gives back:** `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. Told where the `eye` is, `update` moves those far from it in every other frame, two frames' way at once. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js), [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js).
+**Gives back:** `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. Told where the `eye` is, `update` moves those far from it in every other frame, two frames' way at once. While a figure runs on a treadmill, `onBelt` is true and its `travel` records belt distance. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js), [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js).
 
 **Made of:**
 
@@ -614,7 +614,7 @@ blocksOfPlants([{ name: 'clipped', x: 4, z: 2, size: 1.1, turn: 0.4 }, { name: '
 
 ## People who stop in a corridor to talk or to look at a telephone, away from its stair
 
-`corridorStops` of `motion/towns/corridor-stops.js` ([Groups and places](place.md)). Where those stop for a moment who only go along a corridor: by the wall, one alone with a telephone or two who talk, spread over its ways and away from the door. On a storey with one stair they give whoever comes up it somewhere to go.
+`corridorStops` of `motion/towns/corridor-stops.js` ([Groups and places](place.md)). Where those stop for a moment who only go along a corridor: by the wall, one alone with a telephone or two who talk, spread over its ways and away from the door. On a storey with one stair they give whoever comes up it somewhere to go. In a hall whose doors share one short frontage, passers can stop beyond the entrance, clear of the queues.
 
 ```js
 import { corridorStops } from 'roamwright/motion/towns/corridor-stops.js';
