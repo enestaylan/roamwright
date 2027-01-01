@@ -85,6 +85,8 @@ export const LOW = {
   // what grows by itself between the trees of the staff's quarter; linear colours
   underwood: { plant: 'bush', size: 1, tones: [[0.075, 0.115, 0.04], [0.1, 0.13, 0.05], [0.065, 0.095, 0.055], [0.13, 0.13, 0.06]] }, // prettier-ignore
   privet: { plant: 'clipped', size: 0.95, tones: [[0.075, 0.13, 0.04], [0.085, 0.14, 0.045], [0.07, 0.12, 0.042]] }, // prettier-ignore
+  // The yellow-green flush on the clipped border along 8. Cadde in spring (south-middle/117).
+  springPrivet: { plant: 'clipped', size: 0.95, tones: [[0.23, 0.30, 0.072], [0.21, 0.27, 0.067], [0.20, 0.25, 0.062]] }, // prettier-ignore
   tallHedge: { plant: 'clipped', size: 1.35, tones: [[0.1, 0.155, 0.045], [0.115, 0.17, 0.05], [0.09, 0.14, 0.045]] }, // prettier-ignore
   barberry: { plant: 'bush', size: 1.15, tones: [[0.075, 0.027, 0.028], [0.06, 0.029, 0.025]] }, // prettier-ignore
   lowJuniper: { plant: 'bush', size: 1.35, tones: [[0.07, 0.115, 0.07], [0.08, 0.125, 0.085], [0.06, 0.1, 0.058]] }, // prettier-ignore
@@ -542,7 +544,7 @@ export const STRIPS = [
   // the clipped hedge behind the green railing along FF (south-middle/117)
   {
     line: '-31,410.35 -36,412.1 -40,413.45 -44,414.1 -49.5,415',
-    low: [{ kinds: ['privet'], every: 1.15, back: 1.55, loose: 0.03, needs: 0.8, isHedge: true, size: [1.05, 1.2] }],
+    low: [{ kinds: ['springPrivet'], every: 1.15, back: 1.55, loose: 0.03, needs: 0.8, isHedge: true, size: [1.05, 1.2] }],
   },
   // to both hands of MA's steps, between the pavement and the wall: rounded hedges with green maples and ashes over them (south-middle 49)
   ...['111.3,182 109.7,193.4', '110,202 107.4,214'].map(line => ({

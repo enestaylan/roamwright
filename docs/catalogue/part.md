@@ -86,9 +86,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `peltGeometry` of `geometry/animals/pelt.js`: [its smallest example](geometry-animals.md#a-bear-skin-or-a-fur-over-a-bed-a-bench-or-a-floor).
 
-## A beast of a film that carries somebody in its claw or its jaws
+## A beast of a film that carries somebody in its claw
 
-`createClawHold` of `motion/acting/held-by-beast.js`: [its smallest example](motion-acting.md#a-beast-of-a-film-that-carries-somebody-in-its-claw-or-its-jaws).
+`createClawHold` of `motion/acting/held-by-beast.js`: [its smallest example](motion-acting.md#a-beast-of-a-film-that-carries-somebody-in-its-claw).
 
 ## A beast of my own build made ready to walk
 
@@ -5349,6 +5349,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Two people who fight: blows, parries, dust and blood on them as it goes on
 
 `createSceneCombat` of `motion/fights/melee-combat.js`: [its smallest example](motion-fights.md#two-people-who-fight-blows-parries-dust-and-blood-on-them-as-it-goes-on).
+
+## Two posed bodies joined by a jaw coupling
+
+`startJawHold` of `motion/bodies/jaw-hold.js`: [its smallest example](motion-bodies.md#two-posed-bodies-joined-by-a-jaw-coupling).
 
 ## Two suns, a ringed planet or a huge moon in the sky by day
 

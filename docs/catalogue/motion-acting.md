@@ -8,9 +8,9 @@ title: motion/acting
 
 Every module of `motion/acting/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
-## A beast of a film that carries somebody in its claw or its jaws
+## A beast of a film that carries somebody in its claw
 
-`createClawHold` of `motion/acting/held-by-beast.js` ([Parts](part.md)). Somebody in the grip of a beast of a film's cast: hanging from the claw of one that carries him, or limp in the jaws of one that bears him off. Given to `createLimbedActing` as `holds` and `hangs`.
+`createClawHold` of `motion/acting/held-by-beast.js` ([Parts](part.md)). Somebody in the claw of a beast of a film's cast. A claw hold is given to `createLimbedActing` as `holds`.
 
 ```js
 import { createClawHold } from 'roamwright/motion/acting/held-by-beast.js';

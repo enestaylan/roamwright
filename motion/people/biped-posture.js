@@ -321,7 +321,7 @@ export function solveListenerPosture(
   out.browRaise = 0;
 
   if (threatAge >= 0 && threatAge < 0.72) {
-    const recoil = threat * sstep(0, 0.085, threatAge) * (1 - sstep(0.14, 0.7, threatAge));
+    const recoil = threat * sstep(0, 0.13, threatAge) * (1 - sstep(0.14, 0.7, threatAge));
     const side = threatYaw > 0.05 ? 1 : threatYaw < -0.05 ? -1 : seed >= 0.5 ? 1 : -1;
     out.shoulderShrug = 0.38 * recoil;
     out.trunkLean -= 0.095 * recoil;

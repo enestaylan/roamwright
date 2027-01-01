@@ -1,6 +1,5 @@
 /**
- * Somebody in the grip of a beast of a film's cast: hanging from the claw of one that carries him, or limp in the jaws of one that bears him off. Given to
- * `createLimbedActing` as `holds` and `hangs`.
+ * Somebody in the claw of a beast of a film's cast. A claw hold is given to `createLimbedActing` as `holds`.
  *
  * ```js
  * import { createClawHold } from 'roamwright/motion/acting/held-by-beast.js';
@@ -12,11 +11,10 @@
  * ```
  *
  * @level part
- * @need a beast of a film that carries somebody in its claw or its jaws
+ * @need a beast of a film that carries somebody in its claw
  * @module
  */
 import * as THREE from 'three';
-import { sstep } from '../../math/numbers/scalar.js';
 
 const together = (a, b) => !!(a.inScene && b?.inScene && a.space === b.space);
 
@@ -46,29 +44,5 @@ export function createClawHold({ whom, palm, pose = 'suspended', waist = 0.8, cl
     one.fixY = beast.y + grasp.y - position.y - waist * one.group.scale.y;
     one.move = null;
     return true;
-  };
-}
-
-/**
- * How far one in the jaws of another is lifted, so that it rises and falls with the bite.
- *
- * @param {object} options
- * @param {(limp: object) => ?object} options.bearer The actor whose jaws it is in.
- * @param {(bearer: object) => THREE.Object3D} options.jaw The bone of that one's jaw.
- * @param {(limp: object) => THREE.Object3D} options.trunk The bone of the limp one's own trunk that the teeth close on.
- * @param {number} [options.bite=0.1] Metres from the hinge of the jaw down to where the teeth meet.
- * @param {[number, number]} [options.letsGo=[1.8, 2.6]] Metres between the two at which it is held whole, and no more.
- * @returns {(limp: object) => number} Metres it is lifted in this frame; 0 where the other is not there.
- */
-export function createJawHang({ bearer, jaw, trunk, bite = 0.1, letsGo = [1.8, 2.6] }) {
-  const at = new THREE.Vector3();
-  return limp => {
-    const by = bearer(limp),
-      mouth = by?.inScene && by.space === limp.space && by.rig ? jaw(by) : null;
-    if (!mouth) return 0;
-    const teeth = mouth.getWorldPosition(at).y - bite,
-      middle = trunk(limp).getWorldPosition(at).y - limp.group.position.y, // over its feet
-      held = 1 - sstep(...letsGo, Math.hypot(by.x - limp.x, by.z - limp.z));
-    return held * (teeth - middle - limp.y);
   };
 }

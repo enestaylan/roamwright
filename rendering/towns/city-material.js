@@ -8,6 +8,9 @@
  * const uniforms = cityUniforms({ fans: [{ pattern: 'quarters', panel: 2, trimLight: 0.5 }, { pattern: 'rows', sett: 0.12 }, { pattern: 'rings', panel: 3, sett: 0.04 }] }),
  *   walls = createCityMaterial(uniforms),
  *   markings = createCityMaterial(uniforms, { over: true }); // paint, which lies over the road
+ * // createLaidLand and createCityAir set these from the day cycle. For a stand-alone wall:
+ * uniforms.uShadeSun.value.set(0, 0.8, 0.6);
+ * uniforms.uGroundLoss.value.setRGB(0.4, 0.3, 0.16);
  * uniforms.uWet.value = 1; // it has rained
  * ```
  *
@@ -200,7 +203,7 @@ export function travertineUniforms(look = {}) {
  * @param {Partial<typeof SETT_FANS>[]} [o.fans] How the setts are laid, as {@link settFans} takes them.
  * @param {Partial<typeof TRAVERTINE>} [o.travertine] How its sawn travertine is matched, as {@link travertineUniforms} takes it.
  * @returns {{ uDetail: object, uCovered: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uSpill: object, uGleam: object, uStreet: object, uStreetMap: object, uStreetRect: object,
- *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object, uDamp: object, uIndoors: object, uSkyDark: object }} `uWet`: 0 dry
+ *   uGroundLoss: object, uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object, uDamp: object, uIndoors: object, uSkyDark: object }} `uWet`: 0 dry
  *   to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as
  *   strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`,
  *   `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and
@@ -215,6 +218,8 @@ export function travertineUniforms(look = {}) {
  *   `uSkyDark`: 0 by day to 1, for rooms alone, whose `uNight` stays 0: how dark the glass in their roofs is (`SKY_GLASS`, city-surface.js);
  *   `uUnglow`: what the sky's light on a wall turned away from a low sun is multiplied by besides, which takes the glow of the dusk out of it (`clears` of `CITY_AIR`);
  *   `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts;
+ *   `uGroundLoss`: the share of indirect daylight lost to shaded ground at a wall, linear RGB from `sky.env.groundLoss` (zero without a sky).
+ *   The loss falls away over two storeys. In the first, the wall also screens the sky from the ground beside it. Returns and sunward faces keep their light.
  *   `uCovered`: what of that light is left by day where no sky is seen; by night it is a street's;
  *   the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`).
  */
@@ -252,6 +257,7 @@ export function cityUniforms({
     uSkyDark: { value: 0 },
     uSkylight: { value: new THREE.Vector3(...skylight) },
     uCovered: { value: new THREE.Vector3(...covered), clear: new THREE.Vector3(...covered), overcast: new THREE.Vector3(...overcast) },
+    uGroundLoss: { value: new THREE.Color(0, 0, 0) },
     uUnglow: { value: new THREE.Vector3(1, 1, 1) },
     ...screenLightUniforms(),
     ...sunShadeUniforms(dark),
@@ -318,12 +324,48 @@ const floodVertex = {
 `,
 };
 
+// Use the finish rather than the span of a face: a single wall is often cut into narrow strips by windows.
+const masonry = [
+  'brick',
+  'stone',
+  'concrete',
+  'render',
+  'rubble',
+  'precast',
+  'granite',
+  'travertine',
+  'travertinePanels',
+  'mottledTravertine',
+  'honedTravertine',
+  'slabPanels',
+  'marble',
+]
+  .map(name => `kind == ${SURFACE[name]}`)
+  .join(' || ');
+const ABOVE_SHADOW = 7, // metres, about two storeys above the street
+  FIRST_STOREY = 3;
+
 // The light: less of the sky where houses hide it, what they throw back instead, and the lamps' by night; `floods`: the floodlights' besides.
 const lightOf = (floods, cloth) => /* glsl */ `
 #include <lights_fragment_end>
   {
     ${layTownShade('vL', 'normalize(vLN)')}
     ${backLight('citySky', cloth)}
+    // The probe sees the street at a distance. Close to the foot, the wall's shadow
+    // fills the view below it. A return sees sunlit ground and a covered corner has already lost its sky.
+    if (uIndoors < 0.5 && abs(vLN.y) < 0.2 && vL.y - vStreet < ${glslOf(ABOVE_SHADOW)}) {
+      int kind = int(vMade.x + 0.5);
+      if (${masonry}) {
+        float away = smoothstep(0.0, 0.45, -dot(vLN.xz, uShadeSun.xz));
+        float height = vL.y - vStreet, exposed = away * citySky * citySky;
+        float nearGround = 1.0 - smoothstep(0.0, ${glslOf(ABOVE_SHADOW)}, height);
+        // The ground beside the wall sees less sky too. Bound this second loss by
+        // the part common to all channels so it cannot tint the foot of the wall.
+        float commonLoss = min(uGroundLoss.r, min(uGroundLoss.g, uGroundLoss.b));
+        float screened = commonLoss * (1.0 - smoothstep(0.0, ${glslOf(FIRST_STOREY)}, height));
+        reflectedLight.indirectDiffuse *= (1.0 - uGroundLoss * (exposed * nearGround)) * (1.0 - exposed * screened);
+      }
+    }
     // by night a roof lies over the lamps, and under a dark sky
     reflectedLight.indirectDiffuse *= 1.0 - 0.62 * uNight * step(0.7, vLN.y) * smoothstep(6.0, 14.0, vL.y - vStreet);
     // low over a wet street the houses are mirrored, not the sky

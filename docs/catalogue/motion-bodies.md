@@ -274,3 +274,19 @@ const rate = easeRateOf('idle', 'sit');
 ```
 
 **Gives back:** Its rate, a second.
+
+## Two posed bodies joined by a jaw coupling
+
+`startJawHold` of `motion/bodies/jaw-hold.js` ([Parts](part.md)). Pose and release for a jaw coupling between two bodies. Both contact points are read after the bodies take their poses.
+
+```js
+import { Group } from 'three';
+import { placeJawHold, startJawHold } from 'roamwright/motion/bodies/jaw-hold.js';
+
+const host = { yaw: 0, carrySocket: new Group() };
+const subject = { yaw: 0, group: new Group(), carryPoint: new Group() };
+subject.group.add(subject.carryPoint);
+const link = { subject, host, elapsed: 0 };
+startJawHold(link, 0);
+placeJawHold(link, 1 / 60);
+```

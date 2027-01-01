@@ -47,7 +47,7 @@ const SWAY = 4; // where the sway stands in a kept place, after x, y, z and head
 const PLACE_PARTS = SWAY + SWAY_PARTS;
 const FALL_TIME = 0.9; // seconds someone who falls takes to reach the place they fall to
 // Metres ahead of the one who bears them (behind, below nought) that someone is borne, by how they are held; others stand by themselves.
-const BORNE_AT = { carry: 0.3, cradle: 0.3, shoulderCarry: 0.1, rideBack: -0.45, pillion: -0.45, drag: -1, travois: -2.4 };
+const BORNE_AT = { carry: 0.3, jaw: 1.4, cradle: 0.3, shoulderCarry: 0.1, rideBack: -0.45, pillion: -0.45, drag: -1, travois: -2.4 };
 
 const SENDS = new Set(['move', 'back', 'place', 'deck', 'fall']);
 const FIGHTS = new Set(['attack', 'spring', 'duel']);
@@ -224,6 +224,7 @@ export function createSceneForecast({ ground, collide, heightAt, anchorAt = null
         a.coupled.push(host.id);
         host.coupled.push(a.id);
         if (s[4] in BORNE_AT) a.link = { host, ahead: BORNE_AT[s[4]] };
+        if (s[4] === 'jaw') a.move = null;
         if (COUPLINGS[s[4]]?.standing) a.heldBy = { host, since: s[0] };
         note(host, s[0]);
       },
