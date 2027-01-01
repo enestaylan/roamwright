@@ -31,7 +31,7 @@ const LAWN = {
       parts: [
         { name: 'corner', uses: STUDIES, doors: [{ to: 'wayNorth', wide: 1, at: [-3.3, -14.7] }] },
         { row: 'z', lines: [-13.2, -7.4], window: -7.5, walk: -3.3, to: 'wayLink', first: 1, most: 2 },
-        { name: 'stairsWest', doors: [{ to: 'landing', wide: 1, at: [-3.3, -3.3] }] },
+        { name: 'stairsWest', doors: [{ to: 'landing', wide: 1, at: [-3.3, -3.7] }] },
       ],
     },
     {
