@@ -19,6 +19,7 @@ import { chromium } from 'playwright';
 import fewCores from '../tools/few-cores.cjs';
 import { bareGround } from './bare-ground.mjs';
 import { WALKED_WITHIN, walkByHouse } from './house-walk.mjs';
+import { visitPages } from './page-visits.mjs';
 import { stagePages } from './stage-pages.mjs';
 
 const TYPES = {
@@ -43,23 +44,6 @@ const TYPES = {
 
 /** How Chrome begins what it says where the computer's sound device fails, in every page that has sound at once. */
 const SOUND_DEVICE = 'The AudioContext encountered an error from the audio device';
-
-/** So many places: asked for one, it gives what leaves it again, once one is free. */
-function places(many) {
-  const waiting = [];
-  let free = many;
-  return async () => {
-    if (free) free--;
-    else await new Promise(resolve => waiting.push(resolve));
-    let isIn = true;
-    return () => {
-      if (!isIn) return;
-      isIn = false;
-      if (waiting.length) waiting.shift()();
-      else free++;
-    };
-  };
-}
 
 /** Serves a folder as the public host does: a folder's address gives its page, and what is not there is a 404. */
 function serve(folder) {
@@ -212,43 +196,19 @@ try {
     );
     if (times) console.log(JSON.stringify(took));
   };
-  const openPlaces = async world => {
-    for (const name of placesToOpen(root, world)) {
-      const faults = await openSoon(browser, `http://127.0.0.1:${server.address().port}/examples/${world}/?r=location/${name}`);
+  const returns = world => {
+    const home = `http://127.0.0.1:${server.address().port}/examples/${world}/`;
+    const visit = (label, address, workers) => async () => {
+      const faults = await openSoon(browser, address, workers);
       if (faults.length) process.exitCode = 1;
-      console.log(`open-pages: ${world} at ${name}: ${faults.join(' | ') || 'opens'}`);
-    }
-  };
-  const openWithFew = async world => {
-    for (const [workers, said] of ['no worker', 'one worker'].entries()) {
-      const faults = await openSoon(browser, `http://127.0.0.1:${server.address().port}/examples/${world}/`, workers);
-      if (faults.length) process.exitCode = 1;
-      console.log(`open-pages: ${world} with ${said}: ${faults.join(' | ') || 'opens'}`);
-    }
+      console.log(`open-pages: ${world} ${label}: ${faults.join(' | ') || 'opens'}`);
+    };
+    const more = placesToOpen(root, world).map(name => visit(`at ${name}`, `${home}?r=location/${name}`));
+    if (world === MOST_WORKED) more.push(visit('with no worker', home, 0), visit('with one worker', home, 1));
+    return more;
   };
   if (times) for (let i = 0; i < times * worlds.length; i++) await open(worlds[i % worlds.length]);
-  else {
-    const raising = places(AT_ONCE),
-      walking = places(WALKED_AT_ONCE);
-    await Promise.all(
-      worlds.map(async world => {
-        const leave = await raising();
-        try {
-          await open(world, async walk => {
-            const done = await walking();
-            leave();
-            return walk().finally(done);
-          });
-          const leaveAgain = await raising();
-          await openPlaces(world)
-            .then(() => world === MOST_WORKED && openWithFew(world))
-            .finally(leaveAgain);
-        } finally {
-          leave();
-        }
-      }),
-    );
-  }
+  else await visitPages(worlds, AT_ONCE, WALKED_AT_ONCE, open, returns);
 } finally {
   await browser?.close();
   server?.close();
