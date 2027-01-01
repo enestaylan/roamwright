@@ -745,10 +745,11 @@ const burnt = houses.filter(house => house.burnt),
 
 ```js
 import { farCountryJobs } from 'roamwright/geometry/towns/far-country.js';
+import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 
 const jobs = farCountryJobs(() => ({
   hole: { x0: -600, z0: -600, x1: 600, z1: 600 },
-  reach: 12000,
+  reach: 12000, colour: 0x988962, edgeCover: () => createNaturalCover({ country: 'steppe' }),
   horizon: { colour: 0x897660, clear: 0.44, scatter: [0.9, 0.85, 0.8] },
   heightAt: (x, z) => Math.sin(x / 900) * 40,
   covers: { wood: [[[900, 0], [2500, 200], [900, 2400]]] },

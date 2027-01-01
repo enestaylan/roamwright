@@ -6,6 +6,8 @@ import { DRY_COVERS, countryPatches } from 'roamwright/geometry/land/country-pat
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { SITE_COVER } from '../data/since-the-map.js';
+import { isInEstates, woodCover } from '../estates/wood.js';
 import { ROUND_ROADS, farWoods } from '../outskirts.js';
 import { COUNTRY } from './hold.js';
 
@@ -39,13 +41,41 @@ const GREEN = 20, // metres from the middle of either way
 const CORNER = Math.hypot(hole.x1, hole.z0) / 1.15,
   OPEN_GROUNDS = GROUNDS.filter(({ cover }) => cover !== DRY_COVERS.pines);
 /** Patches of dry ground, including the beds of the planted fields. */
-export const patches = [
+const patches = [
   ...countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER, grounds: GROUNDS }),
   ...countryPatches({ seed: 62, count: 60, near: 1700, far: CORNER, grounds: OPEN_GROUNDS }),
 ].filter(
   ({ points, cover }) =>
     points.every(point => isHere(point)) && ((cover !== DRY_COVERS.clay && cover !== DRY_COVERS.stones) || !isByAvenue(points)),
 );
+
+/** Ground shared by the coarse tiles and the distant picture, including the cut beyond the dormitories. */
+export const STEPPE_COVER = { country: 'steppe', seed: 7, held: 2, tones: { straw: 0x979064, grass: 0x86855a } };
+/**
+ * Soil of the steppe, with the inner meadows under the woods and building sites.
+ * @param {object[]} [meadows=[]] Ground cover areas crossing from the finer tiles.
+ * @returns {object[]} Areas in the order the cover sampler lays them.
+ */
+export const openFields = (meadows = []) => [
+  ...patches.filter(({ points }) => !points.some(isInEstates)).map(({ points, cover }) => ({ ...cover, points, soft: 26 })),
+  ...meadows,
+  ...farWoods().map(woodCover),
+  ...SITE_COVER,
+];
+
+/** The taller pines behind the wire along the western boundary (around/49,50). */
+export const WESTERN_PINES = {
+  points: read(
+    '-685,-514 -615,-542 -592,-583 -521,-561 -465,-605 -426,-599 -455,-540 -484,-471 -498,-420 -507,-380 -558,-348 -611,-397 -671,-374 -653,-431',
+  ),
+  apart: 6.3,
+  sizes: [1.05, 1.48],
+  stray: 0.21,
+  kept: 0.9,
+  clumps: 0.24,
+  ageSpan: 54,
+  edge: 14,
+};
 
 /** Plantings that reach across the edge of the fine ground. The western wood's depth beyond the fence and the southern ends of the rows are estimates. */
 export const HILLS = [
@@ -70,19 +100,7 @@ export const HILLS = [
     clumps: 0.7,
     ageSpan: 70,
   },
-  // The taller pines behind the wire along the western boundary (around/49,50).
-  {
-    points: read(
-      '-685,-514 -615,-542 -592,-583 -521,-561 -465,-605 -426,-599 -455,-540 -484,-471 -498,-420 -507,-380 -558,-348 -611,-397 -671,-374 -653,-431',
-    ),
-    apart: 6.3,
-    sizes: [1.05, 1.48],
-    stray: 0.21,
-    kept: 0.9,
-    clumps: 0.24,
-    ageSpan: 54,
-    edge: 14,
-  },
+  WESTERN_PINES,
 ];
 
 // Open valley above the boulevard. Leave the wooded drainage line and the courts on the west to their own planting (estates/14,18 and around/51,53).

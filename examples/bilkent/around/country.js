@@ -5,6 +5,7 @@
  */
 import { insideFootprints, PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { countryTrees } from 'roamwright/geometry/land/country-patches.js';
+import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { LAND_COVERS } from 'roamwright/geometry/land/land-cover-picture.js';
 import { nestedHeights } from 'roamwright/geometry/maps/nested-heights.js';
 import { FAR_GROWTH, FAR_PLANTED } from 'roamwright/geometry/plants/far-woods.js';
@@ -15,7 +16,7 @@ import { BOXES, COVER, CRESTS, OUTLINES, RELIEF, ROADS, SQUARES } from '../data/
 import { SITE_COVER } from '../data/since-the-map.js';
 import { bareLand } from '../levels.js';
 import { FAR_ROADS, PLAIN, ROUND_ROADS, openPlaces } from '../outskirts.js';
-import { PLANTATIONS, SCATTER, TREE_ROOM } from './fields.js';
+import { PLANTATIONS, SCATTER, STEPPE_COVER, TREE_ROOM, isHere, openFields } from './fields.js';
 import { BORDER, COUNTRY } from './hold.js';
 import { LANDMARKS } from './landmarks.js';
 import { QUARTERS } from './skyline.js';
@@ -75,6 +76,11 @@ export function aroundCampus() {
   }
   return {
     ...{ hole, reach, colour, heightAt, land: STEPPE, kinds: KINDS, tiers: TIERS, seed: 11 },
+    edgeCover: () =>
+      createNaturalCover({
+        ...STEPPE_COVER,
+        areas: openFields().filter(({ points, soft }) => points.some(point => !isHere(point, 2 * soft))),
+      }),
     // The ground under construction south of the dormitories continues past the near land.
     isFree: (x, z) => !onSite(x, z),
     covers: Object.fromEntries(Object.entries(COVER).map(([kind, text]) => [kind, lines(text)])),

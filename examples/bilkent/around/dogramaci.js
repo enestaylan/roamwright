@@ -5,6 +5,7 @@
  */
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 import { roadsideFences } from 'roamwright/geometry/towns/roadside-fences.js';
+import { WALK_WIRE } from './boulevard.js';
 import { isSoil } from '../ground.js';
 import { ROUND_ROADS } from '../outskirts.js';
 
@@ -78,17 +79,10 @@ const street = ROUND_ROADS.find(road => road.leg === 'south'),
 export const officeRailings = ({ heightAt, surfaceAt }) =>
   roadsideFences({ ...frontage, heightAt, isOpen: (x, z) => isSoil(surfaceAt(x, z)) });
 
-// The ivy turns in behind the security cabin and goes on along the drive (road/35). The spruces between the hall and hotel stand in the open.
-// At the bend the wire passes on the street side of an older pine. The ends of the runs are estimates.
-const ivy = read('1232.4,-846 1236.2,-819 1242.69,-785 1247.8,-761 1262,-697.6 1257.4,-692 1251.8,-690.5'),
-  scrub = read('1291.7,-566 1320.1,-429 1356.65,-279.5 1386.7,-152.6 1390.63,-129 1392.8,-108.6 1394.2,-86.5 1394.5,-76'),
-  conifers = read('1232,-833 1239,-790 1261,-690 1244,-687 1222,-784 1216,-819'),
+const conifers = read('1232,-833 1239,-790 1261,-690 1244,-687 1222,-784 1216,-819'),
   hall = read('1265,-662 1277,-611 1267,-610 1257,-655'),
   acacias = read('1284,-582 1316,-429 1338,-340 1326,-337 1301,-421 1270,-574'),
   bank = read('1340,-336 1383,-151 1389,-87 1378,-86 1372,-150 1328,-333');
-
-/** Green chain link under the ivy, showing through the thorn and dry grass farther south. */
-export const WALK_WIRE = [ivy, scrub].map(line => ({ line, high: 1.8, post: 2.8, colour: 0x495948, wear: 0.42 }));
 
 const clipped = { kinds: ['ivyScreen'], every: 2.85, side: 1, back: 0.32, loose: 0.035, needs: 1.1, isHedge: true, size: [1.55, 1.71] },
   fringe = { kinds: ['ivyBank', 'ivyBank', 'thicket'], every: 1.8, side: 1, back: 0.22, loose: 0.13, needs: 0.6, size: [0.63, 0.95] };
@@ -98,9 +92,9 @@ export const WALK_WOOD = {
   rect: { x0: 1210, x1: 1400, z0: -855, z1: -65 },
   seed: 331,
   ways: [
-    { line: ivy, width: 0, plants: [clipped, fringe] },
+    { line: WALK_WIRE[0].line, width: 0, plants: [clipped, fringe] },
     {
-      line: scrub,
+      line: WALK_WIRE[1].line,
       width: 0,
       plants: [
         { ...clipped, every: 3.14, back: 0.63, chance: 0.965, size: [1.24, 1.86] },
