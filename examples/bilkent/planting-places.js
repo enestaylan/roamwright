@@ -31,7 +31,7 @@ import { coffeeGrounds } from './coffee-house/grounds.js';
 import { CLEARING } from './around/lower-bank.js';
 import { isBeyond, treesAround } from './country.js';
 import { GATE_SHRUBS, GATE_WOODS } from './data/gates.js';
-import { BARE_SINCE, LAID_BARE, SINCE_TRACKS } from './data/since-the-map.js';
+import { BARE_SINCE, LAID_BARE, SINCE_TRACKS, SITE_COVER } from './data/since-the-map.js';
 import { DRY_GROUND, DRY_SHRUBS, DRY_TREES, WORKS_ENTRIES, WORKS_FRONT } from './data/dry-ground.js';
 import { FORECOURT_SHRUBS, FORECOURT_TREES } from './data/ee-forecourt.js';
 import { NORTHERN_SHRUBS } from './data/northern-verges.js';
@@ -186,9 +186,15 @@ const pineBend = readMapLine(PINE_BEND),
   onBank = turnedAbout(...marmara.at, marmara.turn ?? 0),
   terraces = canteen.decks.map(({ outline }) => insetPolygon(outline, -CROWN).map(([x, z]) => onBank(x, z))),
   // Trees set out from the noses of parked cars can reach across the verge into the gates.
-  treeless = [...TREELESS.map(readMapLine), ...GATE_ROOM, ...terraces, ...WORKS_ENTRIES.map(entry => entry.points)],
+  treeless = insideFootprints([
+    ...TREELESS.map(readMapLine),
+    ...GATE_ROOM,
+    ...terraces,
+    ...WORKS_ENTRIES.map(entry => entry.points),
+    ...SITE_COVER.map(site => site.points),
+  ]),
   front = { line: WORKS_FRONT, box: pathBox(WORKS_FRONT) },
-  isTreeless = (x, z) => nearestPathPoint(front, x, z, 0.4, near) || treeless.some(points => insidePolygon(points, x, z));
+  isTreeless = (x, z) => nearestPathPoint(front, x, z, 0.4, near) || treeless(x, z);
 
 const onCut = (x, z) => insidePolygon(CLEARING, x, z) || insidePolygon(WEST_CUT, x, z);
 
