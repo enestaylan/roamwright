@@ -10,7 +10,7 @@
  * const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },
  *   around = { flights: [{ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 }], things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }] },
  *   [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
- * const { areas, flights, grades } = groundAround(plan, around); // for `layGround` and `workedHeights`
+ * const { areas, flights, grades, holes } = groundAround(plan, around); // for `layGround` and `workedHeights`
  * const { solids, build, things } = layAround(readBuilding(plan), around);
  * build(faces, panes);
  * ```
@@ -217,9 +217,10 @@ export function lowDecks({ at: [x0, z0] = [0, 0], y = 0, turn = 0, around }, hei
  *
  * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
  * @param {object} around Its `flights`, `ramps`, `aprons`, `ways` and `areaways`, and where its `decks` lie; the other words are the house's own.
- * @returns {{ areas: object[], flights: object[], grades: { points: number[][], y: number, blend: number }[], sunk: number[][][], brinks: number[][] }} In the world: `areas` and `flights` for `layGround` (a ramp is a flight
+ * @returns {{ areas: object[], flights: object[], grades: { points: number[][], y: number, blend: number }[], holes: object[], sunk: number[][][], brinks: number[][] }} In the world: `areas` and `flights` for `layGround` (a ramp is a flight
  *   that says `isRamp`), `grades` for `workedHeights`. The ground between the top of steps and the house is level. `sunk` are the
- *   outlines dug down between walls, before whose doors the land does not come down, and `brinks` points `[x, z, y]` along their upper edges, where the land meets them.
+ *   outlines dug down between walls. The `brinks` are points `[x, z, y]` along their upper edges, where the land meets them.
+ *   Include the `holes` of solid deck foundations with the house in `layGround`.
  */
 export function groundAround(plan, around) {
   const { at = [0, 0], y = 0, turn = 0, outline, name } = plan,
@@ -323,5 +324,9 @@ export function groundAround(plan, around) {
       return Array.from({ length: parts }, (_, n) => [ax + ((bx - ax) * n) / parts, az + ((bz - az) * n) / parts, top + y]);
     }),
   );
-  return { areas, flights: laid, grades, sunk, brinks };
+  // A solid terrace displaces earth. Cut just below the paving, leaving a retaining face wherever the bank stands higher.
+  const holes = decks.flatMap(({ foundation, y: top = 0, thick = 0.3 }, i) =>
+    foundation ? [{ points: slabs[i], y: y + top - Math.min(0.05, thick / 2), surface: 'concrete', colour: 0x928c83 }] : [],
+  );
+  return { areas, flights: laid, grades, holes, sunk, brinks };
 }

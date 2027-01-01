@@ -539,7 +539,7 @@ export function campusGround(plans, isAnew = false) {
     ],
     kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: ASPHALT })),
     flights: [...flights, HOUSE_STEPS, ...railFlights(), ...tableSlopes(laid, KERB), ...rounds.flatMap(round => round.flights)],
-    holes: plans.map(groundUnder),
+    holes: [...rounds.flatMap(round => round.holes), ...plans.map(groundUnder)],
     basins: [...squareBasins(), ...open.basins],
     fans: FANS,
     water: { color: 0x777043, clear: 0.18, skyShare: 0.16, around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },

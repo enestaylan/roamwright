@@ -457,3 +457,41 @@ test('steps level the land before their foot, but leave a street that slopes alo
   assert.deepEqual(levels({ meets: true }), [2]);
   assert.throws(() => groundAround({ outline, name: 'A house' }, { flights: [{ ...flight, y0: undefined }] }), /A house: a flight tells the levels of both/);
 }); // prettier-ignore
+
+test('a terrace cuts the bank to its own outline but a balcony keeps the lawn below', () => {
+  const plan = {
+      at: [7, 9],
+      y: 2,
+      turn: Math.PI / 2,
+      outline: [
+        [0, 0],
+        [0, 2],
+        [2, 2],
+        [2, 0],
+      ],
+    },
+    outline = [
+      [0, 2],
+      [0, 5],
+      [2, 5],
+      [2, 2],
+    ],
+    decks = [
+      { outline, y: 0.12, thick: 1.5, foundation: true },
+      { outline: outline.map(([x, z]) => [x + 2, z]), y: 5 },
+    ],
+    { areas, holes } = groundAround(plan, { decks });
+  assert.equal(holes.length, 1);
+  const land = layGround({
+    rect: { x0: 0, z0: 0, x1: 20, z1: 20 },
+    heightAt: () => 2.65,
+    base: { surface: 'grass', colour: 0x567841 },
+    areas,
+    holes,
+  });
+  assert.ok(land.heightAt(10, 8) < 2.12 && land.heightAt(10, 8) > 2);
+  assert.equal(land.growsAt(10, 8), false);
+  assert.equal(land.heightAt(10, 6), 2.65);
+  assert.equal(land.growsAt(10, 6), true);
+  assert.equal(land.heightAt(12.02, 8), 2.65);
+});

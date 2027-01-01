@@ -143,6 +143,7 @@ function brimOf(outline, free, thick) {
  * @param {{ high?: number, colour?: number, hand?: number, upright?: boolean, glass?: boolean }} [deck.rail] A rail of steel along its edges; `hand` is the colour of its top, `upright` stands its bars on end.
  *   Use `glass: true` for panes between its posts in place of bars.
  * @param {{ high?: number, thick?: number, surface?: string, colour?: number, wear?: number }} [deck.parapet] A low wall there, with the rail on it if there is one too.
+ * @param {boolean} [deck.foundation=false] A solid terrace set into the bank. Pass the holes of `groundAround` to `layGround`.
  * @param {number[][]} [deck.open=[]] Points: the edge nearest to each has neither.
  * @param {number[]} [deck.about] The middle of the round it is one piece of, `[x, z]`.
  * @param {string} [deck.surface='concrete'] A name of `SURFACE`. @param {number} [deck.tile=0.1] Side of a tile, metres. @param {number} [deck.colour] sRGB. @param {number} [deck.wear=0.35]

@@ -884,6 +884,8 @@ The holes are true ones: whoever stands outside sees the room behind, whoever st
 
 ## Around a house
 
+Give a solid terrace `foundation: true` on its deck. Include the holes returned by `groundAround` with the house in `layGround`. This cuts the earth under the paving and retains the bank at its edge. Leave a balcony or a bridge free where the ground continues beneath it.
+
 For exposed steps use `guardFlight(flight, { wide: 5, width: 0.2, rise: 0.12 })` from `geometry/ground/outdoor-flight.js`. The cheeks are 20 cm thick and stand 12 cm above the steps. Both edges get a handrail. With `returns: true` the rails follow the sides of the top landing and the wrapped treads stay open without cheeks. Over 5 m a middle rail joins them. Call it once on a round stair before dividing it with `flightsRound`. The arc of its outer edge determines the width. A photograph or a survey may show fewer: a flight with `asBuilt`, which names it, keeps the rails and cheeks it tells and gets no others.
 
 To lead a path from a door, use `footOfDoor(door, laidBefore(round, door))` with the result of `groundAround`. This finds the exact outer edge of the paving or steps along the door normal, including narrow and angled edges. For a further flight beside the door, pass that result and `round.flights` to `pastSteps`. Use the returned position, height and width in `leadToWays` so the new path begins flush with the last tread. These three path functions are in `geometry/ground/fitted-ways.js` and `laidBefore` is in `geometry/premises/doors-out.js`.
@@ -947,9 +949,9 @@ const around = {
   flights: [guardFlight({ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 })],
   things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }],
 };
-const { areas, flights, grades } = groundAround(plan, around),
+const { areas, flights, grades, holes } = groundAround(plan, around),
   ground = layGround({
-    ...{ rect: { x0: -40, z0: -40, x1: 40, z1: 40 }, areas, flights, holes: [groundUnder(plan)] },
+    ...{ rect: { x0: -40, z0: -40, x1: 40, z1: 40 }, areas, flights, holes: [...holes, groundUnder(plan)] },
     heightAt: workedHeights({ heightAt: (x, z) => -0.6 - z * 0.01, grades }), // the land comes to the foot of the steps and to the paving
   });
 ```

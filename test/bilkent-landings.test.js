@@ -38,6 +38,7 @@ for (const plan of [
   plans.find(row => row.name === 'Marmara Yemekhanesi'),
   ab,
   RESEARCH.nanotam,
+  laidPlans.find(row => row.name.endsWith('(FF)')),
   plans.find(row => row.name === 'L Binası'),
 ]) {
   const building = readBuilding(plan),
@@ -158,5 +159,24 @@ test('the woodland walk passes 36. Lojman and climbs the bank to the pavement on
       const surface = land.surfaceAt(x, z);
       assert.ok(['flags', 'granite', 'stone'].includes(surface), String([x, z, surface]));
     }
+  }
+});
+
+test('at FF walk under the café bridge and up beside the round terrace, then back', () => {
+  for (const offset of [-0.65, 0, 0.65]) {
+    bothWays([
+      [-9.35, 370.5 + offset],
+      [-3.9, 370.6 + offset, 14.94],
+      [0.45, 370.74 + offset, 15.56],
+      [9.14, 371 + offset, 17.42],
+    ]);
+    bothWays([
+      [-9.4, 370.5],
+      [-10.4 + offset, 377],
+      [-10.5 + offset, 380.8],
+      [-10.6 + offset, 387.5],
+      [-10.6 + offset, 393.5, 20.26],
+      [-10 + offset, 395.1, 20.26],
+    ]);
   }
 });
