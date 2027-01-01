@@ -537,7 +537,7 @@ const { solids, build, things } = layAround(readBuilding(plan), around);
 build(faces, panes);
 ```
 
-**Gives back:** All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
+**Gives back:** All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/dorms/clear.js](../../examples/bilkent/dorms/clear.js).
 
 ## The roof of a canteen, a hall or a terminal: sheet metal in one low fold with deep eaves
 
