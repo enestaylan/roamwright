@@ -272,7 +272,9 @@ export function fitRoom(building, room, within, o) {
  * @returns {Generator<void, ReturnType<typeof fitRoom>>} At its end what `fitRoom` returns.
  */
 export function* fittingSteps(building, room, within, { list, detail = 0, isStocked = false, isMarked = false } = {}) {
-  const { use, things, hall } = room.told,
+  // Houses built to the same plan need their own arrangement of chairs, bags and small things.
+  const seed = room.id + (building.style.furnishingSeed ?? 0) * 1009,
+    { use, things, hall } = room.told,
     style = { ...building.style.things, ...room.told.style },
     rules = rulesOf(building, room),
     taken = [], // the room each thing takes, for those that are set where nothing stands
@@ -398,7 +400,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
           onWall: raised ? undefined : wallsBehind(building, room, box),
           style,
           list,
-          seed: room.id * 37 + 1 + i,
+          seed: seed * 37 + 1 + i,
           isBay: i > 0,
         });
       let step;
@@ -446,7 +448,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
         taken,
         frame,
         floorAt,
-        seed: room.id + 1,
+        seed: seed + 1,
         list,
       })) {
         const before = made.solid.length;
@@ -457,7 +459,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
     if (rules) {
       const seats = [...found.seats, ...made.seats.map(each => ({ ...each, y: each.y + room.y }))],
         gone = new Set();
-      for (const { thing, told, seat, takes, ...place } of leftAtSeats(room, seats, { rules, seed: room.id + 1 })) {
+      for (const { thing, told, seat, takes, ...place } of leftAtSeats(room, seats, { rules, seed: seed + 1 })) {
         set(made, thing, { ...told, ...place });
         if (takes) gone.add(seat);
         yield;

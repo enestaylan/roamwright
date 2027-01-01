@@ -92,7 +92,8 @@ export function residenceRooms(told, house) {
  * @param {object} shell Of `shellPlan` or what is made with it.
  * @param {object} o
  * @param {object[]} o.floors What `residenceRooms` takes, one for each floor from the ground up. @param {object[]} [o.stairs] They go up from every floor but the last.
- * @param {number} [o.seed] @param {object} [o.bedrooms] @param {Object<string, object>} [o.looks] As `residenceRooms` has them.
+ * @param {number} [o.seed] Varies the bedrooms and the furnishing and dressing of all floors, including cellars.
+ * @param {object} [o.bedrooms] @param {Object<string, object>} [o.looks] As `residenceRooms` has them.
  * @param {object} [o.more] What the whole house has besides, `lifts` and `style`.
  * @returns {object} A plan for `readBuilding`.
  */
@@ -101,5 +102,7 @@ export function residenceHouse(shell, { floors, stairs = [], more, ...house }) {
     rooms: residenceRooms(told, { ...house, shell, floor }),
     ...(stairs.length && floor < floors.length - 1 && { stairs }),
   }));
-  return openShell(shell, Object.fromEntries(storeys.entries()), more);
+  const plan = openShell(shell, Object.fromEntries(storeys.entries()), more);
+  if (house.seed !== undefined) plan.style = { ...plan.style, furnishingSeed: house.seed };
+  return plan;
 }
