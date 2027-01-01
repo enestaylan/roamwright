@@ -3,6 +3,8 @@
  * roads and here and there one alone. The patches are areas for `layGround` or for `round` of `createLaidLand`; or, where one ground passes softly into the next, rows of `areas` for
  * `createNaturalCover`, each with its `soft`.
  *
+ * Each planting, the roadside rows and the lone trees have independent random streams. Reserve lone trees with the same seed, reach and count. Omit plots and set `lined: Infinity` to keep the road clearances without planting rows.
+ *
  * ```js
  * const inside = (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 400,
  *   grounds = [{ surface: 'grass', colour: 0xa3966a }, { surface: 'soil', colour: 0x8f7859 }, { surface: 'grass', colour: 0x5f6a42 }],
@@ -172,12 +174,13 @@ function onContour(x, z, step, apart, heightAt) {
  * @returns {{ x: number, z: number, isPlanted: boolean, size: number }[]} `size` as a share of a grown one.
  */
 export function countryTrees({ seed, reach, inside, planted = [], roads = [], heightAt, lined = 7, alone = 260 }) {
-  const random = mulberry32(seed),
-    trees = [],
+  const trees = [],
     stems = new PointBuckets(trees, ROW),
     isOnRoad = onWays(roads, CLEAR, 40);
   planted.forEach((plot, number) => {
-    const { points, apart = ROW, sizes: [least, most] = YOUNG, stray = STRAY, kept = KEPT, gaps = 0 } = plot,
+    const own = seed + number * 31,
+      random = mulberry32(own),
+      { points, apart = ROW, sizes: [least, most] = YOUNG, stray = STRAY, kept = KEPT, gaps = 0 } = plot,
       { ageSpan = AGE_SPAN, clumps = CLUMPS, edge = EDGE * apart } = plot,
       { rows, slope } = plot.rows === undefined ? plotSlope(points, heightAt, random() * Math.PI) : { rows: plot.rows, slope: 0 },
       outline = outlineEdges(points),
@@ -189,7 +192,6 @@ export function countryTrees({ seed, reach, inside, planted = [], roads = [], he
       lastRow = Math.max(...vs) / apart,
       first = Math.floor(Math.min(...us) / apart),
       last = Math.max(...us) / apart,
-      own = seed + number * 31,
       room = apart * 0.25; // two bent rows may meet, even after their strays
     if (!(apart > 0)) throw new RangeError('Tree spacing must be positive');
     for (let j = Math.floor(Math.min(...vs) / apart); j <= lastRow; j++)
@@ -212,23 +214,25 @@ export function countryTrees({ seed, reach, inside, planted = [], roads = [], he
         trees.push({ x, z, isPlanted: true, size: lerp(least, most, age) });
       }
   });
+  const avenue = mulberry32(seed + 1);
   for (const { line, width } of roads)
     for (let i = 1; width >= lined && i < line.length; i++) {
       const [[ax, az], [bx, bz]] = [line[i - 1], line[i]],
         long = Math.hypot(bx - ax, bz - az),
         [ux, uz] = [(bx - ax) / long, (bz - az) / long];
       for (let s = 8; s < long; s += AVENUE)
-        if (random() < 0.75)
+        if (avenue() < 0.75)
           trees.push({
             x: ax + ux * s - uz * (width / 2 + VERGE),
             z: az + uz * s + ux * (width / 2 + VERGE),
             isPlanted: false,
-            size: 0.5 + 0.3 * random(),
+            size: 0.5 + 0.3 * avenue(),
           });
     }
+  const single = mulberry32(seed + 2);
   for (let i = 0; i < alone; i++) {
-    const [x, z] = [0, 1].map(() => (random() * 2 - 1) * reach);
-    trees.push({ x, z, isPlanted: random() < 0.4, size: 0.35 + 0.4 * random() });
+    const [x, z] = [(single() * 2 - 1) * reach, (single() * 2 - 1) * reach];
+    trees.push({ x, z, isPlanted: single() < 0.4, size: 0.35 + 0.4 * single() });
   }
   return trees.filter(({ x, z }) => Math.max(Math.abs(x), Math.abs(z)) < reach && !inside(x, z) && !isOnRoad(x, z));
 }

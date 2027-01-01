@@ -125,3 +125,32 @@ test('surveyed rows stay straight on a slope and overlapping plots leave room fo
   assert.equal(new Set(trees.map(({ x, z }) => x + ',' + z)).size, trees.length);
   assert.ok(trees.every(({ x, z }) => x % 5 === 0 && z % 5 === 0));
 });
+
+test('a new plot leaves the avenue and lone trees in place, even when each is drawn separately', () => {
+  const base = { seed: 3, reach: 100, inside: () => false, alone: 20 },
+    roads = [
+      {
+        line: [
+          [-95, 80],
+          [95, 80],
+        ],
+        width: 9,
+      },
+    ],
+    planted = [
+      {
+        points: [
+          [-90, -90],
+          [90, -90],
+          [90, -10],
+          [-90, -10],
+        ],
+      },
+    ],
+    singles = countryTrees({ ...base, roads, lined: Infinity }),
+    lined = countryTrees({ ...base, roads, alone: 0 }),
+    together = countryTrees({ ...base, roads, planted });
+  assert.ok(lined.length > 0 && together.length > lined.length + singles.length);
+  assert.deepEqual(together.slice(-singles.length), singles);
+  assert.deepEqual(together.slice(-singles.length - lined.length, -singles.length), lined);
+});

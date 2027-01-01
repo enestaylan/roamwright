@@ -3,6 +3,8 @@
  * read this.
  * @module
  */
+import { insideFootprints, PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+import { countryTrees } from 'roamwright/geometry/land/country-patches.js';
 import { LAND_COVERS } from 'roamwright/geometry/land/land-cover-picture.js';
 import { nestedHeights } from 'roamwright/geometry/maps/nested-heights.js';
 import { FAR_GROWTH, FAR_PLANTED } from 'roamwright/geometry/plants/far-woods.js';
@@ -10,8 +12,10 @@ import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { BOXES, COVER, CRESTS, OUTLINES, RELIEF, ROADS, SQUARES } from '../data/around.js';
+import { SITE_COVER } from '../data/since-the-map.js';
 import { bareLand } from '../levels.js';
-import { FAR_ROADS, PLAIN, ROUND_ROADS, farWoods, openPlaces } from '../outskirts.js';
+import { FAR_ROADS, PLAIN, ROUND_ROADS, openPlaces } from '../outskirts.js';
+import { PLANTATIONS, SCATTER, TREE_ROOM } from './fields.js';
 import { BORDER, COUNTRY } from './hold.js';
 import { LANDMARKS } from './landmarks.js';
 import { QUARTERS } from './skyline.js';
@@ -32,11 +36,22 @@ const lines = (text, axes = 2, unit = 2) => readPackedLines(text, axes, 1).map(l
   rows = (text, axes) => readPackedLines(text, axes, 1)[0];
 
 // Within the campus's own land, past where one can go: the open slopes among its roads and houses are planted too.
-function openSlopes() {
+function openSlopes(onSite) {
   const { away, reach } = BORDER.border,
-    outlines = [...PLAIN.map(({ points }) => points), ...openPlaces(), ...farWoods()],
-    isClear = clearGround({ roads: [...ROUND_ROADS, ...FAR_ROADS], houses: outlines.map(footprint => ({ footprint })) });
-  return (x, z, kind) => kind !== 'wood' && away(x, z) > reach + NEAREST && isClear(x, z);
+    outlines = [...PLAIN.map(({ points }) => points), ...openPlaces(), ...PLANTATIONS.map(({ points }) => points)],
+    // The verge has its own row four metres off the asphalt. Leave two metres round those trees and the lone ones.
+    singles = new PointBuckets(countryTrees({ ...SCATTER, inside: () => false }), 32),
+    isClear = clearGround({
+      verge: 4 + TREE_ROOM,
+      roads: [...ROUND_ROADS, ...FAR_ROADS],
+      houses: outlines.map(footprint => ({ footprint })),
+    });
+  return (x, z, kind) =>
+    kind !== 'wood' &&
+    away(x, z) > reach + NEAREST &&
+    !onSite(x, z) &&
+    isClear(x, z) &&
+    !singles.some(x, z, TREE_ROOM, tree => Math.hypot(x - tree.x, z - tree.z) < TREE_ROOM);
 }
 
 /**
@@ -46,6 +61,7 @@ function openSlopes() {
  */
 export function aroundCampus() {
   const { hole, reach, colour } = COUNTRY,
+    onSite = insideFootprints(SITE_COVER.map(({ points }) => points)),
     wide = nestedHeights(
       RELIEF.map(({ step, values, ...grid }) => ({ ...grid, values: Float32Array.from(readPackedLines(values, 1, 1).flat(2), value => value * step) })), // prettier-ignore
     ),
@@ -59,6 +75,8 @@ export function aroundCampus() {
   }
   return {
     ...{ hole, reach, colour, heightAt, land: STEPPE, kinds: KINDS, tiers: TIERS, seed: 11 },
+    // The ground under construction south of the dormitories continues past the near land.
+    isFree: (x, z) => !onSite(x, z),
     covers: Object.fromEntries(Object.entries(COVER).map(([kind, text]) => [kind, lines(text)])),
     roads: ROADS.map(({ kind, width, lines: text }) => ({
       ...{ width, lines: lines(text), lamps: LAMPS[kind], cars: CARS[kind] },
@@ -77,7 +95,7 @@ export function aroundCampus() {
       })),
     },
     woods: {
-      inside: openSlopes(),
+      inside: openSlopes(onSite),
       growth: { ...FAR_GROWTH, green: 0.05 },
       // young black pines, knee-high to some six metres, in the plantings of many years (around/42, 44, 53)
       planted: { ...FAR_PLANTED, share: 0.62, from: 0, on: ['scrub', 'green'], ages: [1.6, 6.5], broken: 0.3 },

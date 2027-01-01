@@ -244,7 +244,7 @@ const planted = patches.filter((_, i) => i % 3 === 2).map(({ points }) => ({ poi
 countryTrees({ seed: 17, reach: 1600, inside, planted, heightAt: (x, z) => 0.12 * x + 0.07 * z }); // [{ x, z, isPlanted, size }, ...]
 ```
 
-**Gives back:** The outer outline, for a ground area's `points`. **Shown by:** [bilkent/country.js](../../examples/bilkent/country.js).
+**Gives back:** The outer outline, for a ground area's `points`. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/around/fields.js](../../examples/bilkent/around/fields.js).
 
 ## Heaped earth to look at: a ramp, a dam, a barrow or a drift of sand
 

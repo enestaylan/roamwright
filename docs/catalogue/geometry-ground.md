@@ -859,7 +859,7 @@ const driven = onWays([{ line: [[0, 9], [80, 9]], width: 6 }], 2);
 driven(40, 13.5); // on the road or less than two metres past its edge
 ```
 
-**Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/country.js](../../examples/bilkent/country.js).
+**Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js).
 
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
