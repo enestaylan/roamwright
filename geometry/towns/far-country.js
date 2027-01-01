@@ -3,9 +3,12 @@
  * the hills on its horizon. The page only ever asks for a part by its name (`createFarCountry`, rendering/towns/far-country.js), so what is told of the country stays with the workers. Worker-safe.
  *
  * ```js
+ * import { farCountryJobs } from 'roamwright/geometry/towns/far-country.js';
+ * import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
+ *
  * const jobs = farCountryJobs(() => ({
  *   hole: { x0: -600, z0: -600, x1: 600, z1: 600 },
- *   reach: 12000,
+ *   reach: 12000, colour: 0x988962, edgeCover: () => createNaturalCover({ country: 'steppe' }),
  *   horizon: { colour: 0x897660, clear: 0.44, scatter: [0.9, 0.85, 0.8] },
  *   heightAt: (x, z) => Math.sin(x / 900) * 40,
  *   covers: { wood: [[[900, 0], [2500, 200], [900, 2400]]] },
@@ -37,7 +40,8 @@ const TIERS = [1050, 3200],
  * @typedef {object} FarCountry
  * @property {{ x0: number, z0: number, x1: number, z1: number }} hole Where the finer land lies, metres. @property {number} reach Metres from its middle to the end of the far land.
  * @property {(x: number, z: number) => number} heightAt
- * @property {number} [colour] The finer land's at the hole's edge, `0xrrggbb`.
+ * @property {number} [colour] The finer land's base colour at the hole's edge, `0xrrggbb`.
+ * @property {() => object} [edgeCover] With `colour`, make the adjoining cover as `createNaturalCover` gives it, only in workers painting the picture. Its fields cross the edge and fade to the base colour.
  * @property {Record<string, number[][][]>} [covers] @property {object[]} [roads] As `landCoverPicture` takes them; a road with `lamps`, metres from one to the next, is lit by them, and one with `cars`, so many on a kilometre, has traffic.
  * @property {object} [land] @property {object} [kinds] What lies between the outlines and how each kind looks, where it is not as `OPEN_LAND` and `LAND_COVERS` say.
  * @property {Partial<Parameters<typeof buildFarHouses>[0]>} [houses] As `buildFarHouses` takes them. @property {(x: number, z: number) => boolean} [isFree] Whether a house, a lamp or a tree may stand there; none ever does in the hole.
@@ -131,9 +135,9 @@ export function farCountryJobs(told) {
       return (kept().houses ??= buildFarHouses({ ...of, heightAt, isFree, seed, fileOf: farFiles(read()) }));
     },
     pictureOf = (size, stands = []) => {
-      const { reach, hole, heightAt, covers, roads, colour, land, kinds, seed = 0 } = read(),
+      const { reach, hole, heightAt, covers, roads, colour, edgeCover, land, kinds, seed = 0 } = read(),
         middle = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2],
-        meets = colour === undefined ? undefined : { colour, hole, over: MEETS };
+        meets = colour === undefined ? undefined : { colour, hole, edgeCover, over: MEETS };
       const all = kept();
       if (all.picture?.size !== size || all.picture.stands !== stands.length)
         all.picture = { size, stands: stands.length, ...landCoverPicture({ sheet: midwardSheet({ size, reach: reach * 1.01, near: NEAR, middle }), heightAt, covers, kinds, land, roads, stands, meets, seed }) }; // prettier-ignore

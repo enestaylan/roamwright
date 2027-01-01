@@ -15,8 +15,26 @@ const STUDY = [[8, 0.1], [10, 0.4], [13, 0.4], [17, 0.6], [20, 1], [23.5, 0.8], 
 const atDesks = (storey, rooms) =>
   rooms.map(room => ({ storey, room: String(room), does: AT_DESK, many: 1, seats: ['swivelChair'], hours: STUDY }));
 
+// Each yellow house has a different study bedroom in use above the shared mezzanine.
+const STEPPED = ['yurt-71', 'yurt-72', 'yurt-73', 'yurt-74'];
+const YELLOW_ROOMS = STEPPED.map((name, i) => [name, [
+  { storey: 2, room: 'study', does: AT_BOOKS, many: 2, hours: STUDY },
+  { storey: 2, room: 'cafeteria', does: AT_TABLE, many: 1, hours: MEALS },
+  ...atDesks(3 + i, [(3 + i) * 100 + i + 1]),
+]]); // prettier-ignore
+
 /** By the names of the files in `../buildings/`; a storey's number counts from the footing. */
 export const DORMS_INDOORS = {
+  ...Object.fromEntries(YELLOW_ROOMS),
+  'yurt-69': [
+    { storey: 2, room: 'study', does: AT_BOOKS, many: 2, hours: STUDY },
+    { storey: 3, room: 'common', does: AT_BOOKS, many: 2, hours: STUDY },
+    ...atDesks(4, [302, 308, 313]),
+  ],
+  'yurt-kantini': [
+    { storey: 1, room: 'quiet', does: AT_BOOKS, many: 2, hours: STUDY },
+    { storey: 2, room: 'dining', does: AT_TABLE, many: 5, hours: MEALS },
+  ],
   'yurt-75': [
     { storey: 1, room: 'study', does: AT_BOOKS, many: 2, hours: STUDY },
     { storey: 1, room: 'common', does: AT_TABLE, many: 3, hours: COOKS },
@@ -50,6 +68,9 @@ export const DORMS_INDOORS = {
 
 /** Whoever looks after the door sits behind the desk of the hall. */
 export const DORMS_STAFF = {
+  ...Object.fromEntries(STEPPED.map(file => [file, [{ look: 'guard', at: { '': 4, phone: 1 }, storey: 1, spots: [[7.55, 1.8]], yaw: Math.PI / 2, hours: DOOR }]])),
+  'yurt-69': [{ look: 'guard', at: { '': 4, phone: 1 }, storey: 2, spots: [[27.1, -0.6]], yaw: Math.PI / 2, hours: DOOR }],
+  'yurt-kantini': [{ look: 'server', storey: 2, spots: [[19.1, -13.3]], yaw: 0, hours: MEALS }],
   'yurt-75': [{ look: 'guard', at: { '': 4, phone: 1 }, storey: 1, spots: [[18.72, -20.7]], yaw: Math.PI / 2, hours: DOOR }],
   'yurt-76': [{ look: 'guard', at: { '': 4, phone: 1 }, storey: 1, spots: [[18.72, -20.7]], yaw: Math.PI / 2, hours: DOOR }],
   'yurt-77': [{ look: 'guard', at: { '': 4, phone: 1 }, storey: 2, spots: [[51.2, -4.45]], yaw: Math.PI, hours: DOOR }],

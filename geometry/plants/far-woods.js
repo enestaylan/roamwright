@@ -3,7 +3,8 @@
  * eight thousand. Woods stand where the land's cover has them; on open slopes young trees stand in rows, as they were planted, in patches. Worker-safe.
  *
  * ```js
- * const [trees] = planFarWoods({ kindAt: x => (x > 900 ? 'wood' : null), heightAt: () => 0, from: 400, to: 6000 });
+ * const planted = { ages: [1.6, 6.5], broken: 0.3 };
+ * const [trees] = planFarWoods({ kindAt: x => (x > 900 ? 'wood' : null), heightAt: x => 0.12 * x, from: 400, to: 6000, planted });
  * trees.places; // x, y, z and the breadth of each crown
  * ```
  *
@@ -18,8 +19,16 @@ import { sstep } from '../../math/numbers/scalar.js';
 /** How thick the trees of each kind of ground stand, 0 to 1. */
 export const FAR_GROWTH = Object.freeze({ wood: 1, scrub: 0.1, homes: 0.34, green: 0.2, paved: 0.05 });
 
-/** Young trees in rows on slopes: on what `share` of the open ones, `from` how many metres from the middle (where the woods begin unless given), `to` how many, `every` so many metres in a row, `row` metres between two rows, and `on` which kinds of ground they stand nearly everywhere. */
-export const FAR_PLANTED = Object.freeze({ share: 0.5, to: 2400, every: 5.5, row: 9, on: Object.freeze(['scrub']) });
+/**
+ * Young trees in rows on slopes: on what `share` of the open ones, `from` how many metres from the middle (where the woods begin unless given), `to` how many, `every` so many metres in a row,
+ * `row` metres between two rows, and `on` which kinds of ground they stand nearly everywhere. Each planting of `ageSpan` metres across came up in the same years, from `ages` metres high for
+ * the youngest to the oldest; survivors keep together in `clump` metres (`clumps`, 0 to 1, how much), a `broken` share of each row died in stretches, and `hollows` (0 to 1) draws them into
+ * the folds of the ground, where there is water.
+ */
+export const FAR_PLANTED = Object.freeze({
+  ...{ share: 0.5, to: 2400, every: 5.5, row: 9, on: Object.freeze(['scrub']) },
+  ...{ ageSpan: 170, ages: Object.freeze([2.2, 8]), clump: 26, clumps: 0.7, broken: 0.25, hollows: 0.5 },
+});
 
 /**
  * @param {object} o
@@ -29,7 +38,7 @@ export const FAR_PLANTED = Object.freeze({ share: 0.5, to: 2400, every: 5.5, row
  * @param {number[]} [o.middle=[0, 0]] @param {(x: number, z: number, kind: string | null) => boolean} [o.isFree] Whether one may stand there, on ground of that kind: these are trees for the distance, so keep them off where one can walk up to them.
  * @param {(x: number, z: number) => string} [o.fileOf] In which file a tree is kept; those of one are drawn together.
  * @param {typeof FAR_GROWTH} [o.growth=FAR_GROWTH]
- * @param {typeof FAR_PLANTED} [o.planted=FAR_PLANTED]
+ * @param {Partial<typeof FAR_PLANTED> & {from?: number}} [o.planted=FAR_PLANTED] Rows may begin nearer than the woods. Both end within `to`.
  * @param {number} [o.near=0] How far from the middle one may come, metres.
  * @param {number} [o.fine=0.0155] The distance between two trees, as a share of how far off one sees them from there. @param {number} [o.least=7.5] And the least, metres.
  * @param {number} [o.seed=0]
@@ -69,7 +78,13 @@ export function planFarWoods({
         [x, z] = [mx + Math.cos(a) * r, mz + Math.sin(a) * r],
         kind = kindAt(x, z),
         thick = growth[kind] ?? 0;
-      if (!thick || random() > thick * (kind === 'wood' ? 0.72 + 0.5 * vnoise(x / 60, z / 60, seed + 5) : 1) || !isFree(x, z, kind))
+      if (
+        r < from ||
+        r > to ||
+        !thick ||
+        random() > thick * (kind === 'wood' ? 0.72 + 0.5 * vnoise(x / 60, z / 60, seed + 5) : 1) ||
+        !isFree(x, z, kind)
+      )
         continue;
       const isLeafy = kind === 'wood' ? vnoise(x / 130, z / 130, seed + 6) > 0.74 : random() < 0.6,
         grown = 0.75 + 0.5 * vnoise(x / 210, z / 210, seed + 7);
@@ -80,19 +95,48 @@ export function planFarWoods({
     far += apart * 0.92;
   }
   // rows of young pines, set along the slope
-  const { share, from: begin = from, to: end, every, row, on } = planted,
-    side = 90;
+  const {
+      share,
+      from: begin = from,
+      to: last,
+      every,
+      row,
+      on,
+      ageSpan,
+      ages: [young, grown],
+      clump,
+      clumps,
+      broken,
+      hollows,
+    } = { ...FAR_PLANTED, ...planted },
+    end = Math.min(to, last),
+    side = 90,
+    sample = 40, // metres from the centre to either bank
+    grade = 0.03; // minimum rise per metre on a planted slope
+  if (!(every > 0 && row > 0 && clump > 0)) throw new RangeError('Planting distances must be positive');
   for (let i = Math.floor((mx - end) / side); i * side < mx + end; i++)
     for (let j = Math.floor((mz - end) / side); j * side < mz + end; j++) {
       const [cx, cz] = [(i + 0.5) * side, (j + 0.5) * side],
-        gx = heightAt(cx + 40, cz) - heightAt(cx - 40, cz),
-        gz = heightAt(cx, cz + 40) - heightAt(cx, cz - 40),
-        steep = Math.hypot(gx, gz) / 80,
-        turn = Math.atan2(gx, -gz);
-      if (steep < 0.03) continue;
-      const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+        [east, west, south, north] = [
+          heightAt(cx + sample, cz),
+          heightAt(cx - sample, cz),
+          heightAt(cx, cz + sample),
+          heightAt(cx, cz - sample),
+        ],
+        [gx, gz] = [east - west, south - north],
+        steep = Math.hypot(gx, gz) / (2 * sample),
+        middle = heightAt(cx, cz),
+        across = (east + west) / 2 - middle,
+        along = (north + south) / 2 - middle;
+      // Equal banks cancel in the gradient. Follow the valley floor between them.
+      if (steep < grade && Math.max(across, along) < sample * grade) continue;
+      const turn = steep >= grade ? Math.atan2(gx, -gz) : across > along ? Math.PI / 2 : 0,
+        [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+        fold = sstep(0, 3, (across + along) / 2),
+        // so many more stand in a fold, and so many fewer on the open slopes
+        hollow = 1 + hollows * (2 * fold - 1);
       for (let u = -side * 0.7; u < side * 0.7; u += every)
-        for (let v = -side * 0.7; v < side * 0.7; v += row) {
+        for (let v = -side * 0.7, line = 0; v < side * 0.7; v += row, line++) {
           const [pu, pv] = [u + (random() - 0.5) * 2.4, v + (random() - 0.5) * 2],
             [x, z] = [cx + pu * cos - pv * sin, cz + pu * sin + pv * cos];
           if (Math.floor(x / side) !== i || Math.floor(z / side) !== j) continue;
@@ -101,14 +145,24 @@ export function planFarWoods({
           const kind = kindAt(x, z);
           if (kind && kind !== 'open' && !on.includes(kind)) continue;
           // the farther off, the fewer and the larger, for one crown then has to do for its neighbours
-          const patch = vnoise(x / 230, z / 230, seed + 8) * 0.7 + vnoise(x / 60, z / 60, seed + 9) * 0.3 + (on.includes(kind) ? 0.3 : 0),
-            stout = 1 + 1.3 * sstep(near + 700, Math.max(near + 701, end), far);
+          const patch =
+              vnoise(x / 230, z / 230, seed + 8) * 0.7 +
+              vnoise(x / 60, z / 60, seed + 9) * 0.3 +
+              (on.includes(kind) ? 0.3 : 0) +
+              fold * hollows * 0.3,
+            stout = 1 + 1.3 * sstep(near + 700, Math.max(near + 701, end), far),
+            together = 1 + clumps * (2 * sstep(0.2, 0.8, vnoise(x / (clump * stout), z / (clump * stout), seed + 11)) - 1),
+            isDead = broken > 0 && vnoise(u / 16 + i * 7.1, line * 1.37 + j * 3.3, seed + 12) < broken;
           if (
-            random() > (sstep(1 - share, 1.1 - share, patch) * 0.92 * sstep(begin - 30, begin + 90, far)) / stout ** 2 ||
+            isDead ||
+            random() >
+              (hollow * together * sstep(1 - share, 1.1 - share, patch) * 0.92 * sstep(begin - 30, begin + 90, far)) / stout ** 2 ||
             !isFree(x, z, kind)
           )
             continue;
-          stand(x, z, (2 + random() * 1.7) * stout, (2.6 + random() * 2.8) * stout ** 0.5, random() < 0.05);
+          const age = ageSpan > 0 ? 0.75 * sstep(0.2, 0.8, vnoise(x / ageSpan, z / ageSpan, seed + 10)) + 0.25 * random() : random(),
+            high = young + (grown - young) * age;
+          stand(x, z, high * (0.45 + random() * 0.2) * stout, high * stout ** 0.5, random() < 0.05 + 0.3 * fold * hollows);
         }
     }
   return [...files].map(([file, { places, looks }]) => ({ file, places: Float32Array.from(places), looks: Uint8Array.from(looks) }));
