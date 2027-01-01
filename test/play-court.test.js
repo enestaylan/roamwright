@@ -151,3 +151,45 @@ test('separate mesh runs leave a clear path and a braced pair opens both leaves 
       assert.ok(y >= 0.04 * x + 0.08 * z && y < top[i][1]);
     });
 });
+
+test('inclined concrete heads carry the wires round a bend and stop at the open gate', () => {
+  const line = [
+      [0, 0],
+      [9, 0],
+      [9, 3],
+    ],
+    strands = { rise: 0.36, reach: 0.25, count: 3 },
+    form = {
+      line,
+      post: 3,
+      high: 1.8,
+      half: 0.06,
+      postStuff: ['concrete', 0xaca698, 0.4],
+      heightAt: (x, z) => x * 0.03 + z * 0.05,
+      gates: [{ at: 3, width: 3, open: 1.5 }],
+    },
+    faces = new CityFaces(),
+    wires = [],
+    original = faces.bar.bind(faces);
+  faces.bar = (from, to, half) => {
+    if (half === 0.004) wires.push([from, to]);
+    original(from, to, half);
+  };
+  const result = buildMeshFence(faces, { ...form, strands }),
+    plain = buildMeshFence(new CityFaces(), form);
+  assert.deepEqual(result.panels, plain.panels, 'the mesh still fits below the wires');
+  assert.equal(wires.length, 9);
+  for (let i = 0; i < 3; i++) {
+    assert.deepEqual(wires[i + 3][1], wires[i + 6][0], 'the next span starts at the same attachment');
+    assert.ok(wires[i][1][0] === 3 && wires[i + 3][0][0] === 6, 'opening clear');
+    assert.ok(wires[i + 3][1][0] < 9 && wires[i + 3][1][2] === 0, 'project over the inner corner');
+  }
+  assert.equal(result.solids[0].y1, 1.8 + strands.rise + 3 * 0.03);
+  assert.ok(!result.solids.some(({ points }) => insidePolygon(points, 4.5, 0)));
+  assert.throws(() => buildMeshFence(faces, { ...form, strands, roundPosts: true }), /square/);
+  const notice = { at: 1.5, foot: 0.8, wide: 0.48, high: 0.7, print: { words: [{ text: 'STAFF', at: 0.5, high: 0.07 }] } };
+  const posted = new CityFaces();
+  assert.deepEqual(buildMeshFence(posted, { ...form, strands, notices: [notice] }), result);
+  assert.ok(posted.faces > faces.faces);
+  assert.throws(() => buildMeshFence(new CityFaces(), { ...form, notices: [{ ...notice, at: 4 }] }), /clear of gates/);
+});
