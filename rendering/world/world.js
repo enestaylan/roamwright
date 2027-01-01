@@ -26,6 +26,7 @@ import { addHouses } from '../../motion/solids/house-solids.js';
 import { createSpaces } from '../../motion/solids/spaces.js';
 import { createWalkAndFly } from '../../motion/visitor/walk-and-fly.js';
 import { partOf } from '../../runtime/kinds/check-options.js';
+import { createArrivalWait } from '../../runtime/loading/arrival-wait.js';
 import { watchContextLost } from '../../runtime/device/context-lost.js';
 import { readDevice } from '../../runtime/device/device.js';
 import { pictureLimit } from '../../runtime/device/picture-limits.js';
@@ -258,10 +259,11 @@ export async function createWorld(options = {}) {
     before.push(made);
     made.catch(() => {}); // (told where it is waited for)
   };
-  const arrivals = createWorldArrivals(world, { places, isOpening: () => !hasCome, text: say.arrival, doc });
+  const arrivals = createWorldArrivals(world, { places, isOpening: () => !hasCome }),
+    arrivalWait = createArrivalWait({ text: say.arrival, doc });
   world.readyBefore = arrivals.readyBefore;
-  world.comeTo = arrivals.comeTo;
-  undo.push(arrivals.dispose);
+  world.comeTo = at => arrivalWait(world.readyBefore(at));
+  undo.push(arrivalWait.dispose);
   function enter() {
     hasEntered = true;
     drawn = 0;

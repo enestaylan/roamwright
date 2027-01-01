@@ -5,27 +5,22 @@
  * const world = { comers: { readyBefore: () => null, foresee: () => {} } };
  * const arrivals = createWorldArrivals(world, { places: [], isOpening: () => false });
  * arrivals.foresee({ x: 3, y: 2, z: 8 });
- * await arrivals.comeTo({ x: 3, y: 2, z: 8 });
- * arrivals.dispose();
+ * await arrivals.readyBefore({ x: 3, y: 2, z: 8 });
  * ```
  *
  * @level world
  * @need keep a visitor at the previous view until the new one can be drawn
  * @module
  */
-import { createArrivalWait } from '../../runtime/loading/arrival-wait.js';
 
 /**
  * @param {object} world The camera, comers and land of `createWorld`, read when needed.
  * @param {object} options
  * @param {object[]} options.places Places with a `sight` overlook the distant country.
  * @param {() => boolean} options.isOpening Whether the first picture is still covered.
- * @param {string} [options.text] Words for the loading bar during travel.
- * @param {Document} [options.doc] Document for that bar.
  * @returns {object} `foresee(at)` starts work in advance. `first()` and `readyBefore(at)` give a promise or null when ready.
- *   `comeTo(at)` waits with a bar and resolves false for superseded travel. `dispose()` ends the wait.
  */
-export function createWorldArrivals(world, { places, isOpening, text, doc }) {
+export function createWorldArrivals(world, { places, isOpening }) {
   const overlooks = target => world.farLand && target && places.some(place => place.name === target && place.sight);
   const readyBefore = at => {
     const waits = [world.land?.laidBefore?.(at), world.comers.readyBefore(at)].filter(Boolean);
@@ -39,7 +34,6 @@ export function createWorldArrivals(world, { places, isOpening, text, doc }) {
     }
     return waits.length ? Promise.all(waits).then(() => {}) : null;
   };
-  const wait = createArrivalWait({ text, doc });
   const foresee = at => {
     world.land?.foresee?.(at);
     world.comers.foresee(at);
@@ -52,5 +46,5 @@ export function createWorldArrivals(world, { places, isOpening, text, doc }) {
     const ahead = camera.getWorldDirection(camera.position.clone());
     return readyBefore({ x, y, z, place, look: ahead.add(camera.position) });
   }
-  return { first, readyBefore, foresee, comeTo: at => wait(readyBefore(at)), dispose: wait.dispose };
+  return { first, readyBefore, foresee };
 }

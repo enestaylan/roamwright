@@ -576,11 +576,10 @@ import { createWorldArrivals } from 'roamwright/rendering/world/world-arrivals.j
 const world = { comers: { readyBefore: () => null, foresee: () => {} } };
 const arrivals = createWorldArrivals(world, { places: [], isOpening: () => false });
 arrivals.foresee({ x: 3, y: 2, z: 8 });
-await arrivals.comeTo({ x: 3, y: 2, z: 8 });
-arrivals.dispose();
+await arrivals.readyBefore({ x: 3, y: 2, z: 8 });
 ```
 
-**Gives back:** `foresee(at)` starts work in advance. `first()` and `readyBefore(at)` give a promise or null when ready. `comeTo(at)` waits with a bar and resolves false for superseded travel. `dispose()` ends the wait. **Ends:** `dispose()`.
+**Gives back:** `foresee(at)` starts work in advance. `first()` and `readyBefore(at)` give a promise or null when ready.
 
 ## No shader is made in the middle of a world's first picture
 
