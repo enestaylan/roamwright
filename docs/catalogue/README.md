@@ -2736,6 +2736,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [how dark it is and how the sky glows so long after sunset](rendering-sky.md#how-dark-it-is-and-how-the-sky-glows-so-long-after-sunset): `createTwilight`
 - [how far off a lake is, to spare its mirror](rendering-mirrors.md#how-far-off-a-lake-is-to-spare-its-mirror): `distanceToBounds`
 - [how long somebody takes to get up from the ground, and where the head is meanwhile](motion-films.md#how-long-somebody-takes-to-get-up-from-the-ground-and-where-the-head-is-meanwhile): `groundWayOf`
+- [keep a visitor at the previous view until the new one can be drawn](rendering-world.md#keep-a-visitor-at-the-previous-view-until-the-new-one-can-be-drawn): `createWorldArrivals`
 - [lightning or a blow that lights up a film's scene for a moment](rendering-films.md#lightning-or-a-blow-that-lights-up-a-films-scene-for-a-moment): `createSceneFlash`
 - [many houses that stay shut, built away from the page](geometry-premises-a-f.md#many-houses-that-stay-shut-built-away-from-the-page): `closedSquares`
 - [named people, each with a home, who are at hand in every scene](motion-films.md#named-people-each-with-a-home-who-are-at-hand-in-every-scene): `createCastManager`
@@ -3075,7 +3076,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/towns](rendering-towns.md): 55 components, 15 other modules
 - [rendering/vehicles](rendering-vehicles.md): 12 components, 4 other modules
 - [rendering/water](rendering-water.md): 35 components, 5 other modules
-- [rendering/world](rendering-world.md): 47 components, 6 other modules
+- [rendering/world](rendering-world.md): 48 components, 6 other modules
 - [runtime/device](runtime-device.md): 11 components, 2 other modules
 - [runtime/films](runtime-films.md): 23 components, 1 other module
 - [runtime/frames](runtime-frames.md): 25 components, 0 other modules

@@ -310,6 +310,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `groundWayOf` of `motion/films/ground-forecast.js`: [its smallest example](motion-films.md#how-long-somebody-takes-to-get-up-from-the-ground-and-where-the-head-is-meanwhile).
 
+## Keep a visitor at the previous view until the new one can be drawn
+
+`createWorldArrivals` of `rendering/world/world-arrivals.js`: [its smallest example](rendering-world.md#keep-a-visitor-at-the-previous-view-until-the-new-one-can-be-drawn).
+
 ## Lightning or a blow that lights up a film's scene for a moment
 
 `createSceneFlash` of `rendering/films/scene-flash.js`: [its smallest example](rendering-films.md#lightning-or-a-blow-that-lights-up-a-films-scene-for-a-moment).

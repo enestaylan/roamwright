@@ -566,6 +566,22 @@ const people = {
 
 **Gives back:** For `people.bring` of `createWorld`. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js).
 
+## Keep a visitor at the previous view until the new one can be drawn
+
+`createWorldArrivals` of `rendering/world/world-arrivals.js` ([A world](world.md)). Prepare what a visitor will see on arrival. A jump waits for the ground and nearby rooms. A lookout also needs the distant land and its materials.
+
+```js
+import { createWorldArrivals } from 'roamwright/rendering/world/world-arrivals.js';
+
+const world = { comers: { readyBefore: () => null, foresee: () => {} } };
+const arrivals = createWorldArrivals(world, { places: [], isOpening: () => false });
+arrivals.foresee({ x: 3, y: 2, z: 8 });
+await arrivals.comeTo({ x: 3, y: 2, z: 8 });
+arrivals.dispose();
+```
+
+**Gives back:** `foresee(at)` starts work in advance. `first()` and `readyBefore(at)` give a promise or null when ready. `comeTo(at)` waits with a bar and resolves false for superseded travel. `dispose()` ends the wait. **Ends:** `dispose()`.
+
 ## No shader is made in the middle of a world's first picture
 
 `createWorldWarmup` of `rendering/world/world-warmup.js` ([Parts](part.md)). All that a world's first picture is drawn with, linked before it is drawn: what stands in the scene, its shadows, the passes over the picture, the mask its shafts of light are cast from and the names over it. `createWorld` asks for it twice: as soon as all is built, while textures and trees are still on their way from the workers, and again when they are there; what is linked by then costs nothing the second time.

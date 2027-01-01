@@ -35,7 +35,6 @@ import { pageShare } from '../../runtime/frames/frame-share.js';
 import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { cardFinishes } from '../gpu/gpu-fence.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
-import { createArrivalWait } from '../../runtime/loading/arrival-wait.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createNamedViews, viewInAddress } from '../../runtime/visitor/named-views.js';
 import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
@@ -50,6 +49,7 @@ import { createBehindOthers } from '../picture/behind-others.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { sightRanges } from './world-places.js';
 import { freeBefore, offRoads, openGround, openingView } from './open-ground.js';
+import { createWorldArrivals } from './world-arrivals.js';
 import { createWorldAddresses } from './world-addresses.js';
 import { createWorldComers, keepWith } from '../../motion/visitor/world-comers.js';
 import { worldContract } from './world-contract.js';
@@ -258,26 +258,10 @@ export async function createWorld(options = {}) {
     before.push(made);
     made.catch(() => {}); // (told where it is waited for)
   };
-  const overlooks = target => world.farLand && target && places.some(place => place.name === target && place.sight);
-  world.readyBefore = at => {
-    const waits = [world.land?.laidBefore?.(at), world.comers.readyBefore(at)].filter(Boolean);
-    if (overlooks(at.place)) {
-      // The last trees can be hung but still hidden while the card links their material.
-      const country = world.farLand,
-        visible = country.beforeView(!hasCome),
-        linked = () => world.newcomers?.whenLinked(country.group),
-        ready = visible ? visible.then(linked) : linked();
-      if (ready) waits.push(ready);
-    }
-    return waits.length ? Promise.all(waits).then(() => {}) : null;
-  };
-  const arrivalWait = createArrivalWait({ text: say.arrival, doc });
-  undo.push(arrivalWait.dispose);
-  world.comeTo = at => arrivalWait(world.readyBefore(at));
-  const foresee = at => {
-    world.land?.foresee?.(at);
-    world.comers.foresee(at);
-  };
+  const arrivals = createWorldArrivals(world, { places, isOpening: () => !hasCome, text: say.arrival, doc });
+  world.readyBefore = arrivals.readyBefore;
+  world.comeTo = arrivals.comeTo;
+  undo.push(arrivals.dispose);
   function enter() {
     hasEntered = true;
     drawn = 0;
@@ -311,11 +295,7 @@ export async function createWorld(options = {}) {
   // Both rooms and the country beyond a lookout may need frames to finish. Keep drawing behind the title.
   let isArriving = false;
   function firstArrival() {
-    const { x, y, z } = camera.position,
-      place = world.views?.now?.()?.place;
-    if (!overlooks(place) && !world.comers.isWithin({ x, y, z })) return;
-    const ahead = camera.getWorldDirection(camera.position.clone()),
-      ready = world.readyBefore({ x, y, z, place, look: ahead.add(camera.position) });
+    const ready = arrivals.first();
     if (!ready) return;
     isArriving = true;
     world.tellRaised({ [say.arrival]: 0 });
@@ -684,7 +664,7 @@ export async function createWorld(options = {}) {
       ...pageParts,
       ...(visitor?.arrive && world.addresses && { arrive: world.addresses.goTo }),
       ...{ name, spaces, visitor, land, places, roads, homes, sky, sound, films, camera, id, host, words: options.words },
-      ...{ stage, foresee },
+      ...{ stage, foresee: arrivals.foresee },
       title: world.title?.joinSearch ? world.title : null,
       numbers: readout.page,
       people: rowsOf(given.people, 'list').map(row => ({ kind: given.people.kind, ...row })),
