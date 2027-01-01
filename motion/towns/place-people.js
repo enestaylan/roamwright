@@ -117,7 +117,15 @@ const INSIDE = 0,
  *   (`standWorldPremises`); `middle` and `reach` the ground they are on. Told where the `eye` is, `update` moves
  *   those far from it in every other frame, two frames' way at once.
  */
-export function createPlacePeople({
+export function createPlacePeople(o) {
+  return atOnce(createPlacePeopleInSteps(o));
+}
+
+/** Build the same crowd, yielding between short batches of initial routes. Later changes of hour still follow `isAtOnce`.
+ * @param {Parameters<typeof createPlacePeople>[0]} options
+ * @returns {Generator<void, object>}
+ */
+export function* createPlacePeopleInSteps({
   ways,
   doors,
   stays = [],
@@ -617,7 +625,10 @@ export function createPlacePeople({
   }
 
   putAnew();
-  if (isAtOnce) putSome();
+  if (isAtOnce) {
+    yield;
+    while (putSome(2)) yield;
+  }
   return {
     ...{ figures, putSome },
     owners: parties.filter(({ dog }) => dog).map(({ members: [{ n }] }) => n),
