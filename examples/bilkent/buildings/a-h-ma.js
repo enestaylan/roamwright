@@ -215,12 +215,36 @@ const CAFE = {
 const AUDITORIUM = {
   ...{ towards: '+z', serves: 'lectureRoom', dressing: AUDIENCE },
   hall: {
-    ...{ foot: [48.6, 56.17], yaw: 0, kind: 'auditorium', rows: 7, wide: 7.6, deep: 0.92, rise: 0.12, gap: 1.6, radius: 16 },
+    ...{ foot: [46.5, 57.32], yaw: 0, kind: 'auditorium', rows: 7, wide: 7.6, deep: 0.92, rise: 0.12, gap: 3.9, radius: 16 },
     floor: { floor: 0x676b98 },
-    seats: { cloth: 0x8a4a28 },
-    stage: { deep: 4.94, high: 0.5, wood: 0xcdbfa4 }, // back to the wall
-    boards: { thing: 'rollScreen', wide: 3.8, high: 2.1, y: 0, from: 1.1, color: DARK },
+    seats: { cloth: 0x893619, welt: 0xac7351 },
+    stage: { wide: 4.44, deep: 2.64, high: 0.5, wood: 0xcdbfa4 }, // back to the wall
+    boards: { thing: 'rollScreen', wide: 3.35, high: 2.1, y: 0, from: 1.1, color: DARK },
   },
+  // The projection wall is only 4.49 m across. The front of the stage widens between the splayed side walls.
+  raised: {
+    area: [43, 53.7, 50, 56],
+    high: 0.5,
+    steps: [
+      { at: [43, 54.55], wide: 1.1 },
+      { at: [50, 54.55], wide: 1.1 },
+    ],
+    wall: null,
+    wood: 0xcdbfa4,
+    side: 0xcdbfa4,
+  },
+  things: [
+    { thing: 'curtain', wide: 4.2, long: 2.88, y: 3.44, cloth: 0x7a3023, places: [[46.5, 58.65, Math.PI]] },
+    { thing: 'lectern', wood: OAK, places: [[48.68, 55, Math.PI]], y: 0.5 },
+    {
+      thing: 'roundSpeaker',
+      y: 2.4,
+      places: [
+        [40.375, 50.5, QUARTER],
+        [54.625, 50.5, -QUARTER],
+      ],
+    },
+  ],
   floor: { surface: 'cloth', colour: 0x676b98 },
   wall: { surface: 'panel', colour: 0xe2d9c6, dado: null, skirting: null },
   lamps: { size: 0.18, every: 2.6, power: 0.5 },

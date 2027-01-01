@@ -204,12 +204,52 @@ test('the stage of a hall ends before the wall as it is built, or the wall would
       const building = readBuilding({ ...plan, at: [0, 0], turn: 0, y: 0 }),
         halls = building.rooms.filter(room => room.told?.hall?.foot && !room.over),
         field = halls.length && createPrismField(buildingSolids(building));
-      for (const { name, y, told: words } of halls) {
+      for (const room of halls) {
+        const { name, y, told: words } = room;
         const { foot, yaw = 0, stage } = words.hall,
           back = (stage?.deep ?? 2.6) / 2;
         if (!field.clear(foot[0] + back * Math.sin(yaw), foot[1] + back * Math.cos(yaw), y, 0)) buried.push(`${file} ${name}`);
+        if (stage === null || stage?.high === 0) continue;
+        // A projection wall in a splayed room can hold the centre of the screen and hide half the stage.
+        const cell = building.cells.find(part => part.rooms.includes(room)),
+          floor = buildCell(building, cell).floors.get(room.id),
+          side = (stage?.wide ?? words.hall.wide ?? 10) / 2,
+          cos = Math.cos(yaw),
+          sin = Math.sin(yaw);
+        for (const along of [-back, 0, back]) {
+          for (const across of [-side, side]) {
+            // Test just inside the edge so that a deck flush against the wall counts as inside.
+            const x = foot[0] + (across * cos + along * sin) * 0.999999,
+              z = foot[1] + (along * cos - across * sin) * 0.999999;
+            if (!floor.some(part => insidePolygon(part, x, z))) buried.push(`${file} ${name} stage at ${x.toFixed(2)},${z.toFixed(2)}`);
+          }
+        }
       }
     }
   }
   assert.deepEqual(buried, []);
+});
+
+test('both MA stairs reach the full depth of the stage across the joint in its floor', async () => {
+  const { default: ma } = await import('../examples/bilkent/buildings/a-h-ma.js');
+  const building = readBuilding({ ...ma, y: 0, at: [0, 0], turn: 0 }),
+    hall = building.rooms.find(room => room.name === 'auditorium'),
+    cell = building.cells.find(part => part.rooms.includes(hall)),
+    floor = buildCell(building, cell).floors.get(hall.id),
+    { solids } = fitRoom(building, hall, floor, { detail: 2 }),
+    decks = solids.filter(solid => solid.floor),
+    height = (x, z) => Math.max(0, ...decks.filter(deck => insidePolygon(deck.points, x, z)).map(deck => deck.y1));
+  for (const side of [-1, 1]) {
+    const flight = [4.15, 3.95, 3.65, 3.4].map(distance => height(46.5 + side * distance, 54.55));
+    assert.deepEqual(flight, [0, 1 / 6, 1 / 3, 0.5]);
+  }
+  for (const z of [53.75, 55.98, 56.01, 58.5]) assert.equal(height(46.5, z), 0.5, `stage at ${z}`);
+  for (const deck of decks) {
+    for (const [x, z] of deck.points)
+      if (z >= 53.5)
+        assert.ok(
+          floor.some(part => insidePolygon(part, x, z)),
+          `stage overhang at ${x},${z}`,
+        );
+  }
 });
