@@ -135,3 +135,28 @@ export function drawByHour(places, hour, random, weigh = ({ busy }) => busy) {
   let left = random() * whole;
   return places.find((_, i) => weights[i] > 0 && (left -= weights[i]) <= 0) ?? null;
 }
+
+/**
+ * Total occupancy and the share staying at each change of hour, from the expected numbers sitting or passing.
+ *
+ * @param {object[]} seated Groups with a count in `many` and optional hours as for `shareAt`.
+ * @param {object[]} passes Groups passing through, in the same form.
+ * @returns {{out: number[][], stay: number[][]}} The tables of a place's day.
+ */
+export function occupancyHours(seated, passes) {
+  const whole = Math.max(
+      1,
+      [...seated, ...passes].reduce((sum, { many }) => sum + many, 0),
+    ),
+    times = [
+      ...new Set([0, ...[...seated, ...passes].flatMap(({ hours }) => (Array.isArray(hours) ? hours.map(([hour]) => hour) : []))]),
+    ].sort((a, b) => a - b),
+    [sitting, going] = [seated, passes].map(rows =>
+      times.map(hour => rows.reduce((sum, { many, hours = 1 }) => sum + many * shareAt(hours, hour), 0)),
+    );
+  return {
+    out: times.map((hour, i) => [hour, (sitting[i] + going[i]) / whole]),
+    // (whoever only passes finds no seat for them, and goes on)
+    stay: times.map((hour, i) => [hour, sitting[i] > 0 ? (going[i] > 0 ? 0.97 : 1) : 0]),
+  };
+}

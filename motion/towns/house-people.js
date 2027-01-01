@@ -14,14 +14,15 @@
  * @need the people in the houses of a place, by the plans of those houses
  * @module
  */
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { doorsOut } from '../../geometry/premises/doors-out.js';
 import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { createLiftPassenger } from './lift-passengers.js';
 import { createLatePeople } from './late-people.js';
 import { placesOf } from './chair-parties.js';
-import { indoorsOf, readIndoors } from './people-indoors.js';
+import { indoorsOf, readIndoors, readIndoorsInSteps } from './people-indoors.js';
 import { createPosts } from './at-posts.js';
-import { createPlacePeople } from './place-people.js';
+import { createPlacePeopleInSteps } from './place-people.js';
 import { restOfHouse } from './rest-of-house.js';
 
 const JOB = 'people indoors',
@@ -169,13 +170,23 @@ export function housePosts(houses) {
  * @param {{ hour?: number, seed?: number, floors?: Map<number, object[]> }} [options] Share one empty `floors` map between calls for one plan.
  * @returns {object[]} `movers` of a world's people, one for each storey.
  */
-export const standHousePeople = (plan, rows, { hour = 12, seed = 7, floors = new Map() } = {}) => {
+export const standHousePeople = (plan, rows, options) => atOnce(standHousePeopleInSteps(plan, rows, options));
+
+/** Place every storey before showing the house, with pauses for the loading page.
+ * @param {Parameters<typeof standHousePeople>} args
+ * @returns {Generator<void, object[]>}
+ */
+export function* standHousePeopleInSteps(...args) {
+  const [plan, rows, { hour = 12, seed = 7, floors = new Map() } = {}] = args;
   const gate = houseVisibility(plan);
-  return readIndoors(readBuilding(plan), rows, { seed }).flatMap(storey => {
+  const movers = [];
+  const storeys = yield* readIndoorsInSteps(readBuilding(plan), rows, { seed });
+  for (const storey of storeys) {
+    yield;
     const { seen, posts, ...options } = floorPeople(floors, storey);
-    return [
-      createPlacePeople({ ...options, hour }),
-      ...(posts?.length ? [createPosts({ posts, heightAt: options.heightAt, hour, seed })] : []),
-    ].map(mover => ({ ...mover, seen, ...gate }));
-  });
-};
+    const people = yield* createPlacePeopleInSteps({ ...options, hour });
+    const together = [people, ...(posts?.length ? [createPosts({ posts, heightAt: options.heightAt, hour, seed })] : [])];
+    for (const mover of together) movers.push({ ...mover, seen, ...gate });
+  }
+  return movers;
+}
