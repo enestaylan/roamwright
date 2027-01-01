@@ -88,13 +88,13 @@ const ROAD = {
             {
               ...{ cut: 'x', at: [42.6, 51.4] },
               parts: [
-                { name: 'wayWest', opens: ['wayCross', 'wayStairs', 'wayMiddle'] },
+                { name: 'wayWest', opens: ['wayCross', 'wayReturn', 'wayMiddle'] },
                 {
                   ...{ cut: 'z', at: [-59.76, -25.4] },
                   parts: [
                     { name: 'wayCross', opens: ['wayEast', 'wayEnd'] },
-                    { cut: 'x', at: [49.6], parts: [{ cut: 'z', at: [-54, -48.4, -41.4, -37.4, -31.4], parts: shared('wayWest', 'wayEast', 3) }, { name: 'wayEast', opens: ['wayStairs', 'wayEnd'] }] },
-                    { name: 'wayStairs' },
+                    { cut: 'x', at: [49.6], parts: [{ cut: 'z', at: [-54, -48.4, -41.4, -37.4, -31.4], parts: shared('wayWest', 'wayEast', 3) }, { name: 'wayEast', opens: ['wayReturn', 'wayEnd'] }] },
+                    { name: 'wayReturn' },
                   ],
                 },
                 {
@@ -105,7 +105,7 @@ const ROAD = {
             },
             {
               ...{ cut: 'x', at: [42.6, 47] },
-              parts: [{ name: 'wayMiddle', opens: ['wayInner'] }, { name: 'store9', use: 'store', doors: ['wayMiddle'], sign: 'Depo' }, { name: 'stairsEast', opens: ['spine'], doors: [{ to: 'wayStairs', wide: 1.2, at: [48.1, -23.6] }] }],
+              parts: [{ name: 'wayMiddle', opens: ['wayInner'] }, { name: 'store9', use: 'store', doors: ['wayMiddle'], sign: 'Depo' }, { name: 'stairsEast', opens: ['spine'], doors: [{ to: 'wayReturn', wide: 1.2, at: [48.1, -23.6] }] }],
             },
           ],
         },
