@@ -17,7 +17,6 @@ import {
   createCattleActing,
   createClawHold,
   createDollActing,
-  createJawHang,
   createLimbedActing,
   createPoseWords,
   createPrimateActing,
@@ -28,7 +27,9 @@ import {
   createWingedActing,
 } from '../motion/acting/index.js';
 import { BONE } from '../motion/animals/quadruped-rig.js';
+import { createFigureLinks } from '../motion/people/figure-links.js';
 import { createFigurePose, figureActor } from '../motion/people/figure-pose.js';
+import { createFigureLocomotion } from '../motion/walking/figure-locomotion.js';
 import { buildCanine } from '../rendering/animals/animal-canine-figure.js';
 import { buildCattleFigure } from '../rendering/animals/animal-cattle-figure.js';
 import { createFishActor } from '../rendering/animals/fish-figure.js';
@@ -77,15 +78,11 @@ test('a pose means the words a beast is told it means, and no others', () => {
   assert.deepEqual({ ...tell(act, 'lie') }, { watch: 1, strike: false, dead: true });
 });
 
-test('a limbed beast lies down dead, and hangs where another bears it', () => {
+test('a limbed beast lies down dead', () => {
   const lies = staged({ ...limbed(), kind: 'beast' }, createLimbedActing({ ground })),
     stood = heightOf(lies.held('idle').rig.bones.chest),
     fell = heightOf(lies.held('dead', 3).rig.bones.chest);
   assert.ok(fell < 0.8 * stood, `its chest at ${stood}, then at ${fell} m`);
-  const hung = staged({ ...limbed(), kind: 'beast' }, createLimbedActing({ ground, borne: () => true, hangs: () => 0.25 }));
-  hung.held('idle', 0.2, { y: 2, fixY: 2 });
-  assert.equal(hung.actor.hang, 0.25);
-  assert.equal(hung.held('idle', 0.1, { y: 0, fixY: null }).hang, 0, 'on the ground nothing bears it');
 });
 
 test('a claw holds whoever hangs in it before its beast, and lets him go in any other pose', () => {
@@ -100,20 +97,47 @@ test('a claw holds whoever hangs in it before its beast, and lets him go in any 
   assert.equal(holds(beast), false);
 });
 
-test('one in the jaws of another is lifted to its teeth, less and less as they part', () => {
-  const jaw = new THREE.Object3D(),
-    trunk = new THREE.Object3D(),
-    limp = { space: 'world', x: 0, y: 0, z: 0, group: new THREE.Group() },
-    bearer = { inScene: true, space: 'world', x: 0, z: 1, rig: {} },
-    lift = createJawHang({ bearer: () => bearer, jaw: () => jaw, trunk: () => trunk });
-  jaw.position.y = 1.6;
-  trunk.position.y = 0.5;
-  assert.ok(Math.abs(lift(limp) - 1) < 1e-9);
-  bearer.z = 3;
-  assert.equal(lift(limp), 0);
-  bearer.inScene = false;
-  assert.equal(lift(limp), 0);
-});
+for (const rate of [30, 60])
+  test(`a jaw holds a turning creature and releases it from its last place at ${rate} Hz`, () => {
+    const carrier = new THREE.Group(),
+      jaw = new THREE.Object3D(),
+      beast = limbed(),
+      subject = Object.assign(figureActor(beast), { active: true, built: true, space: 'world', carryPoint: beast.bones.spine }),
+      host = { group: carrier, carrySocket: jaw, active: true, built: true, space: 'world', yaw: 0 },
+      links = createFigureLinks({ hands: {} }),
+      { newMove, travel } = createFigureLocomotion({ ground });
+    carrier.add(jaw);
+    jaw.position.set(0, 1.6, 1.4);
+    links.linkActors(subject, host, 'jaw', 0);
+    const dt = 1 / rate;
+    for (let i = 0; i < rate; i++) {
+      carrier.rotation.y = host.yaw = 0.4 * i * dt;
+      carrier.position.set(0.75 * i * dt, 0.08 * i * dt, 0.32 * i * dt);
+      links.applyActorLinks(dt);
+      assert.ok(jaw.getWorldPosition(new THREE.Vector3()).distanceTo(subject.carryPoint.getWorldPosition(new THREE.Vector3())) < 1e-7);
+    }
+    const last = subject.group.position.clone();
+    links.unlinkActor(subject);
+    const velocity = subject.jawRelease.clone();
+    assert.equal(subject.link, null);
+    assert.equal(host.hosting, null);
+    assert.deepEqual([subject.x, subject.y, subject.z], last.toArray());
+    assert.ok(velocity.length() > 0.25, 'the moving and turning jaw hands over its velocity');
+    carrier.position.x += 10;
+    links.applyActorLinks(dt);
+    assert.deepEqual(subject.group.position.toArray(), last.toArray());
+    subject.move = newMove(subject, last.x + 1, last.z, 1, last.y - 0.2, { ride: true });
+    travel(subject, dt);
+    assert.ok(Math.abs((subject.x - last.x) / dt - velocity.x) < 0.2);
+    assert.equal(subject.jawRelease, null);
+    for (let i = 1; i <= rate; i++) travel(subject, dt);
+    assert.ok(Math.abs(subject.x - (last.x + 1)) < 1e-9 && Math.abs(subject.y - (last.y - 0.2)) < 1e-9);
+    links.linkActors(subject, host, 'jaw', 0);
+    links.applyActorLinks(dt);
+    links.clearActorLinks();
+    assert.equal(subject.link, null);
+    assert.equal(host.hosting, null);
+  });
 
 test('a great flier stands on the ground, takes to its wings over it, and wears its lightest skin from afar', async () => {
   const light = new THREE.BufferGeometry(),

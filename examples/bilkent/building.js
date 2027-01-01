@@ -31,7 +31,7 @@ const asked = new URLSearchParams(location.search),
   [mx, mz] = one(file.middle) ?? [0, 0],
   at = [-mx * cos - mz * sin, mx * sin - mz * cos],
   plan = { ...one(file.default), at, y: 0, around },
-  { areas, flights, grades } = groundAround(plan, around),
+  { areas, flights, grades, holes } = groundAround(plan, around),
   cellar = groundUnder(plan),
   land = one(file.grounds)?.({ onMap: (x, z) => [x, z], FLOOR: 0 }) ?? { areas: [], grades: [], greens: [] }, // what a house brings with it of the land round it
   put = ([x, y, z]) => [at[0] + x * cos + z * sin, y, at[1] + z * cos - x * sin],
@@ -66,7 +66,13 @@ window.world = await createWorld({
   land: given =>
     createLaidLand({
       ...given,
-      ...{ size: file.middle ? 384 : 256, areas: [...land.areas, ...areas], flights, grades: [...land.grades, ...grades], holes: [cellar] },
+      ...{
+        size: file.middle ? 384 : 256,
+        areas: [...land.areas, ...areas],
+        flights,
+        grades: [...land.grades, ...grades],
+        holes: [...holes, cellar],
+      },
       heightAt: () => street,
       base: { surface: 'grass', colour: 0x66803a, wear: 0.4 },
     }),

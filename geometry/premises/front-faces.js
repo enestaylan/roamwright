@@ -73,11 +73,11 @@ function buildSlits(faces, hole, { holes, length, floor, seed }) {
  * @param {object[]} [infills=[]] What goes on from it in the plane of its glass (`infillsOf`).
  */
 function buildWindow(faces, hole, wall, seed, closed, infills = []) {
-  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], lights, bar = 0.05, frame = 0x4a4642, hood, ledge, surround, guard } = hole,
+  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], lights, bar = 0.05, frame = 0x4a4642, hood, ledge, surround, guard, blade } = hole,
     reveal = revealSides(hole, infills),
     { shade } = faces;
   faces.shade = shade * IN_SHADE;
-  paintedWith(faces, wall, seed);
+  paintedWith(faces, hole.lining ?? wall, seed);
   faces.recess([u0, u1], [v0, v1], [-sunk, 0], ledge ? reveal & ~SIDE.bottom : reveal); // the ledge is its floor
   faces.shade = shade;
   if (bar > 0) {
@@ -96,6 +96,24 @@ function buildWindow(faces, hole, wall, seed, closed, infills = []) {
     if (lights) buildLights(faces, lights, hole, { bar, deep, sunk });
     for (let i = 1; !lights && i < panes[0]; i++) post(u0 + ((u1 - u0) * i) / panes[0] - half, u0 + ((u1 - u0) * i) / panes[0] + half);
     for (let i = 1; !lights && i < panes[1]; i++) rail(v0 + ((v1 - v0) * i) / panes[1] - half, v0 + ((v1 - v0) * i) / panes[1] + half);
+  }
+  if (blade) {
+    const { at, thick = 0.05, out = 0.15, upright = false, colour = frame } = blade,
+      [from, to] = upright ? (hole.whole ?? [u0, u1]) : [v0, v1],
+      centre = from + (to - from) * at,
+      left = upright ? u0 : v0,
+      right = upright ? u1 : v1,
+      span = [Math.max(left, centre - thick / 2), Math.min(right, centre + thick / 2)];
+    // Where a wall divides the pane, keep the fin in its original place across the whole window.
+    if (span[1] > span[0]) {
+      paintedWith(faces, { surface: 'metal', colour, wear: 0.2 }, seed);
+      // The recess closes its ends up to the wall face. Only the projecting tips need caps.
+      const across = upright ? span : [u0, u1],
+        up = upright ? [v0, v1] : span,
+        ends = upright ? SIDE.bottom + SIDE.top : SIDE.left + SIDE.right;
+      faces.slab(across, up, [-sunk, out], (closed ? SIDE.noBack : SIDE.all) - ends);
+      if (out > 0) faces.slab(across, up, [0, out], ends);
+    }
   }
   if (guard) {
     const { bars, thick = 0.022, out = 0.07, upright = false, colour = frame, high } = guard,
@@ -373,8 +391,8 @@ export function frontTrim(front, { foot, pierTop = Infinity, fronts = [] }) {
           const isOn = !free.some(part => part.from < pier.u1 - NEAR && part.to > pier.u0 + NEAR),
             // in an inner corner the one of two is a hair lower than the other, whose top lies over its own
             less = pier.u0 < NEAR && isInner ? LIFTED : 0;
-          // The base returning round the corner already has its underside at foot + LIFTED.
-          const v0 = (low ?? (isOn ? levels[0] : foot + 2 * LIFTED)) + less,
+          // Leave a centimetre over the returning base at foot + LIFTED. At 110 m the depth buffer needs 8 mm.
+          const v0 = (low ?? (isOn ? levels[0] : foot + 3 * LIFTED)) + less,
             v1 = high - less * 2,
             doors = holes.filter(hole => hole.kind === 'door' && hole.u0 < pier.u1 && hole.u1 > pier.u0 && hole.v0 < v1 && hole.v1 > v0);
           if (doors.length && !over) return null;
@@ -385,7 +403,7 @@ export function frontTrim(front, { foot, pierTop = Infinity, fronts = [] }) {
     },
     piers = uprights(words.piers),
     // what stands before the wall at these heights at least as far as this: what runs along it ends there
-    before = (low, high, out) => piers.filter(pier => pier.out >= out && pier.v0 <= low + 2 * LIFTED && pier.v1 >= high - 2 * LIFTED),
+    before = (low, high, out) => piers.filter(pier => pier.out >= out && pier.v0 < low + NEAR && pier.v1 >= high - 2 * LIFTED),
     // every upright that rises between these heights, a little broader: what runs along the wall is parted there
     between = (low, high, gap = 0.01) =>
       piers.filter(pier => pier.v0 < high && pier.v1 > low).map(({ u0, u1 }) => ({ u0: u0 - gap, u1: u1 + gap, isPier: true })),

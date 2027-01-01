@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { doorsFlownAt, heldWalkers } from './world-goings.mjs';
+import { createWorldArrivals } from '../rendering/world/world-arrivals.js';
+import { doorsFlownAt, heldWalkers, standForSample } from './world-goings.mjs';
 
 test('who goes on the spot is told, but nobody on a page that stutters', async t => {
   const own = ['window', 'requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout'].map(name => [name, globalThis[name]]);
@@ -66,4 +67,46 @@ test('a low door to an adjoining room admits a flyer, a blocked one does not', a
   blocked = true;
   assert.deepEqual(await fly(), ['hall (3.0, 8.0)']);
   assert.equal(held, false);
+});
+
+test('a sample waits for the named lookout’s country and then its materials, but a street and a spot need neither', async t => {
+  const previous = globalThis.window;
+  t.after(() => (globalThis.window = previous));
+  const country = Promise.withResolvers(),
+    materials = Promise.withResolvers(),
+    seen = [],
+    eye = [1, 3, 7],
+    look = [9, 1, 4],
+    view = { name: 'ridge', place: 'The ridge', eye, look, usual: 64, fov: 16, within: 1000 },
+    camera = { position: { set: (...at) => seen.push(at) }, updateProjectionMatrix() {}, lookAt() {} },
+    world = {
+      camera,
+      views: { standAt: row => row },
+      ground: () => 0,
+      comers: { readyBefore: () => null },
+      farLand: { beforeView: () => country.promise },
+      newcomers: { whenLinked: () => materials.promise },
+    };
+  globalThis.window = { world };
+  world.readyBefore = createWorldArrivals(world, { places: [{ name: view.place, sight: look }], isOpening: () => false }).readyBefore;
+
+  const stood = standForSample(view);
+  await new Promise(setImmediate);
+  assert.deepEqual(seen, [], 'the camera moved before the country arrived');
+  country.resolve();
+  await new Promise(setImmediate);
+  assert.deepEqual(seen, [], 'the trees are still hidden');
+  materials.resolve();
+  await stood;
+  assert.deepEqual(seen, [eye]);
+  assert.equal(camera.fov, 16);
+
+  world.farLand.beforeView = () => assert.fail('no sight here');
+  await standForSample({ ...view, place: 'Lane' });
+  await standForSample({ eye, look, banks: [[8, 4]], usual: 64, within: 1000 });
+  assert.equal(camera.fov, 64);
+  assert.deepEqual(seen, [eye, eye, eye]);
+  world.readyBefore = () => new Promise(() => {});
+  await assert.rejects(standForSample({ ...view, within: 1 }), /ridge.*1 ms/);
+  assert.equal(seen.length, 3);
 });
