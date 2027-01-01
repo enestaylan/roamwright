@@ -19,13 +19,21 @@ const OF_ROADS = new Set(['roadSign', 'streetPlate']),
   EMERGENCY = ['ACİL BİR DURUMDA', 'IN CASE OF AN', 'EMERGENCY', '0 312 290 6666'];
 
 // Both ends of the marked stretch show which side of the post each rule applies to (south-middle/53, 117, 124).
-const PANEL = { wide: 0.6, colour: 0xf3f2ea },
+const PARK_BLUE = 0x516fc9,
+  PANEL = { wide: 0.6, colour: 0xf3f2ea },
   PARKING_LIMIT = {
     kind: 'roadSign',
     up: 3.85,
     scale: 0.64,
     drawing: [
-      signFace('parking', { size: 0.34, ground: LIGHT, panel: PANEL, plateArrow: 'right', plateColour: PANEL.colour, plateInk: LIGHT }),
+      signFace('parking', {
+        size: 0.34,
+        ground: PARK_BLUE,
+        panel: PANEL,
+        plateArrow: 'right',
+        plateColour: PANEL.colour,
+        plateInk: PARK_BLUE,
+      }),
       signFace('noParking', {
         size: 0.17,
         panel: PANEL,

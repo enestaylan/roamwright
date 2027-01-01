@@ -113,7 +113,7 @@ export const SIGN_FACES = Object.freeze({
     size: 0.42,
     ground: WHITE,
     layers: [
-      { colour: SIGNAL, share: 0.94 },
+      { colour: 0x345697, share: 0.94 },
       { colour: WHITE, pieces: WHEELCHAIR },
     ],
   },
