@@ -4950,6 +4950,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `withSkullDetail` of `geometry/people/figure-face-grids.js`: [its smallest example](geometry-people-a-f.md#the-net-a-face-is-sculpted-on-near-or-far).
 
+## The objects a crowd holds, with one material for all of them
+
+`createThingsAtHand` of `rendering/people/things-at-hand.js`: [its smallest example](rendering-people.md#the-objects-a-crowd-holds-with-one-material-for-all-of-them).
+
 ## The outline of a lake or a sea that goes on to the horizon from a wandering shore
 
 `openShore` of `geometry/land/open-shore.js`: [its smallest example](geometry-land-m-r.md#the-outline-of-a-lake-or-a-sea-that-goes-on-to-the-horizon-from-a-wandering-shore).

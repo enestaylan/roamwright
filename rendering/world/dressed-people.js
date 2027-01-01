@@ -25,6 +25,7 @@ import { paintPersonTexturesBy, personTexturesPainted } from '../materials/perso
 import { createSurfaceMaterialFactory } from '../materials/surface-material.js';
 import { walkerAsked } from '../people/crowd-batches.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
+import { createThingMaterial } from '../people/things-at-hand.js';
 import { creaseTile } from '../materials/sewn-clothes.js';
 import { createStreetPeopleMaterial, streetHeadMaterials } from '../towns/street-people-material.js';
 
@@ -68,7 +69,7 @@ function headMaterials() {
  *   none. Without workers nobody does.
  * @param {ReturnType<typeof import('../towns/city-material.js').cityUniforms>} [options.lamps] What the ground they walk on shares of its light (`createLaidLand`'s `uniforms`): by
  *   night its lamps, windows and doors shine on them too.
- * @param {(material: THREE.MeshStandardMaterial) => THREE.MeshStandardMaterial} [options.light] Light bodies at both distances and their near heads, for example with `floodWash`.
+ * @param {(material: THREE.MeshStandardMaterial) => THREE.MeshStandardMaterial} [options.light] Light bodies at both distances, near heads and the default material of held things, for example with `floodWash`.
  * @returns {(options: object) => ReturnType<typeof createCrowdSystem>} What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name,
  *   and `sendAhead(workers, kinds)` sends for the first of their bodies before there is a crowd.
  */
@@ -105,6 +106,7 @@ export function dressedPeople({
     const crowd = createCrowdSystem({
         createColourMaterial: () => light(lamps ? createStreetPeopleMaterial(lamps) : clothMaterial()),
         createFarMaterial: () => light(lamps ? createStreetPeopleMaterial(lamps, { far: true }) : clothMaterial({ far: true })),
+        createThingMaterial: () => light(createThingMaterial()),
         herdMaterial: createBeastMaterial,
         ...(seconds && { seconds }),
         ...options,

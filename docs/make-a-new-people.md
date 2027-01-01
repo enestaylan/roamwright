@@ -247,6 +247,16 @@ players.update(1 / 60);
 const atRest = ensembleStrength(84) === 0;
 ```
 
+Pass `light` to `dressedPeople` to illuminate the players and their instruments together. The same function lights near heads, bodies at both distances and the shared material for things in hand. A custom `createThingMaterial` supplied to the crowd chooses its own lighting.
+
+```js
+import { floodWash } from 'roamwright/rendering/light/flood-light.js';
+import { createThingMaterial } from 'roamwright/rendering/people/things-at-hand.js';
+
+const light = floodWash([{ at: [0, 6, 2], to: [0, 1, 0] }]);
+const createLitMaterial = () => light(createThingMaterial());
+```
+
 ## Faces, hair and hands of their own
 
 One look is worn by up to four people. Each has a face, an age, a cut of hair and a beard of their own, and some of them wear glasses, so nobody stands beside their double. `personsOf` (`geometry/people/persons-today.js`) tells who they are, `persons: 1` keeps to one, and `cuts` gives the barber of a place his own list. A look's `age` gives the first wearer's age, from 0 at 18 to 1 at 80. Use `ageRange` on that scale for the others when the clothes belong to a particular age group. For example, `personsOf({ ...STUDENT_LOOKS[0], age: 0.05, ageRange: [0, 6 / 62] }, 7)` keeps all four between 18 and 24. Rows that belong to no wardrobe of today keep their own hair and beard: there only faces and ages differ.

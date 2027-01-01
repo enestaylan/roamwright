@@ -16,9 +16,9 @@ const { plaza, loggia } = LEVELS,
 
 /** Downlights, a beam from the lip of the canopy into the recess and a warm reflection from the boards. */
 export const STAGE = [
-  { at: [-5.9, 10.7, 0], to: [-4, LEVELS.stage, 0], colour: SPOT, reach: 18, spread: 0.85, strength: 11 },
-  { at: [3.8, 8.1, 0], to: [1, LEVELS.stage, 0], colour: SPOT, reach: 14, spread: 0.92, strength: 6.3 },
-  { at: [-8.5, 11.2, 0], to: [HOUSE.recess.back, 4, 0], colour: IVORY, reach: 22, spread: 0.64, strength: 7.4 },
+  { at: [-5.9, 10.7, 0], to: [-5, LEVELS.stage, 0], colour: SPOT, reach: 18, spread: 1.04, strength: 5.2 },
+  { at: [3.8, 8.1, 0], to: [4, LEVELS.stage, 0], colour: SPOT, reach: 14, spread: 1, strength: 4.8 },
+  { at: [-8.5, 11.2, 0], to: [HOUSE.recess.back, 4, 0], colour: IVORY, reach: 22, spread: 0.53, strength: 8.6 },
   { at: [-2, LEVELS.stage, 0], to: [1, 10, 0], colour: HONEY, reach: 16, spread: 1.12, strength: 3.1 },
 ];
 
@@ -59,9 +59,19 @@ export const FOOTLIGHTS = [-1, 1].flatMap(side => [
 const placed = ([x, y, z]) => [AT.x + x, AT.y + y, AT.z + z];
 const inCampus = ({ at, to, ...lamp }) => ({ ...lamp, at: placed(at), to: placed(to) });
 
+// The pale apron reflects light back into the faces of the players on both sides of the conductor.
+const APRON = [-1, 1].map(side => ({
+  at: [HOUSE.stage.apron, LEVELS.stage + 0.8, side * 5],
+  to: [0, LEVELS.stage + 1.3, 0],
+  colour: IVORY,
+  strength: 3.6,
+  spread: 1.08,
+  reach: 14,
+}));
+
 /** The wings and the foyer are behind walls. Keep the light on people inside the open bowl. */
 export const PLAYERS = {
-  floods: STAGE.map(inCampus),
+  floods: [...STAGE, ...APRON].map(inCampus),
   bounds: [placed([-HOUSE.stage.radius, 0, -HOUSE.stage.radius]), placed([HOUSE.stage.plane, HOUSE.recess.high, HOUSE.stage.radius])],
 };
 

@@ -1783,6 +1783,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the main door of the house that a place is, known before the house is built](geometry-premises-g-l.md#the-main-door-of-the-house-that-a-place-is-known-before-the-house-is-built): `createHouseFronts`
 - [the nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag](geometry-props-s-z.md#the-nest-of-a-large-bird-a-dragon-or-a-swamp-beast-on-the-ground-a-tower-or-a-crag): `stickNest`
 - [the net a face is sculpted on, near or far](geometry-people-a-f.md#the-net-a-face-is-sculpted-on-near-or-far): `withSkullDetail`
+- [the objects a crowd holds, with one material for all of them](rendering-people.md#the-objects-a-crowd-holds-with-one-material-for-all-of-them): `createThingsAtHand`
 - [the outline of a lake or a sea that goes on to the horizon from a wandering shore](geometry-land-m-r.md#the-outline-of-a-lake-or-a-sea-that-goes-on-to-the-horizon-from-a-wandering-shore): `openShore`
 - [the outline of a mesa, a cliff's edge or a shore that wanders, or a fan of scree, from a few points](math-plane.md#the-outline-of-a-mesa-a-cliffs-edge-or-a-shore-that-wanders-or-a-fan-of-scree-from-a-few-points): `wanderedRing`
 - [the outside of a building whose rooms are walked into](geometry-premises-a-f.md#the-outside-of-a-building-whose-rooms-are-walked-into): `buildOutside`
@@ -3066,7 +3067,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/measure](rendering-measure.md): 16 components, 6 other modules
 - [rendering/mirrors](rendering-mirrors.md): 9 components, 3 other modules
 - [rendering/pages](rendering-pages.md): 10 components, 3 other modules
-- [rendering/people](rendering-people.md): 47 components, 18 other modules
+- [rendering/people](rendering-people.md): 48 components, 17 other modules
 - [rendering/picture](rendering-picture.md): 15 components, 10 other modules
 - [rendering/plants](rendering-plants.md): 20 components, 5 other modules
 - [rendering/premises](rendering-premises.md): 6 components, 9 other modules
