@@ -710,9 +710,9 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createStook` of `geometry/props/prop-stook.js`: [its smallest example](geometry-props-m-r.md#sheaves-stood-together-to-dry-in-a-cut-cornfield).
 
-## Shrubs beside a bench that leave room for whoever sits there
+## Shrubs that leave room for seats, posts and street fittings
 
-`plantsOfBed` of `geometry/plants/bed-rows.js`: [its smallest example](geometry-plants.md#shrubs-beside-a-bench-that-leave-room-for-whoever-sits-there).
+`plantsOfBed` of `geometry/plants/bed-rows.js`: [its smallest example](geometry-plants.md#shrubs-that-leave-room-for-seats-posts-and-street-fittings).
 
 ## Small fish that turn together as one shoal
 

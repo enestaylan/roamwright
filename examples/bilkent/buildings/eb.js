@@ -7,6 +7,7 @@
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, posters, pots, seats, standing } from '../dress.js';
+import { offices, lectureRoom } from '../north-rooms.js';
 import { forUse } from '../house-uses.js';
 import { ENGINEERING, STUDIES } from '../notices.js';
 
@@ -47,12 +48,12 @@ const way = {
 
 // Six rooms on both sides of an aisle: 01 to 04 of 110 square metres for 75, as the university's lecture halls are, and two small ones at the end, whose use
 // each storey tells (`storeyRooms`).
-const side = (numbers, uses = ['classroom', 'classroom']) => ({
+const side = numbers => ({
   cut: 'z',
   at: [0.4, 8.4],
   parts: numbers.map((number, i) => ({
     name: `room${number}`,
-    use: uses[i],
+    ...(i < 2 && lectureRoom(number)),
     doors: [{ to: 'aisle', along: 0.2, sign: `EB-{floor}0${number}` }],
   })),
 });
@@ -241,7 +242,7 @@ export default {
                 parts: [
                   {
                     name: 'mithatCoruh',
-                    hall: { foot: [-61, -64.12], yaw: Math.PI, wide: 14.4, deep: 0.88, stage: { wide: 10.4, deep: 3.04 }, seats: 240 },
+                    hall: { foot: [-61, -64.12], yaw: Math.PI, wide: 14.4, deep: 0.88, stage: { wide: 10.1, deep: 3.04 }, seats: 240 },
                     wall: { surface: 'wood', colour: 0x8a5c36 },
                     floor: { surface: 'cloth', colour: 0x5b1f22, wear: 0.14 },
                     serves: 'lectureRoom',
@@ -403,7 +404,7 @@ export default {
                 doors: [{ to: 'landing', wide: 2.4, high: 2.6, kind: 'open' }],
                 use: 'waitingRoom',
               },
-              { cut: 'z', into: 5, part: { name: 'office', use: 'office', doors: ['balcony'] } },
+              offices('office', 'balcony', 5),
             ],
           },
           {

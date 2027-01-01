@@ -5,6 +5,10 @@ import market, { around } from '../examples/bilkent/buildings/meteksan.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { buildOutside } from '../geometry/premises/building-outside.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { createSight } from './seen-ground.js';
 import { EYE, goTo, visit } from './visit-building.js';
 
 const doors = [-0.9, 7, 21.6];
@@ -133,4 +137,28 @@ test('market doors align with the footpaths and the furnished walk from the exit
       [-6.4, -20.2],
     ]);
   }
+});
+
+test('the four market departments can be read only from the shopping side of their walls', () => {
+  const building = readBuilding(market),
+    hall = building.rooms.find(room => room.name === 'hall'),
+    names = hall.told.things.filter(row => row.thing === 'wallName'),
+    sight = createSight(),
+    outside = buildOutside(building);
+  sight.add(outside.faces, 'outside');
+  for (const cell of building.cells) sight.add(buildCell(building, cell).faces, cell.name);
+  assert.equal(names.length, 4);
+  for (const { text, y, high, places } of names)
+    for (const [x, z, yaw] of places) {
+      const dx = Math.sin(yaw),
+        dz = Math.cos(yaw);
+      for (const fraction of [-0.4, 0, 0.4]) {
+        const u = high * text.length * 0.8 * fraction,
+          edge = x + u * dz,
+          end = z - u * dx,
+          at = d => [edge + d * dx, y + high / 2, end + d * dz];
+        assert.ok(sight.look(at(-0.8), [dx, 0, dz], 0.8), `${text} visible from behind`);
+        assert.ok(!sight.look(at(1), [-dx, 0, -dz], 0.965), `${text} buried in its wall`);
+      }
+    }
 });

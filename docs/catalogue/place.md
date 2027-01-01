@@ -698,6 +698,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `openHall` of `geometry/premises/open-hall.js`: [its smallest example](geometry-premises-m-r.md#a-very-large-hall-in-a-building-one-walks-into-a-supermarket-a-factory-floor-an-exhibition-hall).
 
+## A view clear of low branches when arriving in a wood
+
+`treeStems` of `geometry/maps/map-woods.js`: [its smallest example](geometry-maps.md#a-view-clear-of-low-branches-when-arriving-in-a-wood).
+
 ## A village or a fort built on a worker as one piece of work
 
 `createRegionPass` of `runtime/workers/region-pass.js`: [its smallest example](runtime-workers.md#a-village-or-a-fort-built-on-a-worker-as-one-piece-of-work).
@@ -1370,10 +1374,6 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createStandingFlocks` of `rendering/animals/standing-flocks.js`: [its smallest example](rendering-animals.md#pigeons-in-a-square-that-fly-up-when-somebody-walks-through-them).
 
-## Plant rows of trees and shrubs along a road through existing woods
-
-`treeStems` of `geometry/maps/map-woods.js`: [its smallest example](geometry-maps.md#plant-rows-of-trees-and-shrubs-along-a-road-through-existing-woods).
-
 ## Pools of light on the street under its lamps and windows
 
 `createLampLightMap` of `rendering/light/lamp-light-map.js`: [its smallest example](rendering-light.md#pools-of-light-on-the-street-under-its-lamps-and-windows).
@@ -1889,6 +1889,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Two armies of a film that march, form up and clash
 
 `createTroopDirector` of `rendering/people/troop-director.js`: [its smallest example](rendering-people.md#two-armies-of-a-film-that-march-form-up-and-clash).
+
+## Two people playing catch on a lawn or in a yard
+
+`createCatchGame` of `motion/towns/catch-game.js`: [its smallest example](motion-towns.md#two-people-playing-catch-on-a-lawn-or-in-a-yard).
 
 ## Vines, vegetables and bushes that the parts of a town plant, drawn in a world
 

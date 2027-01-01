@@ -4,14 +4,13 @@
  * @module
  */
 import { lowDecks, solidsAround } from 'roamwright/geometry/premises/around-house.js';
-import { clearOfSigns, treeStems } from 'roamwright/geometry/maps/map-woods.js';
+import { clearOfSigns, treeClearance, treeStems } from 'roamwright/geometry/maps/map-woods.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
-import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
 import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
-import { cutBySeats, plantsOfBed } from 'roamwright/geometry/plants/bed-rows.js';
+import { plantsOfBed, trimBeds } from 'roamwright/geometry/plants/bed-rows.js';
 import { SHRUBS } from 'roamwright/geometry/plants/shrub-kinds.js';
 import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
 import { blocksOfPlants } from 'roamwright/motion/towns/plant-blocks.js';
@@ -65,7 +64,10 @@ const GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // 
     'tallSign',
   ]), // no tree hides these
   TRUNK = 0.5, // metres about a tree's middle which nobody walks through
-  POST = 0.45;
+  POST = 0.45,
+  LAP = 0.9, // metres kept clear at each seat, including room for knees
+  TABLE = 1.5, // broadest of the fixed fittings, short of the round beds and planters
+  HAND = 0.24; // room to reach past the tips of the shoots to a tap, a handle or a lock
 
 // how far a tree's boughs reach at the height of a sign, by its fifth number; the junipers creep below it
 const boughsOf = form => {
@@ -178,7 +180,17 @@ export function standingPlaces(land, roads) {
       ),
     { trees: grown, pits, low: planted } = plantedBy({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more, fillSlopes }),
     trees = clearOfSigns(grown, furnished.filter(({ kind }) => SIGNS.has(kind)), boughsOf), // prettier-ignore
-    low = [...planted, ...gardenShrubs(() => 0, isOpen)].map(bed => cutBySeats(bed, BENCHES));
+    // A root clear of a post can still put its leaves over a tap or the end of a seat.
+    // The round beds and planters take space from walkers, but the plants in them stay.
+    low = trimBeds(
+      [...planted, ...gardenShrubs(() => 0, isOpen)],
+      [
+        ...BENCHES.map(({ x, z }) => ({ x, z, r: LAP })),
+        ...ROUNDED.filter(({ r }) => r <= TABLE),
+        ...EXTRA_BLOCKS.map(({ x, z, r }) => ({ x, z, r: r + HAND })),
+        ...byWays.map(({ x, z, kind }) => ({ x, z, r: kind === 'bench' ? LAP : POST })),
+      ],
+    );
   return {
     ...{ furnished, trees, pits, low },
     blocks: [
@@ -194,10 +206,10 @@ export function standingPlaces(land, roads) {
 /**
  * Where nobody is set down in a house or a tree. It is made on the page, of the trees a worker has set out.
  * @param {Float32Array} trees As `standingOn` tells them.
- * @returns {(x: number, z: number, room: number) => boolean} Whether a point is in no house and has no tree within `room` metres.
+ * @returns {(x: number, z: number, room: number, gone: number) => boolean} Clear of houses and trunks, and of low branches near the eye.
  */
 export function clearOfTrees(trees) {
-  const stems = new PointBuckets(treeStems(trees), 8);
+  const isFree = treeClearance(trees, { reachOf: boughsOf, forms: FORMS.length });
   // (the map's outline of the Odeon reaches over its front steps: what stands there is told by its own solids)
-  return (x, z, room) => (isOutside(x, z) || isOdeon(x, z)) && !stems.some(x, z, room, stem => Math.hypot(stem.x - x, stem.z - z) < room);
+  return (x, z, room, gone) => (isOutside(x, z) || isOdeon(x, z)) && isFree(x, z, room, gone);
 }

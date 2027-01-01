@@ -223,7 +223,7 @@ import { GUARD_HOUSE } from 'roamwright/geometry/towns/guard-house.js';
 
 const faces = new CityFaces();
 GUARD_HOUSE.guardHouse(faces, { windows: { front: [[0.1, 0.9]] }, doors: { left: [[0.1, 0.3]] }, board: { text: 'North Campus', badge: 'shield' } });
-// or by its name, where it stands: buildFitting(faces, { kind: 'barrierCabinet', x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.5, beacon: 0xd8281c });
+GUARD_HOUSE.barrierCabinet(new CityFaces(), { beacon: 0xd8281c, cameras: { side: -1, apart: 0.36 } });
 ```
 
 **In `GUARD_HOUSE`:** `guardHouse`, `barrierCabinet`.

@@ -478,7 +478,9 @@ dressRoom(building, room, within, { rules: [{ thing: 'wallTorch', at: 'wall', ev
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { ceilingParts, lampPlaces } from 'roamwright/geometry/premises/room-ceiling.js';
+import { ceilingParts, lampPlaces, lampsOverRows, lightAtTables } from 'roamwright/geometry/premises/room-ceiling.js';
+import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
+import { fitRoom } from 'roamwright/geometry/premises/room-fittings.js';
 
 const building = readBuilding({
   name: 'Reading room',
@@ -488,6 +490,9 @@ const building = readBuilding({
 const [hall] = building.rooms,
   panels = ceilingParts(building, hall); // solid ceiling, clear of the stair and roof lights
 lampPlaces(hall, panels);
+const { lamps, floors } = buildCell(building, building.cells[0]);
+lightAtTables(lamps, panels, hall.y);
+lampsOverRows(lamps, hall.y, fitRoom(building, hall, floors.get(hall.id)).solids);
 // A square panel, a row of battens, or a little recessed light.
 for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) lampPlaces({ lamps: { size, every: 2 } }, panels);
 ```

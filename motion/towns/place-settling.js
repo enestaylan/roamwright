@@ -215,7 +215,8 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
       for (const [task, needs] of Object.entries(WITH))
         if (weights[task] && !party.members.some(friend => friend !== member && friend.task === needs)) delete weights[task];
       member.task = Object.keys(weights).length ? drawnOf(weights, random()) : 'rest';
-      member.until = now + lerp(...manners.task, random());
+      // A hand goes up for a question for a few seconds, not a whole passage of notes.
+      member.until = now + (member.task === 'ask' ? lerp(3, 6, random()) : lerp(...manners.task, random()));
     }
     // one thing is put away before the next is taken out
     const wanted = figure.at === member.task && now < party.until - 1.2 ? 1 : 0;

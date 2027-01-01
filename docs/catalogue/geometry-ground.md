@@ -147,7 +147,7 @@ const faces = new CityFaces();
 layRamp({ from: [5, 1.3], to: [1.2, 1.3], y0: -0.22, y1: 0, width: 1.5, rail: { at: [1] } }).build(faces);
 ```
 
-**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+**Shown by:** [bilkent/dorms/clear.js](../../examples/bilkent/dorms/clear.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## A ramp or a gangway that can be walked up
 
@@ -678,7 +678,7 @@ const junctions = stairJunctions(stairs);
 stairs.flatMap(({ line }) => flightsAlong(line, { width: 2.2, landing: 2.5, junctions, rail: {} }));
 ```
 
-**Gives back:** `begins` is where each step begins, metres from the foot, and the end of the last; `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them. `turns` holds side posts for `layLandingRails`. `build` adds its faces, down into `land` where given. `land.crossings(a, b)` gives distances along an edge at which the ground changes slope. `treads()` gives the plan and height of each step including any landing. **Shown by:** [bilkent/approach.js](../../examples/bilkent/approach.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
+**Gives back:** `begins` is where each step begins, metres from the foot, and the end of the last; `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them. `turns` holds side posts for `layLandingRails`. `build` adds its faces, down into `land` where given. `land.crossings(a, b)` gives distances along an edge at which the ground changes slope. `treads()` gives the plan and height of each step including any landing. **Shown by:** [bilkent/approach.js](../../examples/bilkent/approach.js), [bilkent/dorms/clear.js](../../examples/bilkent/dorms/clear.js).
 
 ## Steps, paths and trees' beds that end at the kerb of a road and never lie on it
 
@@ -857,6 +857,8 @@ import { PointBuckets, insideFootprints, onWays } from 'roamwright/geometry/grou
 const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
   near = new PointBuckets(trees, 4, tree => tree.r); // cells of four metres
 near.some(2, 1, 1, () => true); // whether one stands within a metre
+const packed = PointBuckets.fromPositions([1, 0, 3, 8, 0, 9], 4);
+packed.find(1, 3, 1, offset => offset === 0); // first triple, offset 0
 const built = insideFootprints([[[0, 0], [3, 0], [1, 3]]]);
 built(1, 1); // inside a house
 const driven = onWays([{ line: [[0, 9], [80, 9]], width: 6 }], 2);

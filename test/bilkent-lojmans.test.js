@@ -1,7 +1,7 @@
 /** The staff's quarter of Bilkent: a wood as dense as it is, no stem in a wall or a road, its courts level with the land, its school with a dry yard before its steps, and bays in all its car parks. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { laidPlans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, laidPlans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { buildCourts } from '../examples/bilkent/lojmans/courts.js';
@@ -114,8 +114,8 @@ test('the car parks of the quarter have their bays, each of them a quarter to a 
   }
 });
 
-test('every house of the staff has a roof of the same red tiles, and the four of stone have gables beside their stairs', () => {
-  const plans = closedPlans([]);
+test('the staff houses stay shut with red tiles, and the four of stone have gables beside their stairs', () => {
+  const plans = closedPlans(Object.keys(BUILDINGS));
   for (const { name, line } of STAFF_HOUSES) {
     const [x, z] = polygonCentre(readMapLine(line)),
       plan = plans.find(({ at, outline }) => insidePolygon(outline.map(([ox, oz]) => [at[0] + ox, at[1] + oz]), x, z)); // prettier-ignore

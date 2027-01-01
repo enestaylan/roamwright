@@ -58,6 +58,7 @@ import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js
 import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, laidPlans, plans } from './buildings.js';
+import { TREE_ROOM } from './around/fields.js';
 import { AROUND_TREES, BORDER, COUNTRY } from './around/hold.js';
 import { outlines } from './country.js';
 import { LABELS } from './data/groceries.js';
@@ -87,7 +88,7 @@ import { FLOCKS } from './life/birds.js';
 import { VOICE_LEVELS, campusLife } from './life/people.js';
 import { HABITS, lights } from './life/roads.js';
 import { schoolSounds } from './lojmans/school.js';
-import { BY_ROADS, FREE_BAYS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
+import { BY_ROADS, FREE_BAYS, GATE_BAYS, PARKED_BY_LOT, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
 import { buildYards } from './staff-quarter.js';
 import { SEED, clearOfTrees, isGrown, standingHeights, standingPlaces } from './standing.js';
 import { founder } from './statue.js';
@@ -172,8 +173,6 @@ async function build(world) {
   group.add(flying.mesh);
   lampsOfLights.update(0);
   group.add(lampsOfLights.mesh, createWireMesh([...quarter.panels, ...fences.flatMap(fence => fence.panels)], { uniforms: kit.uniforms }));
-  group.add(Object.assign(cityBatch([faces, yards, sports], kit.outside, world), { name: 'walls and fences' }));
-  await breathe();
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   const byLamps = material => putUnderLamps(material, kit.uniforms);
   for (const strewn of [strewnThere(), greenStrewn()])
@@ -213,9 +212,12 @@ async function build(world) {
   Object.assign(standing, await raised);
   await breathe(); // (and the people come)
   const { furnished } = standing,
-    trees = plantCampus(world, standing, kit.outside, grown, () => orderTrees(world.workers));
+    lots = [faces, yards, sports],
+    { skyAt, ...trees } = plantCampus(world, standing, kit.outside, grown, { more: () => orderTrees(world.workers), lots });
   await breathe();
-  for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt }))
+  group.add(Object.assign(cityBatch(lots, kit.outside, world), { name: 'walls and fences' }));
+  await breathe();
+  for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt, skyAt }))
     group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));
   await breathe();
   addHouses(
@@ -248,10 +250,11 @@ async function build(world) {
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
     parked = [
-      ...carsInBays([...FREE_BAYS, ...coffeeGrounds.bays], {
+      ...carsInBays([...FREE_BAYS, ...coffeeGrounds.bays, ...GATE_BAYS], {
         heightAt: land.groundAt,
         seed: 5,
         taken: PARKED_SHARE,
+        byLot: PARKED_BY_LOT,
       }),
       ...carsInBays(centerGrounds.bays, { heightAt: land.groundAt, seed: 5, taken: centerGrounds.taken }),
       ...carsInBays(mosqueBays, { heightAt: land.groundAt, seed: 5, taken: BY_MOSQUE }),
@@ -279,7 +282,7 @@ async function build(world) {
   let stands = false,
     drawn = 0;
   const near = Promise.all([campusStands, odeon.first]).then(() => (stands = true)),
-    country = createFarCountry({ parent: group, workers, after: near, trees: AROUND_TREES, uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake }, renderer, camera }); // prettier-ignore
+    country = createFarCountry({ parent: group, workers, after: near, trees: AROUND_TREES, localTrees: standing.trees, treeRoom: TREE_ROOM, uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake }, renderer, camera }); // prettier-ignore
   world.farLand = country;
   void country.ready.then(async () => {
     for (const { stains: _laid, ...each } of byRoads(line => !isAhead(line))) layByRoads(await overFrames(strewPavingWork(each)));
@@ -390,7 +393,7 @@ window.world = await createWorld({
   },
   map: drawMap,
   search: { entries: groups },
-  addresses: { plans, isFree: (x, z, room) => (isClear ??= clearOfTrees(standing.trees))(x, z, room) },
+  addresses: { plans, isFree: (x, z, room, gone) => (isClear ??= clearOfTrees(standing.trees))(x, z, room, gone) },
   grass: { clearAt: isGrown },
   // (an hour of its day is four minutes of ours: who sits down in a lesson has time to write something)
   sky: { hour: views[0].hour, dayMinutes: 96, sees: COUNTRY.sees, ...NIGHT, fill: 3 },

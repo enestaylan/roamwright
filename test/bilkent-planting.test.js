@@ -1,6 +1,8 @@
 // What grows on the campus stands on open ground, or in its own square of earth, clear of stairs, landings and the slabs at their feet, and the main walk is a green tunnel.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { plantsOfBed } from '../geometry/plants/bed-rows.js';
+import { EXTRA_BLOCKS, EXTRA_ROWS } from '../examples/bilkent/extras/index.js';
 import { SHRUBS } from '../geometry/plants/shrub-kinds.js';
 import { GRASS_LITTER } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -45,6 +47,7 @@ import {
 import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
 import { GUARD_RAIL } from '../examples/bilkent/data/dry-ground.js';
 import { FORECOURT_TREES } from '../examples/bilkent/data/ee-forecourt.js';
+import { SITE_COVER } from '../examples/bilkent/data/since-the-map.js';
 import { worldOf } from '../examples/bilkent/dorms/clear.js';
 import { isPlayedOn } from '../examples/bilkent/dorms/sports-ground.js';
 import { campusGround, isSoil, isSwept, thingsByHouses } from '../examples/bilkent/ground.js';
@@ -71,6 +74,14 @@ const ground = campusGround(laidPlans),
   ),
   lines = MAIN_WALK.map(({ line }) => readMapLine(line)),
   byWalk = stems.filter(({ x, z }) => Math.abs(x + 27) < 25 && z > 145 && z < 330);
+
+test('the complete campus planting leaves both building sites beyond the dorms clear of trees', () => {
+  for (const { points } of SITE_COVER)
+    assert.deepEqual(
+      stems.filter(({ x, z }) => insidePolygon(points, x, z)),
+      [],
+    );
+});
 
 test('the trees below Marmara clear both the terrace and its glass rail', () => {
   const [east, south] = marmara.at,
@@ -153,6 +164,31 @@ test('each group of shrubs and each single tree told one by one stands', () => {
     }
   for (const [line] of Object.values(SINGLES))
     for (const [x, z] of readMapLine(line)) assert.ok(stems.some(tree => Math.hypot(tree.x - x, tree.z - z) < 0.01), `none at ${x},${z}`); // prettier-ignore
+});
+
+test('the final beds leave room around service fittings, including the hydrant at the end of the drive wall', () => {
+  assert.ok(EXTRA_ROWS.some(({ kind, x, z }) => kind === 'hydrant' && x === 63.6 && z === 103.8));
+  const intrusions = [];
+  for (const { name, x, z, size, turn } of low.flatMap(plantsOfBed)) {
+    const kind = SHRUBS[name];
+    if (!kind) continue;
+    const [wide, , deep] = kind.crown;
+    for (const post of EXTRA_BLOCKS) {
+      const dx = post.x - x,
+        dz = post.z - z,
+        clear = post.r + 0.23,
+        reach = clear + (wide + deep) * size;
+      if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
+      const along = Math.abs(dx * Math.cos(turn) - dz * Math.sin(turn)),
+        across = Math.abs(dx * Math.sin(turn) + dz * Math.cos(turn)),
+        gap =
+          kind.build === 'box'
+            ? Math.hypot(Math.max(0, along - wide * size), Math.max(0, across - deep * size))
+            : Math.hypot(dx, dz) - Math.max(wide, deep) * size;
+      if (gap < clear) intrusions.push({ name, x, z, post });
+    }
+  }
+  assert.deepEqual(intrusions, []);
 });
 
 test('nobody on a bench sits in a shrub, and nobody waits or walks in one', () => {

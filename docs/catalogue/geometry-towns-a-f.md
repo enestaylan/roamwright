@@ -741,7 +741,7 @@ const burnt = houses.filter(house => house.burnt),
 
 ## A real country round a place out to the horizon, built beside the page
 
-`farCountryJobs` of `geometry/towns/far-country.js` ([Groups and places](place.md)). All that is built of a real country round a place, in parts that several workers make at once: its relief, the picture of its ground, its quarters, its woods, the lamps along its roads and the hills on its horizon. The page only ever asks for a part by its name (`createFarCountry`, rendering/towns/far-country.js), so what is told of the country stays with the workers. Worker-safe.
+`farCountryJobs` of `geometry/towns/far-country.js` ([Groups and places](place.md)). All that is built of a real country round a place, in parts that several workers make at once: its relief, the picture of its ground, its quarters, its woods, the lamps along its roads and the hills on its horizon. The workers share the description of the country. Only the woods need the positions of local trees from the page. Worker-safe.
 
 ```js
 import { farCountryJobs } from 'roamwright/geometry/towns/far-country.js';
@@ -757,9 +757,10 @@ const jobs = farCountryJobs(() => ({
 }));
 // in the worker's script they stand among its jobs: `attachWorker({ port: self, jobs: { ...worldJobs(), ...jobs } })`
 jobs['far country']({ part: 'houses' }).copies; // one file with one house
+jobs['far country']({ part: 'woods', trunks: new Float32Array([905, 18]), treeRoom: 2 }).files;
 ```
 
-**Gives back:** The job `far country` for `attachWorker`. Its parts: `land`, the rows `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/own-jobs.js](../../examples/bilkent/own-jobs.js).
+**Gives back:** The job `far country` for `attachWorker`. Its parts: `land`, the rows `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`. For `woods`, `trunks` holds local x,z pairs and `treeRoom` the clearance in metres (default 2). **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/own-jobs.js](../../examples/bilkent/own-jobs.js).
 
 ## A round city wall with its towers, whole or breached by a siege
 
@@ -1242,7 +1243,7 @@ standFitting(faces, { kind: 'bicycles', x: 0, z: 0, ax: 1, az: 0, pick: 0.4, cou
 standFitting(faces, { kind: 'container', x: 6, z: 0, ax: 1, az: 0, pick: 0.4 }, { heightAt }); // it does not roll away
 ```
 
-**Gives back:** The row with its `y`. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/green/things.js](../../examples/bilkent/green/things.js).
+**Gives back:** The row with its `y` at the base of the fitting, including any lift above the slope. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/green/things.js](../../examples/bilkent/green/things.js).
 
 ## Bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street
 

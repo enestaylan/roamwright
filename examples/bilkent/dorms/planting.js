@@ -56,6 +56,9 @@ export const OPEN_HERE = ['-200,404 -166,376 -84,432 -70,446 -76,470 -122,470 -1
 
 /** Trees that stand alone, `x,z`: by the door of the sports hall, and on the round lawn. */
 const SINGLES = [
+  // The pines flanking the street entrances, and the spreading tree over the bicycle stands (dorms/93–95).
+  { kind: 'blackPine', size: 0.82, at: '-28.5,530.74 -32.66,576.39 -31.49,599.51 -30.4,612' },
+  { kind: 'ash', size: 0.88, at: '-32.11,587.31' },
   { kind: 'redPlum', size: 0.72, at: '-246.2,440.4 -238.6,438.4 -246,454.4' },
   { kind: 'blueSpruce', size: 0.62, at: '-311,620.2 -284.8,618.6' },
   { kind: 'maple', size: 0.4, at: '-159,613 -154.6,604.6 -138.6,605.4' },
@@ -66,6 +69,8 @@ const SINGLES = [
 
 /** Clipped hedges of box and rows of junipers, along lines: the kind, metres from bush to bush, how large. */
 const HEDGES = [
+  { kind: 'privet', every: 0.76, size: 0.52, line: '-36.66,599.92 -32.93,600.32 -31.82,602.65 -27.44,603.11' },
+  { kind: 'privet', every: 0.76, size: 0.52, line: '-37.76,610.31 -34.58,610.65 -32.45,608.61 -28.08,609.08' },
   { kind: 'privet', every: 0.8, size: 0.34, line: '-229,460.6 -206,459.6' },
   { kind: 'privet', every: 0.8, size: 0.34, line: '-118.6,547.2 -141.8,542.8' },
   { kind: 'privet', every: 0.8, size: 0.36, line: '-119,494 -84,497.6' },

@@ -72,3 +72,20 @@ test('the railing of a platform goes along every edge one could step off, but fo
   assert.ok(has(-3, 3.22) && has(-4.42, 0) && has(-3.5, -2.12) && has(2.42, 3.22), 'before the front, on the left and beyond the steps');
   assert.ok(!has(1, 3.22) && !has(0, -2.12) && !has(2.5, -1), 'none at the steps, close behind the house, or on its right');
 });
+
+test('cabinet cameras sit in a pair on the chosen side, clear of the beacon', () => {
+  const row = { kind: 'barrierCabinet', size: [0.36, 0.8, 1.2], beacon: 0xb12a24 },
+    plain = built(row);
+  for (const side of [-1, 1]) {
+    const equipped = built({ ...row, cameras: { side, apart: 0.4, reach: 0.24 } }),
+      heads = equipped.corners.slice(plain.corners.length);
+    assert.ok(heads.length);
+    assert.deepEqual(equipped.corners.slice(0, plain.corners.length), plain.corners);
+    for (const sign of [-1, 1]) {
+      const half = heads.filter(([, , z]) => z * sign > 0);
+      assert.ok(half.some(([x]) => Math.abs(x * side - 0.18) < 1e-5));
+      assert.ok(half.some(([x]) => x * side > 0.42));
+      assert.ok(half.every(([x, y, z]) => x * side >= 0.179 && y < 1.2 && Math.abs(Math.abs(z) - 0.2) < 0.09));
+    }
+  }
+});

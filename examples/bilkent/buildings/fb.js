@@ -5,7 +5,7 @@
  *
  * @module
  */
-import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
+import { assignment, CLEARED, DISPLAY, DRAWING, paintingStudio } from '../data/drawing-studios.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { AUDIENCE, STUDIOS } from '../dress.js';
 
@@ -62,8 +62,7 @@ const walls = (washrooms, south) => ({
 const UPPER = walls(WASHROOMS, 'theatre');
 const STOREY = { height: 3.7, stairs: [STAIR] };
 
-const seminar = { use: 'seminarRoom' },
-  painting = { use: 'paintingStudio' };
+const seminar = { use: 'seminarRoom' };
 // The two halves of the cinema share the same acoustic lining. Only the upper one has a lid.
 const CINEMA = {
   blind: true,
@@ -320,12 +319,12 @@ export default {
       rooms: roomsTold(
         walls(WASHROOMS, 'film'),
         {
-          north1: painting,
-          north2: DISPLAY,
-          north3: DRAWING,
-          east1: DRAWING,
-          east2: painting,
-          east3: CLEARED,
+          north1: paintingStudio('fields', 'linen'),
+          north2: assignment(DISPLAY, 'layout'),
+          north3: assignment(DRAWING, 'colour'),
+          east1: assignment(DRAWING, 'mass'),
+          east2: paintingStudio('land', 'slate'),
+          east3: assignment(CLEARED, 'section'),
           film: { ...CINEMA, over: 'film' },
           hall: {
             things: [
@@ -346,9 +345,9 @@ export default {
           north1: { use: 'photoStudio' },
           north2: seminar,
           north3: { use: 'darkroom' },
-          east1: DRAWING,
-          east2: painting,
-          east3: DRAWING,
+          east1: assignment(DRAWING, 'layout'),
+          east2: paintingStudio('stillLife', 'charcoal'),
+          east3: assignment(DRAWING, 'landscape'),
           theatre: LECTURE,
           hall: {
             things: [
@@ -368,10 +367,10 @@ export default {
         {
           north1: { use: 'classroom', towards: '+x' },
           north2: { use: 'computerRoom' },
-          north3: DRAWING,
-          east1: DRAWING,
-          east2: painting,
-          east3: DRAWING,
+          north3: assignment(DRAWING, 'site'),
+          east1: assignment(DRAWING, 'line'),
+          east2: paintingStudio('sketch', 'ochre'),
+          east3: assignment(DRAWING, 'colour'),
           theatre: AUDITORIUM,
           hall: {
             things: [
@@ -460,6 +459,7 @@ export const views = [
   { name: 'back', eye: [92, 2, -36], look: [66, 6, -14] },
   { name: 'hall', eye: [34.4, 1.7, -7.5], look: [41, 1.4, -1] },
   { name: 'film hall', eye: [39.7, 2.95, 12.45], look: [39.7, 3.1, 2.8] },
+  { name: 'screening', eye: [39.7, 13.55, 12.4], look: [39.7, 12.9, 2.8] },
   { name: 'sound studio', eye: [62.6, 1.7, -23.4], look: [70, 0.9, -29] },
   { name: 'drawing studio', eye: [62.6, 5.4, -23.4], look: [70, 4.6, -29] },
 ];

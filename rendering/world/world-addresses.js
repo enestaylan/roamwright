@@ -45,7 +45,7 @@ export const ADDRESS_OPTIONS = Object.freeze(['isFree', 'plans', 'words']);
  * @param {string} options.name The world's.
  * @param {{ x: number, z: number, look: number[] }} options.start Where the visit begins in a world without views.
  * @param {() => boolean} options.isIn Whether the visitor has entered.
- * @param {(x: number, z: number, room: number) => boolean} [options.isFree] As `createPlaceStands` takes it: the author's word on trees that are no solids.
+ * @param {(x: number, z: number, room: number, gone: number) => boolean} [options.isFree] As `createPlaceStands` takes it: the author's word on trees that are no solids.
  * @param {object[]} [options.plans] The houses one walks into, as `standWorldPremises` takes them: with them a door is known before its house stands.
  * @param {object} [options.words] Over `ADDRESS_WORDS`.
  * @param {object} options.host The browser's window.
@@ -95,18 +95,20 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
   // Sets the visitor down, by the engine's own visitor just over the ground, and by another as that arrives.
   function lead(place, stand = place ? standOf(place) : home()) {
     const { visitor } = world;
-    if (stand && visitor.hover) visitor.hover(stand);
+    const lookout = place?.sight && byPlace.get(place);
+    if (lookout) world.views.hover(lookout);
+    else if (stand && visitor.hover) visitor.hover(stand);
     else visitor.arrive?.(place ?? start);
   }
   // Where the land is laid finely and the things of a street are made only as somebody comes near, that is done before they stand there: they are where they were for that moment. Whoever asks again meanwhile goes there instead.
   let onWay = null;
-  function whenLaid({ x, y, z, look }, go) {
+  function whenLaid({ x, y, z, look, place }, go) {
     const way = (onWay = {}),
-      ready = (world.comeTo ?? world.readyBefore)?.({ x, y, z, look });
-    function arrive() {
+      ready = (world.comeTo ?? world.readyBefore)?.({ x, y, z, look, place });
+    function arrive(current) {
       if (onWay !== way || isOver) return;
       onWay = null;
-      go();
+      if (current !== false) go();
     }
     if (ready) void ready.then(arrive);
     else arrive();
@@ -115,7 +117,7 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
     const stand = place ? standOf(place) : home(),
       [x, y, z] = stand?.eye ?? [(place ?? start).x, undefined, (place ?? start).z],
       look = stand?.look && { x: stand.look[0], y: stand.look[1], z: stand.look[2] };
-    whenLaid({ x, y, z, look }, () => {
+    whenLaid({ x, y, z, look, place: place?.name }, () => {
       lead(place, stand);
       then();
     });
