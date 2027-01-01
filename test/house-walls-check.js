@@ -1,6 +1,7 @@
 // Whether anybody in a house goes through one of its walls but by a door, or stands where the floor of their own storey is open. For any building of `readBuilding`.
 import { insidePolygon } from '../math/plane/polygon.js';
 import { indoorsOf } from '../motion/towns/people-indoors.js';
+import { layPlaces } from '../motion/towns/place-layout.js';
 
 const EDGE = 0.12, // metres one's middle may be over the edge of an opening one stands at
   JAMB = 0.05,
@@ -76,7 +77,10 @@ export function houseWalls(building) {
 export function wrongIndoors(building, parts) {
   const wallsOf = houseWalls(building);
   return parts.flatMap(part => {
-    const { ways, stays } = indoorsOf(part), // with those who stop on their way along a corridor
+    const told = indoorsOf(part), // with those who stop on their way along a corridor
+      { ways } = told,
+      // as told, and as they are laid out: a group too near another is moved to where there is room
+      stays = [...told.stays, ...layPlaces(told).stayPlaces.map(place => place.told)],
       { crosses, isOverNothing } = wallsOf(part.floor),
       through = [...ways.map(({ line }) => line), ...stays.flatMap(({ spots, by = [] }) => spots.map(({ x, z }) => [...by, [x, z]]))].map(
         crosses,

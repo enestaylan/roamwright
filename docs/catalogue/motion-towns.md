@@ -348,7 +348,7 @@ const storeys = peopleIndoors(building, [...told, ...restOfHouse(building, told,
 
 ## People indoors who come through no wall, over no rail and into no stair well
 
-`createStoreySolids` of `motion/towns/storey-solids.js` ([Parts](part.md)). What holds whoever is on one storey of a house: its walls, columns and rails, the holes its stairs climb through, and where one steps onto a stair and off it.
+`createStoreySolids` of `motion/towns/storey-solids.js` ([Parts](part.md)). What holds whoever is on one storey of a house: its walls, columns and rails, the holes its stairs climb through, the shafts and high halls it has no floor over, and where one steps onto a stair and off it.
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';

@@ -1,5 +1,5 @@
 /**
- * What holds whoever is on one storey of a house: its walls, columns and rails, the holes its stairs climb through, and where one steps onto a stair and off it.
+ * What holds whoever is on one storey of a house: its walls, columns and rails, the holes its stairs climb through, the shafts and high halls it has no floor over, and where one steps onto a stair and off it.
  *
  * ```js
  * const rooms = { name: 'hall', doors: [{ at: [6, 8] }] },
@@ -20,12 +20,12 @@
 import { buildingSolids } from '../../geometry/premises/building-solids.js';
 
 const LOW = 0.25, // metres up to which one steps over a thing
-  RIM = 0.1, // metres from the corners of a stair's hole to where it is barred: one may stand at its edge
+  RIM = 0.1, // metres from the corners of a hole in the floor to where it is barred: one may stand at its edge
   BEFORE = 0.45; // metres before the first step of a stair, or past its last, at which one comes from it
 
 const middleOf = points => [0, 1].map(axis => points.reduce((sum, point) => sum + point[axis], 0) / points.length);
 
-// The hole of a stair without its edge.
+// A hole in the floor without its edge.
 function wellOf(hole) {
   const [mx, mz] = middleOf(hole);
   return hole.map(([x, z]) => {
@@ -53,10 +53,14 @@ export function createStoreySolids(building, { put }) {
     const { y, height } = building.storeys[storey],
       floors = building.rooms.filter(room => room.storey === storey).map(({ court }) => court?.floors[0].y1 ?? y),
       [low, high] = [building.y + Math.min(y, ...floors), building.y + y + height],
-      wells = building.stairs.filter(stair => stair.storey === storey - 1);
+      // (the door of a lift stands open in its wall: what is behind it holds nobody)
+      holes = [
+        ...building.stairs.filter(stair => stair.storey === storey - 1).map(({ hole }) => hole),
+        ...building.rooms.filter(room => room.storey === storey && room.over).flatMap(({ parts }) => parts),
+      ];
     return [
       ...solids.filter(({ y0, y1 }) => y0 < high - LOW && y1 > low + LOW),
-      ...wells.map(({ hole }) => ({ points: wellOf(hole).map(point => put(...point)), y0: building.y + y - LOW, y1: high })),
+      ...holes.map(hole => ({ points: wellOf(hole).map(point => put(...point)), y0: building.y + y - LOW, y1: high })),
     ];
   }
   function comesBy({ flights, round, gate, storey: from }, storey) {

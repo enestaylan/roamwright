@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { createPrismField } from '../motion/solids/prism-field.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { indoorsOf, readIndoors } from '../motion/towns/people-indoors.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
+import { spaceStays } from '../motion/towns/standing-room.js';
 import { createStoreySolids } from '../motion/towns/storey-solids.js';
 import { houseWalls, wrongIndoors } from './house-walls-check.js';
 
@@ -94,5 +96,36 @@ test('one comes to a stair before its first step, and from it past its last', ()
     [up, down] = [comesBy(stair, 0), comesBy(stair, 1)];
   assert.ok(up[1] < 9 && down[1] < 9 && up[0] < down[0] === stair.flights[0].from[0] < stair.flights[1].to[0], `${up} and ${down}`);
   const well = solidsOf(1).filter(({ y0 }) => y0 === school.y + 3.4 - 0.25);
-  assert.equal(well.length, 1, 'the hole of the stair is one of what holds them upstairs');
+  assert.equal(well.length, 2, 'the hole of the stair and the open height of the hall are among what holds them upstairs');
+});
+
+test('nobody makes room for others by standing in the shaft of a lift, though its door is open', () => {
+  const pair = (x, z) => ({
+      ...{ rest: 'talk', by: [[x, 1]] },
+      spots: [
+        { x: x - 0.4, z, yaw: Math.PI / 2 },
+        { x: x + 0.4, z, yaw: -Math.PI / 2 },
+      ],
+    }),
+    shaft = {
+      cut: 'z',
+      at: [2.4],
+      parts: [
+        { name: 'corridor', doors: [{ at: [0, 1.2], wide: 1.2 }] },
+        { name: 'lift', use: 'lift' },
+      ],
+    },
+    rooms = storey => (storey ? { ...shaft, parts: [{ name: 'corridor' }, { name: 'lift', over: 'lift' }] } : shaft),
+    lift = { at: [5, 2.4], wide: 1.6, high: 2.2 },
+    building = readBuilding({
+      ...{ name: 'Tower', at: [0, 0], turn: 0, y: 0, outline: [[0, 0], [0, 5], [10, 5], [10, 0]] },
+      storeys: [0, 1].map(storey => ({ height: 3, rooms: rooms(storey), doors: [lift] })),
+    }), // prettier-ignore
+    [upper] = [createStoreySolids(building, { put: (x, z) => [x, z] }).solidsOf(1)],
+    field = createPrismField(upper),
+    isFree = (x, z) => field.clear(x, z, 3, 0.1);
+  assert.ok(isFree(5, 1.6) && !isFree(5, 3.7), 'one may stand before the lift, and not in it');
+  // the corridor is full: the second pair may go nowhere but through the door
+  const [{ stays }] = spaceStays([{ ways: [], stays: [pair(5, 1.9), pair(5, 1.9)], heightAt: () => 3, isFree }], { apart: 1.2, reach: 3 });
+  for (const { spots } of stays) for (const { x, z } of spots) assert.ok(z < 2.6, `at ${x}, ${z}`);
 });
