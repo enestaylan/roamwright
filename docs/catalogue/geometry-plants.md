@@ -526,6 +526,8 @@ import { CEDAR } from 'roamwright/geometry/plants/tree-species.js';
 const { near } = growTree({ ...CEDAR, bole: { ...CEDAR.bole, height: 6 } }, 5); // a lower cedar
 ```
 
+**Shown by:** [from-map-town.js](../../examples/from-map-town.js).
+
 **In `CEDAR`:** `bole`, `crown`, `shoots`, `wood`, `leaf`, `far`.
 
 ## How large a tuft of grass is before it is scaled

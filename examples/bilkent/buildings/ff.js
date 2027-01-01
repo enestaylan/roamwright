@@ -7,7 +7,7 @@
  */
 import { UPPER_COURT } from '../data/food-terrace.js';
 import { HALL, HUNG, PLANS, ENTRANCE, LANDING, OPENING, EAST_WING, BLUE, STEEL, ROUGH, TERRAZZO } from '../data/ff-hall.js';
-import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
+import { assignment, CLEARED, DISPLAY, DRAWING, paintingStudio } from '../data/drawing-studios.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { roundLoggia } from 'roamwright/geometry/premises/round-loggia.js';
 import { MEDIA_LAB, SCREENING, VIDEO } from '../data/ff-media.js';
@@ -322,7 +322,7 @@ export default {
         {
           north1: GALLERY,
           north2: WASHROOM,
-          north3: DRAWING,
+          north3: assignment(DRAWING, 'section'),
           north4: seminar,
           film: JURY_ROOM,
           // a few steps up behind a low wall, as seen; its own door leads out to the terrace
@@ -338,13 +338,13 @@ export default {
             },
             doors: [{ at: [15, 23.6], wide: 1.6, leaves: 2, look: { color: STEEL, panes: true }, name: 'terrace' }],
           },
-          studio1: DISPLAY,
-          studio2: DRAWING,
+          studio1: assignment(DISPLAY, 'site'),
+          studio2: assignment(DRAWING, 'mass'),
           studio3: { use: 'printShop' },
           south1: seminar,
-          south2: DRAWING,
+          south2: assignment(DRAWING, 'landscape'),
           south3: office,
-          west: CLEARED,
+          west: assignment(CLEARED, 'layout'),
           east1: { ...office, towards: '-z', doors: [FOYER_DOOR] },
           east2: office,
           east3: seminar,
@@ -359,19 +359,19 @@ export default {
       rooms: roomsTold(
         walls({ gallery: true }),
         {
-          north1: DRAWING,
+          north1: assignment(DRAWING, 'colour'),
           north2: WASHROOM,
-          north3: DRAWING,
-          north4: DRAWING,
+          north3: assignment(DRAWING, 'line'),
+          north4: assignment(DRAWING, 'section'),
           film: LARGE_CLASS,
           cafe: { use: 'seminarRoom', floor: BARE },
-          studio1: DRAWING,
-          studio2: DRAWING,
+          studio1: assignment(DRAWING, 'mass'),
+          studio2: assignment(DRAWING, 'site'),
           studio3: { ...PAIRED_DESKS, towards: '-x' },
           south1: { use: 'photoStudio' },
-          south2: DRAWING,
+          south2: assignment(DRAWING, 'landscape'),
           south3: office,
-          west: DRAWING,
+          west: assignment(DRAWING, 'layout'),
           east1: { ...GALLERY_CLASS, doors: [FOYER_DOOR] },
           east2: CLASS,
           east3: office,
@@ -396,10 +396,10 @@ export default {
       rooms: roomsTold(
         WALLS,
         {
-          north1: { use: 'paintingStudio' },
+          north1: paintingStudio('stillLife', 'linen'),
           north2: WASHROOM,
-          north3: { use: 'paintingStudio' },
-          north4: DRAWING,
+          north3: paintingStudio('land', 'charcoal'),
+          north4: assignment(DRAWING, 'section'),
           film: LARGE_LAB,
           cafe: { use: 'seminarRoom', floor: BARE },
           studio1: LAB,
@@ -408,7 +408,7 @@ export default {
           south1: seminar,
           south2: { use: 'gallery' },
           south3: office,
-          west: DRAWING,
+          west: assignment(DRAWING, 'site'),
           east1: { use: 'computerRoom', towards: '-z' },
           east2: CLASS,
           east3: CLASS,

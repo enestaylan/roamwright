@@ -195,7 +195,7 @@ export const SOUTH_INDOORS = {
     betweenClasses(2, 'hall', 3),
     betweenClasses(3, 'hall', 2),
     { room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21.5) },
-    { room: 'film', ...taughtBy(0), share: 0.55, hours: [[13.4, 0], [13.7, 0.7], [16.5, 0.7], [16.7, 0], [18.7, 0], [19, 1], [21.4, 1], [21.6, 0]] }, // prettier-ignore
+    { room: 'film', ...taughtBy(0), share: 0.385, hours: [[13.4, 0], [13.7, 1], [16.5, 1], [16.7, 0]] }, // prettier-ignore
     { room: 'north3', does: { listen: 5, chat: 2, type: 2 }, minutes: [15, 60], share: 0.7, hours: JURY },
     { room: 'north1', does: 'make', share: 0.8, hours: CLASS },
     { room: 'east1', does: 'work', share: 0.75, hours: CLASS },
@@ -214,7 +214,9 @@ export const SOUTH_INDOORS = {
     { storey: 2, room: 'east2', does: 'paint', share: 0.6, hours: CLASS },
     { storey: 2, room: 'east3', does: 'draw', seats: ['highStool'], many: 1, hours: JURY },
     { storey: 2, does: 'pass', many: 5, hours: WAITING },
-    { storey: 3, room: 'theatre', ...taughtBy(2), share: 0.7, hours: open(13.5, 17.5) },
+    { storey: 3, room: 'theatre', inShifts: true, ...taughtBy(2), share: 0.7, hours: open(13.5, 17.5) },
+    // Bilkent Cinematics holds evening screenings in FB-309 after the last class.
+    { storey: 3, room: 'theatre', inShifts: true, does: { listen: 1 }, share: 0.48, minutes: [100, 140], hours: open(18.6, 21.5) },
     { storey: 3, room: 'north1', ...taughtBy(3), share: 0.6, hours: CLASS },
     { storey: 3, room: 'north2', does: 'work', share: 0.7, hours: CLASS },
     studio(3, 'east1', 0.65),

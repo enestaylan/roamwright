@@ -85,6 +85,7 @@ export const tipSeats = definePart(
     tipped: [0.7, 0, 1], // the share of them that are up, nobody having sat there
     foot: ['rail'], // one beam on posts; or 'posts', a stand under each arm; or 'none', hung from the riser behind
     cloth: [0x7a2f2a],
+    welt: [null], // the cloth band around each cushion, normally the colour of the faces
     metal: [0x54575a],
     ...WOODEN,
   },
@@ -97,6 +98,7 @@ export const tipSeats = definePart(
       chance = mulberry32(seed),
       ease = detail ? 0 : 0.003 + 0.004 * wear,
       padded = filled === 'padded',
+      rim = padded && own.welt != null ? C(own.welt) : undefined,
       thick = padded ? PAD : BOARD,
       broad = step - (arms ? 0.075 : 0.045),
       steel = C(metal),
@@ -118,7 +120,7 @@ export const tipSeats = definePart(
         flatPiece(
           builder,
           rounded(broad, deep, 0.06, detail),
-          { low: 0, high: thick, ease: padded ? 0.02 : ease, tone, dished: detail ? 0 : 0.008 },
+          { low: 0, high: thick, ease: padded ? 0.02 : ease, tone, rim, dished: detail ? 0 : 0.008 },
           C(padded ? cloth : wood),
         ),
       );
@@ -126,7 +128,7 @@ export const tipSeats = definePart(
         flatPiece(
           builder,
           rounded(broad, tall - 0.05, 0.07, detail),
-          { low: -thick / 2, high: thick / 2, ease: padded ? 0.02 : ease, tone: tone * 0.97 },
+          { low: -thick / 2, high: thick / 2, ease: padded ? 0.02 : ease, tone: tone * 0.97, rim },
           C(padded ? cloth : wood),
         ),
       );

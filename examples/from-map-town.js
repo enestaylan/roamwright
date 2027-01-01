@@ -25,6 +25,8 @@ import { YARD_STOWED } from 'roamwright/geometry/ships/ship-lateen.js';
 import { spacedCurve } from 'roamwright/math/plane/curve.js';
 import { leafCardCutout } from 'roamwright/rendering/materials/leaf-card-texture.js';
 import { standPlaceTown } from 'roamwright/rendering/towns/place-town.js';
+import { OAK, OAK_FORMS, SPRUCE } from 'roamwright/geometry/plants/tree-species.js';
+import { shadeStandardMesh, shadeUnderTrees } from 'roamwright/rendering/towns/canopy-light.js';
 import { standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
 import { TIGHT } from 'roamwright/rendering/batches/piece-batch.js';
 import { createPlainHouseMaterials } from 'roamwright/rendering/towns/plain-houses.js';
@@ -79,19 +81,6 @@ export function standTown(place, stage) {
   masonry.castShadow = masonry.receiveShadow = true;
   worldGroup.add(masonry);
 
-  const { broadleaf, conifer } = createTrees({ hash, ...createPlantTints({ vnoise: noise.vnoise, hash }), seed }),
-    trees = standPlaceTrees(place, {
-      parent: worldGroup,
-      camera,
-      kinds: [() => broadleaf(0), () => broadleaf(1), () => conifer(0)].map(grow => () => {
-        const { near, far } = grow();
-        return { near: partsGeometry(near), far: partsGeometry(far) };
-      }),
-      material: leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide })),
-      seed,
-      reach: { shade: stage.shaded },
-    });
-
   // Lamps along the streets that carts use, on the side away from the middle.
   const overWater = (x, z) => place.bridges.some(bridge => Math.hypot(x - bridge.x, z - bridge.z) < bridge.len / 2 + 2),
     lampAt = place.streets
@@ -117,6 +106,28 @@ export function standTown(place, stage) {
       postMaterial: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
     });
   worldGroup.add(lamps.panes, lamps.mantles, lamps.posts, lamps.points);
+
+  const { broadleaf, conifer } = createTrees({ hash, ...createPlantTints({ vnoise: noise.vnoise, hash }), seed }),
+    trees = standPlaceTrees(place, {
+      parent: worldGroup,
+      onTrees(rows) {
+        const skyAt = shadeUnderTrees([], {
+          trees: rows,
+          heightAt: ground,
+          crowns: [OAK.crown, OAK_FORMS[1].crown, { foot: SPRUCE.whorls.foot, top: SPRUCE.bole.height, reach: SPRUCE.whorls.reach }],
+        });
+        shadeStandardMesh(masonry, skyAt);
+        shadeStandardMesh(lamps.posts, skyAt);
+      },
+      camera,
+      kinds: [() => broadleaf(0), () => broadleaf(1), () => conifer(0)].map(grow => () => {
+        const { near, far } = grow();
+        return { near: partsGeometry(near), far: partsGeometry(far) };
+      }),
+      material: leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide })),
+      seed,
+      reach: { shade: stage.shaded },
+    });
 
   // Boats alongside the quay, their masts bare.
   const { buildShip } = createShipMeshes({ kit: createShipKit({ hash }) }),

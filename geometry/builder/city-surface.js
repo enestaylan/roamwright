@@ -700,3 +700,24 @@ export function wallFrame(from, to, y) {
     az = (to[1] - from[1]) / length;
   return { frame: { x: from[0], y, z: from[1], ax, az, nx: -az, nz: ax }, length };
 }
+
+/**
+ * Multiples of four corners make a face. Take away the part of each corner's remaining sky hidden by its surroundings, after placing the faces.
+ * @param {{position: Float32Array, normal: Int8Array, kind: Uint8Array, faces?: number}} parts A CityFaces builder or packed arrays as in a city mesh.
+ * @param {(x: number, y: number, z: number, nx: number, ny: number, nz: number) => number} skyAt Share of open sky, by position and normal.
+ * @param {number} [first=0] First corner.
+ * @param {number} [end] End of the range, exclusive. Defaults to all the faces written.
+ */
+export function shadeCityCorners({ position, normal, kind, faces }, skyAt, first = 0, end = faces * CORNERS) {
+  for (let i = first, from = first * 3, look = first * 4; i < end; i++, from += 3, look += 4) {
+    const open = skyAt(
+      position[from],
+      position[from + 1],
+      position[from + 2],
+      normal[look] / 127,
+      normal[look + 1] / 127,
+      normal[look + 2] / 127,
+    );
+    if (open < 1) kind[look + 3] = Math.round(kind[look + 3] * open);
+  }
+}
