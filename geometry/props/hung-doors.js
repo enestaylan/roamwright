@@ -255,22 +255,12 @@ export const hungLeaf = definePart(
           );
         }
       }
-      if (kick)
-        for (const face of [-1, 1]) {
-          const plate = (x0, x1, y0, y1, out, more) => put(x0, x1, y0, y1, face > 0 ? z : -z - out, face > 0 ? z + out : -z, more);
-          plate(0.02, wide - 0.02, 0.02, kick, 0.0015);
-          if (detail) continue;
-          // where shoes and trolleys have met it
-          const chance = mulberry32((own.seed ^ 0x3c1b) + face);
-          for (let i = 0; i < SCRATCHES; i++) {
-            const long = 0.04 + 0.16 * chance(),
-              x = 0.04 + (wide - 0.1 - long) * chance(),
-              y = kick * (0.12 + 0.7 * chance());
-            plate(x, x + long, y, y + 0.002 + 0.003 * chance(), 0.002, { tone: i % 3 ? 0.62 : 1.3 });
-          }
-        }
-      if (detail < 2)
-        for (const face of [-1, 1]) furnishFace(builder, put, { face, z, gripX, grip, handle, wide, hand, detail, shade: C(metal) });
+      if (kick) for (const face of [-1, 1]) kickPlate(put, { face, z, wide, kick, detail, seed: own.seed });
+      if (detail < 2) {
+        const solid = panes ? stile : peep || grille ? 0 : wide;
+        for (const face of [-1, 1])
+          furnishFace(builder, put, { face, z, gripX, grip, handle, wide, high, solid, hand, detail, shade: C(metal) });
+      }
       if (closer && detail < 2) {
         put(0.1, 0.36, high - 0.075, high - 0.015, z, z + 0.05);
         const arm = [[0.23 * hand, high - 0.01, z + 0.03], [0.44 * hand, high - 0.004, z + 0.1], [0.12 * hand, high + 0.02, z + 0.03]]; // prettier-ignore
@@ -285,20 +275,56 @@ export const hungLeaf = definePart(
   },
 );
 
+function onFace(put, face, z) {
+  return (x0, x1, y0, y1, out, more) => put(x0, x1, y0, y1, face > 0 ? z : -z - out, face > 0 ? z + out : -z, more);
+}
+
+// The back of a tall plate shows through the glass above the bottom rail.
+// The backs of its scuffs only meet metal, even where the leaf is glazed.
+function kickPlate(put, { face, z, wide, kick, detail, seed }) {
+  const plate = onFace(put, face, z);
+  plate(0.02, wide - 0.02, 0.02, kick, 0.0015);
+  if (detail) return;
+  const chance = mulberry32((seed ^ 0x3c1b) + face),
+    against = [[0, 0, -face]],
+    marks = [];
+  for (let i = 0; i < SCRATCHES; i++) {
+    const long = Math.min(0.04 + 0.16 * chance(), wide - 0.1),
+      left = 0.04 + (wide - 0.1 - long) * chance(),
+      right = left + long,
+      bottom = Math.max(0.021, kick * (0.12 + 0.7 * chance())),
+      rise = 0.002 + 0.003 * chance();
+    // Two scuffs cannot share the same patch of steel. Move the later mark just past the earlier one.
+    let low = bottom;
+    for (const mark of marks)
+      if (left < mark.right && right > mark.left && low < mark.top && low + rise > mark.bottom) low = mark.top + 0.001;
+    if (low + rise > kick - 0.001) continue;
+    marks.push({ left, right, bottom: low, top: low + rise });
+    marks.sort((a, b) => a.bottom - b.bottom);
+    plate(left, right, low, low + rise, 0.002, { tone: i % 3 ? 0.62 : 1.3, against });
+  }
+}
+
 // The handle on one face of a leaf.
-function furnishFace(builder, put, { face, z, gripX, grip, handle, wide, hand, detail, shade }) {
+function furnishFace(builder, put, { face, z, gripX, grip, handle, wide, high, solid, hand, detail, shade }) {
   const out = face * (z + 0.05),
     sides = detail ? 5 : 8,
-    laid = (x0, x1, y0, y1, near, far) => put(x0, x1, y0, y1, Math.min(face * near, face * far), Math.max(face * near, face * far));
+    plate = onFace(put, face, z),
+    laid = (x0, x1, y0, y1, depth) => {
+      const supported = x0 >= wide - solid && x1 <= wide && y0 >= 0 && y1 <= high;
+      plate(x0, x1, y0, y1, depth, supported ? { against: [[0, 0, -face]] } : undefined);
+    };
   if (handle === 'lever') {
-    laid(gripX - 0.02, gripX + 0.02, grip - 0.11, grip + 0.06, z, z + 0.006);
-    bentRod(builder, [[gripX * hand, grip, face * z], [gripX * hand, grip, out], [(gripX - 0.02) * hand, grip, out + face * 0.004], [(gripX - 0.13) * hand, grip, out]], { thick: 0.018, across: [0, 1, 0], sides }, shade); // prettier-ignore
+    // Start the shaft inside its plate, leaving the cap at the free end of the lever.
+    const depth = 0.006;
+    laid(gripX - 0.02, gripX + 0.02, grip - 0.11, grip + 0.06, depth);
+    bentRod(builder, [[gripX * hand, grip, face * (z + depth / 2)], [gripX * hand, grip, out], [(gripX - 0.02) * hand, grip, out + face * 0.004], [(gripX - 0.13) * hand, grip, out]], { thick: 0.018, across: [0, 1, 0], sides }, shade); // prettier-ignore
   } else if (handle === 'bow') {
     // An elliptical pull returns into its plate at both ends. The crown meets the same hand joint as the straight bar.
     const segments = detail ? 6 : 12,
       half = 0.155,
       path = [];
-    laid(gripX - 0.024, gripX + 0.024, grip - half - 0.02, grip + half + 0.02, z, z + 0.007);
+    laid(gripX - 0.024, gripX + 0.024, grip - half - 0.02, grip + half + 0.02, 0.007);
     for (let i = 0; i <= segments; i++) {
       const angle = (Math.PI * i) / segments;
       path.push([gripX * hand, grip - half * Math.cos(angle), face * z + (out - face * z) * Math.sin(angle)]);
@@ -311,7 +337,7 @@ function furnishFace(builder, put, { face, z, gripX, grip, handle, wide, hand, d
   } else if (handle === 'push') {
     const [from, to] = [0.09, wide - 0.09];
     bentRod(builder, [[from * hand, grip, out], [to * hand, grip, out]], { thick: 0.032, across: [0, 1, 0], sides }, shade); // prettier-ignore
-    for (const x of [from + 0.02, to - 0.02]) laid(x - 0.02, x + 0.02, grip - 0.045, grip + 0.045, z, z + 0.05);
+    for (const x of [from + 0.02, to - 0.02]) laid(x - 0.02, x + 0.02, grip - 0.045, grip + 0.045, 0.05);
   } else if (handle === 'knob') {
     const ahead = new Matrix4().makeRotationX((face * Math.PI) / 2).setPosition(gripX * hand, grip, face * z);
     turnedAt(builder, ahead, [[0.028, 0], [0.026, 0.005], [0.011, 0.008], [0.011, 0.026], [0.026, 0.036], [0.028, 0.05], [0.018, 0.06], [0, 0.062]], { sides: detail ? 6 : 12 }, shade); // prettier-ignore
