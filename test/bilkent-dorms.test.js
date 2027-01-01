@@ -170,3 +170,24 @@ test('no plain house of the map still stands where a dormitory is built', () => 
     );
   assert.deepEqual(twice, []);
 });
+
+test('the paving continues under each recessed porch to the doors of the single rooms', () => {
+  const ground = layCountry(campusGround(laidPlans));
+  for (const house of [yurt75, yurt76]) {
+    const plan = DORMITORIES.find(({ name }) => name === house.name),
+      [porch] = plan.around.porches,
+      [[right, street], [, sill], [left]] = porch.outline;
+    for (const across of [right + 0.35, (left + right) / 2, left - 0.35]) {
+      checkWalk(
+        ground,
+        plan,
+        [
+          [across, street - 0.35],
+          [across, sill - 0.05],
+        ],
+        0.05,
+      );
+      assert.ok(Math.abs(ground.heightAt(...worldOf(plan, [across, sill - 0.05])) - plan.y) < 0.01, house.name);
+    }
+  }
+});
