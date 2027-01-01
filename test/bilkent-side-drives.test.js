@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DRIVE_WIRE, buildSideDrives } from '../examples/bilkent/around/side-drives.js';
-import { WALK_WIRE } from '../examples/bilkent/around/dogramaci.js';
+import { WALK_WIRE } from '../examples/bilkent/around/boulevard.js';
 import { plans } from '../examples/bilkent/buildings.js';
 import { DRIVE_THINGS } from '../examples/bilkent/data/side-drives.js';
 import { campusGround, isSoil } from '../examples/bilkent/ground.js';
