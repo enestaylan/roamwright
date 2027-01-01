@@ -23,10 +23,23 @@ const SINGLE = work(STAFF.office, BIRCH, 0x35445d),
   SHARED = work(STAFF.sharedOffice, IVORY, 0x596264),
   WOOD = work(STAFF.office, OAK, 0x734644);
 
-/** Some of the broad bays in the administration have a second desk. */
+/**
+ * Some of the broad bays in the administration have a second desk.
+ *
+ * @param {number} i Bay index from zero.
+ * @param {boolean} [wide=false] Whether the run has space for shared offices.
+ * @returns {object} The room's use and finishes.
+ */
 export const officeAt = (i, wide = false) => (i % 2 === 0 ? SINGLE : wide && i % 4 === 1 ? SHARED : WOOD);
 
-/** The names and the doors follow the numbered bays from the north end of each corridor. */
+/**
+ * The names and the doors follow the numbered bays from the north end of each corridor.
+ *
+ * @param {string} name Prefix of each numbered office.
+ * @param {string} corridor Passage to which the doors lead.
+ * @param {number} into Number of bays.
+ * @returns {object} A partition along the passage.
+ */
 export const offices = (name, corridor, into) => ({
   cut: 'z',
   into,
@@ -48,7 +61,16 @@ const desks = {
   style: { tubeTable: { top: { color: IVORY } }, swivelChair: { shell: { shell: 0x343846, pad: 0x1f2b54 } } },
 };
 
-/** The teaching spaces of EE keep their posted numbers even where they meet a different corridor. */
+/**
+ * The teaching spaces of EE keep their posted numbers even where they meet a different corridor.
+ *
+ * @param {string} name Room name in the plan.
+ * @param {string | object[]} use Room use or list of fittings.
+ * @param {string} to Name of the space beyond its door.
+ * @param {string} number Door number after the building code.
+ * @param {object} [more] Further room details.
+ * @returns {object} A numbered room with a door.
+ */
 export const eeRoom = (name, use, to, number, more) => {
   const { along = 0.2, sign: _, ...words } = USES[use] ?? { use };
   return {
@@ -60,20 +82,39 @@ export const eeRoom = (name, use, to, number, more) => {
   };
 };
 
-/** Paired labs or classrooms along the north passage. */
+/**
+ * Paired labs or classrooms along the north passage of EE.
+ *
+ * @param {string} use What both rooms are for.
+ * @param {Array<string | number>} numbers Two door numbers without the floor prefix.
+ * @returns {object} A partition into two numbered rooms.
+ */
 export const eePair = (use, numbers) => ({
   cut: 'x',
   at: [23],
   parts: ['northA', 'northB'].map((name, i) => eeRoom(name, use, 'corridorNorth', `{floor}${numbers[i]}`)),
 });
 
-/** Small classrooms in EA and the lecture rooms along EB's aisle have individual writing arms. */
+/**
+ * Small classrooms in EA and the lecture rooms along EB's aisle have individual writing arms.
+ *
+ * @param {number} i Seat finish index.
+ * @returns {object} The room's use and the finish of its chairs.
+ */
 export const lectureRoom = i => ({
   use: 'classroom',
   style: { tabletChair: { shell: [0x31425a, 0x39405a, 0x354964][i % 3] } },
 });
 
-/** Numbered rooms along each side of EA's hall. */
+/**
+ * Numbered rooms along each side of EA's hall.
+ *
+ * @param {string} name Room name in the plan.
+ * @param {string} sign Posted room number.
+ * @param {string} corridor Passage beyond the door.
+ * @param {number} i Seat finish index.
+ * @returns {object} The classroom plan with its numbered door.
+ */
 export const eaClassroom = (name, sign, corridor, i) => ({
   name,
   ...lectureRoom(i),
