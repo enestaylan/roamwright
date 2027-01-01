@@ -89,7 +89,7 @@ export const eeRoom = (name, use, to, number, more) => {
  * @param {Array<string | number>} numbers Two door numbers without the floor prefix.
  * @returns {object} A partition into two numbered rooms.
  */
-export const eePair = (use, numbers) => ({
+export const northPair = (use, numbers) => ({
   cut: 'x',
   at: [23],
   parts: ['northA', 'northB'].map((name, i) => eeRoom(name, use, 'corridorNorth', `{floor}${numbers[i]}`)),

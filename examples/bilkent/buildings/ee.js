@@ -10,7 +10,7 @@ import { atDoor, coffeeHouse, lounge, porterDesk, studyTables } from 'roamwright
 import { DRESSED, board, hose, picture, posters, pots, seats, standing } from '../dress.js';
 import { EASTERN_FRONT, EASTERN_NAME, EAST_STAIR } from '../ee-east.js';
 import { COURT, COURT_LIFTS, TOWER, WINDOW_SEATS } from '../ee-court.js';
-import { officeAt, offices, eeRoom, eePair } from '../north-rooms.js';
+import { officeAt, offices, eeRoom, northPair } from '../north-rooms.js';
 import { forUse } from '../house-uses.js';
 import { ENGINEERING, STUDIES } from '../notices.js';
 
@@ -244,7 +244,7 @@ const southIn = use => ({ south: eeRoom('southRoom', use, 'corridorSouth', '{flo
 
 // What every storey over the ground has, but for its west.
 const UPPER = {
-  north: eePair('classroom', [12, 14]),
+  north: northPair('classroom', [12, 14]),
   ...southIn('seminarRoom'),
   east: UPPER_EAST,
   court: { name: 'court', sky: true, over: 'court', sides: { corridorNorth: 'open', corridorSouth: 'open' } },
@@ -338,7 +338,7 @@ export default {
               },
             ],
           },
-          north: eePair('electronicsLab', ['03', '04']),
+          north: northPair('electronicsLab', ['03', '04']),
           // robots, on low tables one can walk round
           south: eeRoom(
             'robots',
@@ -495,7 +495,7 @@ export default {
               },
             ],
           },
-          north: eePair('classroom', ['01', '02']),
+          north: northPair('classroom', ['01', '02']),
           south: {
             name: 'cafe',
             sides: { corridorSouth: 'glass' },
