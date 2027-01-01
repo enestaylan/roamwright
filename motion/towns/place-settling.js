@@ -94,6 +94,15 @@ const WITH = { point: 'leaf' }, // what one does only while a friend beside does
 const ALONG_SHELF = 1.05, // radians that one with a trolley turns the head to the shelf beside it
   ALIKE = 0.12; // how much less often one takes up what a friend beside them is at: a row of people all at their telephones looks set out
 
+/** End a stationary activity on departure or when placing the crowd at a new hour.
+ * @param {object} figure
+ */
+export function endActivity(figure) {
+  figure.speed = 0;
+  if (figure.onBelt) figure.onBelt = false;
+  if (figure.play) figure.play = null;
+}
+
 /**
  * @param {object} o
  * @param {object[]} o.figures
@@ -175,6 +184,7 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
     // on a belt that runs back under them one stays where one is
     figure.speed = rest === 'run' ? lerp(...RUNS, (member.n * 0.618034) % 1) : 0;
     if (rest === 'run') {
+      figure.onBelt = true;
       figure.travel += figure.speed * dt;
       leadGaze(figure.gaze, 0, 0, 0, dt);
       return;
