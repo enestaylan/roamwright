@@ -4,8 +4,9 @@
  * and which way it is read, and is given as areas for a laid ground. Worker-safe.
  *
  * ```js
- * import { roadArrow, roadHump, disabledBay, chargingBays, hatchedCorner } from 'roamwright/geometry/ground/road-symbols.js';
+ * import { roadArrow, roadHump, disabledBay, chargingBays, hatchedCorner, wheelchairStrokes } from 'roamwright/geometry/ground/road-symbols.js';
  *
+ * const symbol = wheelchairStrokes(); // wheel, seat, arm and head
  * const areas = [
  *   ...roadArrow({ at: [0, 20], way: [0, -1] }), // straight on
  *   ...roadArrow({ at: [3, 20], way: [0, -1], turn: 1 }), // to the right
@@ -87,6 +88,19 @@ export function roadHump({ from, to, form = 'dashes', deep = 2.2, rows = 4, colo
 }
 
 /**
+ * The wheelchair on a bay and on its upright sign. The head is one short broad stroke.
+ * @returns {{points: number[][], width: number}[]} Lines in metres to the right and up as one reads the symbol.
+ */
+export function wheelchairStrokes() {
+  const ring = Array.from({ length: 17 }, (_, i) => {
+      const turn = -0.35 * Math.PI + (i / 16) * 1.45 * Math.PI;
+      return [-Math.sin(turn) * 0.4 + 0.02, -Math.cos(turn) * 0.4 - 0.3];
+    }),
+    chair = [ring, [[-0.06, 0.55], [-0.02, -0.02], [0.34, -0.04], [0.5, -0.52], [0.64, -0.48]], [[-0.04, 0.26], [0.26, 0.26]]]; // prettier-ignore
+  return [...chair.map(points => ({points, width:0.12})), { points: [[-0.06, 0.66], [-0.06, 0.88]], width:0.22 }]; // prettier-ignore
+}
+
+/**
  * A bay kept for the disabled: blue, with a border and a wheelchair on it.
  *
  * @param {{ x: number, z: number, way: number[], bay?: number[], colour?: number, borderColour?: number, signColour?: number } & Omit<PaintLook, 'colour'>} o Its middle, `way` how one drives into it, `bay` its breadth and depth.
@@ -104,18 +118,11 @@ export function disabledBay({
 }) {
   const put = about([x, z], way),
     [u, v] = [wide / 2 - 0.12, deep / 2 - 0.15],
-    line = (points, width, own) => ({ ...look, least: 0, colour: own, line: points.map(([right, on]) => put(right, on)), width }),
-    ring = Array.from({ length: 17 }, (_, i) => {
-      const turn = -0.35 * Math.PI + (i / 16) * 1.45 * Math.PI;
-      return [-Math.sin(turn) * 0.4 + 0.02, -Math.cos(turn) * 0.4 - 0.3];
-    }),
-    // seen by whoever drives in: the wheel, back and leg, and the head as a short stroke as broad as it is long
-    chair = [ring, [[-0.06, 0.55], [-0.02, -0.02], [0.34, -0.04], [0.5, -0.52], [0.64, -0.48]], [[-0.04, 0.26], [0.26, 0.26]]]; // prettier-ignore
+    line = (points, width, own) => ({ ...look, least: 0, colour: own, line: points.map(([right, on]) => put(right, on)), width });
   return roadMarks([
     { ...look, colour, line: [put(0, -v), put(0, v)], width: 2 * u },
     line([[-u, -v], [-u, v], [u, v], [u, -v], [-u, -v]], 0.1, borderColour), // prettier-ignore
-    ...chair.map(points => line(points, 0.12, signColour)),
-    line([[-0.06, 0.66], [-0.06, 0.88]], 0.22, signColour), // prettier-ignore
+    ...wheelchairStrokes().map(({ points, width }) => line(points, width, signColour)),
   ]);
 }
 

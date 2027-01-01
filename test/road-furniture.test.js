@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { buildInSquares, furnishWays, joinedWays, solidsOfRows } from '../geometry/towns/furnished-ways.js';
+import { wheelchairStrokes } from '../geometry/ground/road-symbols.js';
 import { ROAD_LAMPS, roadLampLights } from '../geometry/towns/road-lamps.js';
 import { ROAD_SIGNS, SIGN_FACES, signFace } from '../geometry/towns/road-signs.js';
 import { layWriting, textWidth } from '../geometry/towns/sign-letters.js';
@@ -117,6 +118,35 @@ test('every lamp and every face of a sign can be built', () => {
   assert.throws(() => built({ kind: 'roadSign', face: 'hmp' }), /It is one of: noParking/);
   assert.ok(built({ kind: 'roadSign', drawing: signFace('stop', { text: 'DUR' }) }).faces > 10);
   assert.ok(built({ kind: 'roadSign', face: ['hump', 'keepRight'] }).faces > built({ kind: 'roadSign', face: 'hump' }).faces);
+});
+
+test('the wheelchair fits inside its square and uses the strokes painted on the bay', () => {
+  const { layers } = signFace('wheelchair'),
+    ink = layers[1].pieces,
+    lines = wheelchairStrokes();
+  assert.equal(
+    ink.length,
+    lines.reduce((n, { points }) => n + points.length - 1, 0),
+  );
+  assert.ok(ink.every(piece => piece.flat().every(coord => Math.abs(coord) < layers[0].share * Math.SQRT1_2)));
+  const [left, right, foot, cap] = boxOf(built({ kind: 'roadSign', face: 'wheelchair', up: 1.8 }));
+  assert.ok(Math.abs(right - left - 0.594) < 0.001);
+  assert.ok(foot === 0 && Math.abs(cap - 2.097) < 0.001);
+});
+
+test('each sign on a post takes its own arrow, with room for the board around a smaller disc', () => {
+  const top = signFace('parking', { plateArrow: 'right' }),
+    lower = signFace('noParking', { size: 0.18, panel: { wide: 0.6, colour: 0xe6e6e6 }, plateArrow: 'left' }),
+    faces = built({ kind: 'roadSign', drawing: [top, lower], up: 2.5 }),
+    tips = [];
+  for (let i = 0; i < faces.faces * 12; i += 3) {
+    const [x, y, z] = faces.position.slice(i, i + 3);
+    // The other end of an arrow has two corners, on either side of its centre line.
+    if (Math.abs(z - 0.005) < 0.00001 && Math.abs(Math.abs(x) - 0.15) < 0.0001 && [2.093, 1.283].some(mid => Math.abs(y - mid) < 0.001))
+      tips.push([Math.sign(x), Math.round(100 * y)]);
+  }
+  // Both arrows have a tip at the front. The second starts below the full width of the white panel.
+  assert.deepEqual([...new Set(tips.map(([side, cm]) => side * cm))], [209, -128]);
 });
 
 test('a board bears the words it is given', () => {

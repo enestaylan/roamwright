@@ -13,6 +13,7 @@
  * buildFitting(faces, { ...here, kind: 'roadSign', face: 'giveWay', x: 0 });
  * buildFitting(faces, { ...here, kind: 'roadSign', face: ['hump', 'keepRight'], plate: 'SLOW', x: 2 }); // one over the other
  * buildFitting(faces, { ...here, kind: 'roadSign', drawing: signFace('stop', { text: 'HALT' }), x: 3.5 }); // a face of the world's own
+ * buildFitting(faces, { ...here, kind: 'roadSign', drawing: [signFace('wheelchair', { plateArrow: 'right' }), signFace('parking', { panel: { wide: 0.65, colour: 0xf2f3f4 }, plateArrow: 'left' })], x: 4.3 });
  * buildFitting(faces, { ...here, kind: 'wayBoard', x: 5, rows: [{ text: 'Library', arrow: 'left' }, { text: 'Garden Market', arrow: 'ahead', colour: 0x2c7a52 }] });
  * buildFitting(faces, { ...here, kind: 'wordPanel', x: 9, lines: [{ text: 'STOP', high: 0.2, colour: 0xb02a2a, boxed: true }, { text: 'People on foot go first.' }] });
  * buildFitting(faces, { ...here, kind: 'lotBoard', x: 12, name: 'B2', over: 'CAR PARK', words: ['IN AN EMERGENCY', '555 0100'] });
@@ -25,6 +26,7 @@
  * @module
  */
 import { SIDE, SURFACE } from '../builder/city-surface.js';
+import { wheelchairStrokes } from '../ground/road-symbols.js';
 import { C } from '../builder/primitives.js';
 import { layWriting, textWidth } from './sign-letters.js';
 
@@ -65,6 +67,14 @@ const arrowTo = (angle, size = 0.6, wide = 0.09) => {
 };
 const WALKER = [ngon(10).map(([x, y]) => [x * 0.085, y * 0.085 + 0.36]), bar(0, 0.24, -0.02, -0.06, 0.07), bar(-0.02, -0.04, 0.2, -0.42, 0.045), bar(-0.02, -0.04, -0.24, -0.4, 0.045), bar(0, 0.2, 0.2, 0.02, 0.032), bar(0, 0.2, -0.2, 0.02, 0.032)]; // prettier-ignore
 
+// Fit the same strokes as the bay to the sign, leaving a blue margin on every side.
+const WHEELCHAIR = wheelchairStrokes().flatMap(({ points, width }) =>
+  points.slice(1).map(([x, y], i) => {
+    const [u, v] = points[i];
+    return bar(u, v, x, y, width / 2).map(([a, b]) => [(a - 0.1) * 0.69, (b - 0.11) * 0.69]);
+  }),
+);
+
 /**
  * What the signs show, by name: `shape` of the plate and `size`, metres from its middle to its corner; `layers` over one another, each a colour and either the plate's own shape drawn in
  * (`share`) or pieces of its own, convex outlines in shares of that size; `text` in its middle, `high` in shares too. A world adds its own to a sign by `drawing`.
@@ -95,6 +105,15 @@ export const SIGN_FACES = Object.freeze({
   bend: { shape: 'triangle', size: 0.44, ground: RED, layers: [{ colour: WHITE, share: 0.72 }, { colour: BLACK, pieces: [bar(-0.12, -0.3, -0.12, 0.02, 0.05), bar(-0.12, 0.02, 0.14, 0.2, 0.05)] }] }, // prettier-ignore
   children: { shape: 'triangle', size: 0.44, ground: RED, layers: [{ colour: WHITE, share: 0.72 }, { colour: BLACK, pieces: WALKER.map(piece => piece.map(([x, y]) => [x * 0.8, y * 0.8 - 0.06])) }] }, // prettier-ignore
   crossing: { shape: 'square', size: 0.42, ground: BLUE, layers: [{ colour: WHITE, pieces: [[[0, 0.58], [-0.56, -0.42], [0.56, -0.42]]] }, { colour: BLACK, pieces: WALKER.map(piece => piece.map(([x, y]) => [x * 0.86, y * 0.86 - 0.05])) }] }, // prettier-ignore
+  wheelchair: {
+    shape: 'square',
+    size: 0.42,
+    ground: WHITE,
+    layers: [
+      { colour: BLUE, share: 0.94 },
+      { colour: WHITE, pieces: WHEELCHAIR },
+    ],
+  },
   parking: { shape: 'square', size: 0.42, ground: BLUE, layers: [], ink: WHITE, high: 0.86, text: 'P' },
   assembly: { shape: 'square', size: 0.42, ground: 0x2c7d4c, layers: [{ colour: WHITE, pieces: [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4].flatMap(turn => arrowTo(turn + Math.PI, 0.24, 0.05).map(piece => piece.map(([x, y]) => [x + Math.cos(turn) * 0.4, y + Math.sin(turn) * 0.4]))) }] }, // prettier-ignore
 });
@@ -123,7 +142,7 @@ function wordsIn(faces, text, [u0, u1], [v0, v1], out, share = 0.6) {
  * A face of {@link SIGN_FACES}, for a sign of the world's own that differs in a colour, a size or a word.
  *
  * @param {string} name Which.
- * @param {object} [own={}] What is other on it, by the names a face has: `text`, `ground`, `size` ...
+ * @param {object} [own={}] What is other on it, by the names a face has: `text`, `ground`, `size`. Add `plate` and `plateArrow` (left or right) for a board below this face with its own `plateColour` and `plateInk`. A `panel` holds this face on a square board of `wide` metres and `colour` in sRGB.
  * @returns {object} For a `roadSign`'s `drawing`.
  */
 export function signFace(name, own = {}) {
@@ -132,34 +151,46 @@ export function signFace(name, own = {}) {
   return { ...known, ...own };
 }
 
+// Return the foot of this plate so a post can carry another sign below it.
+function underSign(faces, at, coat, { plate = '', plateArrow, plateColour = BLUE, plateInk = WHITE }) {
+  if (!plate && !plateArrow) return at;
+  const said = [plate].flat().filter(Boolean);
+  if (!said.length && !plateArrow) return at;
+  const [wide, each] = [0.3, said.length > 1 ? 0.105 : 0.2],
+    high = said.length * each + (plateArrow ? 0.12 : 0) + 0.03,
+    low = at - 0.03 - high;
+  faces.use(SURFACE.paint, C(plateColour), 0.25);
+  faces.slab([-wide, wide], [low, low + high], [-0.004, 0.002], SIDE.all);
+  faces.use(SURFACE.paint, C(plateInk), 0.2);
+  said.forEach((words, i) =>
+    wordsIn(faces, words, [-wide, wide], [low + high - 0.015 - each * (i + 1), low + high - 0.015 - each * i], 0.002 + coat, 0.62),
+  );
+  if (plateArrow)
+    for (const piece of arrowTo(plateArrow === 'left' ? Math.PI : 0, 1, 0.12))
+      plateOf(faces, sized(piece, 0.15, [0, low + 0.07]), 0.002 + coat);
+  return low;
+}
+
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const ROAD_SIGNS = Object.freeze({
-  /** One sign or several on a post: `face` a name of {@link SIGN_FACES} or a row of them from the top down, `text` what stands in the middle of one that has words (another tongue's word for stop), `plate` what a small board under them says, a line or several, with `plateArrow` 'left' or 'right' under that, `up` metres to the middle of the first; `drawing` a face of the world's own. */
-  roadSign(
-    faces,
-    {
-      face = 'noParking',
-      drawing,
-      text,
-      plate = '',
-      plateArrow = null,
-      up = 2.35,
-      scale = 1,
-      colour = STEEL,
-      plateColour = BLUE,
-      plateInk = WHITE,
-    },
-  ) {
-    const shown = drawing ? [drawing] : [face].flat().map(name => signFace(name)),
+  /** One sign or several on a post: `face` a name of {@link SIGN_FACES} or a row of them from the top down, `text` what stands in the middle of one that has words (another tongue's word for stop), `plate` what a small board under them says, a line or several, with `plateArrow` 'left' or 'right' under that, `up` metres to the middle of the first; `drawing` one or more faces of the world's own, each with its own optional plate. */
+  roadSign(faces, row) {
+    const { face = 'noParking', drawing, text, up = 2.35, scale = 1, colour = STEEL } = row;
+    const shown = drawing ? [drawing].flat() : [face].flat().map(name => signFace(name)),
       // Even on a reduced sign the depth buffer needs the full gap between coats of paint.
       coat = 0.003 / Math.min(1, scale || 1);
     let at = up;
     shown.forEach((sign, i) => {
-      const { shape, size, ground, layers, ink = BLACK, high = 0.6, text: own } = sign,
-        outline = OUTLINES[shape];
-      if (i) at -= size + 0.03;
+      const { shape, size, ground, layers, ink = BLACK, high = 0.6, text: own, panel } = sign,
+        outline = OUTLINES[shape],
+        half = panel ? panel.wide / 2 : shape === 'square' ? size * Math.SQRT1_2 : size;
+      if (i) at -= half + 0.03;
       faces.use(SURFACE.paint, C(STEEL), 0.5);
-      plateOf(faces, sized([...outline].reverse(), size, [0, at]), -0.004);
+      if (panel) {
+        faces.slab([-half, half], [at - half, at + half], [-0.004 - coat, -coat], SIDE.all - SIDE.front);
+        faces.use(SURFACE.paint, C(panel.colour), 0.25);
+        faces.slab([-half, half], [at - half, at + half], [-0.004 - coat, -coat], SIDE.front);
+      } else plateOf(faces, sized([...outline].reverse(), size, [0, at]), -0.004);
       faces.use(SURFACE.paint, C(ground), 0.25);
       plateOf(faces, sized(outline, size, [0, at]), 0);
       layers.forEach(({ colour: tone, share = 1, pieces }, k) => {
@@ -171,23 +202,10 @@ export const ROAD_SIGNS = Object.freeze({
         faces.use(SURFACE.paint, C(ink), 0.2);
         wordsIn(faces, `${words}`, [-size * 0.72, size * 0.72], [at - size * 0.62, at + size * 0.62], coat * (layers.length + 1), high);
       }
-      at -= shape === 'square' ? size * Math.SQRT1_2 : shape === 'triangle' ? size / 2 : size;
+      at -= !panel && shape === 'triangle' ? size / 2 : half;
+      at = underSign(faces, at, coat, sign);
     });
-    const said = [plate].flat().filter(Boolean);
-    if (said.length || plateArrow) {
-      const [wide, each] = [0.3, said.length > 1 ? 0.105 : 0.2],
-        high = said.length * each + (plateArrow ? 0.12 : 0) + 0.03,
-        low = at - 0.03 - high;
-      faces.use(SURFACE.paint, C(plateColour), 0.25);
-      faces.slab([-wide, wide], [low, low + high], [-0.004, 0.002], SIDE.all);
-      faces.use(SURFACE.paint, C(plateInk), 0.2);
-      said.forEach((words, i) =>
-        wordsIn(faces, words, [-wide, wide], [low + high - 0.015 - each * (i + 1), low + high - 0.015 - each * i], 0.002 + coat, 0.62),
-      );
-      if (plateArrow)
-        for (const piece of arrowTo(plateArrow === 'left' ? Math.PI : 0, 1, 0.12))
-          plateOf(faces, sized(piece, 0.15, [0, low + 0.07]), 0.002 + coat);
-    }
+    underSign(faces, at, coat, row);
     post(faces, 0, up + 0.12, colour);
   },
   /**

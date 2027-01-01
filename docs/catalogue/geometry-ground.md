@@ -270,8 +270,9 @@ const wall = shoreLine({ shoreAt, span: [-300, 300], away: 20, out: () => -200 }
 `roadArrow` of `geometry/ground/road-symbols.js` ([Parts](part.md)). What is painted on a road besides lines: arrows, humps in two colours, a bay for the disabled with its wheelchair, green bays for electric cars, a hatched corner where nobody may stop. Each is told where it lies and which way it is read, and is given as areas for a laid ground. Worker-safe.
 
 ```js
-import { roadArrow, roadHump, disabledBay, chargingBays, hatchedCorner } from 'roamwright/geometry/ground/road-symbols.js';
+import { roadArrow, roadHump, disabledBay, chargingBays, hatchedCorner, wheelchairStrokes } from 'roamwright/geometry/ground/road-symbols.js';
 
+const symbol = wheelchairStrokes(); // wheel, seat, arm and head
 const areas = [
   ...roadArrow({ at: [0, 20], way: [0, -1] }), // straight on
   ...roadArrow({ at: [3, 20], way: [0, -1], turn: 1 }), // to the right
