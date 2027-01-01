@@ -72,7 +72,7 @@ test('a hidden thing is left out after a second, and comes back at once', () => 
   assert.equal(draw(3), 2, 'who is set down elsewhere has everything drawn');
 });
 
-test('in a mirror what puts no dot into the water is drawn in every sixth frame only, and is back once it does', () => {
+test('in a mirror what puts no dot into the water is drawn in every seventh frame only, and is back once it does', () => {
   let time = 0,
     drawnNow = null;
   const shows = new Set(['rim']),
@@ -101,11 +101,11 @@ test('in a mirror what puts no dot into the water is drawn in every sixth frame 
     drawnIn = (frames, turn) => Array.from({ length: frames }, () => draw(turn)).filter(count => count === 2).length;
   assert.equal(drawnIn(60), 60);
   drawnIn(60);
-  assert.equal(drawnIn(60), 10);
+  assert.equal(drawnIn(70), 10);
   assert.equal(draw(0.1), 2, 'who turns has all of it drawn');
   drawnIn(120, 0.1);
   shows.add('far');
-  drawnIn(7, 0.1);
+  drawnIn(8, 0.1);
   assert.equal(drawnIn(20, 0.1), 20);
   assert.equal(renderer.renderBufferDirect, own);
 });

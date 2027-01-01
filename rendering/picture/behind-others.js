@@ -29,8 +29,9 @@ const HIDDEN_FOR = 1000, // milliseconds a thing must have been hidden for befor
   MOST = 0.2, // and the most: from there on all is drawn
   MOVED = 0.01, // metres between two questions from which on a thing goes about
   ROOM = 0.3, // metres a box is larger by in any case
-  MIRROR = { asks: 6, turn: Math.cos(THREE.MathUtils.degToRad(1)), way: Infinity }, // frames from one drawing to the next of what puts no dot into it, and how far it turns and goes before all is asked anew
-  VIEW = { asks: 4, turn: Math.cos(THREE.MathUtils.degToRad(0.2)), way: 0.02 },
+  MIRROR = { asks: 7, turn: Math.cos(THREE.MathUtils.degToRad(1)), way: Infinity }, // frames from one drawing to the next of what puts no dot into it, and how far it turns and goes before all is asked anew;
+  // odd numbers, or one and the same of the picture's small shifts (taa) would be asked each time
+  VIEW = { asks: 5, turn: Math.cos(THREE.MathUtils.degToRad(0.2)), way: 0.02 },
   LAST = 1e9; // in the order of drawing: after all that hides
 
 const systems = new WeakMap();
