@@ -35,7 +35,7 @@ import { buildCell } from '../../geometry/premises/room-faces.js';
 import { createPrismField } from '../solids/prism-field.js';
 import { beforeClass } from './before-class.js';
 import { placesOf, seatedAt, seatParties } from './chair-parties.js';
-import { corridorStops } from './corridor-stops.js';
+import { corridorStops, lobbyStops } from './corridor-stops.js';
 import { blocksOf } from './foot-blocks.js';
 import { createFootRoutes, footNet, islandsOf, waysOnFoot } from './foot-net.js';
 import { occupancyHours } from './place-hours.js';
@@ -539,7 +539,7 @@ export function* readIndoorsInSteps(...args) {
           ...{
             seed: seed + storey + i * 101 + (looks.length ? (nth + 1) * 10007 : 0),
             count: count + passing,
-            ...(part.stops && { stops: part.stops }),
+            ...(part.stops ? { stops: part.stops } : count && passing && { passing }),
             floor,
             ...{ walls, house, raised },
             wells: building.stairs
@@ -569,10 +569,10 @@ export function* readIndoorsInSteps(...args) {
 /**
  * The options of `createPlacePeople` for one storey.
  *
- * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`), the walls and rails of the house as prisms (`house`), the outlines of what is walked on over it (`raised`), the openings its stairs climb through (`wells`), and the rest of the options; `stops` is how many only go along it where one stair leads there.
+ * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`), the walls and rails of the house as prisms (`house`), the outlines of what is walked on over it (`raised`), the openings its stairs climb through (`wells`), and the rest of the options; `stops` is how many only go along it where one stair leads there, and `passing` how many pass through a hall with several doors.
  * @returns {object} In the world: its `ways`, `doors`, `stays`, `queues`, `blocks`, `heightAt`, `posts` (who works there, for `createPosts`), `day`, `count` and `seed`.
  */
-export function indoorsOf({ floor, walls, house = [], raised = [], wells = [], stops = 0, ...storey }) {
+export function indoorsOf({ floor, walls, house = [], raised = [], wells = [], stops = 0, passing = 0, ...storey }) {
   // All these outlines already passed the height check. One index serves the route and the steps that stray from it.
   const obstacles = fieldOf(walls, floor, house);
   const { ways, doors, stays, count, manners } = storey,
@@ -593,7 +593,7 @@ export function indoorsOf({ floor, walls, house = [], raised = [], wells = [], s
   }
   return {
     ...storey,
-    ...(stops && goingAlong()),
+    ...(stops ? goingAlong() : passing && lobbyStops(storey, passing, canStand)),
     heightAt: groundOf(raised, floor),
     isFree,
     obstacles,

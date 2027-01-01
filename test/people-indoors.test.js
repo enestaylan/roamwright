@@ -531,3 +531,52 @@ test('up a lone stair one goes somewhere: nobody makes a knot at its head', () =
   }
   assert.ok(most <= 6, `${most} at the door at once`);
 });
+
+test('two doors beside each other give the lunch crowd somewhere to go beyond the entrance', () => {
+  const passage = exits => {
+      const hall = readBuilding({
+        name: 'Hall',
+        outline: [[0, 0], [36, 0], [36, 8], [0, 8]], // prettier-ignore
+        storeys: [{ height: 3.5, rooms: { name: 'hall', use: 'studyCorridor', doors: exits.map(at => ({ at, wide: 1.8 })) } }],
+      });
+      return peopleIndoors(hall, [
+        { room: 'hall', stays: [{ spots: [{ x: 3, z: 1, yaw: 0 }], rest: 'sit' }] },
+        {
+          room: 'hall',
+          line: [
+            [6, 4],
+            [12, 4],
+          ],
+          serves: 10,
+          many: 2,
+        },
+        { does: 'pass', many: 18 },
+      ])[0];
+    },
+    together = passage([
+      [15, 0],
+      [21, 0],
+    ]),
+    across = passage([
+      [15, 0],
+      [15, 8],
+    ]),
+    apart = passage([
+      [3, 0],
+      [33, 0],
+    ]);
+  assert.equal(across.stays.length, 1);
+  assert.equal(apart.stays.length, 1);
+  assert.equal(together.count, across.count);
+  assert.equal(together.count, apart.count);
+  assert.ok(together.stays.length > 6);
+  for (const { spots } of together.stays.slice(1)) {
+    for (const { x, z } of spots) {
+      assert.ok(together.doors.every(door => Math.hypot(x - door.x, z - door.z) > 2));
+      assert.ok(Math.hypot(x - Math.max(6, Math.min(12, x)), z - 4) > 0.7);
+      assert.ok(together.isFree(x, z));
+    }
+  }
+  const people = createPlacePeople({ ...together, hour: 12 });
+  assert.ok(people.told().staying >= 8, `${people.told().staying} found room in the hall`);
+});
