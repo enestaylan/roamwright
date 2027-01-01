@@ -162,6 +162,26 @@ function lightFrom(room, joints, { joint = 'lamps', colour = LAMP_WHITE, power =
 // How many corners each builder of a room holds.
 const countsOf = ({ B }) => Object.fromEntries(Object.entries(B).map(([surface, builder]) => [surface, builder.count / 3]));
 
+// Give the plan and the builder the same doors standing open and the same things on the shelf.
+const fittingSeed = (x, y, z) => (Math.round(x * 1301 + y * 709 + z * 797) >>> 0) + 1;
+
+/**
+ * The floor to leave free for a thing at its given place, including the way up to its front.
+ *
+ * @param {object} kind The thing's recipe as roomOf takes it.
+ * @param {object} options Its position, yaw and dimensions as given to furnish.
+ * @param {number} [before=0] Clear distance to keep in front of it in metres.
+ * @returns {number[][]} The four corners as x,z pairs in metres.
+ */
+export function fittingFloor(kind, options, before = 0) {
+  const { x = 0, y = 0, z = 0, yaw = 0 } = options,
+    { wide, deep, back = deep / 2 } = roomOf(kind, { seed: fittingSeed(x, y, z), ...options }),
+    [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
+    half = wide / 2,
+    front = deep - back + before;
+  return [[-half, -back], [-half, front], [half, front], [half, -back]].map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]); // prettier-ignore
+}
+
 /**
  * Sets a thing down in a room.
  *
@@ -188,12 +208,7 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ho
   const isOwn = bars !== undefined && typeof bars !== 'boolean', // a window's or a skylight's own bars, how many it has
     at = on ? on.at.clone().multiply(standing(x, y, z, yaw)) : standing(room.O.x + x, y, room.O.z + z, yaw),
     before = countsOf(room),
-    joints = buildThing(
-      room.B,
-      name,
-      { seed: (Math.round(x * 1301 + y * 709 + z * 797) >>> 0) + 1, detail: room.detail, ...options, ...(isOwn && { bars }), at },
-      list,
-    ),
+    joints = buildThing(room.B, name, { seed: fittingSeed(x, y, z), detail: room.detail, ...options, ...(isOwn && { bars }), at }, list),
     home = at.clone().invert(),
     { low, high, wide, deep, reach, shut } = bulkOf(room, before, home),
     turn = Math.atan2(at.elements[8], at.elements[10]),

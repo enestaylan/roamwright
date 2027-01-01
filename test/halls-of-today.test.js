@@ -13,7 +13,7 @@ import { PREMISES } from '../geometry/props/premises-kinds.js';
 import { SICKROOM } from '../geometry/props/sickroom-kinds.js';
 import { THINGS, buildThing } from '../geometry/props/thing-kinds.js';
 import { TUBE } from '../geometry/props/tube-kinds.js';
-import { furnish } from '../geometry/rooms/furnish.js';
+import { fittingFloor, furnish } from '../geometry/rooms/furnish.js';
 import { playingHall } from '../geometry/rooms/playing-hall.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 import { furnishRoom } from '../geometry/rooms/room-uses.js';
@@ -341,6 +341,26 @@ test('each thing of today, for an office, a kitchen, a studio, a hall or a shop,
   for (const [thing, told] of [
     ...Object.keys(TODAY).map(each => [each, {}]),
     ['lockers', { across: 3, each: 0.5 }],
+    ['doorCurtain', { wide: 0.74, long: 4.92 }],
+    ['spotRail', { wide: 10, every: 2.5, drop: 0.24, long: 0.25 }],
+    ['standingBanner', { pole: { high: 2.45, yard: 0.44 } }],
+    ['rug', { wide: 4.7, deep: 2.7 }],
+    ['microphone', { high: 1.74, reach: 0.69, foot: 0.33 }],
+    ['equipmentRack', { wide: 0.61, deep: 0.72, high: 1.98 }],
+    ['lockers', { across: 12, tiers: 2, ajar: 1 }],
+    ['lockers', { across: 12, tiers: 2, ajar: 0 }],
+    ['rollScreen', { wide: 4.8, high: 2.7, off: 0.23 }],
+    ['bookcase', { case: { wide: 1.37, high: 2.28 } }],
+    ['wallGlobe', {}],
+    ['roomSign', { plate: { wide: 0.58, high: 0.16 } }],
+    ['wallHoop', { reach: 3, bays: 4 }],
+    ['wallBanner', { wide: 1.38, long: 2.09 }],
+    ['stackMachine', { arms: 'legs', lean: 0.56 }],
+    ['pressBench', { forks: 0 }],
+    ['cupboard', { wide: 1.6 }],
+    ['coatRail', { wide: 1.2 }],
+    ['wallNiche', { aslant: 0.3316, wide: 1.3, high: 2.5 }],
+    ['lockers', { across: 7, each: 0.4, ajar: 0.4, foot: 0, seed: 19 }],
     ['showerRow', { showers: 2 }],
     ['framedPicture', { wide: 1.4 }],
     ['queueRail', { line: [[-2, -1], [-2, 1], [2, 1]] }], // prettier-ignore
@@ -358,7 +378,7 @@ test('each thing of today, for an office, a kitchen, a studio, a hall or a shop,
   ]) {
     if (halls.includes(thing)) continue;
     const room = startRoom('floor', { x: 0, z: 0 }),
-      { wide, deep, back = deep / 2 } = roomOf(TODAY[thing], told);
+      { wide, deep, back = deep / 2 } = roomOf(THINGS[thing], told);
     furnish(room, thing, told);
     const [[left, right], [behind, before]] = extentOf(room);
     assert.ok(Math.max(-left, right) < wide / 2 + 0.03, `${thing} is ${right - left} wide and says ${wide}`);
@@ -586,4 +606,17 @@ test('a soft box hangs from its fixing and a tube stands upright on its feet', (
     assert.ok(near(tube.low[1], 0, 0.015) && near(tube.high[1], 2.225));
     assert.ok(near(at(tube.joints.light).z, 0.17) && near(at(tube.joints.light).y, 1.5));
   }
+});
+
+test('a wall fitting leaves space from its back to its front, even when turned', () => {
+  const floor = fittingFloor(THINGS.lockers, { x: 3, z: 4, yaw: Math.PI / 2, ajar: 0, across: 4, each: 0.4, deep: 0.48 }, 0.6);
+  assert.deepEqual(
+    floor.map(corner => corner.map(value => Math.round(value * 100))),
+    [
+      [300, 480],
+      [410, 480],
+      [410, 320],
+      [300, 320],
+    ],
+  );
 });
