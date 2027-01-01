@@ -8,7 +8,8 @@ import { lineCrossing } from '../../math/plane/polygon.js';
 import { overlapsOf } from '../../math/plane/shared-edges.js';
 import { wallFrame } from '../builder/city-surface.js';
 
-const FAR_MET = 1, // metres: farther from a corner of the plan two walls' faces do not meet, if they go on the same way
+const PANES_IN = 0.0405, // the distance to the pane and a hair, where the same wall continues beyond the glass
+  FAR_MET = 1, // metres: farther from a corner of the plan two walls' faces do not meet, if they go on the same way
   FAR_POINT = 5; // and if they come back beside each other, in the point of a sharp corner
 
 const farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
@@ -109,7 +110,7 @@ export function stepBetween(building, piece, next) {
     deep = Math.max(
       0,
       ...walls
-        .filter(({ kind, from, to }) => kind !== 'open' && [from, to].some(point => farFrom(point, ends) < 0.02))
+        .filter(({ kind, from, to, y }) => y === piece.wall.y && kind !== 'open' && [from, to].some(point => farFrom(point, ends) < 0.02))
         .filter(({ from, to, length }) => Math.abs((to[0] - from[0]) * way[0] + (to[1] - from[1]) * way[1]) < length * 0.7)
         .map(({ thick, kind }) => (kind === 'outer' ? thick : thick / 2)),
     ),
@@ -119,23 +120,48 @@ export function stepBetween(building, piece, next) {
 }
 
 // The end of a wall that stands between two other rooms and comes out where this one is open to both: what of its thickness lies before this room.
-function endBetween(walls, { a: start, b: end }, next) {
+function endBetween(walls, { a: start, b: end, wall: opening }, next) {
   const [wayTo, wayOn] = [
       [start, end],
       [next.a, next.b],
     ].map(([from, to]) => [0, 1].map(axis => (to[axis] - from[axis]) / farFrom(from, to))),
-    wall = walls.find(
-      ({ kind, from, to }) => (kind === 'wall' || kind === 'glass') && [from, to].some(point => farFrom(point, end) < 0.02),
-    );
-  if (!wall) return [];
-  const half = wall.thick / 2,
-    along = [0, 1].map(axis => (wall.to[axis] - wall.from[axis]) / wall.length),
-    square = ([x, z]) => Math.abs(x * along[1] - z * along[0]) > 0.3;
+    // At a corner the two open sides can each meet a different partition.
+    touching = walls.filter(
+      ({ y, kind, from, to }) =>
+        y === opening.y && (kind === 'wall' || kind === 'glass') && [from, to].some(point => farFrom(point, end) < 0.02),
+    ),
+    across = ([x, z]) =>
+      Math.max(
+        0,
+        ...touching.map(({ from, to, length, thick }) =>
+          Math.abs(x * (to[1] - from[1]) - z * (to[0] - from[0])) > length * 0.3 ? thick / 2 : 0,
+        ),
+      ),
+    before = across(wayTo),
+    after = across(wayOn);
+  if (!before && !after) return [];
   return [
-    ...(square(wayTo) ? [[end[0] - wayTo[0] * half, end[1] - wayTo[1] * half]] : []),
+    ...(before ? [[end[0] - wayTo[0] * before, end[1] - wayTo[1] * before]] : []),
     end,
-    ...(square(wayOn) ? [[end[0] + wayOn[0] * half, end[1] + wayOn[1] * half]] : []),
+    ...(after ? [[end[0] + wayOn[0] * after, end[1] + wayOn[1] * after]] : []),
   ];
+}
+
+/** How far to extend a partition behind a glass frame. Where the far side opens onto a hall
+ * there is no opposite face to meet at the pane. Close the return to the far side of the frame.
+ * @param {object} building Of `readBuilding`.
+ * @param {object} piece A stretch of `innerWalls`. @param {object} next Its neighbour.
+ * @param {number[]} at The end they have in common.
+ * @returns {number} Metres beyond the visible face of the frame.
+ */
+export function pastGlass(building, piece, next, at) {
+  if (!['wall', 'outer'].includes(piece.wall.kind) || next.wall.kind !== 'glass') return 0;
+  const other = next.isB ? next.wall.a : next.wall.b,
+    ends = building.walls.some(
+      ({ kind, a, b, from, to }) =>
+        kind === 'open' && (a === other || b === other) && (farFrom(from, at) < 0.005 || farFrom(to, at) < 0.005),
+    );
+  return ends ? next.wall.thick : PANES_IN;
 }
 
 /**
