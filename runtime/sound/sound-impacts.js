@@ -1,6 +1,6 @@
 /**
  * Synthesised voices of bodies and their gear: footfalls on each kind of ground, a hoof's strike, a splash, steel on steel or on
- * a shield, a blade drawn and sheathed, a bow loosed alone or in a volley, and the rustle of clothes and harness. Each takes only
+ * a shield, a handclap, a blade drawn and sheathed, a bow loosed alone or in a volley, and the rustle of clothes and harness. Each takes only
  * numbers and flags, cuts what it needs from the soundscape's noise, and is sent where the soundscape says (`out()`).
  *
  * They are methods of a soundscape made by `createSoundscape` (`this` is the soundscape) and do nothing while it cannot sound.
@@ -272,6 +272,32 @@ export const impactVoices = {
       envelope.gain.exponentialRampToValueAtTime(0.042, start + 0.06);
       envelope.gain.exponentialRampToValueAtTime(SILENT, start + 0.28);
       noiseThrough(this, src, filter, envelope, start, start + 0.32);
+    }
+  },
+
+  /**
+   * Cupped palms close with a short hollow pop followed by a brighter slap.
+   * @param {number} [strength=1] Loudness relative to one pair of hands.
+   */
+  clap(strength = 1) {
+    if (!this.ready() || strength <= 0) return;
+    const context = this.ctx,
+      start = context.currentTime + this.random() * 0.16,
+      body = 720 + this.random() * 440;
+    // Scatter the attacks within the tick, even in a crowd clapping together.
+    for (let i = 0; i < 2; i++) {
+      const src = context.createBufferSource(),
+        filter = context.createBiquadFilter(),
+        envelope = context.createGain(),
+        t = start + i * 0.009;
+      src.buffer = this.noise;
+      filter.type = 'bandpass';
+      filter.frequency.value = i ? body * 2.8 : body;
+      filter.Q.value = i ? 0.8 : 2.2;
+      envelope.gain.setValueAtTime(SILENT, t);
+      envelope.gain.exponentialRampToValueAtTime((i ? 0.17 : 0.24) * strength, t + 0.002);
+      envelope.gain.exponentialRampToValueAtTime(SILENT, t + (i ? 0.07 : 0.045));
+      noiseThrough(this, src, filter, envelope, t, t + 0.08);
     }
   },
 

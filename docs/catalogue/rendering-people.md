@@ -115,10 +115,6 @@ crowds.updateCrowds(); // once a frame
 
 **Gives back:** Crowd system handle with `crowds`, `near` (who walks near the lens, `createNearWalkers`), `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `inSight` (the share of those near before the camera in the last frame who stood there as themselves, 0 to 1), `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
 
-**Made of:**
-
-- `rendering/people/things-at-hand.js`: Draws what a crowd's people have in their hands and laps (crowd-pastimes.js says where): one draw for each form of a kind that anybody near has, none where nobody has any.
-
 ## A guide, a teacher or a keeper with a few people about them who talk with them
 
 `gather` of `rendering/people/company.js` ([Wholes](whole.md)). The people somebody stands with: they are set down about them, each facing the middle of all, are given what they hold, and talk (motion/people/people-talking.js).
@@ -682,6 +678,23 @@ onFrame(seconds => ball.follow(movers, seconds));
 **Made of:**
 
 - `rendering/people/bowling-pieces.js`: One rack drawn as instances of a single tenpin.
+
+## The objects a crowd holds, with one material for all of them
+
+`createThingsAtHand` of `rendering/people/things-at-hand.js` ([Parts](part.md)). Draws what a crowd's people have in their hands and laps (crowd-pastimes.js says where): one draw for each form of a kind that anybody near has, none where nobody has any.
+
+```js
+import { createThingMaterial, createThingsAtHand } from 'roamwright/rendering/people/things-at-hand.js';
+
+const things = createThingsAtHand({ parent: scene, createMaterial: createThingMaterial });
+const member = { ph: 0.35, bag: true, settled: 1 };
+const place = { x: 0, y: 0, z: 0, s: 1, rx: 0, ry: 0, rz: 0 };
+things.begin(); // each frame, before the crowd is gone through
+things.show(member, place); // for each who is near
+things.end();
+```
+
+**Gives back:** `begin`, `show`, `end`, `dispose`. **Ends:** `dispose()`.
 
 ## The shape of a statue, or of any figure at rest, made on a worker as one still mesh
 

@@ -4298,6 +4298,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `sewnClothes` of `rendering/materials/sewn-clothes.js`: [its smallest example](rendering-materials.md#seams-pockets-and-creases-in-the-clothes-of-one-person-of-today-who-is-seen-near-by).
 
+## Seated violinists and a conductor giving the beat with a baton
+
+`ensembleStrength` of `motion/people/ensemble-playing.js`: [its smallest example](motion-people.md#seated-violinists-and-a-conductor-giving-the-beat-with-a-baton).
+
 ## Seats side by side on one beam, for a waiting room or a station
 
 `seatBeam` of `geometry/props/beam-seats.js`: [its smallest example](geometry-props-a-f.md#seats-side-by-side-on-one-beam-for-a-waiting-room-or-a-station).
@@ -4945,6 +4949,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The net a face is sculpted on, near or far
 
 `withSkullDetail` of `geometry/people/figure-face-grids.js`: [its smallest example](geometry-people-a-f.md#the-net-a-face-is-sculpted-on-near-or-far).
+
+## The objects a crowd holds, with one material for all of them
+
+`createThingsAtHand` of `rendering/people/things-at-hand.js`: [its smallest example](rendering-people.md#the-objects-a-crowd-holds-with-one-material-for-all-of-them).
 
 ## The outline of a lake or a sea that goes on to the horizon from a wandering shore
 

@@ -32,9 +32,9 @@ const STRINGS = 0.056, // over the middle of the body, as high as the bow lies o
  * @param {number} [player.uneven=0.35] How far a stroke may be before or behind its time, 0 for a machine's.
  * @param {number} [player.sway=0.03] How far the head of the fiddle goes to and fro with the tune, metres to each metre of it.
  * @param {number} [player.reach=0.46] From the foot of the fiddle to where the left hand closes on its neck, metres.
- * @returns {{ fiddle: Matrix4, bow: Matrix4, bowHand: Vector3, neckHand: Vector3, set: (seconds: number, body: { left: number, high: number }) => void }}
+ * @returns {{ fiddle: Matrix4, bow: Matrix4, bowHand: Vector3, neckHand: Vector3, set: (seconds: number, body: { left: number, high: number, share?: number }) => void }}
  *   Where both are and where the palms go, all kept and filled anew by `set`, which is told the moment, on which side the left is (1 for +x, -1 for -x) and
- *   how high the shoulders are.
+ *   how high the shoulders are. Give `share` (0 to 1 along the stroke) for a bow moving to another beat.
  */
 export function createFiddlePlaying({ stroke = 2.5, drawn: [least, most] = [0.1, 0.52], uneven = 0.35, sway = 0.03, reach = 0.46 } = {}) {
   const fiddle = new Matrix4(),
@@ -46,7 +46,8 @@ export function createFiddlePlaying({ stroke = 2.5, drawn: [least, most] = [0.1,
     lift = new Vector3(),
     draw = new Vector3(),
     across = new Vector3(),
-    up = new Vector3();
+    up = new Vector3(),
+    upOfNeck = new Vector3();
   // the frame at a place whose z runs along `way`, its y as near to `lift` as that allows
   const lay = (matrix, place, way) => {
     across.crossVectors(lift, way).normalize();
@@ -58,18 +59,18 @@ export function createFiddlePlaying({ stroke = 2.5, drawn: [least, most] = [0.1,
     bow,
     bowHand,
     neckHand,
-    set(seconds, { left, high }) {
-      const share = 0.5 + 0.5 * Math.sin((seconds * TAU) / stroke + uneven * Math.sin(seconds * 0.9)),
-        sways = sway * Math.sin(seconds * 0.8);
+    set(seconds, { left, high, share = 0.5 + 0.5 * Math.sin((seconds * TAU) / stroke + uneven * Math.sin(seconds * 0.9)) }) {
+      const sways = sway * Math.sin(seconds * 0.8);
       chin.set(left * 0.085, high + 0.055, 0.1);
       along.set(left * (0.6 + sways), sways - 0.1, 0.78).normalize();
       lift.set(-left * 0.25, 1, 0.05).normalize();
       lay(fiddle, chin, along);
+      upOfNeck.copy(up);
       // the bow points from the hand to the strings and past them
       draw.set(-left * 0.84, -0.3, 0.46).normalize();
-      bowHand.copy(chin).addScaledVector(along, BRIDGE).addScaledVector(lift, STRINGS).addScaledVector(draw, least + (most - least) * share); // prettier-ignore
+      bowHand.copy(chin).addScaledVector(along, BRIDGE).addScaledVector(upOfNeck, STRINGS).addScaledVector(draw, least + (most - least) * share); // prettier-ignore
       lay(bow, bowHand, draw.negate());
-      neckHand.copy(chin).addScaledVector(along, reach).addScaledVector(lift, -0.03);
+      neckHand.copy(chin).addScaledVector(along, reach).addScaledVector(upOfNeck, -0.004);
     },
   };
 }

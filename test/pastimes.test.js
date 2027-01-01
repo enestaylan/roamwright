@@ -8,6 +8,7 @@ import { bindBody } from '../geometry/bodies/skeleton.js';
 import { todaysBodies } from '../geometry/people/crowd-today.js';
 import { PASTIME_THINGS, pastimeThing } from '../geometry/people/pastime-things.js';
 import { limbTo } from '../motion/bodies/limb-to-place.js';
+import { ensembleStrength } from '../motion/people/ensemble-playing.js';
 import { turn } from '../motion/people/arm-to-place.js';
 import { AT_REST, PASTIMES, poseHands, restPose, thingOf } from '../motion/people/pastimes.js';
 import { settlePose, standsBefore } from '../motion/people/settling-down.js';
@@ -39,6 +40,19 @@ test('both shoes fold back onto a stool rail or a narrow tier, even after sittin
       );
     }
     assert.ok(Math.abs(lowest(points) + perch) < 0.03);
+  }
+});
+
+test('on a narrow tread both feet stay flat even without a desk', () => {
+  const perch = 0.11,
+    footAhead = 0.43;
+  for (let ph = 0; ph < 12; ph++) {
+    const points = person.pose({ focus: 'sit', at: 'listen', perch, footAhead, ph });
+    for (const side of [-1, 1]) {
+      let sole = Infinity;
+      for (let i = 0; i < points.length; i += 3) if (points[i] * side > 0) sole = Math.min(sole, points[i + 1] + perch);
+      assert.ok(Math.abs(sole) < 0.02, `sole at ${sole}, side ${side}, draw ${ph}`);
+    }
   }
 });
 
@@ -239,6 +253,57 @@ test('a seated player reaches the keys of a turned grand, upright or band keyboa
       }
     }
   }
+});
+
+// The held frames and skinned vertices are in the same local metres, before the figure's scale.
+function heldPoint(frame, x, y, z) {
+  return new Vector3(...[0, 1, 2].map(i => frame[9 + i] + x * frame[i] + y * frame[i + 3] + z * frame[i + 6]));
+}
+
+test('bow hair crosses the strings and both grips stay in the hands, including the pause', () => {
+  const { aWeight, aJoints } = person.near,
+    hands = [HAND_L, HAND_R].map(bone => [...aWeight.keys()].filter(i => aJoints[2 * i] === bone && aWeight[i] > 200).map(i => i * 3)),
+    near = (points, hand, at) => hand.reduce((best, i) => Math.min(best, at.distanceTo(new Vector3().fromArray(points, i))), Infinity);
+  assert.equal(ensembleStrength(10), 1);
+  assert.equal(ensembleStrength(84), 0);
+  for (const s of [0.94, 1, 1.06]) {
+    const slides = [];
+    for (const t of [10, 10.15, 10.3, 10.45, 10.6, 10.75, 10.9, 11.05, 11.2, 84, 85]) {
+      const points = person.pose({ focus: 'sit', at: 'violin', table: 0.75, s, t, ph: s }),
+        { kind, also, m, n } = person.held(),
+        bridge = heldPoint(m, 0, 0.044, 0.2),
+        hair = heldPoint(n, 0, -0.01012, 0),
+        along = heldPoint(n, 0, -0.01012, 1).sub(hair),
+        slide = bridge.clone().sub(hair).dot(along);
+      assert.equal(kind, 'fiddle');
+      assert.equal(also, 'fiddleBow');
+      assert.ok(Math.abs(lowest(points) * s) < 0.025);
+      assert.ok(near(points, hands[0], heldPoint(m, 0, -0.004, 0.4265)) * s < 0.027, 'instrument neck');
+      assert.ok(near(points, hands[1], heldPoint(n, 0, 0, 0)) * s < 0.018, 'bow frog');
+      assert.ok(slide > 0.05 && slide < 0.65);
+      assert.ok(hair.addScaledVector(along, slide).distanceTo(bridge) * s < 0.005);
+      slides.push(slide);
+    }
+    assert.ok(Math.max(...slides) - Math.min(...slides) > 0.28);
+    assert.ok(Math.abs(slides.at(-1) - slides.at(-2)) < 1e-6);
+  }
+});
+
+test('the conductor marks the beat with a baton in the right hand and cues with the left', () => {
+  const tips = [],
+    cues = [];
+  for (let t = 10; t < 13; t += 0.14) {
+    const points = person.pose({ focus: 'wait', at: 'conduct', t }),
+      { kind, m } = person.held(),
+      grip = heldPoint(m, 0, 0, 0);
+    assert.equal(kind, 'baton');
+    assert.ok(Math.abs(lowest(points)) < 0.025);
+    assert.ok(grip.distanceTo(new Vector3(...middleOf(points, HAND_R))) < 0.08);
+    tips.push(heldPoint(m, 0, 0.338, 0).y);
+    cues.push(middleOf(points, HAND_L)[1]);
+  }
+  assert.ok(Math.max(...tips) - Math.min(...tips) > 0.24);
+  assert.ok(Math.max(...cues) - Math.min(...cues) > 0.12);
 });
 
 test('the broom brushes the floor throughout a stroke and its return', () => {

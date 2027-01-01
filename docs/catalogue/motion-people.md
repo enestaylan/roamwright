@@ -169,7 +169,7 @@ playing.set(seconds, { left: 1, high: 1.43 }); // his left is +x here, and his s
 // `playing.bowHand` and the left to `playing.neckHand`
 ```
 
-**Gives back:** Where both are and where the palms go, all kept and filled anew by `set`, which is told the moment, on which side the left is (1 for +x, -1 for -x) and how high the shoulders are.
+**Gives back:** Where both are and where the palms go, all kept and filled anew by `set`, which is told the moment, on which side the left is (1 for +x, -1 for -x) and how high the shoulders are. Give `share` (0 to 1 along the stroke) for a bow moving to another beat.
 
 ## A page that turns, a cup that goes to the mouth, a book looked for on its shelf
 
@@ -687,6 +687,17 @@ const follow = createBodyAttention({ gaze: { on: true, scene: 1 }, hash: createH
 ```
 
 **Gives back:** `follow(a, i, look, dt)`: called for each of the cast as it is posed, after its look is known; it asks for a turn by setting `a.turn`, which the walk carries out (figure-locomotion.js).
+
+## Seated violinists and a conductor giving the beat with a baton
+
+`ensembleStrength` of `motion/people/ensemble-playing.js` ([Parts](part.md)). A string section and its conductor, moving to the same pulse. The bow is laid in the chest frame, like the fiddle, so both go with the breath. Solve the arm at intervals along the hair just once for a pair of shoulders. Between them it follows the stroke continuously.
+
+```js
+import { ensembleStrength } from 'roamwright/motion/people/ensemble-playing.js';
+const playing = ensembleStrength(12); // 0 in the pause between movements, 1 at full stroke
+```
+
+**Gives back:** Strength from 0 to 1. **Shown by:** [bilkent/odeon/concert.js](../../examples/bilkent/odeon/concert.js).
 
 ## Somebody lying on a slope or beside a wall without sinking into it
 

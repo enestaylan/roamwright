@@ -1,6 +1,6 @@
 /**
  * What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook and
- * a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground, a tin, a basket and a trolley. Each lies with its middle in the origin, its reader at -z.
+ * a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground, a tin, a basket, a trolley and the instruments of a string section. Each lies with its middle in the origin, its reader at -z.
  *
  * ```js
  * const [red, blue] = pastimeThing('book'); // one geometry for each cover
@@ -12,6 +12,8 @@
  * @module
  */
 import { BufferAttribute, BufferGeometry, Color } from 'three';
+import { GB } from '../builder/builder.js';
+import { fiddle, fiddleBow } from '../props/fiddle-parts.js';
 import { cross } from '../../math/numbers/vectors.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { HELD_OPEN, SHAFT_LEAN } from '../../motion/people/pastime-grasps.js';
@@ -36,6 +38,9 @@ export const THING_COLOURS = Object.freeze({
     [0x24262b, 0xa84f22],
     [0x8c2f2a, 0xe0b040],
   ], // its handle, and the paint on it
+  fiddle: [[0x995024]],
+  fiddleBow: [[0x643922]],
+  baton: [[0xece6d9, 0x805c3c]],
   fork: [[0xa9adb2]],
   laptop: [[0xb9bcc0], [0x35373c]],
   phone: [[0x17181b], [0x2b3a55]],
@@ -165,6 +170,28 @@ const MAKERS = {
   bookInHand: (into, [cover], of) => openPages(into, cover, of, { ...BOOK, colour: of.print, fold: HELD_OPEN }),
   notes: (into, [cover], of) => openPages(into, cover, of, { wide: 0.15, long: 0.21, thick: 0.004, lines: 12, colour: of.ruled }),
   // both stand on their end, as a hand has them
+  baton(into, [stick, cork]) {
+    into.round(
+      [0, 0],
+      [
+        [0, -0.053],
+        [0.008, -0.05],
+        [0.01, -0.03],
+        [0.008, 0.043],
+        [0.004, 0.05],
+      ],
+      cork,
+    );
+    into.round(
+      [0, 0],
+      [
+        [0.004, 0.05],
+        [0.0014, 0.337],
+        [0, 0.338],
+      ],
+      stick,
+    );
+  },
   pen(into, [barrel], of) {
     into.round([0, 0], [[0.0004, 0], [0.0036, 0.013]], of.steel, 6); // prettier-ignore
     into.round([0, 0], [[0.0036, 0.013], [0.0042, 0.05], [0.0042, 0.142], [0, 0.142]], barrel, 6); // prettier-ignore
@@ -361,15 +388,24 @@ const MAKERS = {
   },
 };
 
+const INSTRUMENTS = { fiddle, fiddleBow };
+
 /** The kinds there are. */
-export const PASTIME_THINGS = Object.freeze(Object.keys(MAKERS));
+export const PASTIME_THINGS = Object.freeze([...Object.keys(MAKERS), ...Object.keys(INSTRUMENTS)]);
 
 /**
  * @param {string} kind One of `PASTIME_THINGS`. @param {number[][]} [colours] One form for each row, in place of `THING_COLOURS`.
  * @param {Partial<typeof THING_PARTS>} [parts] Other colours for its paper, screen, straps, food.
- * @returns {BufferGeometry[]} With `position`, `normal` and `color`; about 40 to 600 triangles.
+ * @returns {BufferGeometry[]} With `position`, `normal` and `color`; about 40 to 600 triangles for everyday objects, 1204 for a violin.
  */
 export function pastimeThing(kind, colours = THING_COLOURS[kind], parts = {}) {
+  const instrument = INSTRUMENTS[kind];
+  if (instrument)
+    return colours.map(([wood]) => {
+      const into = new GB();
+      instrument(into, { wood, detail: 1 });
+      return into.build(false);
+    });
   const make = MAKERS[kind];
   if (!make) throw new RangeError(`There is no thing "${kind}"; there are ${PASTIME_THINGS.join(', ')}`);
   const of = { ...THING_PARTS, ...parts };

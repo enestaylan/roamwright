@@ -5,8 +5,8 @@ import foyer, { around } from '../examples/bilkent/buildings/odeon.js';
 import { CAMPUS_DRESS } from '../examples/bilkent/life/people.js';
 import { behindRows } from '../examples/bilkent/odeon/behind.js';
 import { odeonBody } from '../examples/bilkent/odeon/body.js';
-import { CATS, SWALLOWS } from '../examples/bilkent/odeon/dressing.js';
-import { AT, BEHIND, HOUSE, LEVELS, STAIRS } from '../examples/bilkent/odeon/figures.js';
+import { CATS, LEADS, ORCHESTRA, SWALLOWS, dressStage } from '../examples/bilkent/odeon/dressing.js';
+import { AT, BEHIND, HOUSE, LEVELS, STAIRS, THEATRE, rows } from '../examples/bilkent/odeon/figures.js';
 import { ODEON_POSTS, odeonPeople } from '../examples/bilkent/odeon/life.js';
 import { birdKind } from '../geometry/animals/bird-breeds.js';
 import { placePrism } from '../geometry/premises/building-solids.js';
@@ -221,4 +221,75 @@ test('the student rehearses on the stool at the keys, with both crews clear of t
     assert.equal(player.role, 'sit');
     assert.equal(player.at, 'piano');
   }
+});
+
+test('the evening concert uses the existing people, their chairs and scores, with a view down from half the rows', () => {
+  const [, hall] = odeonPeople(() => AT.y + LEVELS.plaza),
+    crowd = createPlacePeople({ ...hall, hour: 19.5 }),
+    { seats } = rows(),
+    looks = new Set([...CAMPUS_DRESS.looks, ...CAMPUS_DRESS.characters].map(look => look.name)),
+    stands = [],
+    taken = new Set(),
+    booked = new Map(),
+    [lead] = crowd.figures,
+    near = (a, b) => Math.abs(a - b) < 1e-5;
+  dressStage({
+    stand: thing => {
+      if (thing.kind === 'musicStand') stands.push(thing);
+    },
+  });
+  assert.equal(crowd.told().staying, hall.count);
+  assert.equal(lead.at, 'conduct');
+  assert.deepEqual([lead.ax, lead.az, lead.yaw], [AT.x + LEADS[0], AT.z + LEADS[1], Math.PI / 2]);
+  for (const figure of crowd.figures) {
+    const { ax, az, yaw, ground, perch, at, look } = figure,
+      x = ax - AT.x,
+      z = az - AT.z,
+      sx = Math.sin(yaw),
+      sz = Math.cos(yaw),
+      faces = (px, pz, ahead) => near(px, x + ahead * sx) && near(pz, z + ahead * sz);
+    assert.ok(looks.has(look), look);
+    assert.ok(figure.out && figure.sheltered);
+    if (at === 'listen') {
+      const seat = seats.find(p => faces(p.x, p.z, 0.2) && near(p.y + AT.y, ground - perch) && near(p.yaw, yaw));
+      assert.ok(seat, `no seat at ${x},${z}`);
+      const { row } = seat,
+        group = booked.get(row) ?? [];
+      assert.ok(group.length < 3 && group.every(other => Math.hypot(other.x - seat.x, other.z - seat.z) > 0.5));
+      if (group.length) assert.ok(Math.hypot(group.at(-1).x - seat.x, group.at(-1).z - seat.z) < 0.65, `aisle in group on row ${row}`);
+      group.push(seat);
+      booked.set(row, group);
+      for (const stair of STAIRS) {
+        if (typeof stair !== 'number' && (row < stair.rows[0] || row > stair.rows[1])) continue;
+        const angle = typeof stair === 'number' ? stair : stair.at;
+        assert.ok(Math.abs(x * Math.sin(angle) + z * Math.cos(angle)) > THEATRE.stairWide / 2 + 0.23, `on stair at row ${row}`);
+      }
+      // Eye to head, testing against the actual walls and booth.
+      const y = ground + 1.16;
+      for (let step = 0; step <= 400; step++) {
+        const t = step / 400;
+        assert.ok(
+          field.distance(ax + (lead.ax - ax) * t, y + (lead.ground + 1.6 - y) * t, az + (lead.az - az) * t) > 0.04,
+          `blocked from row ${row} at ${t}`,
+        );
+      }
+    } else {
+      assert.ok(near(ground - perch, AT.y + LEVELS.stage));
+      if (figure !== lead) {
+        assert.equal(at, 'violin');
+        const chair = ORCHESTRA.find(([cx, cz, turn]) => faces(cx, cz, 0.14) && near(turn, yaw));
+        assert.ok(chair && !taken.has(chair));
+        taken.add(chair);
+        assert.ok(faces(...LEADS, Math.hypot(LEADS[0] - x, LEADS[1] - z)));
+      }
+      assert.ok(
+        stands.some(s => faces(s.x, s.z, figure === lead ? 0.87 : 1.07)),
+        `missing score at ${x},${z}`,
+      );
+    }
+  }
+  assert.equal(taken.size, 14);
+  assert.equal(booked.size, 15);
+  crowd.update(0.1, 22);
+  assert.ok(crowd.figures.every(f => f.at !== 'conduct' && f.at !== 'violin'));
 });

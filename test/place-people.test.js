@@ -4,6 +4,7 @@ import { tableWithChairs } from '../geometry/rooms/cafe-tables.js';
 import { createPosts } from '../motion/towns/at-posts.js';
 import { terraceGuests } from '../motion/towns/terrace-guests.js';
 import { createFootRoutes, footNet, joinWays, ledToStreets } from '../motion/towns/foot-net.js';
+import { keptBefore } from '../motion/towns/kept-free.js';
 import { layPlaces } from '../motion/towns/place-layout.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
 import { mulberry32 } from '../math/numbers/random.js';
@@ -697,4 +698,58 @@ test('who is far from the eye goes as fast as who is near it, in every other fra
     far = walked({ x: 30, z: 500 });
   assert.ok(Math.abs(far.pace / near.pace - 1) < 0.06, `${near.pace.toFixed(2)} and ${far.pace.toFixed(2)} m/s`);
   assert.ok(near.moves > 0.9 && far.moves < 0.55, `${near.moves.toFixed(2)} and ${far.moves.toFixed(2)} of the frames`);
+});
+
+test('a scheduled gathering seats the existing crowd and releases it even on a clock jump', () => {
+  const spots = [
+    { x: -1, z: 2, yaw: 0, at: 'listen', y: 0.6, perch: 0.08 },
+    { x: 1, z: 3, yaw: Math.PI, at: 'conduct', rest: 'wait', look: 'teacher' },
+  ];
+  const options = {
+    ways: [
+      {
+        line: [
+          [-6, 0],
+          [6, 0],
+        ],
+      },
+    ],
+    doors: [
+      { x: -6, z: 0 },
+      { x: 6, z: 0 },
+    ],
+    heightAt: () => 0.2,
+    count: 2,
+    gathering: { hours: [19, 22], spots },
+  };
+  const free = keptBefore({ eye: [-1, 1.7, 2], look: [-1, 1, 3] }, { near: 0.65, wide: 1, seconds: 1 });
+  const opening = createPlacePeople({ ...options, hour: 20, free, isAtOnce: false });
+  assert.equal(opening.putSome(), false);
+  assert.equal(opening.told().out, 1);
+  free.begin();
+  free.pass(2);
+  opening.update(0.1);
+  assert.equal(opening.told().out, 2);
+  assert.throws(() => createPlacePeople({ ...options, count: 1 }), /one gathering spot/);
+  for (const hour of [12, 19.2]) {
+    const crowd = createPlacePeople({ ...options, hour });
+    const original = crowd.figures.slice();
+    assert.equal(original[1].look, 'teacher');
+    for (const h of [19, 19.01, 21.99, 22, 2, 20, 11]) {
+      crowd.update(0.1, h);
+      assert.equal(crowd.figures.length, 2);
+      const seated = h >= 19 && h < 22;
+      for (const [i, figure] of crowd.figures.entries()) {
+        assert.equal(figure, original[i]);
+        assert.equal(figure.at === spots[i].at, seated);
+        if (seated) {
+          assert.equal(figure.role, spots[i].rest ?? 'sit');
+          assert.deepEqual([figure.ax, figure.ground, figure.az, figure.yaw], [spots[i].x, spots[i].y ?? 0.2, spots[i].z, spots[i].yaw]);
+          assert.equal(figure.perch, spots[i].perch ?? 0);
+          assert.equal(figure.doing, 1);
+        } else if (figure.out) assert.ok(Math.abs(figure.az) < 1);
+      }
+      if (seated) assert.deepEqual(crowd.told(), { out: 2, staying: 2, queueing: 0 });
+    }
+  }
 });
