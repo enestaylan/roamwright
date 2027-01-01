@@ -51,8 +51,8 @@ const KNOWN = [
   { at: [93.4, -368.6], from: [85, -372], kind: 'streetPlate', text: '1609. SOKAK', under: 'ÜNİVERSİTELER MAH.' },
   { at: [92, -366.4], from: [85, -372], kind: 'roadSign', face: 'stop', text: 'DUR', up: 2.1 },
   { at: [105, 326], from: [118, 317], kind: 'roadSign', face: ['parking', 'noParking'], plate: ['PARK', 'YAPILMAZ', 'NO PARKING'], plateArrow: 'left', plateColour: 0xe9e8e2, plateInk: RED, up: 2.5 },
-  { at: [198, -350], from: [204, -338], kind: 'roadSign', face: ['hump', 'right'], up: 2.1 },
-  { at: [196, -353], from: [204, -338], kind: 'roadSign', face: 'assembly', up: 2.3 },
+  { at: [200.6, -342.3], from: [203.4, -334], kind: 'roadSign', face: ['hump', 'right'], up: 2.1, inBed: true },
+  { at: [198.5, -342.1], from: [203.4, -334], kind: 'roadSign', face: 'assembly', up: 2.3, inBed: true },
   { at: [-163, 207], from: [-187, 208], kind: 'roadSign', face: 'assembly', up: 2.3 },
   // on the right of who comes down to the market (north/83)
   { at: [157.5, -419.5], from: [141, -436], kind: 'roadSign', face: 'noParking', up: 1.7, colour: 0x2b3036 },

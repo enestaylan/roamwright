@@ -46,6 +46,10 @@ function canReach([ax, az], spot, heightAt, clear) {
   return true;
 }
 
+// Hours told for all the groups asked for, where only a part of them has room: of the fewer a larger share is out, so that the door is not deserted by night.
+const forFewer = (hours, part) =>
+  Array.isArray(hours) ? hours.map(([hour, share]) => [hour, Math.min(1, share / part)]) : Math.min(1, hours / part);
+
 function inWay({ x, z, nx, nz, width = 2.4 }, spot, far) {
   const dx = spot.x - x,
     dz = spot.z - z,
@@ -59,10 +63,11 @@ function inWay({ x, z, nx, nz, width = 2.4 }, spot, far) {
  * @param {(x:number,z:number)=>number} o.heightAt Ground and steps, metres.
  * @param {(x:number,z:number)=>boolean} [o.isFree] Where one may walk and stand.
  * @param {(x:number,z:number)=>boolean} [o.canStay] Where one may stop, for instance to keep off a road.
+ * @param {(x:number,z:number)=>boolean} [o.rather] Where whoever meets there would rather stop, for instance on paving and not on the lawn: anywhere else only before a door that has no room for a group there.
  * @param {{x:number,z:number,r:number}[]} [o.blocks=[]] Trees, piers, other people and rails (`blocksOf`).
  * @param {{x:number,z:number,r:number}[]} [o.reserved=[]] Spots that other people use. A group may walk by them but never stop there.
  * @param {import('./place-spots.js').Stay[]} [o.seats=[]] Unclaimed places on steps or walls (`onFlight`, `rowAlong`).
- * @param {number | number[][]} [o.hours=1] Share of groups outside by the hour (`shareAt`).
+ * @param {number | number[][]} [o.hours=1] Share of the groups asked for that is outside by the hour (`shareAt`), as far as they have room.
  * @param {number} [o.keeps=0] How many groups are always out at each door while the hour has that many, for a door that is never deserted: the others take turns to go in and come back. In rain the standing groups remain but exposed seats empty.
  * @param {number[]} [o.range] Least and greatest distance from a door, metres (3 to 9); two groups at the most stand nearer where only a small landing has room.
  * @param {number} [o.seed=0] Seed for placement and behaviour.
@@ -73,6 +78,7 @@ export function doorGroups({
   heightAt,
   isFree = () => true,
   canStay = () => true,
+  rather,
   blocks = [],
   reserved = [],
   seats = [],
@@ -83,13 +89,14 @@ export function doorGroups({
 }) {
   const taken = [],
     conversations = [],
-    parts = doors.flatMap((door, i) => groupsBy(door, i, range) ?? groupsBy(door, i, LANDING, 2) ?? []);
+    before = (door, i, isLiked) => groupsBy(door, i, range, { isLiked }) ?? groupsBy(door, i, LANDING, { isLiked, most: 2 }),
+    parts = doors.flatMap((door, i) => (rather && before(door, i, rather)) ?? before(door, i, () => true) ?? []);
   // Reserve every landing first. A different stance must never change how many fit at the next door.
   for (const arrange of conversations) arrange();
   return parts;
 
   // The groups of one door so near and so far from it; null where none has room.
-  function groupsBy(door, i, [near, far], most = Infinity) {
+  function groupsBy(door, i, [near, far], { isLiked, most = Infinity }) {
     const { x, z, nx, nz, y } = door,
       groups = Math.min(most, door.groups ?? 3),
       at = d => [x + nx * d, z + nz * d],
@@ -136,6 +143,7 @@ export function doorGroups({
       if (
         occupied.some(o => (o.x - spot.x) ** 2 + (o.z - spot.z) ** 2 < o.r ** 2) ||
         !canStay(spot.x, spot.z) ||
+        !isLiked(spot.x, spot.z) ||
         !spotOnGround(spot, rest, { heightAt, isFree: clear })
       )
         return false;
@@ -208,7 +216,7 @@ export function doorGroups({
         heightAt,
         isFree,
         blocks: nearby,
-        day: { out: door.hours ?? hours },
+        day: { out: forFewer(door.hours ?? hours, Math.min(1, stays.length / (door.groups ?? 3))) },
         ...(door.wears && { wears: door.wears }),
         seed: seed + i,
       },

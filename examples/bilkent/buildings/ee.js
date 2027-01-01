@@ -88,7 +88,20 @@ const NORTH = [
     picture([13.79, -9.5, Math.PI / 2]),
     posters(STUDIES, [13.81, -16.7, Math.PI / 2]),
   ],
-  EAST = [picture([32.37, -16.9, -Math.PI / 2]), posters(STUDIES, [32.29, -8.9, -Math.PI / 2], [32.29, -9.9, -Math.PI / 2])],
+  EAST = [
+    picture([32.37, -16.9, -Math.PI / 2]),
+    posters(STUDIES, [32.29, -8.9, -Math.PI / 2], [32.29, -9.9, -Math.PI / 2]),
+    // a year's plate on a dark mount in a frame of silver (inside-north/81)
+    ...[
+      { plate: { wide: 1, high: 0.74, thick: 0.02, color: 0xb9bab8, second: 0xb9bab8 }, name: { text: '' }, under: { text: '' } },
+      { plate: { wide: 0.92, high: 0.66, thick: 0.024, color: 0x45433f, second: 0x45433f }, name: { text: '' }, under: { text: '' } },
+      {
+        plate: { wide: 0.46, high: 0.26, thick: 0.03, band: 0.55, color: 0xdfe3e2, second: 0xdfe3e2 },
+        name: { text: 'CLASS OF 2019', high: 0.035, fit: 0.4, color: 0x26262a },
+        under: { text: 'Department of\nElectrical and Electronics\nEngineering', high: 0.026, fit: 0.42, color: 0x26262a },
+      },
+    ].map(row => ({ thing: 'roomSign', ...row, places: [[32.29, -14.7, -Math.PI / 2]] })),
+  ],
   // and the one that goes off it to the south
   SPINE = [
     board(ENGINEERING, [39.21, 5.6, Math.PI / 2]),
@@ -401,12 +414,23 @@ export default {
                   { thing: 'drinksCabinet', places: [[33.6, -15.75, 0]] },
                   { thing: 'sortingBins', places: [[35.1, -15.98, 0]] },
                   { thing: 'doormat', wide: 1.8, deep: 1.2, places: [[47, -12.3, -Math.PI / 2]] },
+                  // the second plate by the door of the hall, under its number (inside-north/84)
+                  {
+                    thing: 'roomSign',
+                    plate: { wide: 0.3, high: 0.13, from: 1.33, color: 0xe6e7e4, second: 0xe6e7e4 },
+                    name: { text: 'LECTURE HALL', high: 0.03, fit: 0.26 },
+                    under: { text: '' },
+                    places: [[34.86, -6.91, Math.PI]],
+                  },
                   pots([47.4, -7.4], [47.4, -15.6]),
                 ],
               },
               {
                 name: 'conference',
-                ...{ serves: 'lectureRoom', hall: { foot: [35.4, 0.75], yaw: -Math.PI / 2, rows: 8, wide: 13.6 } },
+                ...{
+                  serves: 'lectureRoom',
+                  hall: { foot: [34.65, 0.75], yaw: -Math.PI / 2, rows: 8, wide: 13.6, stage: { wide: 10.4, deep: 4.1 } },
+                },
                 wall: { surface: 'wood', colour: 0x8f6540, wear: 0.06 },
                 floor: { surface: 'cloth', colour: 0x3c4650, wear: 0.15 },
                 doors: [{ to: 'eastHall', at: [33.8, -6.8], wide: 1.6, high: 2.3, leaves: 2, sign: 'EE-01' }],

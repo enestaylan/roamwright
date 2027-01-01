@@ -481,6 +481,21 @@ const stays = atChairs([{ places: [[0, 0, 0], [0, 1.5, Math.PI]] }], { table: 0.
 
 **Gives back:** The outdoor crowd's `stays`, in the world. **Shown by:** [bilkent/library.js](../../examples/bilkent/library.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
+## People who come to their seats in a raked hall by its aisles, not over a rail or a brink
+
+`createBrinkWays` of `motion/towns/round-brinks.js` ([Parts](part.md)). Ways through a room whose floor has brinks: raised rows, a stage, a sunken court. A straight way that would go over one goes round it instead, by the steps and aisles there are.
+
+```js
+import { createBrinkWays } from 'roamwright/motion/towns/round-brinks.js';
+
+const heightAt = (x, z) => (x > 2 && z > 1 ? 1 : x > 2 ? Math.max(0, z + 1) / 2 : 0); // a platform with a ramp up to it
+const floor = createBrinkWays({ within: [[[0, -4], [0, 4], [6, 4], [6, -4]]], heightAt });
+floor.isOpen([[1, 3], [5, 3]]); // false: there is a brink between
+floor.between([1, 3], [5, 3]); // by the ramp
+```
+
+**Gives back:** `isOpen` says whether a line goes over no brink; `between` gives the points of the way from one place to another; `upTo` the points of the way from the nearest place of a line to where the row of a seat begins, from where one goes along that row. Null where there is no way.
+
 ## People who go round posts, walls, rails and benches
 
 `blocksOf` of `motion/towns/foot-blocks.js` ([Parts](part.md)). What bars people's way, as the round `blocks` that ways on foot are laid round (foot-net.js): posts, walls and rails told as the prisms of a house or of what stands round it, and as the boxes of a flight's rails.
@@ -548,6 +563,19 @@ const [{ spots }] = spotsOnGround(stays, { heightAt }); // `perch` 0.45: their f
 
 **Gives back:** Without the places that nothing holds, and without the groups that have none left, or nobody to talk to.
 
+## People who stand and walk beside hedges and beds, and never in them
+
+`blocksOfPlants` of `motion/towns/plant-blocks.js` ([Parts](part.md)). What the shrubs of a place bar, as the round `blocks` that ways on foot are laid round and that nobody stops in (foot-net.js): each as broad as its kind grows it, a clipped piece of a hedge along its whole length, so that whoever waits beside a bed has it beside them and not about their knees.
+
+```js
+import { SHRUBS } from 'roamwright/geometry/plants/shrub-kinds.js';
+import { blocksOfPlants } from 'roamwright/motion/towns/plant-blocks.js';
+
+blocksOfPlants([{ name: 'clipped', x: 4, z: 2, size: 1.1, turn: 0.4 }, { name: 'thicket', x: 9, z: 3 }], { kinds: SHRUBS }); // `blocks` of `createPlacePeople` and `doorGroups`
+```
+
+**Gives back:** One round for a shrub, a row of them along a piece of hedge. What one steps over bars nobody. **Shown by:** [bilkent/standing.js](../../examples/bilkent/standing.js).
+
 ## People who stop in a corridor to talk or to look at a telephone, away from its stair
 
 `corridorStops` of `motion/towns/corridor-stops.js` ([Groups and places](place.md)). Where those stop for a moment who only go along a corridor: by the wall, one alone with a telephone or two who talk, spread over its ways and away from the door. On a storey with one stair they give whoever comes up it somewhere to go.
@@ -614,7 +642,7 @@ round.gone > 3; // true: where their line is free again, metres along it
 round.points.length > 1; // true: the corners they walk by
 ```
 
-**Gives back:** The places `[x, z]` to walk by, the last one on their line again, `gone` metres along it; null where there is no way round nearby.
+**Gives back:** The places `[x, z]` to walk by, the last one on their line again, `gone` metres along it; null where there is no way round nearby, or where nothing stands between them and a line that is free.
 
 ## Somebody who comes home by car, parks and goes in at their door
 
@@ -649,6 +677,25 @@ const net = createPrismField([{ points: [[2, -3], [2, 3], [2.02, 3], [2.02, -3]]
   isFree = (x, z) => net.clear(x, z, 0, 0.1);
 isOpenBetween({ x: 1, z: 0 }, { x: 3, z: 0 }, isFree); // false, though there is room at both
 ```
+
+## Spread the people of a wide place over all its paths instead of crowding one of them
+
+`placesApart` of `motion/towns/places-apart.js` ([Groups and places](place.md)). A place whose ways do not all hang together, as so many places: a wall, a brink or a gap in the map leaves parts nobody gets to from the others. `createPlacePeople` has all its people where most of the doors are; the whole crowd of a wide campus then walks one lane of it. Here each part gets its share of them, by how much of the ways it has.
+
+```js
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+import { placesApart } from 'roamwright/motion/towns/places-apart.js';
+
+const groups = placesApart({
+  ways: [{ line: [[-90, 0], [-5, 0]], width: 4 }, { line: [[5, 0], [90, 0]], width: 4 }], // a wall stands between the two
+  doors: [[-88, 4], [-12, 4], [12, 4], [88, 4]].map(([x, z]) => ({ x, z, yaw: Math.PI })),
+  heightAt: () => 0,
+  count: 160,
+}).map(createPlacePeople);
+for (const people of groups) people.update(1 / 60, 12.5); // each frame, at half past twelve
+```
+
+**Gives back:** The place as it is where it has one part people can cross; else one for each such part, the longest first and as many people in all as before. Each has the doors, the stays and the lines of its own ways. Whoever has a look or a dog told by name is in the first, and so is a part's `figures`. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## Standing groups clear of other parties and passing walkers
 

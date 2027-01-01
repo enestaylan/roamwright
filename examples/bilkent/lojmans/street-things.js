@@ -38,6 +38,15 @@ export const LOWER_RAIL = {
   ...{ high: 0.9, post: 1.9, wall: { high: 0.42, thick: 0.3, stuff: ['render', 0xc9b3a6, 0.5] } },
 };
 
+/** The bare laths over the walk along the car park and up beside the steps to the hall of music (lojmans/31). */
+export const LATH_WALK = {
+  line: read('190.4,-785.5 176.8,-785.5 176.7,-774.5'),
+  wide: 2,
+  high: 2.35,
+  colour: 0x37382c,
+  lathColour: 0x5a3f33,
+};
+
 const RED = 0xb02a2a;
 /** The signs of the quarter and of the slope, as the rows of `signs.js`. */
 export const QUARTER_SIGNS = [

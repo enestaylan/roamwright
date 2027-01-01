@@ -41,7 +41,7 @@ test('every building has its file and replaces a mapped body on campus', () => {
   const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, '')),
     bodies = [...HOUSES, ...PLAIN.filter(({ way }) => RAISED.has(way))];
   assert.deepEqual(files.sort(), Object.keys(BUILDINGS).sort());
-  assert.deepEqual(files.filter(name => name !== OF_ITSELF && !bodies.some(({ file }) => file === name)), [], 'without a mapped body'); // prettier-ignore
+  assert.deepEqual(files.filter(name => !name.startsWith(OF_ITSELF) && !bodies.some(({ file }) => file === name)), [], 'without a mapped body'); // prettier-ignore
 });
 
 test('the mosque has one name on the map, its door, the garden view and the English page', () => {
@@ -370,7 +370,7 @@ test('every road is level across, and its kerb stands in the ground on either si
 
 test('the ground comes up to the doors of the buildings one walks into', () => {
   const off = [];
-  for (const plan of plans.filter(({ name }) => name !== BUILDINGS[OF_ITSELF].default.name)) {
+  for (const plan of plans.filter(({ name }) => !name.startsWith(BUILDINGS[OF_ITSELF].default.name))) {
     const { doors, at, y, turn = 0, name } = readBuilding(plan),
       [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     for (const door of doors.filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)) {

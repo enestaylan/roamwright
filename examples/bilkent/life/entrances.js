@@ -70,7 +70,7 @@ export function gatheringDoors() {
   const readingAndCafe = [],
     dayDoors = [];
   for (const plan of plans) {
-    if (plan.name === 'Odeon') continue; // Its visitors gather in odeon/life.js.
+    if (plan.name.startsWith('Odeon')) continue; // Its visitors gather in odeon/life.js.
     const meals = ['Yemek alanı', 'Marmara Yemekhanesi'].includes(plan.name),
       library = plan.name === libraryA.name || plan.name === libraryB.name,
       doors = doorsOut(plan, { houses: plans });

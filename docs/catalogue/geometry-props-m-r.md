@@ -938,6 +938,21 @@ shaftPegs(into, { apart: 0.45 });
 const { tip } = sweptBlade(into, { reach: 0.6, bows: 0.4 });
 ```
 
+## The floor beside and behind raised rows, up to the walls of any room, with a rail where a way stays open below
+
+`rowsToWalls` of `geometry/props/rows-to-walls.js` ([Parts](part.md)). The floor of rising rows carried on to the walls of the room they stand in: beside their ends level by level, straight or bent as they are, and level behind the last. Without it the rows are a block that stands free, and whoever steps off its aisle falls into the slot beside it. Where a door lies beside them the way from it to the front stays down, and a rail runs along what looks down on it.
+
+```js
+import { rowsToWalls, wallFloor } from 'roamwright/geometry/props/rows-to-walls.js';
+
+const rows = { wide: 10, rows: 8, deep: 0.95, rise: 0.3, aisles: [[-1, 2.2], [1, 2.2]] },
+  walls = [[[-6.2, 2], [6.2, 2], [6.2, -9], [-6.2, -9]]]; // the room, in the frame of the rows
+const { terraces, edges, heightAt } = rowsToWalls(rows, { walls }); // as numbers alone
+wallFloor(into, { ...rows, walls, open: [2.4, 0] }); // on the left a door lies 2 m behind the first row's front
+```
+
+**Gives back:** Its convex pieces with their height, that of what lies before them and the line their front stands on; the lines `[x, y, z]` along each drop, on the floor above it; the floor's height over the rows and beside them.
+
 ## Thousands of bones and skulls on the ground, drawn cheaply
 
 `createRemains` of `geometry/props/remains.js` ([Parts](part.md)). Remains: the bones, skulls and dead a battle, a siege, a famine or a burned town leaves on the ground. A heap of bones is thousands of copies of a few small shapes, so they are gathered as instances (`createRemains`, drawn by `remainsMeshes` in `rendering/props/remains.js`) rather than merged into a set's geometry; the shapes themselves (`longBone`, `beastSkull`, `ribRack`, `skull`, `femur`) write into any sink with a geometry builder's `add`, so a town's few charred bones can stay in its merged kit while a trench of thousands is instanced. `strewFallen` lays a field's dead, thickest at its middle. Worker-safe (no DOM or WebGL).

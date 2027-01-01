@@ -12,12 +12,12 @@ const AXIS = DRUM_CENTRE[1];
 export const MAPLE = { of: 'wood', color: 0xe2cfa9 };
 /** Their grey legs. */
 export const STEEL = { color: 0x888885 };
-/** The grey shell with a dark red seat that stands on every reading floor. */
-export const CHAIR = { thing: 'shellChair', shell: { shell: 0x393a36, pad: 0x731f2b }, frame: STEEL };
+/** The grey back and the red seat, with a gap between them, of every reading floor. */
+export const CHAIR = { thing: 'shellChair', shell: { shell: 0x3b3b39, pad: 0xa32634, parted: true, bare: true }, frame: STEEL };
 /** A stack as high as one reaches, between oak ends. */
-export const TALL = { thing: 'bookStack', wide: 3.6, wood: 0xbda436, full: 0.91 };
+export const TALL = { thing: 'bookStack', wide: 3.6, wood: 0xc58f45, full: 0.91 };
 /** The square cream columns of the drum. */
-export const COLUMN = { wide: 0.56, colour: 0xfffba8, surface: 'paint' };
+export const COLUMN = { wide: 0.56, colour: 0xf2ead4, surface: 'paint' };
 
 const LOW = {
   thing: 'bookStack',
@@ -26,8 +26,9 @@ const LOW = {
   shelves: 3,
   metal: 0xd0974d,
   full: 0.98,
-  run: 6,
-  goods: { form: 'book', wide: [0.036, 0.069], high: [0.245, 0.314], deep: 0.21, gap: 0.002, stuff: 'cloth' },
+  labels: 0.3,
+  colors: [0x202326, 0x24282b, 0x9c2f33, 0x2b3a5c, 0x202326, 0x5a2a26, 0x24473a, 0x8d7f62],
+  goods: 'volumes',
 };
 
 const TABLE = { thing: 'tubeTable', wide: 1.46, deep: 0.94, top: MAPLE, frame: STEEL };
@@ -66,16 +67,16 @@ export function study(tables, carrels) {
 export const hall = {
   serves: 'readingRoom',
   use: undefined,
-  floor: { surface: 'paint', colour: 0xfffcc3, wear: 0.14 },
-  lamps: { size: [1.22, 0.18], every: 2.55, colour: 0xfff5b0, power: 4.05 },
+  floor: { surface: 'paint', colour: 0xf0ebda, wear: 0.14 },
+  lamps: { bounce: 1.7, size: [1.22, 0.18], every: 2.55, colour: 0xfff3d6, power: 1.45 },
   wall: { surface: 'paint', colour: 0xece6d9, dado: null },
 };
 
 /** The upper floors are lower than the ground floor and their lamps nearer, so these are weaker and whiter. */
 export const upper = {
   ...hall,
-  floor: { ...hall.floor, colour: 0xeee8d4 },
-  lamps: { ...hall.lamps, colour: 0xfff3d2, power: 2.25 },
+  floor: { ...hall.floor, colour: 0xeeeadb },
+  lamps: { ...hall.lamps, colour: 0xfff3d2, power: 1.4 },
   wall: { ...hall.wall, dado: { surface: 'paint', high: 1.25, colour: 0xcac4b4 } },
 };
 
@@ -91,7 +92,7 @@ export const reference = {
           [-35, AXIS],
         ],
         wide: 1.55,
-        colour: 0xcf8052,
+        colour: 0xb97e69,
       },
     ],
   },

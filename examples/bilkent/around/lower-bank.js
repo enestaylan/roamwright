@@ -42,7 +42,7 @@ const high = read('317,-185 350,-179 382,-157 370,-127 334,-112 309,-140'),
   clump = read('275,-146 284,-179 315,-185 328,-163 306,-148 301,-141'),
   pines = { blackPine: 6, greenCedar: 3, cedar: 1 },
   brush = { locust: 2, ash: 5, maple: 3 },
-  scrub = { bunchGrass: 3, underwood: 4, thistle: 2, thicket: 1 };
+  scrub = { dryGrass: 3, underwood: 4, thistle: 2, thicket: 1 };
 
 /** Unwatered ground up to the lip and over the cut. */
 export const LOWER_COVER = {
@@ -53,7 +53,7 @@ export const LOWER_COVER = {
   damp: 0,
   stony: 0.28,
   worn: 0.34,
-  tones: { grass: 0x73754c, straw: 0x837f5d, earth: 0x80775d, stones: 0xb2a58e },
+  tones: { grass: 0x74734f, straw: 0x897d65, earth: 0x8c7c62, stones: 0xa3977f },
 };
 
 /** Rough grass along the outside of the turn. */

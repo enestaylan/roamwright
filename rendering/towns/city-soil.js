@@ -5,7 +5,7 @@
  * @level matter
  * @module
  */
-import { GRASS_LITTER, SURFACE } from '../../geometry/builder/city-surface.js';
+import { GRASS_LITTER, OWN_EARTH, SURFACE } from '../../geometry/builder/city-surface.js';
 
 /** The soil branch of `cityColour`, with opt-in `GRASS_LITTER` on turf. */
 export const citySoil = /* glsl */ `
@@ -16,7 +16,9 @@ export const citySoil = /* glsl */ `
     if (kind == ${SURFACE.grass} && vSeen.x > 0.02) {
       // where feet go it is thin and strawy first, then in patches bare: pale trodden earth with grit in it, and tufts that have held on
       float trod = vSeen.x * 1.15 + (clump - 0.5) * 0.75 + (broad.g - 0.5) * 0.35, bare = smoothstep(0.52 - 0.14 * afar, 0.68 + 0.14 * afar, trod), thin = smoothstep(0.2, 0.55, trod);
-      body = mix(body * mix(vec3(1.0), vec3(1.28, 1.08, 0.86), thin), vec3(0.235, 0.182, 0.122), bare); tone = mix(tone, vec3((0.78 + 0.3 * broad.r) * (0.8 + 0.4 * fine.g) * (0.86 + 0.28 * mid.g)), bare);
+      // the turf's colour is already its cover's, straw and earth together: the more so the wider it is worn
+      vec3 dust = mix(vec3(0.235, 0.182, 0.122), body, seed == ${OWN_EARTH}.0 ? smoothstep(0.3, 0.62, vSeen.x) : 0.0);
+      body = mix(body * mix(vec3(1.0), vec3(1.28, 1.08, 0.86), thin), dust, bare); tone = mix(tone, vec3((0.78 + 0.3 * broad.r) * (0.8 + 0.4 * fine.g) * (0.86 + 0.28 * mid.g)), bare);
     }
     if (kind == ${SURFACE.grass} && (seed == ${GRASS_LITTER.needles}.0 || seed == ${GRASS_LITTER.leaves}.0) && pixel < (seed == ${GRASS_LITTER.needles}.0 ? 0.013 : 0.035)) {
       bool pine = seed == ${GRASS_LITTER.needles}.0;

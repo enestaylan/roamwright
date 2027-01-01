@@ -2,16 +2,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { closedPlans } from '../examples/bilkent/bodies.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { STEPS, WATERS } from '../examples/bilkent/data/map.js';
 import { EXTRA_BLOCKS, EXTRA_POSTS, EXTRA_ROWS, extraStays } from '../examples/bilkent/extras/index.js';
 import { PICKUP } from '../examples/bilkent/extras/pickup.js';
 import { furniture } from '../examples/bilkent/furnished.js';
-import { campusGround, crossings } from '../examples/bilkent/ground.js';
+import { campusGround, crossings, isSoil } from '../examples/bilkent/ground.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
-import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
+import { campusOutdoors, pavedAt } from '../examples/bilkent/life/outdoors.js';
 import { campusGatherings } from '../examples/bilkent/life/people.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { TOUR_STOPS } from '../examples/bilkent/life/tour-stops.js';
@@ -253,7 +253,7 @@ let gatherings;
 function outside() {
   if (!gatherings) {
     const { heightAt } = campus,
-      life = campusGatherings(campusGround(plans).flights, () => standing);
+      life = campusGatherings(campusGround(plans).flights, () => ({ blocks: standing, surfaceAt: campus.surfaceAt }));
     gatherings = {
       parts: life.outdoors(
         heightAt,
@@ -419,11 +419,35 @@ test('walkers diverted around the opening view pass the staffed counters without
   assert.ok(closest >= 0.46, `only ${closest.toFixed(2)} m to a keeper or waiting visitor`);
 });
 
+test('who meets before a door stands on the paving, and not in the green along the wall', () => {
+  const land = layCountry(campusGround(laidPlans)), // with the paving round the houses that nobody enters
+    ground = { blocks: standing, surfaceAt: land.surfaceAt },
+    parts = campusOutdoors(
+      land.heightAt,
+      startRoads(land.heightAt, () => []),
+      campusGround(laidPlans).flights,
+      ground,
+    ),
+    atDoors = parts.filter(({ doors, stays }) => doors?.length === 1 && stays.length),
+    spots = atDoors.flatMap(({ stays }) =>
+      stays.filter(({ rest }) => ['talk', 'wait', 'phone'].includes(rest)).flatMap(stay => stay.spots),
+    );
+  assert.ok(atDoors.length > 20 && spots.length > 60, `${spots.length} at ${atDoors.length} doors`);
+  // (before a few doors there is no paving wide enough for a group)
+  const paved = pavedAt(land.heightAt, land.surfaceAt),
+    isPaved = ({ x, z }) => paved(x, z),
+    onGreen = atDoors.filter(({ stays }) =>
+      stays.some(stay => ['talk', 'wait', 'phone'].includes(stay.rest) && !stay.spots.every(isPaved)),
+    );
+  assert.ok(onGreen.length <= 8, onGreen.map(({ doors: [{ x, z }] }) => `${x.toFixed(1)}, ${z.toFixed(1)}`).join('; '));
+  assert.ok(!onGreen.some(({ doors: [{ x, z }] }) => Math.hypot(x + 162.4, z - 112.7) < 1), 'AB has paving by its steps');
+});
+
 test('nobody walks through one of them on the way to a seat, a door or a cart', () => {
   const { heightAt } = campus,
     // (a bound first: a thousand people are asked at each step)
     grounds = EXTRA_ROWS.flatMap(row => boxesOf(row).map(({ points }) => ({ row, points, far: Math.max(...points.map(([x, z]) => Math.hypot(x - row.x, z - row.z))) }))), // prettier-ignore
-    parts = campusOutdoors(heightAt, startRoads(heightAt, () => []), campusGround(plans).flights, standing), // prettier-ignore
+    parts = campusOutdoors(heightAt, startRoads(heightAt, () => []), campusGround(plans).flights, { blocks: standing, surfaceAt: campus.surfaceAt }), // prettier-ignore
     through = new Set();
   for (const part of parts) {
     if (part.roundTrips) continue; // (those run on the lawns)

@@ -29,7 +29,7 @@ export const ROADS = [
   {
     width: 6,
     name: '1598. Cadde',
-    line: '84.6,-517.8 91.5,-504.7 101.9,-488.4 104.2,-483.2 115.7,-463.1 121.7,-454 132.2,-441.2 145.7,-430.7 161.3,-422.7 171.3,-418.5 180.3,-416.3 186,-414.5 190.7,-413 198.2,-406.5 202.5,-393.4 206.6,-359.1 205.2,-339.9 204.4,-330.9 202.9,-317.5 200.7,-290.6 200.7,-273.7 202,-258.1 212.3,-198.8 213.1,-188.6 213.4,-173.7 214.2,-166.5 216.5,-160.4 226.3,-143.6',
+    line: '84.6,-517.8 91.5,-504.7 101.9,-488.4 104.2,-483.2 115.7,-463.1 121.7,-454 132.2,-441.2 145.7,-430.7 161.3,-422.7 171.3,-418.5 180.3,-416.3 186,-414.5 190.7,-413 198.2,-406.5 202.5,-393.4 206.2,-359.1 204.6,-339.9 202.6,-330.9 201.8,-317.5 201.8,-300.5 200.7,-290.6 200.7,-273.7 202,-258.1 212.3,-198.8 213.1,-188.6 213.4,-173.7 214.2,-166.5 216.5,-160.4 226.3,-143.6',
   },
   {
     name: '1606. Cadde',
@@ -136,7 +136,13 @@ export const ROADS = [
     width: 6,
     line: '355.9,-456.3 357.9,-446.4 364.7,-432.3 369.1,-418.6 369.1,-406.9 364.3,-393.2 345.9,-354.1 339.3,-337.9 337.9,-331.2 339.5,-320.7 338.6,-311.6 335.2,-304.3 323.7,-290.6 321.7,-281.6 321.7,-273.2 320,-265.2 317.1,-257.2 306.8,-235.9 299.9,-220.4 296.2,-205.5 291.6,-193.9 283.8,-180.6 274.9,-172.8 261.2,-163.4 239,-150.5 226.3,-143.6',
   },
-  { width: 5, isLane: true, line: '171.3,-418.5 180.9,-349.5 190.1,-350.9 192.4,-338.1 205.2,-339.9' },
+  // behind the market and out over the forecourt of EE (satellite of 2026, north/88)
+  {
+    width: 5,
+    isLane: true,
+    corner: 1.5,
+    line: '171.3,-418.5 178.7,-357 180.4,-353 183.2,-350.6 188.7,-346.6 191,-339.6 195.2,-338.1 204.6,-338.1',
+  },
   { width: 5, isLane: true, line: '-54.4,234 -77.8,233.2' },
   { width: 5, isLane: true, line: '-115.2,338.9 -107.9,356.2' },
   { width: 5, isLane: true, line: '-91.7,231.3 -82.5,231.1 -80,232 -80,233.6 -82.5,234.4 -91.8,233.9' },
@@ -972,6 +978,8 @@ export const PATHS = [
   { width: 2.4, line: '-212.7,645.5 -211,654.1' },
   { width: 2.4, line: '-177.4,539.5 -207.7,556 -204.8,586.9' },
   { width: 2.4, line: '-272.1,554.6 -197,550.2' },
+  // under the laths by the car park of the northern houses, and on to the steps (lojmans/31)
+  { width: 2.4, line: '190.6,-785.5 176.8,-785.5 176.8,-782.8' },
 ];
 
 const DORM_RAIL = { at: [0.03, 0.97], bars: 1, thick: 0.05, colour: 0x1f5a4a };
@@ -1088,7 +1096,8 @@ export const STEPS = [
   { count: 8, width: 2.4, climbs: 1, line: '18.1,378.4 17.2,384.9' },
   { promenade: 'bank', count: 10, width: 7, climbs: -1, line: '-26.96,228.1 -26.8,224.6' },
   // from there to the campus's real edge
-  { width: 2.4, rail: DORM_RAIL, climbs: 1, line: '-64.6,450.2 -66.4,462.3 -77.1,518.6' },
+  // (it bends with the slope, which is flat first and steep at its end; the walks from the east and from the west meet it at the last bend)
+  { width: 2.4, rail: DORM_RAIL, climbs: 1, line: '-64.6,450.2 -66.4,462.3 -71.8,490.2 -76,512.7 -77.1,518.6' },
   { width: 2.4, rail: DORM_RAIL, line: '-120.5,486.3 -118.2,475.1 -66.4,462.3' },
   { width: 2.4, rail: DORM_RAIL, climbs: 1, line: '-31.4,516.3 -76,512.7' },
   { width: 2.4, rail: DORM_RAIL, colour: 0x8d8c87, line: '-229.4,443.1 -239.3,443.6' },
@@ -1135,16 +1144,33 @@ export const LOT_PARAPET = {
 
 /**
  * The low walls that nothing stands on, as `buildIronFence` has them: that parapet, and before the east front of EE the white one that holds the foot of the slope, and the white kerbs that part the
- * bays from the island and from the way in (north/90).
+ * bays from the island and from the way in (north/90). On the lane behind H the raw concrete that holds the shrubs before the next house back (south-middle/60); between the lawn before B and the
+ * sett paving a smooth one with a pale coping, from the brown steps to its free end by the junipers (south-middle/23 and 66).
  */
 export const LOW_WALLS = [
   LOT_PARAPET,
+  {
+    ...{ line: '78.8,104.5 82,104.95 86,105.1 90.4,105.3', heads: 'none', rails: 0 },
+    wall: { high: 0.9, thick: 0.24, stuff: ['concrete', 0xa9a6a0, 0.85] },
+  },
+  {
+    ...{ line: '-53.35,22.4 -52.55,51.5', heads: 'none', rails: 0 },
+    wall: { high: 0.7, thick: 0.24, stuff: ['render', 0xb0abb0, 0.2], cope: { high: 0.05, over: 0.04, stuff: ['stone', 0xdedcd6, 0.2] } },
+  },
   ...[
     { line: '186,-296.7 182.4,-296.5', high: 0.42 },
     { line: '182.4,-296.5 175.5,-296.3', high: 0.8 },
     { line: '196.5,-297.3 196.5,-304.75 189.8,-304.75', high: 0.17, thick: 0.28 },
     { line: '195.2,-310.2 189.8,-310.2', high: 0.17, thick: 0.28 },
   ].map(({ line, high, thick = 0.22 }) => ({ line, heads: 'none', rails: 0, wall: { high, thick, stuff: ['concrete', 0xe9e6de, 0.4] } })),
+  // sixteen blocks of pale concrete along the eastern side of the coaches' park (the satellite of 2026)
+  ...Array.from({ length: 16 }, (_, i) => {
+    const [x, z] = [581.2 - 0.54 * i, -1295.8 + 2.24 * i];
+    return {
+      ...{ line: `${x - 0.97},${z - 0.24} ${x + 0.97},${z + 0.24}`, heads: 'none', rails: 0 },
+      wall: { high: 0.55, thick: 1.5, stuff: ['concrete', 0xdedad0, 0.35] },
+    };
+  }),
 ];
 
 /** The car park before the east front of EE: a row of bays along the hedge at the slope's foot, another behind the island by the road, the way in between (north/90). */
@@ -1181,8 +1207,11 @@ export const PRAYER_PARK =
 /** The small car park between FB and FC. */
 export const ARTS_PARK = '43.5,341.8 44.6,356.5 65.8,356.7 69.1,352.4 80.5,351.4 78.8,341.8';
 
-/** The bays at the foot of EE's east stair. */
-export const STAIR_PARK = '186.2,-341.5 191.7,-341.8 191.5,-333 185.8,-332.7';
+/** The bays along the east side of 1598 across from EE. */
+export const ROAD_ROW = '209.1,-333.6 210.1,-330.3 211.1,-282.1 204.8,-282 204.3,-333.4';
+
+/** The forecourt north of EE's east stair: three bays at the foot of the bank, the mouth to 1598 and the way in behind the market (north/88, 89, satellite of 2026). */
+export const STAIR_PARK = '186,-334.2 186,-346.6 184.2,-349.6 184.2,-353.4 194.3,-353.4 194.3,-341.4 203.6,-341.4 203.4,-334.4';
 
 /** The return lane below the turn on 1598 wraps round a long raised island (north/33). */
 export const LOWER_PARK =
@@ -1214,7 +1243,7 @@ export const PARKING = [
   '-326.1,410.4 -324.8,422.8 -316.6,430.8 -290,429.4 -279.9,420.5 -280.6,408.6',
   '-120.6,346 -116.7,361.3 -108.3,369.5 -99.6,375 -78,385.6 -55.1,386.6 -54.7,378 -53.5,367.3 -92.7,365 -91.8,347.4 -102,346.9 -99.5,314.8 -119,314.5',
   MARKET_PARK,
-  '210.1,-330.3 211.1,-282.1 204.8,-282 204.4,-330.1',
+  ROAD_ROW,
   BANK_ROW,
   ELECTRICAL_PARK,
   '92.2,-311.2 99.9,-325.5 86.7,-332.5 79,-318.2',

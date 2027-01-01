@@ -16,6 +16,7 @@
  * @need a building of several storeys whose rooms one walks into, out of a plan as data
  * @module
  */
+import { stuffOver } from '../builder/stuff-seeds.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { cleanOutline, convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { wingsOf } from '../../math/plane/wings.js';
@@ -54,7 +55,7 @@ function* storeySteps(plan) {
   if (!plan.outline || !plan.storeys?.length) throw new TypeError(`${who} needs an \`outline\` and \`storeys\``);
   const lamps = plan.style?.lamps === null ? null : { ...ROOM_STYLE.lamps, ...plan.style?.lamps },
     style = { ...ROOM_STYLE, ...plan.style, lamps, rail: { ...ROOM_STYLE.rail, ...plan.style?.rail } },
-    stuffOf = (part, told) => (told === null ? null : { ...ROOM_STYLE[part], ...style[part], ...told }),
+    stuffOf = (part, told) => (told === null ? null : stuffOver(stuffOver(ROOM_STYLE[part] ?? {}, style[part]), told)),
     outline = cleanOutline(plan.outline),
     isSloped = roof.kind === 'sloped',
     hasPitches = ['pitched', 'gabled', 'barrel'].includes(roof.kind),

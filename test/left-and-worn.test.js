@@ -45,9 +45,14 @@ test('nothing higher than a sill is set before a window by the use of a room', (
       { thing: 'bookcase', against: 'back', along: 0.5 },
       { thing: 'tubeTable', against: 'back', along: 0.5 },
     ],
-    stood = more => furnishRoom(bare(), use, { wide: 6, deep: 5, ...more }).placed.map(({ thing }) => thing);
-  assert.ok(stood({}).includes('bookcase'));
-  assert.deepEqual(stood({ low }), ['tubeTable']);
+    stood = more => furnishRoom(bare(), use, { wide: 6, deep: 5, ...more }).placed,
+    behind = placed => placed.filter(({ z }) => z < -1.8).map(({ thing }) => thing);
+  assert.ok(behind(stood({})).includes('bookcase'));
+  assert.deepEqual(behind(stood({ low })), ['tubeTable']);
+  assert.ok(
+    stood({ low }).some(({ thing }) => thing === 'bookcase'),
+    'what a room is for goes to another wall',
+  );
 });
 
 test('what is too tall for a window goes to the next wall of its list, and is told as tall as it is built', () => {
@@ -55,7 +60,8 @@ test('what is too tall for a window goes to the next wall of its list, and is to
     [{ thing, x, yaw }] = furnishRoom(bare(), [{ thing: 'fumeCupboard', against: ['back', 'right'], along: 0.5 }], { wide: 6, deep: 5, low }).placed; // prettier-ignore
   assert.equal(thing, 'fumeCupboard');
   assert.ok(x > 2 && Math.abs(yaw + Math.PI / 2) < 0.01, 'its back is at the right wall');
-  assert.deepEqual(furnishRoom(bare(), [{ thing: 'fumeCupboard', against: 'back' }], { wide: 6, deep: 5, low }).placed, []);
+  const after = furnishRoom(bare(), [{ thing: 'tubeTable' }, { thing: 'fumeCupboard', against: 'back' }], { wide: 6, deep: 5, low }).placed;
+  assert.ok(!after.some(row => row.thing === 'fumeCupboard'), 'what comes after the first is left out');
 });
 
 test('a washroom has its closets at a wall without windows, and a use says what it needs and has no place for', () => {
@@ -67,9 +73,16 @@ test('a washroom has its closets at a wall without windows, and a use says what 
     const y = joints.box.mouth.at.elements[13];
     assert.ok(y > 1 && y < 1.2, `${thing} gives at ${y} m`);
   }
-  assert.deepEqual(furnishRoom(bare(), [{ thing: 'cubicles', against: 'back', needed: true }], { wide: 6, deep: 5, low }).missing, [
-    'cubicles',
-  ]);
+  const allRound = [
+    ...low,
+    { ...low[0], z: 2.3 },
+    { x: -2.8, z: 0, hx: 0.6, hz: 2.5, under: 1.1 },
+    { x: 2.8, z: 0, hx: 0.6, hz: 2.5, under: 1.1 },
+  ];
+  assert.deepEqual(
+    furnishRoom(bare(), [{ thing: 'cubicles', against: 'back', needed: true }], { wide: 6, deep: 5, low: allRound }).missing,
+    ['cubicles'],
+  );
 });
 
 test('a bench a plan has put into a wall stands before it', () => {

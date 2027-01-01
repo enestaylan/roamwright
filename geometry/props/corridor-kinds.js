@@ -1,6 +1,6 @@
 /**
  * The recipes of what is on the walls of a corridor and a room of today: radiators, a hose cabinet, first aid, a fuse box, an alarm, switches, sockets, a clock, a room's plate,
- * a board of the house's floors and a name in solid letters.
+ * a board of the house's floors and a name in solid letters, there or on the floor.
  *
  * @level whole
  * @module
@@ -81,5 +81,12 @@ export const CORRIDOR = {
     bars: false,
     usual: { text: 'NAME', high: 0.3, out: 0.035, of: 'iron' },
     recipe: { letters: { part: letterRow } },
+  },
+  floorName: {
+    takesRoom: ({ text = 'NAME', high = 0.3, out = 0.02 }) => ({ wide: text.length * high * 0.92, deep: high, high: out, back: high }),
+    title: 'Name in solid letters on a slab or a floor',
+    bars: false,
+    usual: { text: 'NAME', high: 0.3, out: 0.02, of: 'iron' },
+    recipe: { letters: { part: letterRow, lies: true } },
   },
 };

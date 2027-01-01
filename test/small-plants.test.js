@@ -132,6 +132,9 @@ test('young tree of heaven has divided leaves on upright shoots and holds its sp
     span = plant => plant.boundingBox.getSize(new THREE.Vector3());
   assert.ok(partsOf(near).length >= spec.stalks * spec.up.count * spec.up.parts);
   assert.ok(span(near).y > 0.9 && span(near).x > 0.8);
+  // a leaflet is three times as long as broad, and a hand long at the most; a leaf stays a feather in the middle ring
+  assert.ok(spec.up.width * 2 * 2.3 < 0.24 && spec.up.length > 10 * spec.up.width);
+  assert.ok(partsOf(far).length > 5 && triangles(far) > 5 * triangles(distant) && triangles(far) < 1000);
   for (const plant of [far, distant]) {
     assert.ok(span(plant).x > 0.5 && span(plant).y > 0.7);
     assert.ok(triangles(plant) < triangles(near));

@@ -17,6 +17,7 @@
  */
 
 import * as THREE from 'three';
+import { throughCloth } from '../materials/light-through-cloth.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { SURFACE, SURFACES } from '../../geometry/builder/city-surface.js';
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -89,11 +90,16 @@ export function createCityDetail(seed = 5) {
 /**
  * How the sky's light falls where no street hems it in, a campus or a park, for `cityUniforms`: walls and paving have it in its own colour,
  * and what lies deep under trees or eaves has instead what leaves and sunlit ground beside it throw in: less, and warm enough to take the blue
- * out of it again.
+ * out of it again. Under a grey sky there is none to take out and no sunlit ground: the leaves alone tinge it (`overcast`).
  */
-export const OPEN_PLACE = Object.freeze({ skylight: Object.freeze([1.07, 1.07, 1.07]), covered: Object.freeze([0.7, 0.52, 0.32]) });
+export const OPEN_PLACE = Object.freeze({
+  skylight: Object.freeze([1.07, 1.07, 1.07]),
+  covered: Object.freeze([0.636, 0.54, 0.299]),
+  overcast: Object.freeze([0.49, 0.57, 0.44]),
+});
 
 const STREET = [0.62, 0.53, 0.44]; // what the fronts across a narrow street leave of the sky's light where they hide the sky, linear
+const [BLUE, GREY] = [0.16, 0.67]; // red over blue overhead, linear, under a clear sky and under a closed one
 const LAMPS = [3.8, 3.15, 2.35]; // the colour and strength of street lamps, linear, unless a town has its own: head lamps are as bright beside them
 
 /**
@@ -190,6 +196,7 @@ export function travertineUniforms(look = {}) {
  * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
  * @param {number[]} [o.skylight=[1.5, 1.24, 0.96]] What `uSkylight` begins with: a narrow street's; near white where the place lies open to its sky.
  * @param {number[]} [o.covered=[0.62, 0.53, 0.44]] What `uCovered` begins with: a narrow street's; warmer where leaves or eaves hide a clear sky ({@link OPEN_PLACE}).
+ * @param {number[]} [o.overcast] The same under a grey sky, for {@link coverUnderSky}: `covered` again unless given.
  * @param {Partial<typeof SETT_FANS>[]} [o.fans] How the setts are laid, as {@link settFans} takes them.
  * @param {Partial<typeof TRAVERTINE>} [o.travertine] How its sawn travertine is matched, as {@link travertineUniforms} takes it.
  * @returns {{ uDetail: object, uCovered: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uSpill: object, uGleam: object, uStreet: object, uStreetMap: object, uStreetRect: object,
@@ -211,7 +218,14 @@ export function travertineUniforms(look = {}) {
  *   `uCovered`: what of that light is left by day where no sky is seen; by night it is a street's;
  *   the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`).
  */
-export function cityUniforms({ detail = createCityDetail(), fans, travertine, skylight = [1.5, 1.24, 0.96], covered = STREET } = {}) {
+export function cityUniforms({
+  detail = createCityDetail(),
+  fans,
+  travertine,
+  skylight = [1.5, 1.24, 0.96],
+  covered = STREET,
+  overcast = covered,
+} = {}) {
   const dark = darkMap();
   return {
     uDetail: { value: detail },
@@ -237,11 +251,22 @@ export function cityUniforms({ detail = createCityDetail(), fans, travertine, sk
     uIndoors: { value: 0 },
     uSkyDark: { value: 0 },
     uSkylight: { value: new THREE.Vector3(...skylight) },
-    uCovered: { value: new THREE.Vector3(...covered) },
+    uCovered: { value: new THREE.Vector3(...covered), clear: new THREE.Vector3(...covered), overcast: new THREE.Vector3(...overcast) },
     uUnglow: { value: new THREE.Vector3(1, 1, 1) },
     ...screenLightUniforms(),
     ...sunShadeUniforms(dark),
   };
+}
+
+/**
+ * Gives what is hidden from the sky the light it has under the sky of the moment: call it once a frame where a town's uniforms follow the hour.
+ *
+ * @param {ReturnType<typeof cityUniforms>} uniforms
+ * @param {{ r: number, b: number }} zenith The sky's colour overhead, linear (`sky.env.zenith`).
+ */
+export function coverUnderSky({ uCovered }, { r, b }) {
+  const grey = Math.min(1, Math.max(0, (r / Math.max(b, 1e-5) - BLUE) / (GREY - BLUE)));
+  uCovered.value.lerpVectors(uCovered.clear, uCovered.overcast, grey);
 }
 
 const relief = surfaceRelief({ height: 'cityHeight', strength: '(1.0 - uPlain)', fadeStart: '10.0', fadeEnd: '46.0' });
@@ -265,19 +290,20 @@ const glslOf = number => number.toFixed(4);
  * What the sky does not give a wall the houses opposite throw back, warmer and dimmer: the statement that says so to a shader after its lights, which knows `uSkylight`, `uCovered`, `uUnglow`, `uShadeSun` and `uNight`.
  *
  * @param {string} sky The share of the sky the point sees, as the shader knows it.
+ * @param {number[] | null} [cloth=null] What a stretched cloth overhead makes of the light, where it is that which hides the sky (`createCityMaterial`).
  * @returns {string} Shader text.
  */
-export const backLight = sky => /* glsl */ `{
+export const backLight = (sky, cloth = null) => /* glsl */ `{
     float open = ${sky} * (0.55 + 0.45 * ${sky});
-    reflectedLight.indirectDiffuse *= mix(mix(uCovered, vec3(${STREET.map(glslOf)}), uNight), vec3(1.0), open) * mix(uSkylight, vec3(1.1, 1.0, 0.88), uNight) * unglow(normalize(vLN));
+    reflectedLight.indirectDiffuse *= mix(mix(${cloth ? throughCloth(cloth) : 'uCovered'}, vec3(${STREET.map(glslOf)}), uNight), vec3(1.0), open) * mix(uSkylight, vec3(1.1, 1.0, 0.88), uNight) * unglow(normalize(vLN));
   }`;
 
 // The light: less of the sky where houses hide it, what they throw back instead, and the lamps' by night; `floods`: the floodlights' besides.
-const lightOf = floods => /* glsl */ `
+const lightOf = (floods, cloth) => /* glsl */ `
 #include <lights_fragment_end>
   {
     ${layTownShade('vL', 'normalize(vLN)')}
-    ${backLight('citySky')}
+    ${backLight('citySky', cloth)}
     // by night a roof lies over the lamps, and under a dark sky
     reflectedLight.indirectDiffuse *= 1.0 - 0.62 * uNight * step(0.7, vLN.y) * smoothstep(6.0, 14.0, vL.y - vStreet);
     // low over a wet street the houses are mirrored, not the sky
@@ -327,15 +353,17 @@ const lightOf = floods => /* glsl */ `
  * @param {object} [options]
  * @param {boolean} [options.over=false] For faces that lie on others, as paint on a road: drawn a hair nearer to the eye.
  * @param {readonly import('../light/flood-light.js').Flood[]} [options.floods] The floodlights that wash what is made of it by night, as a tower's.
+ * @param {readonly number[] | null} [options.cloth=null] For what stands under a stretched, light cloth: red, green and blue, linear, that the cloth lets through or throws back of the
+ *   light that falls on it. What is laid with `roofed` (geometry/builder/roofed-faces.js) then has the cloth's own even light in place of the sky it cannot see, whatever the sky's colour is.
  * @returns {THREE.MeshStandardMaterial} The material, for geometry with `aPaint`, `aAlong` and `aKind`.
  */
-export function createCityMaterial(uniforms, { over = false, floods } = {}) {
+export function createCityMaterial(uniforms, { over = false, floods, cloth = null } = {}) {
   const flooded = floods && floodShader(floods);
   // both sides throw a shadow: the sunny side of a roof keeps the light from the foot of the wall behind it
   const parameters = { roughness: 1, metalness: 1, color: 0xffffff, shadowSide: THREE.DoubleSide };
   if (over) Object.assign(parameters, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   const material = createProjectedMaterial(parameters, {
-    cacheKey: flooded ? `city-surface-flooded-${floods.length}` : 'city-surface',
+    cacheKey: `city-surface${flooded ? `-flooded-${floods.length}` : ''}${cloth ? `-cloth-${cloth}` : ''}`,
     uniforms: flooded ? { ...uniforms, ...flooded.uniforms } : uniforms,
     vertex: cityVertex,
     declarations: projectedVaryings + cityDeclarations + screenLightRead + sunShadeRead + (flooded ? flooded.declarations : ''),
@@ -346,7 +374,7 @@ export function createCityMaterial(uniforms, { over = false, floods } = {}) {
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(cityRough, 0.045, 1.0);')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = cityMetal;')
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vPaint.rgb * cityGlow * 3.4;')
-        .replace('#include <lights_fragment_end>', lightOf(flooded));
+        .replace('#include <lights_fragment_end>', lightOf(flooded, cloth));
     },
   });
   // where its corners say which edges are worn, and what their other numbers mean: read by tools/natural-forms.cjs
