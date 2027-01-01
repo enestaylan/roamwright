@@ -19,7 +19,7 @@ import { createInterface } from 'node:readline';
 import { chromium } from 'playwright';
 import { mulberry32 } from '../math/numbers/random.js';
 import fewCores from '../tools/few-cores.cjs';
-import { doorsFlownAt, heldWalkers, standForSample } from './world-goings.mjs';
+import { clearSample, doorsFlownAt, heldWalkers, standForSample } from './world-goings.mjs';
 
 const root = path.resolve(import.meta.dirname, '..'),
   STILL = { width: 1280, height: 720 },
@@ -144,6 +144,7 @@ try {
     await page.evaluate(standForSample, { ...view, usual, within: STANDS_WITHIN });
     const held = await page.evaluate(heldWalkers, { seconds: WALK_SECONDS });
     if (held.length) faults.push(`${view.name}: ${held.length} walk on the spot, as at ${held[0]}`);
+    if (!(await page.evaluate(clearSample, { within: 2500 }))) faults.push(`${view.name}: someone stayed in front of the lens`);
     stills.push({ says: `${view.kind}: ${view.name}`, data: (await page.screenshot({ type: 'jpeg', quality: 82 })).toString('base64') });
   }
   if (!stills.length)

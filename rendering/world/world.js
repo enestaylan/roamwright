@@ -102,7 +102,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   metres before either over which whoever goes on out slackens; if it does not lie round the origin, `extent`, `{ cx, cz, bx, bz }`, the middle and
  *   half the sides of what one can reach; and `map`, what the world's map is told of it over the usual (`streets`, `houses`, `reach` ...);
  *   `told`, a promise kept once it is known what stands there, if that is still worked out: page and `build` go on meanwhile, and people come then;
- *   it is told a `breathe` to wait for between two parts of it, which gives a frame back only after a long slice, as none shows anything yet.
+ *   its result may include the round `blocks` of `createPlacePeople` so ground samples also avoid beds and hedges. The land function
+ *   is told a `breathe` to wait for between two parts of it, which gives a frame back only after a long slice, as none shows anything yet.
  * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' | 'fieldstones' | 'ruts', riser?: number }[]} [options.roads=[]]
  * @param {number | object[] | object | false | Function} [options.houses] How many, along the roads; or rows of `HOME_FIELDS`; or the options of
  *   `planHomes`, with `houses` and `materials`. None unless given.
@@ -168,7 +169,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @returns {Promise<object>} Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`,
  *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held
  *   only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `comeTo(at)`, the same with a bar over the page if it takes longer than a moment (resolves to false when superseded), `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `farLand`, for a `build` that adds a `createFarCountry` to set: a visit to a place with a `sight` waits for that country, as does its name, `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds
- *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `breathe()`, to be awaited between the steps of long work (`createBreather`), `opensWith(promise)`, for a `build` that has something made meanwhile
+ *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `waitNear({ x, z, radius, ready, group })` to hold arrivals beside a landmark until it can be drawn (`createWorldArrivals`),
+ *   `breathe()`, to be awaited between the steps of long work (`createBreather`), `opensWith(promise)`, for a `build` that has something made meanwhile
  *   which the first picture shall wait for, `loop` and `dispose()`.
  * @throws {TypeError} In one line, for an option that is not there or holds what it cannot.
  */
@@ -261,7 +263,7 @@ export async function createWorld(options = {}) {
   };
   const arrivals = createWorldArrivals(world, { places, isOpening: () => !hasCome }),
     arrivalWait = createArrivalWait({ text: say.arrival, doc });
-  world.readyBefore = arrivals.readyBefore;
+  Object.assign(world, { readyBefore: arrivals.readyBefore, waitNear: arrivals.waitNear });
   world.comeTo = at => arrivalWait(world.readyBefore(at));
   undo.push(arrivalWait.dispose);
   function enter() {
