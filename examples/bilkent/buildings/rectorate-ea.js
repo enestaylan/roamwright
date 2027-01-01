@@ -23,7 +23,14 @@ const CREAM = 0xe6dfcd,
   EAST = Math.PI / 2,
   WEST = -EAST,
   STONE = { surface: 'stone', colour: 0xb9ad98 };
-const LIFT_WALLS = LIFTS_AT.map(z => ({ near: [-12.4, z + 1.2], surface: 'granite', colour: 0x1b1a1a, wear: 0.03 }));
+const LIFT_WALLS = LIFTS_AT.map(z => ({
+  near: [-12.4, z + 1.2],
+  surface: 'granite',
+  colour: 0x1b1a1a,
+  wear: 0.03,
+  casing: null,
+  skirting: null,
+}));
 
 /**
  * Its two long sides, by their photographs (north/37, 99, 102, 115): sixteen bays between piers. Over a ground floor of large windows lies a storey closed but for two small ones in each bay, over that
@@ -60,7 +67,8 @@ const longSide = closed => ({
   bands: BANDS.map(band => ({ ...band, storeys: band.storeys.map(i => closed + i) })),
 });
 
-const WARM = { every: 2.6, colour: 0xffdcae, power: 0.9 };
+// Round fittings flush with the timber boards in the hall and above the gallery (inside-north/66, 75 and 77).
+const WARM = { every: 2.6, colour: 0xffdcae, power: 0.58, size: 0.19, rim: { out: 0.025, deep: 0.018, colour: 0x473a31 } };
 // What hangs in the upper half of the hall: ivy over the parapet, the relief on its side wall, lamps like globes on the columns.
 const GALLERY = [
   ...[-7.4, -4.9, 5.3, 7.6].map((z, i) => ({ thing: 'hangingIvy', ivy: { wide: 1.7, long: [1.5, 0.9, 1.1, 1.7][i] }, y: 0.98, places: [[-5.86, z, EAST]] })),
@@ -74,12 +82,13 @@ const STAIR_TOWERS = [
 const MAIN_STAIR = { area: [-13.3, 0.6, -9.9, 6], up: '+z', turns: 1, wide: 1.6 };
 const LIFTS = LIFTS_AT.map(z => ({
   ...{ area: [-14.4, z, -12.4, z + 2.4], door: '+x', cabin: { walls: 'wood', mirror: true } },
-  look: { color: 0xc3bcae },
+  look: { color: 0x898885, case: { of: 'iron', color: 0x706d68 } },
 }));
 // What tells from afar where they are, on every storey.
 const LIFT_SIGN = { thing: 'wordSign', sign: { wide: 2.4, high: 0.3 }, words: { text: 'ASANSÖR / LIFT', high: 0.15, fit: 2.2 }, y: 2.62, places: [[-12.3, -4, EAST]] }; // prettier-ignore
 const LIFT_HALL = {
   walls: LIFT_WALLS,
+  lamps: WARM,
   things: [LIFT_SIGN, seats([-9.1, -7.5, 0]), pots([-9, 0.2]), { thing: 'sortingBins', places: [[-11.4, -7.55, 0]] }],
 };
 
@@ -105,7 +114,7 @@ const ring = ({ west, east, north, south }) => ({
   at: [-17.2, -14.8, -8.4, -6],
   parts: [
     west,
-    { name: 'corridorWest' },
+    { name: 'corridorWest', lamps: WARM },
     {
       cut: 'z',
       at: [-38, -8, 8, 38.2],
@@ -117,7 +126,7 @@ const ring = ({ west, east, north, south }) => ({
         { name: 'crossSouth', sides: { corridorWest: 'open', corridorEast: 'open' } },
       ],
     },
-    { name: 'corridorEast' },
+    { name: 'corridorEast', lamps: WARM },
     east,
   ],
 });
