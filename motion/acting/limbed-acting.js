@@ -35,8 +35,7 @@ export const LIMBED_WORDS = Object.freeze({
 const OFF_ITS_GROUND = 0.05, // metres over the ground from which a height a scene gave is a floor of its own
   LEAPS = { pace: 1.5, over: [0.12, 0.6] }, // metres a second at which one sent through the air leaps, and how high in its hips' heights
   LAID = 0.6, // how far over it has to be to lie
-  nobody = () => false,
-  nowhere = () => 0;
+  nobody = () => false;
 
 /**
  * How such beasts bear themselves in a cast, in the shape `createFigurePose` takes of a kind of creature.
@@ -45,11 +44,9 @@ const OFF_ITS_GROUND = 0.05, // metres over the ground from which a height a sce
  * @param {(x: number, z: number) => number} options.ground The ground's height in metres.
  * @param {Object<string, string[]>} [options.words=LIMBED_WORDS] The poses its words answer to.
  * @param {(actor: object) => boolean} [options.holds] Asked each frame before it moves: whether it holds somebody, whom it may set in their place meanwhile (held-by-beast.js).
- * @param {(actor: object) => boolean} [options.borne] Whether it hangs limp from what bears it, while it is off the ground.
- * @param {(actor: object) => number} [options.hangs] How many metres one that is borne is lifted in this frame.
  * @returns {{ motion: Function, bearing: Function, place: Function }}
  */
-export function createLimbedActing({ ground, words = LIMBED_WORDS, holds = nobody, borne = nobody, hangs = nowhere }) {
+export function createLimbedActing({ ground, words = LIMBED_WORDS, holds = nobody }) {
   const act = { limp: false, air: 0, climb: 0, watch: null },
     frame = { dt: 0, t: 0, scale: 1, ground: null },
     tell = createPoseWords(words);
@@ -68,19 +65,18 @@ export function createLimbedActing({ ground, words = LIMBED_WORDS, holds = nobod
       act.dead ||= (a.cur?.[POSE_LIE] ?? 0) > LAID;
       act.climb = a.pose === 'climb' ? 1 : 0;
       // in the jaws of what bears it it hangs; of itself in the air it leaps
-      act.limp = placed && borne(a);
-      a.hang = act.limp ? hangs(a) : 0;
+      act.limp = a.link?.kind === 'jaw' || Boolean(placed && a.move?.fromJaw);
       act.air = placed && !act.limp && !act.climb && a.speed > LEAPS.pace ? sstep(...LEAPS.over, over / (size * a.rig.hip)) : 0;
       act.low &&= !act.limp;
       act.watch = watch;
       frame.dt = dt;
       frame.t = t;
       frame.scale = size;
-      frame.ground = placed ? null : ground;
+      frame.ground = placed || act.limp ? null : ground;
       limbedPose(a.rig, a, act, frame);
     },
     place(a, w, group) {
-      group.position.y += (a.hang ?? 0) - w.rise * group.scale.y; // its own legs lower its hips, not a person's crouch
+      group.position.y -= w.rise * group.scale.y; // its own legs lower its hips, not a person's crouch
       group.rotation.set(0, a.yaw, 0);
     },
   };

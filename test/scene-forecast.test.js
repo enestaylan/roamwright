@@ -77,6 +77,27 @@ test('who falls out of the arms that carry them is let go of, and stays where th
   assert.deepEqual([a.coupled, b.coupled], [[], []]);
 });
 
+test('the camera forecast follows a jaw-held body with its carrier until release', () => {
+  const ev = {
+    dur: 9,
+    cast: { a: { p: [0, 0], yaw: 0 }, b: { p: [0, 1], yaw: 0 } },
+    steps: [
+      [0, 'move', 'b', 10, 4, 9],
+      [1, 'couple', 'b', 'a', 'jaw', 0],
+      [1, 'move', 'a', 0, 6, 5],
+      [4, 'uncouple', 'b'],
+      [4, 'move', 'b', 2, 7, 2, 0, 'ride'],
+    ],
+  };
+  const told = createSceneForecast(world()).open(ev, ORIGIN);
+  const held = told.at(3).cast;
+  assert.deepEqual(held.b.coupled, ['a']);
+  assert.ok(Math.abs(held.b.x - held.a.x) < 0.01 && Math.abs(held.b.z - held.a.z - 1.4) < 0.01);
+  const released = told.at(7).cast;
+  assert.deepEqual(released.b.coupled, []);
+  assert.ok(Math.hypot(released.b.x - 102, released.b.z - 7) < 0.05);
+});
+
 test('a boat goes where its steps send it, and those aboard with it; a prop in a hand stands nowhere of its own', () => {
   const ev = {
     dur: 10,
