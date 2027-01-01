@@ -346,7 +346,7 @@ scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 **Made of:**
 
 - `geometry/premises/partition-faces.js`: What parts two rooms and is looked through: a wall of glass between posts, with solid panels at its foot if it is told some, and a row of framed windows in a plain wall.
-- `geometry/premises/stair-rail-faces.js`: A rail of a stair as faces: its round hand, the bars that run under it round every bend, and its posts; a closed sheet or panes in their place; or the hand alone, on brackets along a wall.
+- `geometry/premises/stair-rail-faces.js`: A rail of a stair as faces: its round hand, the straight bars between posts under it, and its posts; a closed sheet or panes in their place; or the hand alone, on brackets along a wall.
 
 ## The furniture of a room told in a plan
 
