@@ -30,9 +30,10 @@ const edgeAway = (points, x, z) => lineDistance([...points, points[0]], x, z);
  * @param {object} o
  * @param {{ x: number, z: number, yaw: number }[]} o.seats @param {{ points: number[][], y0: number, y1: number, floor?: boolean }[]} o.solids What stands in the room.
  * @param {number[][][]} o.floor Its outlines, one or the parts it is cut into. @param {number} [o.y=0] How high its floor lies, metres.
+ * @param {number[][]} [o.stage] Where the teacher can stand on a raised stage, in the same frame as the floor. Give its top as `y`.
  * @returns {(number | string)[][]} `[x, z, yaw]` where one speaks to the class, and where one writes, `[x, z, yaw, 'board']`; none where the seats look every way or there is no room before them.
  */
-export function beforeClass({ seats, solids, floor, y = 0 }) {
+export function beforeClass({ seats, solids, floor, stage, y = 0 }) {
   const sx = seats.reduce((sum, { yaw }) => sum + Math.sin(yaw), 0),
     sz = seats.reduce((sum, { yaw }) => sum + Math.cos(yaw), 0),
     whole = Math.hypot(sx, sz);
@@ -40,7 +41,10 @@ export function beforeClass({ seats, solids, floor, y = 0 }) {
   const [ax, az] = [sx / whole, sz / whole], // the way they look
     facing = Math.atan2(ax, az),
     rows = seats.filter(({ yaw }) => Math.cos(yaw - facing) > AGREE),
-    first = Math.max(...rows.map(({ x, z }) => x * ax + z * az)),
+    // A post stays at one height. Measure from the lip of a stage so even a wide aisle leaves the teacher on it.
+    limits = stage?.map(([x, z]) => x * ax + z * az),
+    first = stage ? Math.min(...limits) : Math.max(...rows.map(({ x, z }) => x * ax + z * az)),
+    distances = stage ? [(Math.max(...limits) - first) / 2, ...BEFORE] : BEFORE,
     sides = rows.map(({ x, z }) => x * az - z * ax),
     middle = (Math.min(...sides) + Math.max(...sides)) / 2,
     asides = Array.from(
@@ -51,7 +55,7 @@ export function beforeClass({ seats, solids, floor, y = 0 }) {
     firstAt = aside => Math.max(...rows.filter((_, i) => Math.abs(sides[i] - middle - aside) < BESIDE).map(({ x, z }) => x * ax + z * az)),
     stands = solids.filter(({ floor: isFloor, y0, y1 }) => !isFloor && y0 < y + 1.9 && y1 > y + OVER),
     at = (ahead, aside) => [ax * (first + ahead) + az * (middle + aside), az * (first + ahead) - ax * (middle + aside)],
-    isOnFloor = (x, z) => floor.some(points => insidePolygon(points, x, z)),
+    isOnFloor = (x, z) => (!stage || insidePolygon(stage, x, z)) && floor.some(points => insidePolygon(points, x, z)),
     // (a floor may be cut into parts, and the cuts are no walls: the whole of it is what counts)
     isFree = ([x, z], room) =>
       isOnFloor(x, z) &&
@@ -63,7 +67,7 @@ export function beforeClass({ seats, solids, floor, y = 0 }) {
   let speaks = null;
   for (const from of [() => 0, aside => firstAt(aside) - first])
     for (const aside of asides)
-      for (const before of BEFORE)
+      for (const before of distances)
         if (!speaks && isFree(at(from(aside) + before, aside), ROOM)) speaks = { ahead: from(aside) + before, aside };
   if (!speaks) return [];
   const here = at(speaks.ahead, speaks.aside),

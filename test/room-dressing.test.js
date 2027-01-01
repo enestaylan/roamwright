@@ -257,6 +257,23 @@ test('in a hall that rises in rows what hangs on the walls climbs with its floor
   assert(Math.max(...climbing) - Math.min(...climbing) < 2.01);
 });
 
+test('in a hall that climbs through two storeys what hangs on its walls climbs past the first, on the wall above and never over a window', () => {
+  const panels = upper => {
+    const { dressed } = read({
+      storeys: [
+        { height: 3.6, rooms: { name: 'hall', doors: [{ at: [8, 12] }], lamps: null } },
+        ...(upper ? [{ height: 4, rooms: upper }] : []),
+      ],
+    });
+    return dressed('hall', [{ thing: 'paddedPanel', at: 'wall', every: 1.8, up: 1 }], { floorAt: x => x / 4 }).map(({ y }) => y);
+  };
+  const low = panels(null),
+    high = panels({ name: 'high', over: 'hall', lamps: null }),
+    { high: tall } = roomOf(THINGS.paddedPanel, {});
+  assert(Math.max(...low) + tall < 3.6, low.join(' '));
+  assert(high.length > low.length && Math.max(...high) + tall > 3.6 && Math.max(...high) + tall < 7.6, high.join(' '));
+});
+
 test('what stands along a wall hides nothing that hangs on it', () => {
   const { dressed } = read(),
     all = dressed('way', [

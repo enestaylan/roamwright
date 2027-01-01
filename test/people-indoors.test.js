@@ -531,3 +531,33 @@ test('up a lone stair one goes somewhere: nobody makes a knot at its head', () =
   }
   assert.ok(most <= 6, `${most} at the door at once`);
 });
+
+test('across a wide aisle the teacher speaks and writes on the raised stage', () => {
+  const house = readBuilding({
+      name: 'Hall',
+      at: [20, -10],
+      turn: 0.4,
+      y: 2,
+      outline: [
+        [0, 0],
+        [0, 10],
+        [14, 10],
+        [14, 0],
+      ],
+      storeys: [
+        {
+          height: 5,
+          rooms: {
+            name: 'audience',
+            doors: [{ at: [2, 10] }],
+            hall: { foot: [12.5, 5], yaw: Math.PI / 2, rows: 5, wide: 8, gap: 3, stage: { deep: 2.4, high: 0.15 } },
+          },
+        },
+      ],
+    }),
+    [part] = peopleIndoors(house, [{ room: 'audience', does: 'lecture', teacher: 'teacher in a shirt' }]),
+    [teacher] = part.posts;
+  assert.equal(teacher.y, 2.15);
+  assert.ok(teacher.spots.some(([, , , task]) => task === 'board'));
+  for (const [x, z] of teacher.spots) assert.equal(part.heightAt(x, z), teacher.y);
+});
