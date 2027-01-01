@@ -8,7 +8,7 @@ export { packCellMask } from './cell-mask.js';
 export { bentLanes, toLane } from './bent-lanes.js';
 export { layGround, GROUND_FIELDS } from './laid-ground.js';
 export { layLandingRails } from './landing-rails.js';
-export { flightsAlong, guardFlight, layFlight } from './outdoor-flight.js';
+export { flightsAlong, guardFlight, layFlight, stairJunctions } from './outdoor-flight.js';
 export { createLaidCover, LAID_TURF } from './laid-cover.js';
 export { basinArea, roundOutline } from './basin.js';
 export { gradeBeside, risingLawn, heldHeights, workedHeights } from './ground-heights.js';
