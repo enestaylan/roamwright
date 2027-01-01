@@ -100,6 +100,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   `quarterLand`): `groundAt`, `seaLevel`, `size`, `bound`, `roads`; `border`, in place of `bound` one that follows the ways (`borderBeside`); `softBorder`,
  *   metres before either over which whoever goes on out slackens; if it does not lie round the origin, `extent`, `{ cx, cz, bx, bz }`, the middle and
  *   half the sides of what one can reach; and `map`, what the world's map is told of it over the usual (`streets`, `houses`, `reach` ...);
+ *   `told`, a promise kept once it is known what stands there, if that is still worked out: page and `build` go on meanwhile, and people come then;
  *   it is told a `breathe` to wait for between two parts of it, which gives a frame back only after a long slice, as none shows anything yet.
  * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' | 'fieldstones' | 'ruts', riser?: number }[]} [options.roads=[]]
  * @param {number | object[] | object | false | Function} [options.houses] How many, along the roads; or rows of `HOME_FIELDS`; or the options of
@@ -424,16 +425,22 @@ export async function createWorld(options = {}) {
         ...{ cover: land.cover, groundAt: land.groundAt, openAt: land.growsAt ?? offRoads(roads, ROAD_WIDTH) },
         ...(isWhole && { reach: GRASS_WHOLE }),
       });
-    if (makes.people) {
-      await begin('people');
+    // Who is about goes round all that stands there. Where that is still worked out (`land.told`), the page and its builder go on meanwhile, and make way for them once it is known: the
+    // workers must hear early whom to dress.
+    async function setOut(breathe) {
       world.free = world.addresses?.free() ?? world.free; // the houses and the trees stand, and those who come go round it
       const town = { groundAt: land.groundAt, roads, homes: world.homes, kinds, indoors: () => world.premises };
-      const own = { flyer: () => flyerIn(world), free: world.free, breathe: world.breathe, isOpening: () => !hasCome };
+      const own = { flyer: () => flyerIn(world), free: world.free, breathe, isOpening: () => !hasCome };
       const { eye, look, level } = openingView(given.views, begins); // whoever is in view first is made first
       camera.position.set(eye[0], (level ?? land.groundAt(eye[0], eye[2])) + eye[1], eye[2]);
       camera.lookAt(look[0], (level ?? land.groundAt(look[0], look[2])) + look[1], look[2]);
       world.people = await makes.people({ ...shared, ...town, renderer, spaces, ...own });
       if (world.people?.crowds?.near) world.nearby.add(world.people.crowds.near);
+      if (world.picture) followPeople();
+    }
+    if (makes.people && !land.told) {
+      await begin('people');
+      await setOut(world.breathe);
     }
     await begin('page');
     stand(land.groundAt);
@@ -441,6 +448,7 @@ export async function createWorld(options = {}) {
     makeVisitor();
     await world.films?.ready;
     makePage();
+    if (makes.people && land.told) setOutMeanwhile(land.told, setOut);
     world.loop = makeLoop();
     if (options.build) await begin('build');
     else clock('build');
@@ -448,6 +456,7 @@ export async function createWorld(options = {}) {
       tell(text);
       await painted();
     });
+    await world.peopled;
     world.addresses?.begin(); // by the houses and the trees that stand now
     const underfoot = world.readyBefore(camera.position);
     const programs = makes.warm && createWorldWarmup({ renderer, scene, camera, picture: world.picture, make: makes.warm });
@@ -459,6 +468,7 @@ export async function createWorld(options = {}) {
     hasNothingElse = true;
     await progress.everyOne({
       ground: Promise.all([settled, underfoot, land.stands?.()]),
+      map: world.map?.paintAhead?.(world.breathe), // while the workers are still at the ground
       stuffs: world.stuffs?.ready,
       trees: world.trees?.ready,
       sky: world.sky?.ready,
@@ -520,7 +530,7 @@ export async function createWorld(options = {}) {
     if (!sky || !makes.picture) return;
     const view = { renderer, camera, sky };
     const picture = (world.picture = makes.picture({ ...view, scene, fxScene, whole: isWhole }));
-    if (world.people) levels.follow({ people: true, crowd: true }, level => world.people.follow?.(level));
+    if (world.people) followPeople();
     if (world.trees) levels.follow({}, level => world.trees.follow?.(level));
     if (world.grass) levels.follow({}, level => world.grass.follow?.(level));
     levels.follow({}, level => world.land.follow?.(level));
@@ -552,7 +562,27 @@ export async function createWorld(options = {}) {
       }).dispose,
     );
   }
+  const followPeople = () => levels.follow({ people: true, crowd: true }, level => world.people.follow?.(level));
   // ── Who is there, and the page ──
+  // Has people set out as soon as `told` is kept: whoever builds then waits at their next breath until all are there.
+  function setOutMeanwhile(told, setOut) {
+    const { breathe } = world;
+    let isSettingOut = false;
+    world.peopled = told.then(async () => {
+      isSettingOut = true;
+      const seen = [camera.position.clone(), camera.quaternion.clone()];
+      try {
+        await setOut(breathe);
+      } finally {
+        camera.position.copy(seen[0]);
+        camera.quaternion.copy(seen[1]);
+        world.breathe = breathe;
+        isSettingOut = false;
+      }
+    });
+    world.peopled.catch(() => {}); // (told where it is waited for)
+    world.breathe = Object.assign(() => (isSettingOut ? world.peopled : breathe()), breathe);
+  }
   function stand(groundAt) {
     camera.position.set(start.x, groundAt(start.x, start.z) + (start.up ?? (start.fly ? EYES + HOVER : EYES)), start.z);
     const [x, z] = start.look;

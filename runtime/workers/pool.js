@@ -312,12 +312,14 @@ export function createPool({
   function finish(slot, answer) {
     const at = slot.tasks.findIndex(({ number }) => number === answer.number),
       [task] = slot.tasks.splice(Math.max(0, at), 1), // (a worker that tells no number answers in order)
-      now = performance.now();
+      now = performance.now(),
+      told = answer.doneAt - performance.timeOrigin, // by the worker itself: a busy page hears of several jobs at once, and would take all but the first for done in no time
+      ended = told >= slot.since && told < now ? told : now;
     slot.answered = true;
     slot.comesUp(); // (one that was started before this pool may have said so to nobody)
-    learn(task, now - slot.since, answer.yields);
-    slot.worked += now - slot.since;
-    slot.since = now;
+    learn(task, ended - slot.since, answer.yields);
+    slot.worked += ended - slot.since;
+    slot.since = ended;
     if (slot.worked >= wornAfter && !slot.told) slot.worn = true;
     if (answer.error && task.prepares) spoil(slot, task.prepares);
     if (answer.error) task.refuse(refusal(task.job, answer.error));
@@ -328,9 +330,10 @@ export function createPool({
     restWhenIdle();
     if (replyObservers) for (const observe of replyObservers) observe(answer);
   }
+  const waitsForIts = (slot, needs) => slot.tasks.some(task => needs && task.prepares === needs && !task.isUrgent);
   function send(slot, job, input, transfer, cost = 1, needs = null, prepares = null) {
     // (what it needs must have come first: that is asked for in the same hurry, unless it waits there already)
-    const isUrgent = isHurrying && !slot.tasks.some(task => needs && task.prepares === needs && !task.isUrgent),
+    const isUrgent = isHurrying && !waitsForIts(slot, needs),
       number = ++asked;
     return new Promise((keep, refuse) => {
       try {
@@ -393,7 +396,8 @@ export function createPool({
     if (!first) return own;
     const most = lasts.get(first.job)?.makesWay && !first.isUrgent ? STEP : lastsFor(first, first.isFirst),
       left = Math.max(most - (performance.now() - slot.since), most / 4, STEP); // (one that takes longer than usual may take longer still)
-    const upTo = needs ? others.findLastIndex(({ prepares }) => prepares === needs) : -1;
+    // (where what it needs waits its turn, it waits with it, behind all that lies there)
+    const upTo = waitsForIts(slot, needs) ? others.length : needs ? others.findLastIndex(({ prepares }) => prepares === needs) : -1;
     return others.reduce((sum, task, i) => (task.isUrgent || i <= upTo ? sum + lastsFor(task, task.isFirst) : sum), left + own);
   }
   // Long jobs leave one worker to whoever comes in a hurry.

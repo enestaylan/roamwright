@@ -432,6 +432,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [tents, trees or people spaced so that none touches another](math-plane.md#tents-trees-or-people-spaced-so-that-none-touches-another): `circleClearances`
 - [textures painted on workers while the page starts](rendering-gpu.md#textures-painted-on-workers-while-the-page-starts): `createTextureFills`
 - [the air rushing past somebody who falls](runtime-sound.md#the-air-rushing-past-somebody-who-falls): `rushOfAir`
+- [the answers a place worked out beforehand kept in a data file](math-numbers.md#the-answers-a-place-worked-out-beforehand-kept-in-a-data-file): `createNotedAnswers`
 - [the bark of an oak, a birch, a pine or a palm on a trunk of my own](geometry-plants.md#the-bark-of-an-oak-a-birch-a-pine-or-a-palm-on-a-trunk-of-my-own): `BARKS`
 - [the box, cylinder, cone and stone that everything is put together from](geometry-builder.md#the-box-cylinder-cone-and-stone-that-everything-is-put-together-from): `createUnitShapes`
 - [the colour of the sky at the horizon, for water or haze](rendering-sky.md#the-colour-of-the-sky-at-the-horizon-for-water-or-haze): `sampleAtmosphereHorizon`
@@ -3021,7 +3022,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 8 components, 5 other modules
 - [math/light](math-light.md): 6 components, 2 other modules
-- [math/numbers](math-numbers.md): 11 components, 0 other modules
+- [math/numbers](math-numbers.md): 12 components, 0 other modules
 - [math/people](math-people.md): 3 components, 2 other modules
 - [math/plane](math-plane.md): 32 components, 1 other module
 - [math/textures](math-textures.md): 12 components, 1 other module

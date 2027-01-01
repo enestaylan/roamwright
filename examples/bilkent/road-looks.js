@@ -9,6 +9,7 @@ import { dressKerbs, stretchesAlike } from 'roamwright/geometry/ground/kerb-side
 import { markSeed, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { hatchedCorner, roadHump } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { createNotedAnswers } from 'roamwright/math/numbers/noted-answers.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { hasPaintedRing, isReservation } from './center/avenue.js';
@@ -213,25 +214,31 @@ let dressed = null;
  * What follows the kerbs of all roads: worked out once.
  *
  * @param {(x: number, z: number) => number} [heightAt] The ground as it is levelled, metres; asked for the first time alone.
+ * @param {ReturnType<typeof createNotedAnswers>} [noted] Which kerbs go round a reservation, and where a pavement may lie, as it was written down for that ground (`worked.js`).
+ * @param {boolean} [isAnew=false] Whether it is worked out again.
  * @returns {ReturnType<typeof dressKerbs>}
  */
-export const kerbSides = heightAt => (dressed ??= dressRoads(heightAt));
+export function kerbSides(heightAt, noted = createNotedAnswers(), isAnew = false) {
+  if (isAnew) dressed = null;
+  return (dressed ??= dressRoads(heightAt, noted.ask));
+}
 
-function dressRoads(heightAt) {
+function dressRoads(heightAt, ask) {
   const sides = dressKerbs({
     ...{
-      kerbs: roadSheet().kerbs.filter(line => !hasPaintedRing(line) && !isReservation(line)),
+      kerbs: roadSheet().kerbs.filter(line => !hasPaintedRing(line) && !ask(() => isReservation(line))),
       roads: through.flatMap(road => NORTHERN_WALKS.get(road) ?? [road]),
       lookOf: (road, side) => (road.sides ? road.sides[side > 0 ? 'right' : 'left'] : lookOf(road, side)),
       rise: -KERB,
       island: PAVERS,
     },
-    isOpen(x, z) {
-      if (houseAt(x, z) >= 0) return false;
-      if (!heightAt) return true;
-      const slope = Math.hypot(heightAt(x + 0.8, z) - heightAt(x - 0.8, z), heightAt(x, z + 0.8) - heightAt(x, z - 0.8)) / 1.6;
-      return slope < STEEP;
-    },
+    isOpen: (x, z) =>
+      ask(() => {
+        if (houseAt(x, z) >= 0) return false;
+        if (!heightAt) return true;
+        const slope = Math.hypot(heightAt(x + 0.8, z) - heightAt(x - 0.8, z), heightAt(x, z + 0.8) - heightAt(x, z - 0.8)) / 1.6;
+        return slope < STEEP;
+      }),
   });
   for (const island of sides.islands)
     for (const [look, places] of [

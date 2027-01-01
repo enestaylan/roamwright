@@ -113,7 +113,9 @@ export function createPlaceLife({
       beasts: () => beasts,
     },
     sounds({ strikes, levels } = {}) {
-      return createLifeSounds({
+      // (the page may be there before the people are)
+      let life = null;
+      const all = () => ({
         outdoors: everybody,
         games: outsideGames,
         buses: line?.buses,
@@ -122,6 +124,7 @@ export function createPlaceLife({
         home: () => premises?.home() ?? null,
         houses: houses.map(({ name, plan }, i) => ({ name, plan, figures: inside[i].figures, games: matches[i] })),
       });
+      return { hasBuses: line ? !!line.buses?.length : !!startLine, mix: sound => (life ??= createLifeSounds(all())).mix(sound) };
     },
     show(world, uniforms) {
       premises = world.premises;

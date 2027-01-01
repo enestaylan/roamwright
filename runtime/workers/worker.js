@@ -91,7 +91,7 @@ export function attachWorker({ port, jobs = {}, loaders = {} }) {
       const answer = await handlers.get(job)(input),
         yields = isWork(answer),
         result = yields ? await finish(answer, isUrgent) : answer;
-      port.postMessage({ result, number, yields }, transferList(result));
+      port.postMessage({ result, number, yields, doneAt: performance.timeOrigin + performance.now() }, transferList(result)); // (a busy page hears of it later)
     } catch (error) {
       port.postMessage({ error: String(error?.message ?? error) || 'Job failed', number });
     }

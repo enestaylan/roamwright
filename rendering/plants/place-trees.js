@@ -26,7 +26,7 @@ import { createCellLod } from '../batches/cell-lod.js';
 import { meshTreeBins } from './plant-cells.js';
 import { letGo } from '../../math/numbers/array-room.js';
 import { allCardOnly } from '../../geometry/rooms/card-only.js';
-import { treeImpostorAtlasOfRows } from '../batches/tree-impostor-atlas.js';
+import { treeImpostorAtlasOn } from '../batches/tree-impostor-atlas.js';
 import { bakeTreeImpostorRow } from '../batches/tree-impostor-row.js';
 
 /** How far a place's trees are seen how, in metres. */
@@ -47,6 +47,7 @@ const SINK = 0.15, // metres a tree's foot stands in the ground
   SQUARE = 20, // metres of the squares the thickness of a wood is told by
   SHADE_ROOM = 20, // past the sun's shadows, whose box follows the viewer by steps: a crown's own breadth and what one goes meanwhile
   LEAST = 0.35, // the share of its distance a tree is whole within in the thickest
+  AT_ONCE = 200, // trees of a tile made at a step
   ASKING = 8; // milliseconds for which kinds are asked for one after the other before the page has a frame back
 
 const trianglesOf = ({ index, attributes: { position } }) => (index ?? position).count / 3;
@@ -165,11 +166,12 @@ export function standPlaceTrees(
   const many = kinds.length;
   kinds = null;
 
-  // The trees of one tile as a mesh to each kind; what is past the country's edge has no ground to stand on.
-  function binsOf(numbers, tile, grown) {
+  // The trees of one tile as a mesh to each kind, a few at a step: asking how high the ground lies takes longest. What is past the country's edge has no ground to stand on.
+  function* binsOf(numbers, tile, grown) {
     const random = mulberry32(seed * 613 + tile),
       bins = Array.from({ length: many }, (_, kind) => ({ kind, matrices: [], colours: [] }));
     for (let i = 0; i < numbers.length; i += TREE_NUMBERS) {
+      if (i && i % (AT_ONCE * TREE_NUMBERS) === 0) yield;
       const [x, , z, size, pick] = numbers.subarray(i, i + TREE_NUMBERS),
         y = place.heightAt(x, z);
       if (Number.isNaN(y)) continue;
@@ -204,13 +206,13 @@ export function standPlaceTrees(
     return { forms, rows: await Promise.all(forms.map(({ far, row }) => row ?? bakeRow(far))) };
   }
   function* stand({ forms: grown, rows }, asked) {
+    const impostorAtlas = yield* treeImpostorAtlasOn(workers, rows);
     const group = new THREE.Group(), // the meshes of the cells, which the level of detail takes out again
       stood = [],
-      impostorAtlas = treeImpostorAtlasOfRows(rows),
       forms = { near: grown.map(({ near }) => near), far: grown.map(({ far }) => far), impostor: grown.map((_, kind) => kind) };
     yield;
     for (const [tile, numbers] of asked.entries()) {
-      stood.push(...meshTreeBins(binsOf(numbers, tile, grown), forms, { material, group }));
+      stood.push(...meshTreeBins(yield* binsOf(numbers, tile, grown), forms, { material, group }));
       yield;
     }
     shareByThickness(stood, { whole, most });

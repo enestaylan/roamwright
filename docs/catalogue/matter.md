@@ -1266,6 +1266,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `rushOfAir` of `runtime/sound/sound-falls.js`: [its smallest example](runtime-sound.md#the-air-rushing-past-somebody-who-falls).
 
+## The answers a place worked out beforehand kept in a data file
+
+`createNotedAnswers` of `math/numbers/noted-answers.js`: [its smallest example](math-numbers.md#the-answers-a-place-worked-out-beforehand-kept-in-a-data-file).
+
 ## The bark of an oak, a birch, a pine or a palm on a trunk of my own
 
 `BARKS` of `geometry/plants/bark-atlas.js`: [its smallest example](geometry-plants.md#the-bark-of-an-oak-a-birch-a-pine-or-a-palm-on-a-trunk-of-my-own).

@@ -68,7 +68,8 @@ test('a worker runs a job written in steps to its end', async () => {
   attachWorker({ port, jobs: { count: to => count(to) } });
   port.onmessage({ data: { job: 'count', input: 3, number: 7 } });
   await new Promise(resolve => setTimeout(resolve, 5));
-  assert.deepEqual(answers, [{ isUp: true }, { result: 3, number: 7, yields: true }]);
+  assert.ok(answers[1].doneAt <= performance.timeOrigin + performance.now(), 'and tells when it was done');
+  assert.deepEqual(answers, [{ isUp: true }, { result: 3, number: 7, yields: true, doneAt: answers[1].doneAt }]);
 });
 
 test("work done in a builder's breaths asks for one between each two of its steps", async () => {

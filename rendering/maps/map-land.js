@@ -9,7 +9,8 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { spaceFlightExtent } from '../../motion/solids/spaces.js';
 import { checkRows } from '../../runtime/kinds/check-rows.js';
-import { paintSpaceSheet } from './map-relief.js';
+import { atOnce, inBreaths } from '../../runtime/frames/in-steps.js';
+import { spaceSheetWork } from './map-relief.js';
 
 const BESIDE = 30; // metres of country drawn round the ground a visitor can reach
 const METRES_A_POINT = 2; // of the sheet, within its fewest and most points a side
@@ -87,7 +88,7 @@ function fineLine(line) {
  * @param {object} [options.spaces] The world's `createSpaces`, for its ground and its bounds.
  * @param {Partial<typeof MAP_LAND_COLOURS>} [options.colours] Over {@link MAP_LAND_COLOURS}; a land with a `tint` has its ground from that.
  * @param {object} [options.host=globalThis]
- * @returns {object} The land as `createMapPanel` and `paintLandSheet` read it, its sheet painted.
+ * @returns {object} The land as `createMapPanel` and `paintLandSheet` read it, its sheet painted when it is first asked for, or by `paintAhead`.
  */
 export function makeMapLand(land, { places, spaces = null, colours = {}, host = globalThis }) {
   if (land.base) return Object.assign(land, { locations: land.locations ?? places, plots: land.plots ?? [] });
@@ -124,8 +125,9 @@ export function makeMapLand(land, { places, spaces = null, colours = {}, host = 
   const stride = Math.round(clamp(size / METRES_A_POINT, FEWEST_POINTS, MOST_POINTS)),
     chart = { ground, waterLevel, mapTint: land.tint ?? landTint(ground, waterLevel, { colours }) },
     { water, house } = { ...MAP_LAND_COLOURS, ...colours },
-    sheet = shaded => paintSpaceSheet(chart, shaded, { x0, z0, size, stride, water, noise: createNoise(1).vnoise, host });
-  let flat = null;
+    sheet = shaded => spaceSheetWork(chart, shaded, { x0, z0, size, stride, water, noise: createNoise(1).vnoise, host });
+  const work = sheet(true);
+  let [base, flat] = [null, null];
   return {
     id,
     name,
@@ -137,9 +139,17 @@ export function makeMapLand(land, { places, spaces = null, colours = {}, host = 
     reach: land.reach,
     middle: land.middle,
     stride,
-    base: sheet(true),
+    /** Its sheet: painted now, or what is left of it, where nobody let it be painted ahead. */
+    get base() {
+      return (base ??= atOnce(work));
+    },
+    /** Paints it a step at a time, `breathe` waited for between two. */
+    async paintAhead(breathe) {
+      const painted = await inBreaths(work, breathe);
+      base ??= painted;
+    },
     /** The sheet without the light on its slopes, painted when it is first asked for. */
-    plain: () => (flat ??= sheet(false)),
+    plain: () => (flat ??= atOnce(sheet(false))),
     roads: roads.map(fineLine),
     streets: streets.length ? streets.map(fineLine) : null,
     rivers: rivers.map(fineLine),

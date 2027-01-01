@@ -79,7 +79,8 @@ let last = Promise.resolve(); // the work asked for before, so that the page is 
  */
 function overFrames(work, options = {}) {
   const done = last.then(() => spread(work, options));
-  last = done.catch(() => {});
+  const isOver = () => {};
+  last = done.then(isOver, isOver); // (not what it brought: the page would hold that until other work comes)
   return done;
 }
 
