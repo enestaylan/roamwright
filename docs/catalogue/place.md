@@ -1890,6 +1890,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createTroopDirector` of `rendering/people/troop-director.js`: [its smallest example](rendering-people.md#two-armies-of-a-film-that-march-form-up-and-clash).
 
+## Two people playing catch on a lawn or in a yard
+
+`createCatchGame` of `motion/towns/catch-game.js`: [its smallest example](motion-towns.md#two-people-playing-catch-on-a-lawn-or-in-a-yard).
+
 ## Vines, vegetables and bushes that the parts of a town plant, drawn in a world
 
 `createWorldGarden` of `rendering/world/world-garden.js`: [its smallest example](rendering-world.md#vines-vegetables-and-bushes-that-the-parts-of-a-town-plant-drawn-in-a-world).

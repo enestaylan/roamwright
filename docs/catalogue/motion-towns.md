@@ -197,7 +197,7 @@ watch.room(ahead, { y: 0, half: 0.9, sight: 25 }); // 9 metres, to the one on fo
 watch.isDriven(29, 0.5); // true: nobody steps there now
 ```
 
-**Gives back:** `look`, once a frame, sees where those on foot are. `room`: metres along a way, `placeAhead` telling where one is so far on, to the first person or vehicle on it, Infinity where it is free; `half` is half the breadth of what goes there and `self` itself among the vehicles; who `isSqueezed` has stood beside another long enough and goes past it. `isDriven`: whether a vehicle is at a place or will be within a second or so.
+**Gives back:** `look`, once a frame, sees where those on foot are. `room`: metres along a way, `placeAhead` telling where one is so far on, to the first person or vehicle on it, Infinity where it is free; `half` is half the breadth of what goes there and `rise` the height difference between its middle and either bumper on a slope. `self` itself among the vehicles; who `isSqueezed` has stood beside another long enough and goes past it. `isDriven`: whether a vehicle is at a place or will be within a second or so.
 
 ## Cars that drive about a town, keep their distance and stop at the lights
 
@@ -937,6 +937,20 @@ const signals = createSignals(planStreets({ lines: [
 ```
 
 **Gives back:** `has`: whether a junction has lights, `holds` whether a street has at that end. `at`: what those before a junction show to who comes along a street, `end` 0 at the street's first junction and 1 at its last (`SIGNAL`; always `go` where there are none). `walk`: whether people may begin to cross that street there; `left`: seconds until its own traffic goes. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
+
+## Two people playing catch on a lawn or in a yard
+
+`createCatchGame` of `motion/towns/catch-game.js` ([Groups and places](place.md)). A pair throwing a ball to one another, from the hands of one to the hands of the other across uneven ground.
+
+```js
+import { createCatchGame } from 'roamwright/motion/towns/catch-game.js';
+
+const game = createCatchGame({ places: [[1, 2], [6, 2]], heightAt: () => 0 });
+game.update(1 / 60, 14); // each frame
+game.ball; // the moving centre, for createGameBall
+```
+
+**Gives back:** A mover for `standWorldPeople` with a ball for `createGameBall`. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 ## Where whoever gets up goes next: another seat, a line or a door, as the hour, the rain and their company have it
 

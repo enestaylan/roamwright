@@ -2,8 +2,11 @@
  * What of the dormitories' slope is free for a tree, a lamp or whoever lies on the grass: clear of the houses, the roads, the car parks, the ways and all that is laid before the doors.
  * @module
  */
+import { layFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
+import { layRamp } from 'roamwright/geometry/ground/outdoor-ramp.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from '../data/houses.js';
 import { PARKING, PATHS, STEPS } from '../data/map.js';
@@ -32,12 +35,15 @@ const areas = boxed([...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.ma
   roads = boxed(ROUND_ROADS.map(({ line, width }) => ({ line, width }))),
   ways = boxed([...PATHS, ...STEPS].map(({ line, width }) => ({ line: readMapLine(line), width }))),
   laid = DORMITORIES.flatMap(plan => {
-    const { aprons = [], flights = [], ways: own = [] } = plan.around ?? {},
-      put = points => points.map(point => worldOf(plan, point).slice(0, 2));
+    // Use the built outlines, including the automatic landing between each flight and the door.
+    const { areas, flights } = groundAround(plan, plan.around ?? {}),
+      area = points => ({ line: round(points), points, width: 0 });
     return [
-      ...aprons.map(({ outline }) => ({ line: round(put(outline)), points: put(outline), width: 0 })),
-      ...flights.map(({ from, to, width }) => ({ line: put([from, to]), width })),
-      ...own.map(({ line, width }) => ({ line: put(line), width })),
+      ...areas.map(row => (row.points ? area(row.points) : row)),
+      ...flights.flatMap(row => {
+        const { outline, walls } = row.isRamp ? layRamp(row) : layFlight(row);
+        return [area(outline), ...walls.map(wall => area(wall.outline))];
+      }),
     ];
   });
 

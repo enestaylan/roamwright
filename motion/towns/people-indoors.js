@@ -38,14 +38,14 @@ import { placesOf, seatedAt, seatParties } from './chair-parties.js';
 import { corridorStops, lobbyStops } from './corridor-stops.js';
 import { blocksOf } from './foot-blocks.js';
 import { createFootRoutes, footNet, islandsOf, waysOnFoot } from './foot-net.js';
-import { occupancyHours } from './place-hours.js';
+import { occupancyHours, shiftRoster } from './place-hours.js';
 import { PLACE_PEOPLE } from './place-people.js';
 import { createRoomWays, passagesOf, WALK_CLEARANCE } from './room-ways.js';
 import { createStoreySolids } from './storey-solids.js';
 
 /** What people do in a room, by a word of `does`: what their hands are at, each with how often, and how many minutes one stays. A world adds its own words. */
 export const INDOORS = Object.freeze({
-  lecture: { at: { write: 5, listen: 6, type: 2 }, minutes: [25, 50] },
+  lecture: { at: { write: 5, listen: 6, ask: 0.5, type: 2 }, minutes: [25, 50] },
   exam: { at: { write: 8, listen: 1 }, minutes: [40, 90] },
   study: { at: { read: 4, write: 3, type: 4, phone: 1 }, minutes: [12, 60] },
   work: { at: { type: 6, write: 2, phone: 1, read: 1 }, minutes: [20, 90] },
@@ -194,7 +194,7 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
  * whoever sits higher up than the floor's own ways reach comes down its aisles from there, and is counted with the part of the storey that way leads to.
  *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
- * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, line?: number[][], serves?: number, spots?: number[][], rest?: string, busy?: number, dressedFor?: string, isAlone?: boolean, isApart?: boolean, works?: string, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], along?: number[][][], stays?: import('./place-spots.js').Stay[], rite?: { name: string, hours?: number | [number, number][] }, looks?: string[], teacher?: string, staff?: boolean | number, together?: number[] }[]} rows Each a `room` by its name on a
+ * @param {{ storey?: number, room?: string, inShifts?: boolean, does?: string | Record<string, number>, line?: number[][], serves?: number, spots?: number[][], rest?: string, busy?: number, dressedFor?: string, isAlone?: boolean, isApart?: boolean, works?: string, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], along?: number[][][], stays?: import('./place-spots.js').Stay[], rite?: { name: string, hours?: number | [number, number][] }, looks?: string[], teacher?: string, staff?: boolean | number, together?: number[] }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
  *   as `shareAt` reads them; `seats` only on these things. With `stays` nobody is on the seats, but on these spots, in the building's own frame and `y` over the room's floor: those in what stands there are left out, and
  *   a stay keeps what it tells itself of its `rest`, `at`, `minutes`, `hours` and `rite`; `share` is of all of them then. `rite` is what all of a row keep together (`RITES`, motion/people/rites.js), on their seats too. `looks` names what those of the row wear, one of these each, among the looks of the world's people (`dressedPeople`).
@@ -204,6 +204,8 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
  *   Behind the counters and at the tills of each room so named somebody works, as long as anyone comes; not with `staff: false`. A number limits ordinary counter posts in order. Tills with queues always keep their cashiers.
  *   On a pass row, `together` overrides the usual shares of singles, pairs and threes in its crowd. For a family crossing together use `{ does: 'pass', many: 2, looks: ['adult', 'child'], together: [0, 1, 0] }`. Give a late crowd the same `looks` before dressing it.
  *   A `dressedFor` role reserves individual stations for people in that outfit, as at a laboratory bench. Include them in the house’s `dressed` counts.
+ *   In a `lecture` students listen, take notes, type and briefly raise a hand to ask a question.
+ *   With `inShifts: true` on groups using the same seats at different times, the roster reserves their peak simultaneous attendance.
  *   With a `teacher`, the name of a look, somebody stands before those who sit there and at the board, at the same hours.
  * @param {object} [o]
  * @param {number} [o.seed=0] The same seed gives the same people.
@@ -377,7 +379,7 @@ export function* readIndoorsInSteps(...args) {
               by: (by.length || !lines.length ? by : lines[0].into(mx - Math.sin(yaw) * BEHIND, mz - Math.cos(yaw) * BEHIND)).map(point => put(...point)),
             });
             wantedOf.set(stays.at(-1), (spots.length * many) / all);
-            if (heads.length) seatedOn(stays.at(-1), row.hours);
+            if (heads.length) seatedOn(stays.at(-1), row);
           }
           continue;
         } // prettier-ignore
@@ -420,7 +422,8 @@ export function* readIndoorsInSteps(...args) {
               spots: spots.map(([px, pz, yaw, ...at]) => [...put(px, pz), yaw + building.turn, ...at]),
             });
         }
-        if (!heads.length) seated.push({ many: wanted, hours: row.hours, at: put(...(frame?.line[0] ?? middleOf(within[0]))) });
+        if (!heads.length)
+          seated.push({ many: wanted, hours: row.hours, inShifts: row.inShifts, at: put(...(frame?.line[0] ?? middleOf(within[0]))) });
         for (const party of seatParties(seats, random, rest === 'sit', dressedFor ? true : (row.isAlone ?? own.isAlone))) {
           const spots = seatedAt(party, put, building, y);
           stays.push({
@@ -431,13 +434,13 @@ export function* readIndoorsInSteps(...args) {
             by: frame ? frame.into(party[0].x, party[0].z).map(point => put(...point)) : [],
           });
           wantedOf.set(stays.at(-1), (party.length * wanted) / Math.max(1, seats.length));
-          if (heads.length) seatedOn(stays.at(-1), row.hours);
+          if (heads.length) seatedOn(stays.at(-1), row);
         }
       }
     }
     // How many sit, counted where their seats are come to: those of the rows of a stand, come to down its aisles, are on another part of the storey than those on its floor.
-    function seatedOn(stay, hours) {
-      seated.push({ many: wantedOf.get(stay), hours, at: stay.by[0] ?? [stay.spots[0].x, stay.spots[0].z] });
+    function seatedOn(stay, { hours, inShifts }) {
+      seated.push({ many: wantedOf.get(stay), hours, inShifts, at: stay.by[0] ?? [stay.spots[0].x, stay.spots[0].z] });
     }
     // Who works behind the counters and at the tills of a room, as long as anyone comes there.
     function postsOf(stands, { hours, staff }) {
@@ -534,7 +537,9 @@ export function* readIndoorsInSteps(...args) {
     const ways = finish();
     const parts = partsOf(entries.length ? waysOnFoot(ways, heightAt) : ways, { doors, stays, seated, passes, queues, posts }).map(
       (part, i) => {
-        const [count, passing] = [part.seated, part.passes].map(own => Math.round(own.reduce((sum, { many }) => sum + many, 0))),
+        // Groups on separate routes cannot reach one another's seats.
+        const reserved = shiftRoster(part.seated),
+          [count, passing] = [reserved, part.passes].map(own => Math.round(own.reduce((sum, { many }) => sum + many, 0))),
           shares = part.stays.map(stay => ({ ...stay, wanted: wantedOf.get(stay) }));
         return {
           ...{ ways: part.ways, doors: part.doors, stays: part.stays, queues: part.queues, posts: part.posts, blocks },
@@ -549,7 +554,7 @@ export function* readIndoorsInSteps(...args) {
               .map(({ hole }) => hole.map(point => put(...point))),
             ...(looks.length && { looks }),
           },
-          day: occupancyHours(part.seated, part.passes),
+          day: occupancyHours(reserved, part.passes),
           manners: {
             ...{
               ...PLACE_PEOPLE,

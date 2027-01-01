@@ -96,7 +96,14 @@ const { faces } = buildOutside(readBuilding(plan));
 
 ```js
 import { steppedHouses } from 'roamwright/geometry/premises/stepped-houses.js';
-const row = steppedHouses({outline:[[0,0],[0,6],[10,6],[10,0]],levels:[3,3],window:{width:0.8},piers:{out:0.1},doors:[[5,6]],sign:{place:[5,6,0],y:2.6,high:0.25},way:{from:[5,6],width:2,surface:'flags'},around:{things:[{thing:'doormat',places:[[5,6.5,0]]}]}},[{name:'House',number:1,at:[0,0],turn:0,y:2,out:12}]);
+const row = steppedHouses({
+  outline: [[0,0],[0,6],[10,6],[10,0]], levels: [3,3], window: {width:0.8}, piers: {out:0.1},
+  doors: [[5,0]], sign: {place:[5,-0.15,Math.PI], y:2.6, high:0.25}, way: {from:[5,0], width:3, surface:'flags'},
+}, [
+  {name:'Low', number:1, at:[0,0], y:2, out:-7},
+  {name:'High', number:2, at:[10,0], y:2.45, out:-7, way:{from:[5,-3]},
+    around:{flights:[{from:[5,-3], to:[5,-2], y0:-0.45, y1:0, width:3, steps:3}]}},
+]);
 ```
 
 **Gives back:** Closed houses in row order. **Shown by:** [bilkent/dorms/pairs.js](../../examples/bilkent/dorms/pairs.js), [bilkent/dorms/row.js](../../examples/bilkent/dorms/row.js).

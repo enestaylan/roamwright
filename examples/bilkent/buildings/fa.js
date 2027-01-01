@@ -111,8 +111,7 @@ const WALLS = {
 };
 const STOREY = { height: 3.7, stairs: STAIRS };
 
-const painting = { use: 'paintingStudio' },
-  office = { use: 'office' },
+const office = { use: 'office' },
   seminar = { use: 'seminarRoom' },
   WASHROOM = {
     use: 'washroom',
@@ -256,10 +255,13 @@ export default {
           north2: { use: 'pottery' },
           eastStairs: { things: underStairs([96.2, 6.7]) },
           inner2: { use: 'supplyRoom' },
-          middle1: { ...painting, doors: [...TO_SPINE, { ...EXIT, at: [82.7, 12.1], name: 'north escape' }] },
+          middle1: {
+            ...studios.paintingStudio('stillLife', 'ochre'),
+            doors: [...TO_SPINE, { ...EXIT, at: [82.7, 12.1], name: 'north escape' }],
+          },
           // The room already puts a casing over the metal jamb here.
           middle2: {
-            ...painting,
+            ...studios.paintingStudio('figure', 'charcoal'),
             doors: [...TO_SPINE, { ...EXIT, look: { ...EXIT.look, case: { trim: 0 } }, at: [82.7, 28.3], name: 'south escape' }],
           },
           south1: seminar,
@@ -321,14 +323,14 @@ export default {
         WALLS,
         {
           ...OFFICES,
-          northWest: DISPLAY,
-          southWest: CLEARED,
+          northWest: studios.assignment(DISPLAY, 'layout'),
+          southWest: studios.assignment(CLEARED, 'line'),
           north1: { use: 'sculptureStudio' },
-          north2: DRAWING,
-          middle1: { use: 'paintingStudio' },
-          middle2: { use: 'paintingStudio' },
+          north2: studios.assignment(DRAWING, 'colour'),
+          middle1: studios.paintingStudio('fields', 'slate'),
+          middle2: studios.paintingStudio('sketch', 'linen'),
           south1: seminar,
-          south2: DRAWING,
+          south2: studios.assignment(DRAWING, 'landscape'),
           south3: { use: 'printShop' },
           hall: { things: [{ thing: 'hungScreen', places: [[60, 24, Math.PI / 2]] }] },
         },
@@ -341,14 +343,14 @@ export default {
         WALLS,
         {
           ...OFFICES,
-          northWest: DRAWING,
-          southWest: painting,
-          north1: { use: 'paintingStudio' },
+          northWest: studios.assignment(DRAWING, 'line'),
+          southWest: studios.paintingStudio('land', 'ochre'),
+          north1: studios.paintingStudio('stillLife', 'slate'),
           north2: seminar,
-          middle1: DISPLAY,
+          middle1: studios.assignment(DISPLAY, 'site'),
           middle2: { use: 'computerRoom' },
           south1: seminar,
-          south2: DRAWING,
+          south2: studios.assignment(DRAWING, 'layout'),
           south3: { use: 'photoStudio' },
           hall: { things: [{ thing: 'paddedBench', places: [[60, 19.2, 0]] }] },
         },
@@ -361,15 +363,15 @@ export default {
         WALLS,
         {
           ...OFFICES,
-          northWest: painting,
-          southWest: painting,
-          north1: DRAWING,
-          north2: DRAWING,
-          middle1: painting,
-          middle2: DRAWING,
+          northWest: studios.paintingStudio('figure', 'linen'),
+          southWest: studios.paintingStudio('fields', 'charcoal'),
+          north1: studios.assignment(DRAWING, 'mass'),
+          north2: studios.assignment(DRAWING, 'section'),
+          middle1: studios.paintingStudio('land', 'linen'),
+          middle2: studios.assignment(DRAWING, 'landscape'),
           south1: office,
           south2: { use: 'classroom', towards: '+x', floor: TERRAZZO },
-          south3: CLEARED,
+          south3: studios.assignment(CLEARED, 'site'),
           hall: {
             things: [
               {

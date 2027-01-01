@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { roomAround, standWithSolids } from '../geometry/towns/drive-things.js';
+import { standFitting } from '../geometry/towns/feet-on-ground.js';
 import { buildMeshFence } from '../geometry/towns/mesh-fence.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
+import { insidePolygon } from '../math/plane/polygon.js';
 
 const cornersOf = faces => {
     const { position, faces: count } = faces.parts();
@@ -85,4 +87,55 @@ test('the things of a gate stop one where their rows say so, and keep planting o
   const [post, bar] = roomAround(rows);
   assert.equal(roomAround(rows).length, 2);
   assert.ok(Math.abs(span(post, 0)[1] - 6) < 0.05 && span(bar, 0)[1] > 9.9 && span(bar, 0)[0] < -3.9);
+});
+
+test('a delivered cabin stays level on its skids even across a sloping drive', () => {
+  const row = { kind: 'guardCabin', x: 0, z: 0, ax: 0.8, az: 0.6, pick: 0.5, door: 1.7 },
+    flat = made(row),
+    slope = (x, z) => x * 0.12 - z * 0.04;
+  for (const heightAt of [() => 0, slope]) {
+    const faces = new CityFaces();
+    standFitting(faces, row, { heightAt });
+    const built = cornersOf(faces),
+      lift = span(built, 1)[1] - span(flat, 1)[1];
+    if (heightAt !== slope) assert.deepEqual(built, flat);
+    for (const [i, [x, y, z]] of built.entries()) {
+      const change = flat[i][1] < 0 ? heightAt(x, z) : lift;
+      assert.ok(Math.abs(y - flat[i][1] - change) < 1e-5, 'only the buried ends follow the slope');
+    }
+  }
+});
+
+test('guard platforms stop a visitor at the rail but leave the stair open on any side', () => {
+  const row = { kind: 'guardHouse', wide: 4, deep: 4, high: 3, x: 10, z: 6, ax: 0, az: 1, pick: 0.5 },
+    build = (item, faces = new CityFaces()) => standWithSolids([item], r => standFitting(faces, r, { heightAt: x => 0.03 * x }));
+  for (const [side, dx, dz] of [
+    ['front', -1, 0],
+    ['right', 0, 1],
+    ['back', 1, 0],
+    ['left', 0, -1],
+  ]) {
+    const platform = { high: 0.6, out: [1, 1, 1, 1], rail: {}, steps: { side, at: 0, wide: 2, count: 2, tread: 0.3 } },
+      faces = new CityFaces(),
+      solids = build({ ...row, platform }, faces),
+      top = (along, across = 0) =>
+        Math.max(
+          ...solids.filter(s => insidePolygon(s.points, 10 + dx * along - dz * across, 6 + dz * along + dx * across)).map(s => s.y1),
+        ),
+      base = 0.03 * (10 + 3.6 * dx);
+    for (const [d, rise] of [
+      [0, 3.74],
+      [2.92, 0.6],
+      [3.15, 0.4],
+      [3.45, 0.2],
+    ])
+      assert.ok(Math.abs(top(d) - base - rise) < 1e-5, side + ' at ' + d + ' top ' + top(d));
+    const foot = cornersOf(faces).filter(([x, , z]) => Math.abs((x - 10) * dx + (z - 6) * dz - 3.6) < 1e-5);
+    assert.ok(Math.abs(span(foot, 1)[1] - top(3.45)) < 1e-5, 'the outside edge of the bottom step lies on its solid');
+    assert.ok(top(2.92, 1.5) > base + 1.6);
+    assert.equal(top(3.7), -Infinity);
+  }
+  const plain = build({ ...row, scale: 2 });
+  assert.equal(plain.length, 1);
+  assert.deepEqual(span(plain[0].points, 0), [6, 14]);
 });
